@@ -123,6 +123,18 @@ namespace BullyingGame.LevelOne
                 player.transform.position = hit.position; controller.enabled = true;
             }
             if (!classroomOpening) dayTwo?.RestoreBima(Progress);
+            Time.timeScale = 1f;
+            if (!IsModal && GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing)
+                GameStateManager.Instance.SetState(GameState.Playing);
+            if (!IsModal && player != null)
+            {
+                var pm = player.GetComponent<BullyingGame.Player.PlayerMovement>();
+                if (pm != null && !pm.enabled) pm.enabled = true;
+                var pih = player.GetComponent<BullyingGame.Player.PlayerInputHandler>();
+                if (pih != null && !pih.enabled) pih.enabled = true;
+                var cc = player.GetComponent<CharacterController>();
+                if (cc != null && !cc.enabled) cc.enabled = true;
+            }
             lastProgress = Time.unscaledTime; Ready = true;
             staging?.Apply(this);
             if (useExistingFlow) ConsumeExternalSteps();
@@ -465,6 +477,8 @@ namespace BullyingGame.LevelOne
             {
                 SaveFailed = !LevelOneCheckpoint.Write(LevelOneCheckpoint.NewProgress());
                 if (SaveFailed) { ShowPause(); return; }
+                Time.timeScale = 1f;
+                GameStateManager.Instance?.SetState(GameState.Loading);
                 UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             }, ShowPause));
         }

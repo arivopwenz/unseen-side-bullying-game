@@ -1,5 +1,3 @@
-using BullyingGame.UI;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,9 +8,6 @@ namespace BullyingGame.Interaction
     {
         private InteractionDetector detector;
         private GameInputActions inputActions;
-        private ActiveInputDeviceTracker promptDevice;
-        private TextMeshPro doorPrompt;
-        private UnityEngine.Camera promptCamera;
 
         private void Awake()
         {
@@ -23,15 +18,12 @@ namespace BullyingGame.Interaction
         private void OnEnable()
         {
             EnsureInputActions();
-            promptDevice = new ActiveInputDeviceTracker();
             inputActions.Movement.Interact.performed += OnInteractPressed;
             inputActions.Movement.Interact.Enable();
         }
 
         private void OnDisable()
         {
-            promptDevice?.Dispose();
-            if (doorPrompt != null) doorPrompt.gameObject.SetActive(false);
             if (inputActions != null)
             {
                 inputActions.Movement.Interact.performed -= OnInteractPressed;
@@ -69,13 +61,6 @@ namespace BullyingGame.Interaction
             if (target != null && target.CanInteract()) target.Interact(gameObject);
         }
 
-        private void LateUpdate()
-        {
-            var door = CanUseInteraction() ? GetInteractionTarget() as SwingDoor : null;
-            string binding = door == null ? null : InputPromptResolver.Label(inputActions.Movement.Interact, promptDevice.Device);
-            ShowDoorPrompt(door, binding);
-        }
-
         public SwingDoor FindNearbyDoor() => detector.FindNearbyDoor();
 
         private IInteractable GetInteractionTarget()
@@ -84,38 +69,10 @@ namespace BullyingGame.Interaction
             return target == null || target is SwingDoor ? FindNearbyDoor() : target;
         }
 
-        public void ShowDoorPrompt(SwingDoor door, string binding)
-        {
-            if (door == null || !door.CanInteract())
-            {
-                if (doorPrompt != null) doorPrompt.gameObject.SetActive(false);
-                return;
-            }
-
-            if (promptCamera == null || !promptCamera.isActiveAndEnabled) promptCamera = UnityEngine.Camera.main;
-            if (promptCamera == null)
-            {
-                if (doorPrompt != null) doorPrompt.gameObject.SetActive(false);
-                return;
-            }
-
-            if (doorPrompt == null)
-            {
-                var label = new GameObject("Door interaction prompt");
-                label.transform.SetParent(transform, false);
-                doorPrompt = label.AddComponent<TextMeshPro>();
-                doorPrompt.fontSize = 2.8f;
-                doorPrompt.fontStyle = FontStyles.Bold;
-                doorPrompt.alignment = TextAlignmentOptions.Center;
-                doorPrompt.outlineColor = new Color32(0, 0, 0, 255);
-                doorPrompt.outlineWidth = .25f;
-            }
-
-            string action = door.GetPromptText();
-            doorPrompt.text = string.IsNullOrEmpty(binding) ? action : $"<color=#FFDC82>[{binding}]</color>  {action}";
-            doorPrompt.transform.SetPositionAndRotation(
-                door.GetPromptPosition(promptCamera.transform.position), promptCamera.transform.rotation);
-            doorPrompt.gameObject.SetActive(true);
-        }
+        /// <summary>
+        /// Kept as a no-op for backward compatibility with existing callers;
+        /// door visual prompts are now handled by InteractionPrompt.cs.
+        /// </summary>
+        public void ShowDoorPrompt(SwingDoor door, string binding) { }
     }
 }

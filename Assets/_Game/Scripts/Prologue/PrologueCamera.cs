@@ -10,6 +10,7 @@ namespace BullyingGame.Prologue
         [SerializeField] private Transform player;
         [SerializeField] private float distance = 4.2f;
         [SerializeField] private float sensitivity = .12f;
+        [SerializeField] private float gamepadSensitivity = 140f;
         [SerializeField] private CinemachineCamera gameplayCamera;
         private CinemachineCamera dialogueCamera;
         private float yaw;
@@ -35,11 +36,25 @@ namespace BullyingGame.Prologue
         private void LateUpdate()
         {
             if (player == null) return;
-            if (dialogueCamera == null && Cursor.lockState == CursorLockMode.Locked && Mouse.current != null)
+            bool playing = BullyingGame.Core.GameStateManager.Instance == null ||
+                BullyingGame.Core.GameStateManager.Instance.CurrentState == BullyingGame.Core.GameState.Playing;
+            if (playing && dialogueCamera == null && Cursor.lockState == CursorLockMode.Locked)
             {
-                Vector2 delta = Mouse.current.delta.ReadValue() * sensitivity;
-                yaw += delta.x;
-                pitch = Mathf.Clamp(pitch - delta.y, -15f, 48f);
+                if (Mouse.current != null)
+                {
+                    Vector2 delta = Mouse.current.delta.ReadValue() * sensitivity;
+                    yaw += delta.x;
+                    pitch = Mathf.Clamp(pitch - delta.y, -15f, 48f);
+                }
+                if (Gamepad.current != null)
+                {
+                    Vector2 stick = Gamepad.current.rightStick.ReadValue();
+                    if (stick.sqrMagnitude > 0.02f)
+                    {
+                        yaw += stick.x * gamepadSensitivity * Time.deltaTime;
+                        pitch = Mathf.Clamp(pitch - stick.y * gamepadSensitivity * Time.deltaTime, -15f, 48f);
+                    }
+                }
             }
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0);
             Vector3 focus = player.position + Vector3.up * 1.55f;

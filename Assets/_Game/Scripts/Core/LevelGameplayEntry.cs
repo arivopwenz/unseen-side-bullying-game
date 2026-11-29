@@ -14,9 +14,9 @@ namespace BullyingGame.Core
 
         private void Start()
         {
+            Time.timeScale = 1f;
             var states = GameStateManager.Instance;
-            if (states != null && (states.CurrentState == GameState.Boot ||
-                states.CurrentState == GameState.Loading || states.CurrentState == GameState.MainMenu))
+            if (states != null && states.CurrentState != GameState.Playing)
                 states.SetState(GameState.Playing);
         }
     }
