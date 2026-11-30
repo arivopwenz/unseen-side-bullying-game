@@ -56,6 +56,21 @@ namespace BullyingGame.LevelOne
         bool ownsChoiceCursor, cursorWasVisible;
         CursorLockMode previousChoiceLock;
 
+        [Header("Quest Kata Perpustakaan")]
+        [SerializeField] private Vector2 choicePanelPosition = new Vector2(0, 174);
+        [SerializeField] private Vector2 choiceUp = new Vector2(0, 75);
+        [SerializeField] private Vector2 choiceLeft = new Vector2(-381, 0);
+        [SerializeField] private Vector2 choiceRight = new Vector2(381, 0);
+        [SerializeField] private Vector2 choiceDown = new Vector2(0, -75);
+        [SerializeField] private Vector2 choiceSize = new Vector2(346, 66);
+        [SerializeField] private Vector2 choiceQuestionPosition = new Vector2(0, 150);
+        [SerializeField] private Vector2 choiceTimerPosition = new Vector2(0, -123);
+        [SerializeField] private Vector2 choiceTimerSize = new Vector2(370, 8);
+        [SerializeField] private Vector2 choiceHintPosition = new Vector2(0, -151);
+        [SerializeField] private Color choiceBackground = new Color32(20, 35, 48, 231);
+        [SerializeField] private Color choiceHighlight = new Color32(255, 210, 102, 255);
+        [SerializeField, Min(12)] private float choiceFontSize = 22;
+
         internal void AdvanceDialogue()
         {
             if (Time.frameCount != dialogueOpenedFrame) advanceDialogue?.Invoke();
@@ -440,41 +455,42 @@ namespace BullyingGame.LevelOne
             modal.anchorMax = Vector2.one;
             modal.sizeDelta = Vector2.zero;
 
-            var panel = StoryOverlay.Rect(modal, "Pilihan", new Vector2(0, 170), new Vector2(1190, 290));
+            var panel = StoryOverlay.Rect(modal, "Pilihan", choicePanelPosition, new Vector2(1190, 290));
             panel.anchorMin = panel.anchorMax = new Vector2(.5f, 0);
-            var questionText = Text(panel, "Pertanyaan", question, new Vector2(0, 150), new Vector2(1090, 46), 26);
+            var questionText = Text(panel, "Pertanyaan", question, choiceQuestionPosition, new Vector2(1090, 46), choiceFontSize + 4);
             questionText.alignment = TextAlignmentOptions.Center;
             var cards = new Image[4];
             var labels = new TMP_Text[4];
-            var positions = new[] { new Vector2(0, 75), new Vector2(-381, 0), new Vector2(381, 0), new Vector2(0, -75) };
+            var positions = new[] { choiceUp, choiceLeft, choiceRight, choiceDown };
             var arrows = new[] { "↑", "←", "→", "↓" };
-            var idleColor = new Color32(20, 35, 48, 231);
-            var activeColor = new Color32(255, 210, 102, 255);
+            var idleColor = choiceBackground;
+            var activeColor = choiceHighlight;
             for (int i = 0; i < answers.Length; i++)
             {
-                var tile = StoryOverlay.Rect(panel, "Pilihan " + arrows[i], positions[i], new Vector2(346, 66));
+                var tile = StoryOverlay.Rect(panel, "Pilihan " + arrows[i], positions[i], choiceSize);
                 cards[i] = tile.gameObject.AddComponent<Image>();
                 cards[i].raycastTarget = false;
-                labels[i] = Text(tile, "Jawaban", arrows[i] + "  " + answers[i], Vector2.zero, new Vector2(322, 62), 22);
+                labels[i] = Text(tile, "Jawaban", arrows[i] + "  " + answers[i], Vector2.zero,
+                    choiceSize - new Vector2(24, 4), choiceFontSize);
                 labels[i].alignment = TextAlignmentOptions.Center;
                 labels[i].enableAutoSizing = true;
-                labels[i].fontSizeMin = 17;
-                labels[i].fontSizeMax = 22;
+                labels[i].fontSizeMin = Mathf.Max(10, choiceFontSize - 5);
+                labels[i].fontSizeMax = choiceFontSize;
                 labels[i].raycastTarget = false;
                 cards[i].color = idleColor;
             }
 
-            var clock = StoryOverlay.Rect(panel, "Jalur timer", new Vector2(0, -123), new Vector2(370, 8));
+            var clock = StoryOverlay.Rect(panel, "Jalur timer", choiceTimerPosition, choiceTimerSize);
             var track = clock.gameObject.AddComponent<Image>();
             track.color = new Color32(20, 35, 48, 225);
             track.raycastTarget = false;
-            var fill = StoryOverlay.Rect(clock, "Sisa waktu", Vector2.zero, new Vector2(370, 8));
+            var fill = StoryOverlay.Rect(clock, "Sisa waktu", Vector2.zero, choiceTimerSize);
             fill.anchorMin = fill.anchorMax = new Vector2(0, .5f);
             fill.pivot = new Vector2(0, .5f);
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             var hint = Text(panel, "Petunjuk", $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3",
-                new Vector2(0, -151), new Vector2(670, 38), 20);
+                choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
 
             previousChoiceLock = Cursor.lockState;
