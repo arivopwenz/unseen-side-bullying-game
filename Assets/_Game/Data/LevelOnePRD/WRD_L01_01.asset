@@ -37,7 +37,31 @@ MonoBehaviour:
     text: Bima harus urus sendiri.
   - id: D3
     text: Simpan saja barangnya.
+  - id: D4
+    text: Itu cuma bercanda.
+  - id: D5
+    text: Biarkan saja.
+  - id: D6
+    text: Tidak perlu dibahas.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 40
+  maxAttempts: 3
+  slotGroups:
+  - correctId: W1
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    optionIds:
+    - W3
+    - D3
+    - D6

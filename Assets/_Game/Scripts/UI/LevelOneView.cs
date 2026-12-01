@@ -13,8 +13,31 @@ namespace BullyingGame.LevelOne
     {
         [SerializeField] private BullyingGame.Prologue.PrologueDialogueCanvas tutorialDialogue;
         [SerializeField] private GameOverUIController gameOverUI;
+        [SerializeField] private QuestKataUIController questKataUI;
+        private bool preserveQuestKataOnModal;
         private int dialogueVersion;
         private int wordAttemptVersion;
+
+        public bool IsQuestKataOpen => questKataUI != null && questKataUI.IsOpen;
+
+        public void SetQuestKataPaused(bool paused)
+        {
+            if (questKataUI != null) questKataUI.SetExternalPause(paused);
+        }
+
+        public void HideModalPreserveQuestKata()
+        {
+            preserveQuestKataOnModal = true;
+            try { HideModal(); }
+            finally { preserveQuestKataOnModal = false; }
+        }
+
+        public void ShowPauseOverQuestKata(Action resume, Action save, Action restart, Action menu, Action controls = null)
+        {
+            preserveQuestKataOnModal = true;
+            try { ShowPause(resume, save, restart, menu, controls); }
+            finally { preserveQuestKataOnModal = false; }
+        }
         RectTransform canvas, modal, hud;
         TMP_Text title, objective, prompt, cardText, navigation, saveText;
         RectTransform promptBackdrop, actionPanel;
@@ -109,7 +132,8 @@ namespace BullyingGame.LevelOne
                 questMessage = Instantiate(questCenter, questLayer, false);
                 questMessage.gameObject.SetActive(true);
                 questMessage.text = "";
-                questCenter.transform.parent.gameObject.SetActive(false);
+                questCenter.gameObject.SetActive(false);
+                questDock.gameObject.SetActive(false);
                 return;
             }
             questMessage = Text(questLayer, "Quest", "", Vector2.zero, Vector2.zero, 46);
@@ -359,6 +383,8 @@ namespace BullyingGame.LevelOne
                 Cursor.visible = cursorWasVisible;
                 ownsChoiceCursor = false;
             }
+            if (!preserveQuestKataOnModal && questKataUI != null && questKataUI.IsOpen)
+                questKataUI.ClosePuzzle();
             puzzleVisible = false;
             advanceDialogue = null;
             if (advanceHint != null) advanceHint.SetActive(false);
@@ -806,7 +832,80 @@ namespace BullyingGame.LevelOne
         static void Select(Button button) => UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(button.gameObject);
         public void ShowDayTwoPuzzle(WordCardData data, LevelOneSaveData progress, Action completed, Action close, Action saved)
         {
-            ShowCardArtwork(wordCardArtwork, wordCardImage, () => StartCoroutine(WordAttempt(data, completed)), "Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
+            ShowCardArtwork(wordCardArtwork, wordCardImage, () => BeginWordPuzzleAttempt(data, completed), "Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
+        }
+
+        void BeginWordPuzzleAttempt(WordCardData data, Action completed)
+        {
+            if (questKataUI == null)
+                questKataUI = FindFirstObjectByType<QuestKataUIController>(FindObjectsInactive.Include);
+
+            if (questKataUI != null)
+            {
+                HideModal();
+                SetGameplayVisible(false);
+                if (questMessage != null)
+                {
+                    puzzleVisible = false;
+                    questMessage.text = "";
+                }
+
+                questKataUI.OpenPuzzle(
+                    data,
+                    onSucceeded: () =>
+                    {
+                        puzzleVisible = false;
+                        string spoken = "Aji: " + string.Join(" ", data.Answer.Select(data.TextFor));
+                        string[] postLines = !string.IsNullOrWhiteSpace(data.Response)
+                            ? new[] { spoken }.Concat(data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l))).ToArray()
+                            : new[]
+                            {
+                                spoken,
+                                "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
+                                "Memet: Terserah!",
+                                "Raka: Ji, botolnya ada dekat pohon besar, di sekitar tumpukan peti. Bekalnya ada di meja kelas 8B.",
+                                "Memet: Rak! Kenapa kamu kasih tahu dia?!"
+                            };
+                        ShowLines(postLines, completed);
+                    },
+                    onFailed: failReason =>
+                    {
+                        puzzleVisible = false;
+                        if (gameOverUI == null)
+                            gameOverUI = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+
+                        if (gameOverUI != null)
+                        {
+                            HideModal();
+                            bool shown = gameOverUI.TryShow(
+                                QuestFailureType.Word,
+                                failReason,
+                                () =>
+                                {
+                                    BeginWordPuzzleAttempt(data, completed);
+                                    return true;
+                                },
+                                null,
+                                () => HideModal());
+                            if (shown) return;
+                        }
+
+                        ShowLines(
+                            new[]
+                            {
+                                failReason == QuestFailureReason.AttemptsExhausted
+                                    ? "Nyawa habis. Coba susun kata yang tepat sekali lagi."
+                                    : "Waktu habis. Coba susun kata yang tepat sekali lagi."
+                            },
+                            () => BeginWordPuzzleAttempt(data, completed));
+                    });
+                return;
+            }
+
+            if (wordLayout != null)
+            {
+                StartCoroutine(WordAttempt(data, completed));
+            }
         }
 
         RectTransform BottomPanel(float height)
@@ -821,6 +920,7 @@ namespace BullyingGame.LevelOne
 
         internal void Caption(string speaker, string line)
         {
+            if (IsQuestKataOpen) return;
             if (tutorialDialogue != null) { HideModal(); tutorialDialogue.ShowLine(speaker, line); return; }
             var panel = BottomPanel(125);
             Text(panel, "Dialog", speaker + "  •  " + line, Vector2.zero, new Vector2(1160, 110), 31);

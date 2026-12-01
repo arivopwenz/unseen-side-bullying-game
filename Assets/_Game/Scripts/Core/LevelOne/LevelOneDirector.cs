@@ -176,6 +176,17 @@ namespace BullyingGame.LevelOne
             if (gameOverUI != null && gameOverUI.IsShowing) return;
             if (IsModal)
             {
+                if (view.IsQuestKataOpen)
+                {
+                    if (input.Movement.Pause.WasPressedThisFrame())
+                    {
+                        if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Paused)
+                            view.CancelModal();
+                        else
+                            ShowPauseOverQuestKata();
+                    }
+                    return;
+                }
                 if (input.Movement.Interact.WasPressedThisFrame()) { view.AdvanceDialogue(); return; }
                 if (gamepadCancel.WasPressedThisFrame() || input.Movement.Pause.WasPressedThisFrame())
                     view.CancelModal();
@@ -680,6 +691,51 @@ namespace BullyingGame.LevelOne
         {
             SetModal(GameState.Paused); view.ShowJournal(JournalText, CloseModal);
         }
+        void ShowPauseOverQuestKata()
+        {
+            view.SetQuestKataPaused(true);
+            Time.timeScale = 0f;
+            GameStateManager.Instance?.SetState(GameState.Paused);
+            Action resume = () =>
+            {
+                view.HideModalPreserveQuestKata();
+                Time.timeScale = 1f;
+                GameStateManager.Instance?.SetState(GameState.Dialogue);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                view.SetQuestKataPaused(false);
+            };
+            var tutorialCtrl = FindFirstObjectByType<ControlTutorialController>(FindObjectsInactive.Include);
+            Action openTutorial = tutorialCtrl != null ? () =>
+            {
+                view.HideModalPreserveQuestKata();
+                tutorialCtrl.OpenReferenceTutorial();
+            } : null;
+            view.ShowPauseOverQuestKata(
+                resume,
+                () => { Save(); resume(); },
+                () => view.ConfirmRestart(() =>
+                {
+                    SaveFailed = !WriteCheckpoint(LevelOneCheckpoint.NewProgress());
+                    if (SaveFailed) { ShowPauseOverQuestKata(); return; }
+                    Time.timeScale = 1f;
+                    string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                    if (!ChapterSceneFlow.Load(activeName))
+                    {
+                        GameStateManager.Instance?.SetState(GameState.Loading);
+                        UnityEngine.SceneManagement.SceneManager.LoadScene(activeName);
+                    }
+                }, ShowPauseOverQuestKata),
+                () =>
+                {
+                    Save();
+                    Time.timeScale = 1f;
+                    if (!ChapterSceneFlow.Load("01_MainMenu"))
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("01_MainMenu");
+                },
+                openTutorial);
+        }
+
         void ShowPause()
         {
             SetModal(GameState.Paused);

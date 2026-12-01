@@ -9,6 +9,14 @@ namespace BullyingGame.LevelOne
         public string id;
         public string text;
     }
+
+    [Serializable]
+    public class WordCardSlotGroup
+    {
+        public string correctId;
+        public string[] optionIds;
+    }
+
     [CreateAssetMenu(menuName = "Game/Level One/Word Card")]
     public class WordCardData : ScriptableObject
     {
@@ -17,6 +25,12 @@ namespace BullyingGame.LevelOne
         [SerializeField, TextArea] private string context, hint, feedback, response;
         [SerializeField] private WordCardPhrase[] phrases;
         [SerializeField] private string[] answer;
+
+        [Header("QuestKata 3x3 Settings (Optional — backward compatible)")]
+        [SerializeField, Min(5f)] private float timeLimitSeconds = 40f;
+        [SerializeField, Min(1)] private int maxAttempts = 3;
+        [SerializeField] private WordCardSlotGroup[] slotGroups;
+
         public string Id => puzzleId;
         public string Title => title;
         public string Context => context;
@@ -25,6 +39,9 @@ namespace BullyingGame.LevelOne
         public string Response => response;
         public WordCardPhrase[] Phrases => phrases;
         public string[] Answer => answer;
+        public float TimeLimitSeconds => timeLimitSeconds > 0f ? timeLimitSeconds : 40f;
+        public int MaxAttempts => maxAttempts > 0 ? maxAttempts : 3;
+        public WordCardSlotGroup[] SlotGroups => slotGroups;
         public bool IsCorrect(System.Collections.Generic.IList<string> ids)
         {
             if (ids == null || answer == null || ids.Count != answer.Length) return false;
