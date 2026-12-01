@@ -25,13 +25,26 @@ namespace BullyingGame.LevelOne
         [SerializeField] private PlayableDirector libraryEncounter;
         [SerializeField] private Animator timelineMemet;
         [SerializeField] private Transform libraryMemetMover;
-        [SerializeField] private Vector3 libraryMemetEndLocal = new Vector3(31.7358303f, .00819456577f, -53.2630081f);
+        [SerializeField] private Vector3 libraryMemetEndLocal = new Vector3(28.6900005f, .00819456577f, -50.4900017f);
         [SerializeField] private CinemachineCamera libraryQuizCamera;
         private PrioritySettings libraryQuizPreviousPriority;
         private bool libraryQuizCameraActive;
         [SerializeField] private NavMeshAgent timelineMemetAgent;
-        [SerializeField] private GameObject glassesModel;
+        [SerializeField] private Animator libraryLaura;
         [SerializeField] private PlayableDirector libraryArrival, libraryFailure;
+        [SerializeField] private LibrarySeating librarySeating;
+
+        [Header("Kacamata dan akhir Chapter 2")]
+        [SerializeField] private Transform libraryShelfGlasses;
+        [SerializeField] private Transform libraryPickupPoint, libraryMemetExit, classroomMemetPoint;
+        [SerializeField] private Vector3 libraryGlassesGripEuler;
+        [SerializeField] private PlayableDirector libraryStudyCutscene, libraryClosingCutscene;
+        [SerializeField] private Vector3 classroomMemetLocal = new Vector3(-8.85999966f, .00899999961f, -2.6500001f);
+        [SerializeField] private float classroomMemetYaw = 86.424f;
+        [SerializeField] private string libraryPartTwoScene;
+        private Vector3 memetModelLocalPosition;
+        private Quaternion memetModelLocalRotation;
+        private bool loadingLibraryPartTwo;
         [SerializeField] private Transform[] librarySearchWaypoints;
         [SerializeField] private Vector3[] searchOffsets =
         {
@@ -41,6 +54,10 @@ namespace BullyingGame.LevelOne
         Transform[] searchPoints;
         Transform libraryDestination;
         GameObject glasses;
+        Transform libraryPickupTarget, classroomReturnTarget, classroomMemet;
+        LibraryGlassesGrip glassesGrip;
+        int libraryReturnWaypoint;
+        bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete;
         int checkedSites;
         int inspectedLibrarySites, foundGlassesIndex = -1;
         bool libraryEncounterSeen;
@@ -50,11 +67,21 @@ namespace BullyingGame.LevelOne
         Transform glassesLocation;
         internal bool LibraryActive => HasLibraryRoute && director.Step?.id == "incident";
         internal Transform LibraryTarget { get; private set; }
-        internal string LibraryPrompt => !libraryStarted || awaitingLibraryEncounter || libraryDone || LibraryTarget == null ||
-            Vector3.Distance(LibraryTarget.position, director.Player.transform.position) > 2f ? "" :
-            holdingGlasses ? "Kembalikan kacamata" : permissionGranted ? "Ambil kacamata" : "Periksa titik";
+        internal string LibraryPrompt
+        {
+            get
+            {
+                if (!libraryStarted || awaitingLibraryEncounter || libraryChapterComplete || LibraryTarget == null) return "";
+                float range = permissionGranted && !holdingGlasses && !libraryDone ? 1.05f : 2f;
+                if ((LibraryTarget.position - director.Player.transform.position).sqrMagnitude > range * range) return "";
+                if (libraryDone) return libraryClassArrived ? "Bicara dengan Memet" : "";
+                return holdingGlasses ? "Kembalikan kacamata" : permissionGranted ? "Ambil kacamata" : "Periksa titik";
+            }
+        }
         internal Transform LibraryGuide => bima.transform;
-        internal string LibraryObjective => libraryDone ? "Kacamata Radit sudah kembali." :
+        internal string LibraryObjective => libraryChapterComplete ? "Chapter 2 Bagian 1 selesai." :
+            libraryClassArrived ? "Bicara dengan Memet di kelas." :
+            libraryDone ? "Ikuti Radit kembali ke kelas." :
             holdingGlasses ? "Kembalikan kacamata ke Radit." : permissionGranted ? "Ambil kacamata Radit." :
             awaitingLibraryEncounter ? "Dekati titik pertemuan di perpustakaan." :
             libraryStarted ? $"Cari kacamata Radit ({checkedSites}/4)." : "Ikuti Radit menuju perpustakaan.";
@@ -296,6 +323,16 @@ namespace BullyingGame.LevelOne
             if (HasLibraryRoute)
             {
                 bima.autoTraverseOffMeshLink = false;
+                if (libraryShelfGlasses != null) glasses = libraryShelfGlasses.gameObject;
+                if (libraryLaura != null)
+                {
+                    libraryLaura.enabled = true;
+                    libraryLaura.SetBool("Grounded", true);
+                    libraryLaura.SetFloat(Speed, 0f);
+                    libraryLaura.ResetTrigger("Jump");
+                }
+                if (libraryStudyCutscene != null) libraryStudyCutscene.playOnAwake = false;
+                if (libraryClosingCutscene != null) libraryClosingCutscene.playOnAwake = false;
                 if (libraryEncounter != null)
                 {
                     libraryEncounter.playOnAwake = false;
@@ -308,6 +345,8 @@ namespace BullyingGame.LevelOne
                     if (spline != null) { spline.Pause(); spline.enabled = false; }
                     if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
                     timelineMemet.applyRootMotion = false;
+                    memetModelLocalPosition = timelineMemet.transform.localPosition;
+                    memetModelLocalRotation = timelineMemet.transform.localRotation;
                     timelineMemet.gameObject.SetActive(false);
                 }
             }
@@ -348,7 +387,7 @@ namespace BullyingGame.LevelOne
             }
             libraryWaypoint = Mathf.Clamp(progress.libraryWaypoint, 0, libraryRoute.Length);
             bima.transform.rotation = progress.libraryRaditRotation;
-            if (progress.librarySearchStarted || libraryWaypoint == libraryRoute.Length)
+            if (!progress.libraryDone && (progress.librarySearchStarted || libraryWaypoint == libraryRoute.Length))
                 ParkRaditAtLibrary();
             if (!progress.librarySearchStarted) return;
             libraryWaypoint = libraryRoute.Length;
@@ -360,6 +399,15 @@ namespace BullyingGame.LevelOne
             inspectedLibrarySites = progress.libraryInspectedMask & 15;
             foundGlassesIndex = progress.libraryGlassesIndex;
             BuildLibrarySearchPoints(libraryRoute[^1]);
+            if (librarySeating != null)
+            {
+                librarySeating.SeatGroup(bima, seatRadit: !libraryDone);
+                if (!libraryDone && progress.librarySeatIntroPending)
+                {
+                    director.OpenLibraryModal();
+                    StartCoroutine(StandAjiFromSeat());
+                }
+            }
             for (int i = 0; i < searchPoints.Length; i++)
                 if ((inspectedLibrarySites & (1 << i)) != 0)
                 {
@@ -367,11 +415,25 @@ namespace BullyingGame.LevelOne
                     if (i == foundGlassesIndex) glassesLocation = searchPoints[i];
                     searchPoints[i] = null;
                 }
-            if (glassesLocation == null || libraryDone) return;
-            if (!holdingGlasses) SpawnLibraryGlasses();
+            if (libraryDone)
+            {
+                libraryStudyFinished = progress.libraryStudyFinished;
+                libraryReturnWaypoint = Mathf.Clamp(progress.libraryReturnWaypoint, 0, libraryRoute.Length - 1);
+                libraryClassArrived = progress.libraryClassArrived;
+                libraryChapterComplete = progress.libraryChapterComplete;
+                if (glasses != null && (!BindGlassesGrip() || !glassesGrip.RestoreReceived()))
+                    glasses.SetActive(false);
+                if (libraryClassArrived) ShowMemetInClass();
+                return;
+            }
+            if (glassesLocation == null) return;
+            if (holdingGlasses && BindGlassesGrip())
+                glassesGrip.RestoreCarry();
+            else if (holdingGlasses)
+                holdingGlasses = false;
             awaitingLibraryEncounter = !permissionGranted;
             LibraryTarget = holdingGlasses ? bima.transform : awaitingLibraryEncounter ?
-                (libraryEncounterPoint != null ? libraryEncounterPoint : glassesLocation) : glassesLocation;
+                (libraryEncounterPoint != null ? libraryEncounterPoint : glassesLocation) : GetLibraryPickupTarget();
             if (libraryEncounterSeen)
             {
                 libraryMemetEndPosition = progress.libraryMemetPosition;
@@ -381,6 +443,15 @@ namespace BullyingGame.LevelOne
                 {
                     libraryMemetMover.localPosition = libraryMemetEndLocal;
                     libraryMemetEndPosition = libraryMemet.position;
+                }
+                else if (libraryMemetMover != null)
+                {
+                    // Earlier Trial saves used the old mover anchor. Translate the saved pose with the anchor.
+                    Vector3 previousAnchor = progress.libraryMemetAnchor
+                        ?? new Vector3(31.7358303f, .00819456577f, -53.2630081f);
+                    Vector3 offset = libraryMemetEndLocal - previousAnchor;
+                    libraryMemetEndPosition += libraryMemetMover.parent != null
+                        ? libraryMemetMover.parent.TransformVector(offset) : offset;
                 }
                 if (!permissionGranted) PlaceMemetAtEncounterEnd();
             }
@@ -404,9 +475,15 @@ namespace BullyingGame.LevelOne
             progress.libraryPermission = permissionGranted;
             progress.libraryHolding = holdingGlasses;
             progress.libraryDone = libraryDone;
+            progress.libraryStudyFinished = libraryStudyFinished;
+            progress.libraryReturnWaypoint = libraryReturnWaypoint;
+            progress.libraryClassArrived = libraryClassArrived;
+            progress.libraryChapterComplete = libraryChapterComplete;
             if (libraryEncounterSeen && libraryMemet != null)
             {
                 progress.libraryMemetEndAnchored = true;
+                progress.libraryMemetAnchorPosition = libraryMemetEndLocal;
+                progress.hasLibraryMemetAnchor = true;
                 progress.libraryMemetPosition = libraryMemetEndPosition;
                 progress.libraryMemetRotation = libraryMemetEndRotation;
             }
@@ -432,6 +509,11 @@ namespace BullyingGame.LevelOne
 
         void GuideToLibrary()
         {
+            if (libraryDone)
+            {
+                GuideBackToClass();
+                return;
+            }
             if (!bima.isOnNavMesh) return;
             bool paused = director.IsModal;
             if (paused)
@@ -494,9 +576,8 @@ namespace BullyingGame.LevelOne
                     StartCoroutine(BeginLibrarySearch());
             }
             else if (!paused && !permissionGranted && checkedSites < 4 && LibraryTarget == null)
-                LibraryTarget = searchPoints.Where(point => point != null)
-                    .OrderBy(point => (point.position - director.Player.transform.position).sqrMagnitude).FirstOrDefault();
-            else if (!paused && awaitingLibraryEncounter &&
+                LibraryTarget = searchPoints.FirstOrDefault(point => point != null);
+            else if (!paused && awaitingLibraryEncounter && LibraryTarget != null &&
                      (director.Player.transform.position - LibraryTarget.position).sqrMagnitude <= 1.2f * 1.2f)
             {
                 awaitingLibraryEncounter = false;
@@ -540,14 +621,33 @@ namespace BullyingGame.LevelOne
 
         IEnumerator BeginLibrarySearch()
         {
-            libraryStarted = true;
             LibraryTarget = null;
             director.OpenLibraryModal();
+            director.Save();
+            if (LibraryStoryScenes.TryLoad(director.Progress, opening: false)) yield break;
+
+            libraryStarted = true;
             BuildLibrarySearchPoints(libraryRoute[^1]);
             director.Save();
             yield return PlayLibraryTimeline(libraryArrival);
             director.LibraryView.ShowLines(new[] { "Radit: Memet mengambil kacamataku, Ji. Terakhir kulihat dia ke arah rak buku.",
-                "Aji: Aku cek tempat-tempat di sekitar rak, ya." }, director.CloseLibraryModal);
+                "Aji: Aku cek tempat-tempat di sekitar rak, ya." }, () =>
+            {
+                if (librarySeating == null) director.CloseLibraryModal();
+                else
+                {
+                    librarySeating.SeatGroup(bima);
+                    StartCoroutine(StandAjiFromSeat());
+                }
+            });
+        }
+
+        IEnumerator StandAjiFromSeat()
+        {
+            yield return librarySeating.SeatAjiBriefly(director.Player.transform, LibraryNavMesh);
+            director.Progress.librarySeatIntroPending = false;
+            director.Save();
+            director.CloseLibraryModal();
         }
 
         void BuildLibrarySearchPoints(Vector3 origin)
@@ -571,35 +671,60 @@ namespace BullyingGame.LevelOne
             }
         }
 
-        void SpawnLibraryGlasses()
+
+        Transform GetLibraryPickupTarget()
         {
-            if (glassesModel != null && glasses == null)
-                glasses = Instantiate(glassesModel, glassesLocation.position + Vector3.up * .12f, Quaternion.identity);
+            if (libraryPickupPoint != null) return libraryPickupPoint;
+            if (glasses == null || libraryShelfGlasses == null) return glassesLocation;
+            if (libraryPickupTarget == null)
+            {
+                Vector3 floor = glasses.transform.position;
+                floor.y = libraryRoute[^1].y;
+                if (NavMesh.SamplePosition(floor, out var hit, 2f, LibraryNavMesh))
+                    floor = hit.position;
+                libraryPickupTarget = CreateLibraryTarget("Tempat mengambil kacamata", floor);
+            }
+            return libraryPickupTarget;
+        }
+
+        bool BindGlassesGrip()
+        {
+            if (glassesGrip != null) return true;
+            if (glasses == null) return false;
+            var grip = gameObject.AddComponent<LibraryGlassesGrip>();
+            if (!grip.Bind(director.Player.transform, bima.transform, glasses.transform,
+                    GetComponent<LevelOneBottleGrab>(), libraryGlassesGripEuler))
+            {
+                Destroy(grip);
+                return false;
+            }
+            glassesGrip = grip;
+            return true;
         }
 
         internal void InspectLibrary()
         {
-            if (!libraryStarted || libraryDone || string.IsNullOrEmpty(LibraryPrompt)) return;
+            if (!libraryStarted || string.IsNullOrEmpty(LibraryPrompt)) return;
             var view = director.LibraryView;
             director.OpenLibraryModal();
+            if (libraryDone)
+            {
+                StartCoroutine(FinishLibraryChapter());
+                return;
+            }
             if (holdingGlasses)
             {
-                holdingGlasses = false;
-                libraryDone = true;
-                LibraryTarget = null;
-                if (glasses != null) Destroy(glasses);
-                director.Save();
-                BeginShot(bima.transform);
-                view.ShowLines(new[] { "Aji: Dit, ini kacamatamu.", "Radit: Sekarang aku bisa baca lagi. Makasih, Ji." }, director.CloseLibraryModal);
+                StartCoroutine(ReturnGlasses());
                 return;
             }
             if (permissionGranted)
             {
-                holdingGlasses = true;
-                if (glasses != null) glasses.SetActive(false);
-                LibraryTarget = bima.transform;
-                director.Save();
-                director.CloseLibraryModal();
+                if (BindGlassesGrip()) StartCoroutine(TakeGlasses());
+                else
+                {
+                    Debug.LogWarning("Grip kacamata Aji belum tersedia.", this);
+                    director.CloseLibraryModal();
+                }
                 return;
             }
             int site = System.Array.IndexOf(searchPoints, LibraryTarget);
@@ -614,7 +739,6 @@ namespace BullyingGame.LevelOne
             }
             glassesLocation = LibraryTarget;
             foundGlassesIndex = site;
-            SpawnLibraryGlasses();
             director.Save();
             if (libraryEncounterPoint == null)
             {
@@ -631,20 +755,12 @@ namespace BullyingGame.LevelOne
             var view = director.LibraryView;
             view.HideModal();
             view.SetGameplayVisible(false);
-            if (libraryEncounterSeen && libraryMemet != null)
+            bool playArrival = !libraryEncounterSeen && libraryEncounter != null &&
+                libraryEncounter.playableAsset != null && libraryEncounter.isActiveAndEnabled && timelineMemet != null;
+            yield return PrepareMemetEncounter(playArrival);
+
+            if (playArrival)
             {
-                PlaceMemetAtEncounterEnd();
-            }
-            else if (libraryEncounter != null && libraryEncounter.playableAsset != null &&
-                libraryEncounter.gameObject.activeInHierarchy && timelineMemet != null)
-            {
-                if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
-                timelineMemet.gameObject.SetActive(true);
-                libraryMemet = timelineMemet.transform;
-                libraryEncounter.extrapolationMode = DirectorWrapMode.Hold;
-                libraryEncounter.time = 0;
-                libraryEncounter.Play();
-                yield return null;
                 while (libraryEncounter.state == PlayState.Playing &&
                        libraryEncounter.time < libraryEncounter.duration - .001)
                     yield return null;
@@ -656,14 +772,6 @@ namespace BullyingGame.LevelOne
                     libraryMemetMover.SetLocalPositionAndRotation(libraryMemetEndLocal, moverRotation);
                 libraryMemet.SetLocalPositionAndRotation(localPosition, localRotation);
             }
-            else if (libraryMemet != null)
-            {
-                var stand = libraryEncounterPoint != null ? libraryEncounterPoint.position :
-                    LibraryTarget.position + Vector3.right * 1.3f;
-                if (NavMesh.SamplePosition(stand, out var hit, .8f, NavMesh.AllAreas)) stand = hit.position;
-                libraryMemet.position = stand;
-                libraryMemet.gameObject.SetActive(true);
-            }
             if (!libraryEncounterSeen && libraryMemet != null)
             {
                 libraryMemetEndPosition = libraryMemet.position;
@@ -673,7 +781,44 @@ namespace BullyingGame.LevelOne
             director.Save();
             BeginLibraryQuizShot();
             view.ShowLines(new[] { "Memet: Tunggu, Ji. Radit belum selesai ngerjain rangkumanku." }, () =>
-                view.ShowDialogueQuestCard("Pilih respons Aji untuk membantu Radit.", () => LibraryQuestion(0, 3, LibraryChoiceSeconds)));
+                StartCoroutine(BeginLibraryWordQuest()));
+        }
+
+        IEnumerator BeginLibraryWordQuest()
+        {
+            var loadingScreen = LoadingScreenController.EnsureInstance();
+            if (loadingScreen != null && loadingScreen.isActiveAndEnabled)
+                yield return loadingScreen.PlayInterstitial();
+
+            director.LibraryView.ShowDialogueQuestCard("Pilih respons Aji untuk membantu Radit.",
+                () => LibraryQuestion(0, 3, LibraryChoiceSeconds));
+        }
+
+        IEnumerator PrepareMemetEncounter(bool playArrival)
+        {
+            if (libraryQuizCamera != null) yield return TurnToLibraryCamera();
+            else if (libraryMemet != null) BeginShot(libraryMemet);
+
+            if (libraryEncounterSeen && libraryMemet != null)
+                PlaceMemetAtEncounterEnd();
+            else if (playArrival)
+            {
+                if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
+                timelineMemet.gameObject.SetActive(true);
+                libraryMemet = timelineMemet.transform;
+                libraryEncounter.extrapolationMode = DirectorWrapMode.Hold;
+                libraryEncounter.time = 0;
+                libraryEncounter.Play();
+                yield return null;
+            }
+            else if (libraryMemet != null)
+            {
+                var stand = libraryEncounterPoint != null ? libraryEncounterPoint.position :
+                    LibraryTarget.position + Vector3.right * 1.3f;
+                if (NavMesh.SamplePosition(stand, out var hit, .8f, NavMesh.AllAreas)) stand = hit.position;
+                libraryMemet.position = stand;
+                libraryMemet.gameObject.SetActive(true);
+            }
         }
 
         void PlaceMemetAtEncounterEnd()
@@ -684,15 +829,55 @@ namespace BullyingGame.LevelOne
             libraryMemet.SetPositionAndRotation(libraryMemetEndPosition, libraryMemetEndRotation);
         }
 
+        IEnumerator TurnToLibraryCamera()
+        {
+            const float turnDuration = .75f;
+            var previousOverride = CinemachineCore.GetBlendOverride;
+            CinemachineBlendDefinition DirectedBlend(ICinemachineCamera from, ICinemachineCamera to,
+                CinemachineBlendDefinition fallback, Object owner) => to == libraryQuizCamera
+                ? new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, turnDuration)
+                : previousOverride != null ? previousOverride(from, to, fallback, owner) : fallback;
+            CinemachineCore.GetBlendOverrideDelegate scopedOverride = DirectedBlend;
+            CinemachineCore.GetBlendOverride = scopedOverride;
+            try
+            {
+                BeginLibraryQuizShot();
+                yield return null;
+                yield return new WaitForSecondsRealtime(turnDuration);
+            }
+            finally
+            {
+                if (CinemachineCore.GetBlendOverride == scopedOverride)
+                    CinemachineCore.GetBlendOverride = previousOverride;
+            }
+        }
+
         void BeginLibraryQuizShot()
         {
+            var ajiAnimator = director.Player.GetComponentInChildren<Animator>();
+            if (ajiAnimator != null && ajiAnimator.runtimeAnimatorController != null)
+            {
+                ajiAnimator.enabled = true;
+                ajiAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                ajiAnimator.speed = 1f;
+                int locomotion = Animator.StringToHash("Base Layer.Locomotion");
+                if (ajiAnimator.HasState(0, locomotion))
+                {
+                    ajiAnimator.ResetTrigger("Jump");
+                    ajiAnimator.SetBool("Grounded", true);
+                    ajiAnimator.SetFloat(Speed, 0f);
+                    ajiAnimator.CrossFadeInFixedTime(locomotion, .15f);
+                }
+            }
             if (libraryQuizCamera == null)
             {
                 BeginShot(libraryMemet);
                 return;
             }
+            if (libraryQuizCameraActive) return;
             EndShot();
             libraryQuizPreviousPriority = libraryQuizCamera.Priority;
+            libraryQuizCamera.BlendHint = CinemachineCore.BlendHints.IgnoreTarget;
             libraryQuizCamera.PreviousStateIsValid = false;
             libraryQuizCamera.Priority = 1000;
             libraryQuizCameraActive = true;
@@ -727,26 +912,213 @@ namespace BullyingGame.LevelOne
 
         IEnumerator LibraryWalkout()
         {
-            EndShot();
+            director.LibraryView.HideModal();
+            permissionGranted = true;
+            LibraryTarget = GetLibraryPickupTarget();
+            director.Save();
+
             if (libraryMemet != null)
             {
-                var end = libraryMemet.position - libraryMemet.forward * 2f;
-                if (NavMesh.SamplePosition(end, out var hit, 1f, NavMesh.AllAreas) &&
-                    !NavMesh.Raycast(libraryMemet.position, hit.position, out _, NavMesh.AllAreas))
-                {
-                    var heading = Vector3.ProjectOnPlane(hit.position - libraryMemet.position, Vector3.up);
-                    if (heading.sqrMagnitude > .001f) libraryMemet.rotation = Quaternion.LookRotation(heading);
-                    while ((libraryMemet.position - hit.position).sqrMagnitude > .01f)
-                    {
-                        libraryMemet.position = Vector3.MoveTowards(libraryMemet.position, hit.position, 2f * Time.deltaTime);
-                        yield return null;
-                    }
-                }
+                yield return LibraryMemetWalkout.Play(libraryMemet, timelineMemet, libraryEncounter,
+                    director.Player.transform, libraryMemetExit, LibraryNavMesh);
                 libraryMemet.gameObject.SetActive(false);
             }
-            permissionGranted = true;
+            director.CloseLibraryModal();
+        }
+
+        IEnumerator TakeGlasses()
+        {
+            director.LibraryView.SetGameplayVisible(false);
+            yield return glassesGrip.PickUp();
+            holdingGlasses = true;
+            LibraryTarget = bima.transform;
             director.Save();
             director.CloseLibraryModal();
+        }
+
+        IEnumerator ReturnGlasses()
+        {
+            director.LibraryView.SetGameplayVisible(false);
+            librarySeating?.StandRadit(bima, LibraryNavMesh);
+            yield return glassesGrip.HandOver();
+            if (!glassesGrip.IsReceived) glasses.SetActive(false);
+            holdingGlasses = false;
+            libraryDone = true;
+            LibraryTarget = null;
+            director.Save();
+            BeginShot(bima.transform);
+            director.LibraryView.ShowLines(new[] { "Aji: Dit, ini kacamatamu.", "Radit: Sekarang aku bisa baca lagi. Makasih, Ji." },
+                () => StartCoroutine(PlayStudyCutscene()));
+        }
+
+        IEnumerator PlayStudyCutscene()
+        {
+            director.OpenLibraryModal();
+            director.LibraryView.HideModal();
+            EndShot();
+            yield return PlayLibraryTimeline(libraryStudyCutscene);
+            libraryStudyFinished = true;
+            director.Save();
+            director.CloseLibraryModal();
+        }
+
+        void GuideBackToClass()
+        {
+            if (!libraryStudyFinished && !director.IsModal)
+            {
+                StartCoroutine(PlayStudyCutscene());
+                return;
+            }
+
+            if (classroomReturnTarget == null)
+                classroomReturnTarget = CreateLibraryTarget("Tujuan kembali ke kelas", libraryRoute[0]);
+            LibraryTarget = libraryChapterComplete ? null :
+                libraryClassArrived && classroomMemet != null ? classroomMemet : classroomReturnTarget;
+
+            bool paused = director.IsModal;
+            if (paused || LibraryTarget == null)
+            {
+                GroundMarker.ClearTarget();
+                Minimap.ClearMissionTarget();
+            }
+            else
+            {
+                GroundMarker.SetTarget(LibraryTarget.position);
+                Minimap.SetMissionTarget(LibraryTarget.position);
+            }
+
+            if (libraryChapterComplete && !paused && !loadingLibraryPartTwo &&
+                !string.IsNullOrEmpty(libraryPartTwoScene))
+            {
+                StartCoroutine(ContinueLibraryPartTwo());
+                return;
+            }
+
+            if (!bima.isOnNavMesh) return;
+            if (bima.isOnOffMeshLink)
+            {
+                WalkLibraryLink(paused);
+                return;
+            }
+
+            var playerPosition = director.Player.transform.position;
+            bool waiting = (bima.transform.position - playerPosition).sqrMagnitude > 100f;
+            bima.isStopped = paused || waiting || libraryClassArrived;
+            if (!bima.isStopped)
+            {
+                int routeIndex = libraryRoute.Length - 2 - libraryReturnWaypoint;
+                Vector3 destination = libraryRoute[Mathf.Max(0, routeIndex)];
+                float radius = routeIndex > 0 ? 1.1f : .75f;
+                Vector3 toDestination = Vector3.ProjectOnPlane(destination - bima.transform.position, Vector3.up);
+                bool arrived = toDestination.sqrMagnitude <= radius * radius ||
+                    (bima.hasPath && !bima.pathPending && bima.pathStatus == NavMeshPathStatus.PathComplete &&
+                     bima.remainingDistance <= bima.stoppingDistance + .12f);
+                if (arrived && routeIndex > 0)
+                {
+                    libraryReturnWaypoint++;
+                    WalkTo(libraryRoute[routeIndex - 1]);
+                    director.Save();
+                }
+                else if (arrived)
+                {
+                    bima.isStopped = true;
+                    if (classroomMemet == null) ShowMemetInClass();
+                    if ((classroomReturnTarget.position - playerPosition).sqrMagnitude <= 3f * 3f)
+                    {
+                        libraryClassArrived = true;
+                        director.Save();
+                    }
+                }
+                else
+                {
+                    if (!bima.pathPending && !bima.hasPath) WalkTo(destination);
+                    OpenNearbyDoor(classroomExit);
+                    OpenNearbyDoor(reportClassroomDoor);
+                }
+            }
+            if (bimaAnimator != null)
+                bimaAnimator.SetFloat(Speed, bima.isStopped ? 0f : bima.velocity.magnitude, .15f, Time.deltaTime);
+        }
+
+        NavMeshQueryFilter LibraryNavMesh => new NavMeshQueryFilter
+        {
+            agentTypeID = bima.agentTypeID,
+            areaMask = bima.areaMask
+        };
+
+        Transform CreateLibraryTarget(string targetName, Vector3 position)
+        {
+            var target = new GameObject(targetName).transform;
+            target.SetParent(transform);
+            target.position = position;
+            return target;
+        }
+
+        void ShowMemetInClass()
+        {
+            librarySeating?.ClearClassroom();
+            classroomMemet = timelineMemet != null ? timelineMemet.transform : libraryMemet;
+            if (classroomMemet == null) return;
+            if (libraryMemetMover != null && classroomMemet.parent == libraryMemetMover)
+            {
+                if (classroomMemetPoint != null)
+                    libraryMemetMover.SetPositionAndRotation(classroomMemetPoint.position, classroomMemetPoint.rotation);
+                else
+                    libraryMemetMover.SetLocalPositionAndRotation(classroomMemetLocal, Quaternion.Euler(0f, classroomMemetYaw, 0f));
+                classroomMemet.SetLocalPositionAndRotation(memetModelLocalPosition, memetModelLocalRotation);
+                classroomMemet.gameObject.SetActive(true);
+                return;
+            }
+
+            Vector3 classroom = libraryRoute[0];
+            Vector3 fallback = classroom + Vector3.left * 1.7f;
+            if (NavMesh.SamplePosition(fallback, out var hit, 1f, LibraryNavMesh)) fallback = hit.position;
+            Vector3 position = classroomMemetPoint != null ? classroomMemetPoint.position : fallback;
+            Quaternion rotation = classroomMemetPoint != null ? classroomMemetPoint.rotation : Quaternion.LookRotation(Vector3.right);
+            classroomMemet.SetPositionAndRotation(position, rotation);
+            classroomMemet.gameObject.SetActive(true);
+        }
+
+        IEnumerator FinishLibraryChapter()
+        {
+            director.LibraryView.SetGameplayVisible(false);
+            if (libraryClosingCutscene != null && libraryClosingCutscene.playableAsset != null)
+                yield return PlayLibraryTimeline(libraryClosingCutscene);
+            else
+            {
+                BeginShot(classroomMemet);
+                bool finished = false;
+                director.LibraryView.ShowCinematicLines(new[]
+                {
+                    "Memet: Ji, jangan pikir urusan kita selesai. Nanti pulang sekolah, tunggu di luar.",
+                    "Aji: Dit, kita pulang bareng nanti."
+                }, () => finished = true);
+                yield return new WaitUntil(() => finished);
+            }
+
+            libraryChapterComplete = true;
+            LibraryTarget = null;
+            director.Save();
+            director.CloseLibraryModal();
+        }
+
+        IEnumerator ContinueLibraryPartTwo()
+        {
+            loadingLibraryPartTwo = true;
+            int buildIndex = SceneUtility.GetBuildIndexByScenePath(libraryPartTwoScene);
+            if (buildIndex < 0)
+            {
+                Debug.LogWarning("Scene Chapter 2 Bagian 2 belum terdaftar: " + libraryPartTwoScene, this);
+                yield break;
+            }
+
+            yield return new WaitForSecondsRealtime(.8f);
+            yield return new WaitUntil(() => !director.IsModal);
+            director.OpenLibraryModal();
+            director.LibraryView.SetGameplayVisible(false);
+            string sceneName = System.IO.Path.GetFileNameWithoutExtension(libraryPartTwoScene);
+            if (!BullyingGame.Core.ChapterSceneFlow.Load(sceneName))
+                director.CloseLibraryModal();
         }
 
         IEnumerator LibraryRetry(string reason, QuestFailureReason failReason = QuestFailureReason.AttemptsExhausted)

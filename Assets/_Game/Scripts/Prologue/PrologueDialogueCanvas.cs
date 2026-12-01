@@ -35,6 +35,17 @@ namespace BullyingGame.Prologue
             if (ajiSprite == null && imageKarakter != null) ajiSprite = imageKarakter.sprite;
         }
 
+        private Vector2 directionalOffset;
+
+        internal void ApplyDirectionalOffset(Vector2 offset)
+        {
+            Vector2 movement = offset - directionalOffset;
+            if (movement == Vector2.zero) return;
+            foreach (Transform child in transform)
+                if (child is RectTransform rect) rect.anchoredPosition += movement;
+            directionalOffset = offset;
+        }
+
         internal void SetVisible(bool visible)
         {
             if (canvasUtama != null) canvasUtama.SetActive(visible);

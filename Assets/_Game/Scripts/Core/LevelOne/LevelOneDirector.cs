@@ -161,6 +161,9 @@ namespace BullyingGame.LevelOne
             Save();
             if (IsDayTwo && Step?.id == "clue")
                 BeginComfortAndActionCard();
+            if (dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" &&
+                !Progress.libraryOpeningSeen && LibraryStoryScenes.TryLoad(Progress, opening: true))
+                OpenLibraryModal();
         }
         void Update()
         {

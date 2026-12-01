@@ -12,6 +12,11 @@ namespace BullyingGame.LevelOne
         [SerializeField] private Transform ajiArm, ajiForearm, ajiHand, ajiGrip;
         [SerializeField] private Transform bimaArm, bimaForearm, bimaHand, bimaGrip;
 
+        internal Transform AjiUpperArm => ajiArm;
+        internal Transform AjiForearm => ajiForearm;
+        internal Transform AjiHand => ajiHand;
+        internal Transform AjiGrip => ajiGrip;
+
         Quaternion bottleRotation;
         bool busy, received, settlingGrip;
         Vector3 gripOffset;
