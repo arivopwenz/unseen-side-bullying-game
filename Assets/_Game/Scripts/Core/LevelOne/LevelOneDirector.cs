@@ -102,7 +102,9 @@ namespace BullyingGame.LevelOne
         {
             RefreshPrompts();
             LevelOneCheckpoint.UseDayTwo = IsDayTwo;
-            Progress = LevelOneCheckpoint.Load(content.Steps.Length);
+            Progress = dayTwo != null && dayTwo.HasLibraryRoute
+                ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
+                : LevelOneCheckpoint.Load(content.Steps.Length);
             if (IsDayTwo && !Progress.gardenRoute)
             {
                 if (Progress.step >= 3 && Progress.step <= 5)
@@ -692,7 +694,7 @@ namespace BullyingGame.LevelOne
                 () => { Save(); CloseModal(); },
                 () => view.ConfirmRestart(() =>
                 {
-                    SaveFailed = !LevelOneCheckpoint.Write(LevelOneCheckpoint.NewProgress());
+                    SaveFailed = !WriteCheckpoint(LevelOneCheckpoint.NewProgress());
                     if (SaveFailed) { ShowPause(); return; }
                     Time.timeScale = 1f;
                     string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -737,8 +739,11 @@ namespace BullyingGame.LevelOne
             if (Progress == null || player == null || QuestManager.Instance == null) return;
             dayTwo?.CaptureBima(Progress);
             Progress.quests = QuestManager.Instance.CaptureProgress(); Progress.position = player.transform.position; Progress.hasPosition = true;
-            SaveFailed = !LevelOneCheckpoint.Write(Progress);
+            SaveFailed = !WriteCheckpoint(Progress);
         }
+        bool WriteCheckpoint(LevelOneSaveData progress) => dayTwo != null && dayTwo.HasLibraryRoute
+            ? LevelOneCheckpoint.WriteLibraryTrial(progress)
+            : LevelOneCheckpoint.Write(progress);
         void OnApplicationQuit() { if (Ready) Save(); }
         void OnApplicationPause(bool pause) { if (pause && Ready) Save(); }
         void OnDestroy()

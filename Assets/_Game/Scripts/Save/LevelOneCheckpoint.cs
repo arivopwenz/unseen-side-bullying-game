@@ -24,6 +24,12 @@ namespace BullyingGame.LevelOne
         public bool hasCheckpointPosition;
         public Vector3 checkpointPosition;
         public Vector3 bimaPosition;
+        public bool hasLibraryCheckpoint;
+        public int libraryWaypoint, libraryInspectedMask, libraryGlassesIndex;
+        public bool librarySearchStarted, libraryEncounterSeen, libraryPermission, libraryHolding, libraryDone;
+        public bool libraryMemetEndAnchored;
+        public Quaternion libraryRaditRotation, libraryMemetRotation;
+        public Vector3 libraryMemetPosition;
         public string[] wordSlots = new string[0];
         public string[] wordOrder = new string[0];
         public int[] puzzleFailures = new int[3];
@@ -38,13 +44,14 @@ namespace BullyingGame.LevelOne
         static string DefaultPath(bool dayTwo) => System.IO.Path.Combine(Application.persistentDataPath,
             dayTwo ? "unseen-level01-day-two.json" : "unseen-level01-cards-v1.json");
         public static string OverridePath { get; set; }
-        static string ResolvePath(bool dayTwo)
+        static string ResolvePath(bool dayTwo, bool libraryTrial = false)
         {
 #if UNITY_EDITOR
             string test = UnityEditor.SessionState.GetString("LevelOnePRD.TestSave", "");
             if (!string.IsNullOrEmpty(test)) return test;
 #endif
-            return string.IsNullOrEmpty(OverridePath) ? DefaultPath(dayTwo) : OverridePath;
+            if (!string.IsNullOrEmpty(OverridePath)) return OverridePath;
+            return libraryTrial ? System.IO.Path.Combine(Application.persistentDataPath, "unseen-level02-trial1.json") : DefaultPath(dayTwo);
         }
         public static bool IsValid(LevelOneSaveData data, int count) => IsValid(data, count, UseDayTwo);
         static bool IsValid(LevelOneSaveData data, int count, bool dayTwo) =>
@@ -53,9 +60,16 @@ namespace BullyingGame.LevelOne
             data.puzzleFailures != null && data.puzzleFailures.Length == 3 &&
             (!data.returned || (data.bottleTaken && (dayTwo || data.lunchTaken)));
         public static LevelOneSaveData Load(int count) => Load(count, UseDayTwo);
-        static LevelOneSaveData Load(int count, bool dayTwo)
+        public static LevelOneSaveData LoadLibraryTrial(int count)
         {
-            string primary = ResolvePath(dayTwo);
+            var path = ResolvePath(true, true);
+            if (File.Exists(path) || File.Exists(path + ".bak")) return Load(count, true, true);
+            var legacy = Load(count, true);
+            return legacy.hasLibraryCheckpoint ? legacy : NewProgress(true);
+        }
+        static LevelOneSaveData Load(int count, bool dayTwo, bool libraryTrial = false)
+        {
+            string primary = ResolvePath(dayTwo, libraryTrial);
             foreach (string path in new[] { primary, primary + ".bak" })
             {
                 try
@@ -73,9 +87,10 @@ namespace BullyingGame.LevelOne
         public static bool HasDayTwoProgress => Load(int.MaxValue, true).step > 0;
         public static bool ResetDayTwo() => Write(NewProgress(true), true);
         public static bool Write(LevelOneSaveData data) => Write(data, UseDayTwo);
-        static bool Write(LevelOneSaveData data, bool dayTwo)
+        public static bool WriteLibraryTrial(LevelOneSaveData data) => Write(data, true, true);
+        static bool Write(LevelOneSaveData data, bool dayTwo, bool libraryTrial = false)
         {
-            string path = ResolvePath(dayTwo);
+            string path = ResolvePath(dayTwo, libraryTrial);
             try
             {
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
