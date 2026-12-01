@@ -141,6 +141,9 @@ namespace BullyingGame.LevelOne
             staging?.Apply(this);
             if (useExistingFlow) ConsumeExternalSteps();
             Save();
+            if (dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" &&
+                !Progress.libraryOpeningSeen && LibraryStoryScenes.TryLoad(Progress, opening: true))
+                OpenLibraryModal();
         }
         void Update()
         {

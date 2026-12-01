@@ -23,8 +23,13 @@ namespace BullyingGame.LevelOne
         public Vector3 bimaPosition;
         public bool hasLibraryCheckpoint;
         public int libraryWaypoint, libraryInspectedMask, libraryGlassesIndex;
+        public bool libraryOpeningSeen, librarySeatIntroPending;
         public bool librarySearchStarted, libraryEncounterSeen, libraryPermission, libraryHolding, libraryDone;
-        public bool libraryMemetEndAnchored;
+        public int libraryReturnWaypoint;
+        public bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete;
+        public bool libraryMemetEndAnchored, hasLibraryMemetAnchor;
+        public Vector3 libraryMemetAnchorPosition;
+        public Vector3? libraryMemetAnchor => hasLibraryMemetAnchor ? libraryMemetAnchorPosition : (Vector3?)null;
         public Quaternion libraryRaditRotation, libraryMemetRotation;
         public Vector3 libraryMemetPosition;
         public string[] wordSlots = new string[0];

@@ -10528,14 +10528,17 @@ PlayableDirector:
     - 1f29bcac81244b14bb7b9224a073360e: {fileID: 2002798950}
     - 30e38d1254aaab742b2e7e394f837c24: {fileID: 0}
     - 5517e72f2c627a4438c9ed85b72605e6: {fileID: 2002798950}
+    - ea22cf0f718fa0a48a5e39330515c288: {fileID: 1098546250}
     - 0519803586da8944baca60e4946d4766: {fileID: 0}
     - 7a8e98edfc67d0640859cc36e13ab9e5: {fileID: 1403410747}
     - be423424c8f35e1428c3c923979069e3: {fileID: 0}
     - e0789521c108fb848a82227358af5cb2: {fileID: 1986481980}
     - 4316267413e7c6d43812f7dad286d6cf: {fileID: 0}
     - 1e437d50b46e1b24d8d9fd113a65c8a3: {fileID: 0}
+    - 858da9cf632edda4ba658aaa19739a6f: {fileID: 1098546250}
     - 8f2d57f4da079ab4cb8b6d64ec97cb91: {fileID: 31015494}
     - 30469c3671fa64a4ca2c6e7479ae23c1: {fileID: 59260446}
+    - 72da69167a4d0a640a3544dd05da3771: {fileID: 798670589}
     - 4762255f7460f404ea7ac59ba7ac952d: {fileID: 0}
     - 81af8b6f855bcdc49b4fde75f9b581cd: {fileID: 0}
     - 01a03da4a27cb304ab07a6664d6d5da2: {fileID: 1970303641}
@@ -29882,7 +29885,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '*Itu Memet, sepertinya dia menyembunyikan disana'
+  m_text: Mungkin kacamatamu disembunyikan disana dit.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
   m_sharedMaterial: {fileID: 9191546744391840657, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
@@ -42693,6 +42696,81 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1098456405}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1098546248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1098546249}
+  - component: {fileID: 1098546250}
+  m_Layer: 0
+  m_Name: CAM 4 (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1098546249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098546248}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.1619149, y: 0.7146083, z: -0.17601374, w: -0.65737176}
+  m_LocalPosition: {x: 55.268353, y: 2.6393406, z: -19.18334}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2021827672}
+  m_LocalEulerAnglesHint: {x: 4.24, y: 5.761, z: 0}
+--- !u!114 &1098546250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098546248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 0
+    m_Value: 0
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 20241001
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 55.9
+    OrthographicSize: 10
+    NearClipPlane: 0.1
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &1099363489
 Mesh:
   m_ObjectHideFlags: 0
@@ -55029,7 +55107,7 @@ Transform:
   m_Children:
   - {fileID: 108089416}
   m_Father: {fileID: 1616699796}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.0000001543532, y: 345, z: 0.000001172432}
 --- !u!95 &1564304235
 Animator:
   serializedVersion: 7
@@ -75916,7 +75994,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7278707700902339122, guid: 798b032587d874745a22a2e9517d3039, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7946877220920719496, guid: 798b032587d874745a22a2e9517d3039, type: 3}
       propertyPath: m_LocalScale.x
@@ -77308,6 +77386,7 @@ Transform:
   - {fileID: 1986481981}
   - {fileID: 2002798949}
   - {fileID: 798670590}
+  - {fileID: 1098546249}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2022329096

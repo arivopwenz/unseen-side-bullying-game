@@ -175,6 +175,26 @@ namespace BullyingGame.UI
             SetHiddenImmediate();
         }
 
+        internal IEnumerator PlayInterstitial()
+        {
+            if (_isLoading) yield break;
+
+            _isLoading = true;
+            try
+            {
+                PrepareForShow();
+                yield return FadeCanvasGroup(0f, 1f, fadeInDuration);
+                ApplyProgressVisual(1f);
+                yield return new WaitForSecondsRealtime(minimumDisplayDuration);
+                yield return FadeCanvasGroup(1f, 0f, fadeOutDuration);
+            }
+            finally
+            {
+                HideImmediate();
+                _isLoading = false;
+            }
+        }
+
         private IEnumerator LoadSceneRoutine(string sceneName)
         {
             _isLoading = true;
