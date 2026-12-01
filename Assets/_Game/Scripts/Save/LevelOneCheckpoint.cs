@@ -20,6 +20,9 @@ namespace BullyingGame.LevelOne
         public bool bimaPackedLunch;
         public int corridorInterviews;
         public bool waitingForInterviews, gardenRoute;
+        public bool comfortShown, chaseIntroShown, safeZoneReached;
+        public bool hasCheckpointPosition;
+        public Vector3 checkpointPosition;
         public Vector3 bimaPosition;
         public string[] wordSlots = new string[0];
         public string[] wordOrder = new string[0];

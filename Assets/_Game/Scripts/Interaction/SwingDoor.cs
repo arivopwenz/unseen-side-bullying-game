@@ -23,6 +23,8 @@ namespace BullyingGame.Interaction
 
         public Vector3 InteractionPosition => doorCollider.bounds.center;
         internal Vector3 DoorwayPosition => transform.parent.TransformPoint(interactionAnchor);
+        public bool IsOpen => Mathf.Abs(angle) > 45f;
+        public bool IsOpeningOrOpen => targetAngle != 0f;
         private Vector3 closedNormal;
 
         private void Awake()

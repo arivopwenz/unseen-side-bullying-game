@@ -26,6 +26,7 @@ namespace BullyingGame.LevelOne
         [SerializeField] private bool useExistingFlow;
         [SerializeField] private LevelOneDayTwoFlow dayTwo;
         [SerializeField] private LevelOneBottleGrab bottleGrab;
+        [SerializeField] private GameOverUIController gameOverUI;
         public bool IsDayTwo => dayTwo != null;
         public bool UsesExistingFlow => useExistingFlow;
         public event Action ProgressChanged;
@@ -84,6 +85,7 @@ namespace BullyingGame.LevelOne
         bool[] controlStates;
         float lastProgress;
         int dismissedFrame;
+        SwingDoor cachedNearbyDoor;
         readonly List<LevelOneAction> cards = new List<LevelOneAction>();
         int selectedCard;
         void OnEnable()
@@ -111,8 +113,24 @@ namespace BullyingGame.LevelOne
                 if (Progress.returned) Progress.lunchTaken = true;
                 Progress.gardenRoute = true;
             }
-            if (IsDayTwo && Progress.returned && Step?.action == LevelOneAction.Return &&
-                ChapterSceneFlow.Load("CH1_QuestAksiDone")) return;
+            // Idempotent save migration for revised Day Two flow (no mandatory clue step, preserve progress)
+            if (IsDayTwo)
+            {
+                if (Step?.id == "clue" && (Progress.actionCardShown || Progress.comfortShown))
+                {
+                    Progress.comfortShown = true;
+                    Progress.actionCardShown = true;
+                    Progress.step = Array.FindIndex(content.Steps, s => s.id == "words");
+                }
+                if (Progress.bottleTaken && !Progress.chaseIntroShown)
+                    Progress.chaseIntroShown = true;
+                if (Progress.returned && Step?.action == LevelOneAction.Return)
+                {
+                    Progress.safeZoneReached = true;
+                    int reportIdx = Array.FindIndex(content.Steps, s => s.id == "report");
+                    if (reportIdx >= 0) Progress.step = reportIdx;
+                }
+            }
             if (Progress.externalCompleted == null) Progress.externalCompleted = new string[0];
             QuestManager.Instance.RestoreProgress(Progress.quests, content.Quests);
             EnsureQuest();
@@ -139,6 +157,8 @@ namespace BullyingGame.LevelOne
             staging?.Apply(this);
             if (useExistingFlow) ConsumeExternalSteps();
             Save();
+            if (IsDayTwo && Step?.id == "clue")
+                BeginComfortAndActionCard();
         }
         void Update()
         {
@@ -147,9 +167,11 @@ namespace BullyingGame.LevelOne
             var door = Ready && !IsModal && dismissedFrame != Time.frameCount &&
                 PlayerInteraction.CanUseInteraction() && playerInteraction != null && !playerInteraction.enabled
                 ? playerInteraction.FindNearbyDoor() : null;
+            cachedNearbyDoor = door;
             if (playerInteraction != null && !playerInteraction.enabled)
                 playerInteraction.ShowDoorPrompt(door, InteractPrompt);
             if (!Ready || GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Cinematic) return;
+            if (gameOverUI != null && gameOverUI.IsShowing) return;
             if (IsModal)
             {
                 if (input.Movement.Interact.WasPressedThisFrame()) { view.AdvanceDialogue(); return; }
@@ -185,8 +207,53 @@ namespace BullyingGame.LevelOne
                     var target = points.Where(p => p != null && p.CanInteract() && IsReachable(p) && ActionFor(p) == selected).OrderBy(p => (p.transform.position-player.transform.position).sqrMagnitude).FirstOrDefault();
                     if (target != null) target.Interact(player);
                 }
+                else
+                {
+                    var optionalNpc = BullyingGame.Dialogue.NPCDialogueInteraction.FindClosestEligible(player.transform, this);
+                    if (optionalNpc != null) optionalNpc.TryInteract(player.transform);
+                }
             }
             view.Refresh(this, cards.Select(ActionName).ToArray(), selectedCard);
+        }
+
+        public bool CanStartOptionalDialogue()
+        {
+            if (!Ready || IsModal || dismissedFrame == Time.frameCount) return false;
+            if (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading) return false;
+            if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing) return false;
+            if (dayTwo != null && dayTwo.IsChaseActive) return false;
+            return true;
+        }
+
+        public bool HasHigherPriorityTarget()
+        {
+            if (cachedNearbyDoor != null) return true;
+            if (Nearest != null) return true;
+            if (dayTwo != null && (dayTwo.CanAsk || (dayTwo.LibraryActive && !string.IsNullOrEmpty(dayTwo.LibraryPrompt)))) return true;
+            return false;
+        }
+
+        public bool TryStartOptionalDialogue(
+            BullyingGame.Dialogue.DialogueData data,
+            Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed,
+            Action onFinished)
+            => TryStartOptionalDialogue(data != null ? data.lines : null, onLineDisplayed, onFinished);
+
+        public bool TryStartOptionalDialogue(
+            BullyingGame.Dialogue.DialogueLine[] lines,
+            Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed,
+            Action onFinished)
+        {
+            if (!CanStartOptionalDialogue() || lines == null || lines.Length == 0)
+                return false;
+
+            SetModal(GameState.Dialogue);
+            view.ShowDialogueLines(lines, onLineDisplayed, () =>
+            {
+                onFinished?.Invoke();
+                CloseModal();
+            });
+            return true;
         }
         public static string ActionName(LevelOneAction action)
         {
@@ -219,10 +286,21 @@ namespace BullyingGame.LevelOne
             GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Playing;
         public bool IsReachable(LevelOnePoint point)
         {
-            if (player == null || point == null || Vector3.Distance(player.transform.position, point.transform.position) > point.Radius) return false;
+            if (player == null || point == null) return false;
+            Vector3 diff = player.transform.position - point.transform.position;
+            if (point.MaxVerticalDelta > 0f)
+            {
+                if (Mathf.Abs(diff.y) > point.MaxVerticalDelta) return false;
+                if (new Vector2(diff.x, diff.z).magnitude > point.Radius) return false;
+            }
+            else if (diff.magnitude > point.Radius) return false;
+
             Vector3 origin = player.transform.position + Vector3.up * 1.25f;
             Vector3 end = point.transform.position + Vector3.up * 1.25f;
-            foreach (var hit in Physics.RaycastAll(origin, (end-origin).normalized, (end-origin).magnitude, ~0, QueryTriggerInteraction.Ignore))
+            Vector3 dir = end - origin;
+            float dist = dir.magnitude;
+            if (dist < 0.05f) return true;
+            foreach (var hit in Physics.RaycastAll(origin, dir / dist, dist, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform.IsChildOf(player.transform) || hit.transform == player.transform || hit.transform.IsChildOf(point.transform) || hit.transform == point.transform) continue;
                 // Other actors are not opaque walls; they must not block a conversation.
@@ -238,16 +316,36 @@ namespace BullyingGame.LevelOne
             if (Searching) { Search(point); return; }
             if (Step.action == LevelOneAction.Return && (!Progress.bottleTaken || !Progress.lunchTaken))
             {
-                if (IsDayTwo) Present(new[] { "Cari botol Bima terlebih dahulu." });
+                if (IsDayTwo) Present(new[] { "Cari botol dan bekal Bima terlebih dahulu." });
                 return;
             }
             if (IsDayTwo && Step.action == LevelOneAction.Return)
             {
-                Progress.returned = true;
-                Save();
-                if (!SaveFailed && ChapterSceneFlow.Load("CH1_QuestAksiDone")) return;
-                Progress.returned = false;
-                Present(new[] { "Adegan penutup belum bisa dibuka. Coba serahkan barang sekali lagi." });
+                if (!Progress.safeZoneReached)
+                {
+                    Present(new[] { "Pergi ke tempat yang aman terlebih dahulu sebelum menyerahkan barang Bima." });
+                    return;
+                }
+                var returnStep = Step;
+                SetModal(GameState.Dialogue);
+                Action finishHandover = () =>
+                {
+                    dayTwo?.ReturnLunch();
+                    dayTwo?.BeginStoryShot();
+                    view.ShowLines(new[]
+                    {
+                        "Aji: Bim, ini botol sama bekalmu.",
+                        "Bima: Makasih, Ji.",
+                        "Aji: Kalau kamu mau, kita cerita ke Bu Ratna bareng.",
+                        "Bima: Iya, aku mau."
+                    }, () => Resolve(returnStep));
+                };
+                if (bottleGrab != null)
+                {
+                    view.SetGameplayVisible(false);
+                    bottleGrab.HandOver(finishHandover);
+                }
+                else finishHandover();
                 return;
             }
             if (IsDayTwo && Step.puzzle != null)
@@ -298,8 +396,19 @@ namespace BullyingGame.LevelOne
             var current = Step;
             SetModal(GameState.Dialogue);
             dayTwo.BeginStoryShot();
-            void Open() => view.ShowDayTwoPuzzle(current.puzzle, Progress, () => Resolve(current), CloseModal, Save);
-            view.ShowLines(new[] { "Aji: Met, Rak, tolong kembalikan bekal dan botol Bima.", "Raka: Ah, cuma bercanda, Ji.", "Memet: Memangnya kenapa? Bima sendiri diam saja." }, Open);
+            void Open() => view.ShowDayTwoPuzzle(current.puzzle, Progress, () =>
+            {
+                AddJournal("Raka memberi petunjuk: botol Bima ada di dekat pohon besar di sekitar tumpukan peti, dan bekalnya ada di meja kelas 8B.");
+                Resolve(current);
+            }, CloseModal, Save);
+            view.ShowLines(new[]
+            {
+                "Aji: Met, Rak! Mana barangnya Bima?",
+                "Memet: Udah nggak ada sama kita.",
+                "Aji: Kalian taruh di mana?",
+                "Raka: Udahlah, Ji. Kita cuma bercanda.",
+                "Memet: Ngapain sih kamu ikut campur?"
+            }, Open);
         }
         public void BeginIncident()
         {
@@ -317,19 +426,58 @@ namespace BullyingGame.LevelOne
                 view.ShowLines(new[] { "Adegan kantin gagal dimuat. Dekati penanda dan gunakan tombol interaksi untuk mencoba lagi." }, CloseModal);
                 return;
             }
-            Resolve(Step);
-            PresentActionCard();
+            // Advance incident -> clue silently, then run automatic ComfortBima -> ActionCard -> MeetBullies (words)
+            var incidentStep = Step;
+            if (!string.IsNullOrEmpty(incidentStep.journal)) AddJournal(incidentStep.journal);
+            QuestManager.Instance.UpdateObjective(content.Quests[incidentStep.questIndex], incidentStep.id);
+            Progress.step++;
+            Save();
+            BeginComfortAndActionCard();
+        }
+        void BeginComfortAndActionCard()
+        {
+            SetModal(GameState.Dialogue);
+            Action showCardAndAdvance = () =>
+            {
+                Progress.comfortShown = true;
+                Action finishClue = () =>
+                {
+                    Progress.actionCardShown = true;
+                    // Auto-complete obsolete manual clue step so Aji goes straight to MeetBullies (words)
+                    if (Step?.id == "clue")
+                    {
+                        QuestManager.Instance.UpdateObjective(content.Quests[Step.questIndex], Step.id);
+                        Progress.step++;
+                    }
+                    EnsureQuest();
+                    Save();
+                    ProgressChanged?.Invoke();
+                    CloseModal();
+                };
+                if (!Progress.actionCardShown)
+                    view.ShowActionCard("Temukan Barang Bima\nSusul Memet dan Raka untuk mengetahui keberadaan botol dan bekal Bima.", finishClue);
+                else
+                    finishClue();
+            };
+
+            if (!Progress.comfortShown)
+            {
+                dayTwo?.BeginStoryShot();
+                view.ShowLines(new[]
+                {
+                    "Bima: Yah... bekal sama botolku dibawa mereka lagi.",
+                    "Aji: Kamu nggak apa-apa, Bim?",
+                    "Bima: Aku nggak apa-apa, Ji. Cuma... itu bekal dari ibuku.",
+                    "Aji: Tunggu di tempat ramai, ya. Tadi aku lihat mereka pergi ke arah sana.",
+                    "Bima: Hati-hati, Ji."
+                }, showCardAndAdvance);
+            }
+            else showCardAndAdvance();
         }
         public void PresentActionCard()
         {
             if (IsModal || Progress.actionCardShown || Step?.id != "clue") return;
-            SetModal(GameState.Dialogue);
-            view.ShowActionCard("Cari dan kembalikan botol dan bekal Bima", () =>
-            {
-                Progress.actionCardShown = true;
-                Save();
-                CloseModal();
-            });
+            BeginComfortAndActionCard();
         }
         internal void CorridorExchange(string question, string answer, System.Action answering, System.Action finished)
         {
@@ -345,16 +493,55 @@ namespace BullyingGame.LevelOne
 
         internal void Caught()
         {
-            Progress.step = Array.FindIndex(content.Steps, step => step.id == "bottle");
-            Progress.bottleTaken = Progress.bottleFound = Progress.lunchTaken = false;
+            if (gameOverUI == null)
+                gameOverUI = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+
+            if (gameOverUI != null)
+            {
+                if (gameOverUI.IsShowing) return;
+                SetModal(GameState.Paused);
+                bool shown = gameOverUI.TryShow(
+                    QuestFailureType.Action,
+                    QuestFailureReason.Caught,
+                    RetryCurrentActionCheckpoint,
+                    null,
+                    () =>
+                    {
+                        dayTwo?.ResetChaseAfterCatch();
+                        view?.HideModal();
+                    });
+                if (shown) return;
+                CloseModal();
+            }
+
+            // Fallback if no CanvasGameOver exists in scene
+            RetryCurrentActionCheckpoint();
+            Present(new[] { "Memet menyusul Aji. Coba lagi dan cari tempat aman." });
+        }
+
+        private bool RetryCurrentActionCheckpoint()
+        {
+            if (player == null || dayTwo == null) return false;
+
+            // Phase-nearest checkpoint retry: preserve items already collected, never replay ChaseIntro!
+            Vector3 respawn = Progress.lunchTaken ? dayTwo.LunchCheckpoint : dayTwo.BottleGroundCheckpoint;
+            if (UnityEngine.AI.NavMesh.SamplePosition(respawn, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                respawn = hit.position;
+
             var controller = player.GetComponent<CharacterController>();
-            controller.enabled = false;
-            player.transform.position = Point("SafeWords").transform.position + Vector3.right * 2;
-            controller.enabled = true;
-            dayTwo.ResetSearch();
+            if (controller != null) controller.enabled = false;
+            player.transform.position = respawn;
+            if (controller != null) controller.enabled = true;
+
+            Progress.position = respawn;
+            Progress.hasPosition = true;
+            Progress.checkpointPosition = respawn;
+            Progress.hasCheckpointPosition = true;
+            dayTwo.ResetChaseAfterCatch();
             EnsureQuest();
             Save();
-            Present(new[] { "Memet menyusul Aji. Coba lagi dari pohon untuk mengambil botol Bima." });
+            CloseModal();
+            return true;
         }
 
         void Present(string[] lines)
@@ -399,6 +586,8 @@ namespace BullyingGame.LevelOne
                 if (Progress.bottleTaken)
                 {
                     Progress.lunchTaken = true;
+                    Progress.checkpointPosition = dayTwo.LunchCheckpoint;
+                    Progress.hasCheckpointPosition = true;
                     dayTwo.TakeLunch();
                     Resolve(Step);
                 }
@@ -407,8 +596,20 @@ namespace BullyingGame.LevelOne
                     void PickedUp()
                     {
                         Progress.bottleFound = Progress.bottleTaken = true;
-                        Save();
-                        StartCoroutine(dayTwo.ChaseIntro(view, CloseModal));
+                        Progress.checkpointPosition = dayTwo.BottleGroundCheckpoint;
+                        Progress.hasCheckpointPosition = true;
+                        if (!Progress.chaseIntroShown)
+                        {
+                            Progress.chaseIntroShown = true;
+                            Save();
+                            StartCoroutine(dayTwo.ChaseIntro(view, CloseModal));
+                        }
+                        else
+                        {
+                            Save();
+                            dayTwo.StartChaseGrace();
+                            CloseModal();
+                        }
                     }
                     if (bottleGrab != null) bottleGrab.PickUp(PickedUp);
                     else PickedUp();
@@ -456,11 +657,18 @@ namespace BullyingGame.LevelOne
         internal LevelOneView LibraryView => view;
         internal void OpenLibraryModal() => SetModal(GameState.Dialogue);
         internal void CloseLibraryModal() => CloseModal();
-        public string Objective => Complete ? "Pelajaran tersimpan. TAB membuka jurnal." :
+        public string Objective => Complete ? "Bagian 1 selesai." :
             dayTwo != null && dayTwo.LibraryActive ? dayTwo.LibraryObjective :
             dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" ? "Ajak Radit ke perpustakaan." :
+            IsDayTwo && Step.id == "greet" ? "Sapa Bima di kelas." :
+            IsDayTwo && Step.id == "incident" && !Progress.bimaPackedLunch && !dayTwo.HasLibraryRoute ? "Tunggu Bima mengambil bekalnya." :
             IsDayTwo && Step.id == "incident" && (Progress.bimaPackedLunch || dayTwo.HasLibraryRoute) ? dayTwo.CanteenObjective :
-            IsDayTwo && Searching && Progress.bottleTaken ? "Hindari Memet! Ambil bekal di meja kelas 8B." :
+            IsDayTwo && Step.id == "words" ? "Susul Memet dan Raka." :
+            IsDayTwo && Searching && !Progress.bottleTaken ? "Cari botol Bima di taman." :
+            IsDayTwo && Searching && Progress.bottleTaken ? "Hindari Memet dan ambil bekal di kelas 8B." :
+            IsDayTwo && Step.id == "return" && !Progress.safeZoneReached ? "Pergi ke tempat yang aman." :
+            IsDayTwo && Step.id == "return" && Progress.safeZoneReached ? "Kembalikan botol dan bekal kepada Bima." :
+            IsDayTwo && Step.id == "report" ? "Temui Bu Ratna bersama Bima." :
             Step.objective + (Searching && !IsDayTwo ? " (" + HeldCount + "/2)" : "");
         public bool HintActive => Searching && Time.unscaledTime - lastProgress > 90;
         public string JournalText => IsDayTwo
@@ -473,14 +681,35 @@ namespace BullyingGame.LevelOne
         void ShowPause()
         {
             SetModal(GameState.Paused);
-            view.ShowPause(CloseModal, () => { Save(); CloseModal(); }, () => view.ConfirmRestart(() =>
+            var tutorialCtrl = FindFirstObjectByType<ControlTutorialController>(FindObjectsInactive.Include);
+            Action openTutorial = tutorialCtrl != null ? () =>
             {
-                SaveFailed = !LevelOneCheckpoint.Write(LevelOneCheckpoint.NewProgress());
-                if (SaveFailed) { ShowPause(); return; }
-                Time.timeScale = 1f;
-                GameStateManager.Instance?.SetState(GameState.Loading);
-                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            }, ShowPause));
+                view.HideModal();
+                tutorialCtrl.OpenReferenceTutorial();
+            } : null;
+            view.ShowPause(
+                CloseModal,
+                () => { Save(); CloseModal(); },
+                () => view.ConfirmRestart(() =>
+                {
+                    SaveFailed = !LevelOneCheckpoint.Write(LevelOneCheckpoint.NewProgress());
+                    if (SaveFailed) { ShowPause(); return; }
+                    Time.timeScale = 1f;
+                    string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                    if (!ChapterSceneFlow.Load(activeName))
+                    {
+                        GameStateManager.Instance?.SetState(GameState.Loading);
+                        UnityEngine.SceneManagement.SceneManager.LoadScene(activeName);
+                    }
+                }, ShowPause),
+                () =>
+                {
+                    Save();
+                    Time.timeScale = 1f;
+                    if (!ChapterSceneFlow.Load("01_MainMenu"))
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("01_MainMenu");
+                },
+                openTutorial);
         }
         void SetModal(GameState state)
         {
@@ -489,13 +718,16 @@ namespace BullyingGame.LevelOne
                 controlStates = modalControls.Select(c => c != null && c.enabled).ToArray();
                 for (int i = 0; i < modalControls.Length; i++) if (modalControls[i] != null) modalControls[i].enabled = false;
             }
-            IsModal = true; GameStateManager.Instance.SetState(state);
+            IsModal = true;
+            Time.timeScale = state == GameState.Paused ? 0f : 1f;
+            GameStateManager.Instance.SetState(state);
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
         void CloseModal()
         {
             dayTwo?.EndShot();
             view.HideModal(); IsModal = false; dismissedFrame = Time.frameCount;
+            Time.timeScale = 1f;
             GameStateManager.Instance.SetState(GameState.Playing);
             if (controlStates != null) for (int i = 0; i < modalControls.Length; i++) if (modalControls[i] != null) modalControls[i].enabled = controlStates[i];
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;

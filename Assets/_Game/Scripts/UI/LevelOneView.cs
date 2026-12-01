@@ -12,10 +12,16 @@ namespace BullyingGame.LevelOne
     public class LevelOneView : MonoBehaviour
     {
         [SerializeField] private BullyingGame.Prologue.PrologueDialogueCanvas tutorialDialogue;
+        [SerializeField] private GameOverUIController gameOverUI;
         private int dialogueVersion;
+        private int wordAttemptVersion;
         RectTransform canvas, modal, hud;
         TMP_Text title, objective, prompt, cardText, navigation, saveText;
         RectTransform promptBackdrop, actionPanel;
+        RectTransform guidancePanel;
+        TMP_Text guidanceText;
+        Coroutine guidanceRoutine;
+        Transform dynamicMinimapAnchor;
         LevelOneSaveData dayTwoProgress;
         Action closePuzzle, cancelModal;
         ScrollRect journalScroll;
@@ -187,25 +193,99 @@ namespace BullyingGame.LevelOne
             var director = GetComponent<LevelOneDirector>();
             if (director != null && director.IsDayTwo) CreateQuestHud(director);
         }
+        public void ShowCompanionGuidance(string speaker, string message, float duration = 3.5f)
+        {
+            if (string.IsNullOrWhiteSpace(message)) return;
+            if (modal != null && modal.gameObject.activeSelf) return;
+
+            if (tutorialDialogue != null)
+            {
+                int version = ++dialogueVersion;
+                tutorialDialogue.ShowLine(speaker ?? "", message);
+                if (advanceHint != null) advanceHint.SetActive(false);
+                if (guidanceRoutine != null) StopCoroutine(guidanceRoutine);
+                guidanceRoutine = StartCoroutine(AutoHideTutorialGuidance(Mathf.Max(1f, duration), version));
+                return;
+            }
+
+            if (hud == null) return;
+            if (guidancePanel == null)
+            {
+                guidancePanel = Panel(hud, "Companion Guidance Toast", new Vector2(0, -370), new Vector2(960, 86));
+                var img = guidancePanel.GetComponent<Image>();
+                if (img != null) img.raycastTarget = false;
+                guidanceText = Text(guidancePanel, "Text", "", Vector2.zero, new Vector2(910, 74), 26);
+                guidanceText.alignment = TextAlignmentOptions.Center;
+                guidanceText.raycastTarget = false;
+            }
+            guidanceText.text = string.IsNullOrEmpty(speaker) ? message : $"<b>{speaker}:</b> {message}";
+            guidancePanel.gameObject.SetActive(true);
+            if (guidanceRoutine != null) StopCoroutine(guidanceRoutine);
+            guidanceRoutine = StartCoroutine(AutoHideGuidance(Mathf.Max(1f, duration)));
+        }
+
+        public void HideGuidanceToast()
+        {
+            if (guidanceRoutine != null) { StopCoroutine(guidanceRoutine); guidanceRoutine = null; }
+            if (guidancePanel != null) guidancePanel.gameObject.SetActive(false);
+            if (tutorialDialogue != null && (modal == null || !modal.gameObject.activeSelf))
+                tutorialDialogue.SetVisible(false);
+        }
+
+        IEnumerator AutoHideTutorialGuidance(float duration, int version)
+        {
+            yield return new WaitForSecondsRealtime(duration);
+            if (dialogueVersion == version && tutorialDialogue != null && (modal == null || !modal.gameObject.activeSelf))
+                tutorialDialogue.SetVisible(false);
+            guidanceRoutine = null;
+        }
+
+        IEnumerator AutoHideGuidance(float duration)
+        {
+            yield return new WaitForSecondsRealtime(duration);
+            if (guidancePanel != null) guidancePanel.gameObject.SetActive(false);
+            guidanceRoutine = null;
+        }
+
         public void Refresh(LevelOneDirector director, string[] cards, int active)
         {
             hud.gameObject.SetActive(!director.IsModal);
             actionPanel.gameObject.SetActive(!director.IsDayTwo);
             title.text = director.QuestTitle; objective.text = director.Objective;
             trackerPanel.gameObject.SetActive(!useExistingHUD && !director.IsDayTwo);
+            var flow = director.DayTwoFlow;
+            var target = director.Target;
             if (director.IsDayTwo)
             {
                 if (questMessage.text != director.Objective) Announce(director.Objective);
-                var student = director.DayTwoFlow.InterviewStudent;
-                var dayTwo = director.DayTwoFlow;
-                questMap.SetMinimapTarget(dayTwo.LibraryActive ? dayTwo.LibraryTarget :
-                    dayTwo.HasLibraryRoute ? dayTwo.LibraryGuide : student != null ? student.transform : director.Target?.transform);
+                var student = flow.InterviewStudent;
+                if (flow.LibraryActive) questMap.SetMinimapTarget(flow.LibraryTarget);
+                else if (flow.HasLibraryRoute) questMap.SetMinimapTarget(flow.LibraryGuide);
+                else if (student != null) questMap.SetMinimapTarget(student.transform);
+                else if (target != null)
+                {
+                    Vector3 navPos = flow.GetActiveNavigationPosition(target, out _);
+                    if (dynamicMinimapAnchor == null)
+                    {
+                        var go = new GameObject("Level01 Dynamic Minimap Anchor");
+                        go.transform.SetParent(transform, false);
+                        dynamicMinimapAnchor = go.transform;
+                    }
+                    dynamicMinimapAnchor.position = navPos;
+                    questMap.SetMinimapTarget(dynamicMinimapAnchor);
+                }
+                else questMap.SetMinimapTarget(null);
             }
             navigation.gameObject.SetActive(!useExistingHUD);
-            var flow = director.DayTwoFlow;
             bool canAsk = flow != null && flow.CanAsk;
+            bool worldPromptActive = false;
+            if (director.Nearest != null)
+            {
+                var wp = director.Nearest.GetComponent<BullyingGame.Interaction.InteractionPrompt>();
+                worldPromptActive = wp != null && wp.isActiveAndEnabled && wp.IsPromptVisible;
+            }
             prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
-            promptBackdrop.gameObject.SetActive(canAsk || director.Nearest != null);
+            promptBackdrop.gameObject.SetActive(canAsk || (director.Nearest != null && !worldPromptActive));
             if (flow != null && flow.HasLibraryRoute)
             {
                 string action = flow.LibraryActive ? flow.LibraryPrompt :
@@ -217,14 +297,27 @@ namespace BullyingGame.LevelOne
             cardText.text = cards.Length == 0 ? "Dekati penanda tujuan untuk melihat aksi." : string.Join("    ", cards.Select((s, i) => (i == active ? "<color=#FFD46B>" : "<color=#C2D6DF>") + (i + 1) + "  " + s + "</color>"));
             saveText.text = director.SaveFailed ? "Simpan gagal. Coba simpan lagi dari menu jeda." :
                 FormatControl(director.JournalPrompt, "Jurnal") + "     " + FormatControl(director.PausePrompt, "Jeda");
-            var target = director.Target;
             if (target == null) navigation.text = "";
             else
             {
-                var destination = flow != null && flow.InterviewStudent != null ? flow.InterviewStudent.transform : target.transform;
-                string label = destination == target.transform ? target.Label : flow.StudentName;
-                float distance = Vector3.Distance(director.Player.transform.position, destination.position);
-                Vector3 delta = destination.position - director.Player.transform.position;
+                Vector3 destPos;
+                string label;
+                if (flow != null && flow.InterviewStudent != null)
+                {
+                    destPos = flow.InterviewStudent.transform.position;
+                    label = flow.StudentName;
+                }
+                else if (flow != null && director.IsDayTwo)
+                {
+                    destPos = flow.GetActiveNavigationPosition(target, out label);
+                }
+                else
+                {
+                    destPos = target.transform.position;
+                    label = target.Label;
+                }
+                float distance = Vector3.Distance(director.Player.transform.position, destPos);
+                Vector3 delta = destPos - director.Player.transform.position;
                 var camera = UnityEngine.Camera.main;
                 float angle = camera != null ? Vector3.SignedAngle(Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up), Vector3.ProjectOnPlane(delta, Vector3.up), Vector3.up) : 0;
                 navigation.text = (angle < -30 ? "← " : angle > 30 ? "→ " : "↑ ") + label + "  •  " + Mathf.RoundToInt(distance) + " m" + (director.HintActive && !director.IsDayTwo ? "\nPetunjuk: rak troli (P3) dan bangku pojok (P5)." : "");
@@ -280,6 +373,59 @@ namespace BullyingGame.LevelOne
 
         public void ShowLines(string[] lines, Action finished)
             => ShowDialogue(lines, finished, false);
+
+        public void ShowDialogueData(BullyingGame.Dialogue.DialogueData data, Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed, Action finished)
+            => ShowDialogueLines(data != null ? data.lines : null, onLineDisplayed, finished);
+
+        public void ShowDialogueLines(BullyingGame.Dialogue.DialogueLine[] lines, Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed, Action finished)
+        {
+            if (lines == null || lines.Length == 0) { finished?.Invoke(); return; }
+            HideModal();
+            hud.gameObject.SetActive(false);
+            modal = StoryOverlay.Rect(canvas, "Dialog Opsional", Vector2.zero, Vector2.zero);
+            modal.anchorMin = Vector2.zero;
+            modal.anchorMax = Vector2.one;
+            modal.sizeDelta = Vector2.zero;
+
+            int page = 0;
+            bool ended = false;
+            void End()
+            {
+                if (ended) return;
+                ended = true;
+                HideModal();
+                finished?.Invoke();
+            }
+
+            if (tutorialDialogue != null)
+            {
+                void Display()
+                {
+                    var line = lines[page];
+                    string spk = line != null ? (line.speakerName ?? "") : "";
+                    string txt = line != null ? (line.text ?? "") : "";
+                    tutorialDialogue.ShowLine(spk, txt);
+                    if (line != null && line.voiceClip != null)
+                        BullyingGame.Audio.AudioManager.Instance?.PlaySFX(line.voiceClip);
+                    onLineDisplayed?.Invoke(line);
+                }
+                Display();
+                dialogueOpenedFrame = Time.frameCount;
+                advanceDialogue = () => { if (++page < lines.Length) Display(); else End(); };
+                cancelModal = End;
+                if (advanceHint != null) advanceHint.SetActive(true);
+                else
+                {
+                    var hint = Text(modal, "Lanjut dialog", "[E] Lanjut", Vector2.zero, new Vector2(220, 50), 23);
+                    hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.78f, .13f);
+                }
+                return;
+            }
+
+            string[] formatted = lines.Select(l => l == null ? "" : (string.IsNullOrWhiteSpace(l.speakerName) ? l.text : l.speakerName + ": " + l.text)).ToArray();
+            onLineDisplayed?.Invoke(lines[0]);
+            ShowDialogue(formatted, End, false);
+        }
 
         public void ShowCinematicLines(string[] lines, Action finished)
             => ShowDialogue(lines, finished, true);
@@ -682,13 +828,14 @@ namespace BullyingGame.LevelOne
 
         IEnumerator WordAttempt(WordCardData data, Action completed)
         {
+            int attemptId = ++wordAttemptVersion;
             HideModal();
             var panel = modal = Instantiate(wordLayout, canvas, false);
             panel.gameObject.SetActive(true);
             if (questMessage != null)
             {
                 puzzleVisible = true;
-                Announce("Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
+                Announce("Susun kata yang tepat.");
             }
             var status = panel.Find("Instruksi").GetComponent<TMP_Text>();
             var bar = (RectTransform)panel.Find("Sisa waktu");
@@ -697,7 +844,29 @@ namespace BullyingGame.LevelOne
             for (int i = 0; i < slots.Length; i++)
                 slots[i] = (RectTransform)panel.Find("Slot " + (i+1));
             int lives = 3;
+            string feedbackBanner = "";
+            float feedbackUntil = -1f;
             var distractors = data.Phrases.Where(p => !data.Answer.Contains(p.id)).ToArray();
+            var columnButtons = new Button[slots.Length, 2];
+            Button firstButton = null;
+
+            void FocusNextAvailable()
+            {
+                for (int c = 0; c < slots.Length; c++)
+                {
+                    if (filled[c]) continue;
+                    for (int r = 0; r < 2; r++)
+                    {
+                        var btn = columnButtons[c, r];
+                        if (btn != null && btn.gameObject.activeInHierarchy && btn.interactable)
+                        {
+                            Select(btn);
+                            return;
+                        }
+                    }
+                }
+            }
+
             for (int column = 0; column < slots.Length; column++)
             {
                 int slot = column;
@@ -709,30 +878,123 @@ namespace BullyingGame.LevelOne
                     string label = data.TextFor(id);
                     var tile = panel.Find("Pilihan " + (slot+1) + "-" + (row+1));
                     tile.GetComponentInChildren<TMP_Text>().text = label;
+
+                    void TryPlace()
+                    {
+                        if (filled[slot]) return;
+                        if (!correct)
+                        {
+                            lives--;
+                            feedbackBanner = "Pilih kalimat yang tenang, berempati, dan tidak menyalahkan.";
+                            feedbackUntil = Time.unscaledTime + 2.5f;
+                            return;
+                        }
+                        filled[slot] = true;
+                        slots[slot].GetComponentInChildren<TMP_Text>().text = label;
+                        for (int r2 = 0; r2 < 2; r2++)
+                        {
+                            var b2 = columnButtons[slot, r2];
+                            if (b2 != null) b2.interactable = false;
+                        }
+                        tile.gameObject.SetActive(false);
+                        FocusNextAvailable();
+                    }
+
+                    // Keep mouse drag-and-drop support
                     tile.gameObject.AddComponent<WordTileDrag>().Dropped = pointer =>
                     {
                         if (filled[slot] || !RectTransformUtility.RectangleContainsScreenPoint(slots[slot], pointer)) return;
-                        if (!correct) { lives--; return; }
-                        filled[slot] = true;
-                        slots[slot].GetComponentInChildren<TMP_Text>().text = label;
-                        tile.gameObject.SetActive(false);
+                        TryPlace();
                     };
+
+                    // Add full Mouse Click / Keyboard / Gamepad navigation & submit support
+                    var btn = tile.GetComponent<Button>();
+                    if (btn == null) btn = tile.gameObject.AddComponent<Button>();
+                    var colors = btn.colors;
+                    colors.normalColor = Color.white;
+                    colors.highlightedColor = new Color(1f, 0.94f, 0.72f, 1f);
+                    colors.selectedColor = new Color(1f, 0.86f, 0.42f, 1f);
+                    colors.pressedColor = new Color(0.88f, 0.74f, 0.30f, 1f);
+                    colors.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.45f);
+                    btn.colors = colors;
+                    btn.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+                    btn.onClick.RemoveAllListeners();
+                    btn.onClick.AddListener(TryPlace);
+                    columnButtons[slot, row] = btn;
+                    if (firstButton == null) firstButton = btn;
                 }
             }
-            float remaining = 40;
+
+            if (firstButton != null) Select(firstButton);
+
+            float remaining = 40f;
             while (remaining > 0 && lives > 0 && !filled.All(x=>x) && panel != null && panel.gameObject.activeSelf)
             {
-                remaining -= Time.unscaledDeltaTime;
-                float fraction = Mathf.Clamp01(remaining/40f);
-                bar.localScale = new Vector3(fraction,1,1);
-                bar.GetComponent<Image>().color = Color.Lerp(Color.red,Color.green,fraction);
-                status.text = "Seret satu jawaban ke slot tepat di atasnya   •   Nyawa " + lives + "/3";
+                bool pausedOrUnfocused = !Application.isFocused ||
+                    (BullyingGame.Core.GameStateManager.Instance != null &&
+                     BullyingGame.Core.GameStateManager.Instance.CurrentState == BullyingGame.Core.GameState.Paused);
+                if (!pausedOrUnfocused)
+                {
+                    remaining -= Time.unscaledDeltaTime;
+                }
+                if (UnityEngine.EventSystems.EventSystem.current != null &&
+                    UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == null)
+                {
+                    FocusNextAvailable();
+                }
+                float fraction = Mathf.Clamp01(remaining / 40f);
+                bar.localScale = new Vector3(fraction, 1, 1);
+                bar.GetComponent<Image>().color = Color.Lerp(Color.red, Color.green, fraction);
+                string hint = Time.unscaledTime < feedbackUntil && !string.IsNullOrEmpty(feedbackBanner)
+                    ? feedbackBanner
+                    : "Seret atau pilih (Klik / Enter / A) jawaban tepat   •   Nyawa " + lives + "/3";
+                status.text = hint;
                 yield return null;
             }
-            if (panel == null || !panel.gameObject.activeSelf) yield break;
+            if (panel == null || !panel.gameObject.activeSelf || attemptId != wordAttemptVersion) yield break;
             if (filled.All(x=>x))
-                ShowLines(new[] { "Aji: " + string.Join(" ",data.Answer.Select(data.TextFor)), "Memet: Aku baru kepikiran gimana rasanya jadi Bima. Maaf, Ji. Botolnya di dekat pohon taman. Bekalnya di meja kelas 8B." }, completed);
-            else ShowLines(new[] { lives <= 0 ? "Nyawa habis. Coba susun nasihat Aji sekali lagi." : "Waktu habis. Coba susun nasihat Aji sekali lagi." }, () => StartCoroutine(WordAttempt(data, completed)));
+            {
+                string spoken = "Aji: " + string.Join(" ", data.Answer.Select(data.TextFor));
+                string[] postLines = !string.IsNullOrWhiteSpace(data.Response)
+                    ? new[] { spoken }.Concat(data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l))).ToArray()
+                    : new[]
+                    {
+                        spoken,
+                        "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
+                        "Memet: Terserah!",
+                        "Raka: Ji, botolnya ada dekat pohon besar, di sekitar tumpukan peti. Bekalnya ada di meja kelas 8B.",
+                        "Memet: Rak! Kenapa kamu kasih tahu dia?!"
+                    };
+                ShowLines(postLines, completed);
+            }
+            else
+            {
+                // Deterministic priority if both hit 0 on same frame: AttemptsExhausted > TimeExpired
+                QuestFailureReason failReason = lives <= 0
+                    ? QuestFailureReason.AttemptsExhausted
+                    : QuestFailureReason.TimeExpired;
+
+                if (gameOverUI == null)
+                    gameOverUI = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+
+                if (gameOverUI != null)
+                {
+                    HideModal();
+                    bool shown = gameOverUI.TryShow(
+                        QuestFailureType.Word,
+                        failReason,
+                        () =>
+                        {
+                            StartCoroutine(WordAttempt(data, completed));
+                            return true;
+                        },
+                        null,
+                        () => HideModal());
+                    if (shown) yield break;
+                }
+
+                ShowLines(new[] { lives <= 0 ? "Nyawa habis. Coba susun kata yang tepat sekali lagi." : "Waktu habis. Coba susun kata yang tepat sekali lagi." }, () => StartCoroutine(WordAttempt(data, completed)));
+            }
         }
         void RedrawPuzzle()
         {
@@ -829,14 +1091,26 @@ namespace BullyingGame.LevelOne
             if (puzzleHelp != null) puzzleHelp.text = FormatControl(submitPrompt, "Pilih tombol yang disorot");
         }
 
-        public void ShowPause(Action close, Action saveAction, Action restart)
+        public void ShowPause(Action close, Action saveAction, Action restart, Action returnToMenu = null, Action openTutorial = null)
         {
             var p = Modal("JEDA");
-            controlHelp = Text(p, "Controls", controlsText ?? "", new Vector2(0, 40), new Vector2(1100, 500), 29);
+            controlHelp = Text(p, "Controls", controlsText ?? "", new Vector2(0, 80), new Vector2(1100, 420), 28);
             cancelModal = close;
-            Select(StoryOverlay.Button(p, "Lanjut", new Vector2(-380, -345), new Vector2(260, 65), close));
-            StoryOverlay.Button(p, "Simpan", new Vector2(0, -345), new Vector2(260, 65), saveAction);
-            StoryOverlay.Button(p, "Ulang Level 1", new Vector2(380, -345), new Vector2(260, 65), restart);
+            if (returnToMenu != null)
+            {
+                Select(StoryOverlay.Button(p, "Lanjut", new Vector2(-430, -270), new Vector2(240, 62), close));
+                StoryOverlay.Button(p, "Simpan", new Vector2(-145, -270), new Vector2(240, 62), saveAction);
+                StoryOverlay.Button(p, "Ulang Level 1", new Vector2(145, -270), new Vector2(240, 62), restart);
+                StoryOverlay.Button(p, "Menu Utama", new Vector2(430, -270), new Vector2(240, 62), returnToMenu);
+                if (openTutorial != null)
+                    StoryOverlay.Button(p, "Panduan Kontrol", new Vector2(0, -355), new Vector2(300, 58), openTutorial);
+            }
+            else
+            {
+                Select(StoryOverlay.Button(p, "Lanjut", new Vector2(-380, -345), new Vector2(260, 65), close));
+                StoryOverlay.Button(p, "Simpan", new Vector2(0, -345), new Vector2(260, 65), saveAction);
+                StoryOverlay.Button(p, "Ulang Level 1", new Vector2(380, -345), new Vector2(260, 65), restart);
+            }
         }
         public void ConfirmRestart(Action yes, Action no)
         {

@@ -10,14 +10,16 @@ namespace BullyingGame.LevelOne
         [SerializeField] private string pointId, label;
         [SerializeField] private LevelOneDirector director;
         [SerializeField, Min(1)] private float radius = 3;
+        [SerializeField, Min(0)] private float maxVerticalDelta = 0f;
         [SerializeField] private Color gizmoColor = new Color(.2f, .85f, .75f);
         [SerializeField] private GameObject markerVisual;
         public string Id => pointId;
         public string Label => label;
         public float Radius => radius;
+        public float MaxVerticalDelta => maxVerticalDelta;
         public LevelOneAction Action => director != null ? director.ActionFor(this) : LevelOneAction.Observe;
         public string GetPromptText() => LevelOneDirector.ActionName(Action) + " • " + label;
-        public bool CanInteract() => isActiveAndEnabled && director != null && director.CanUse(this);
+        public bool CanInteract() => isActiveAndEnabled && director != null && director.CanUse(this) && director.IsReachable(this);
         public void Interact(GameObject interactor)
         {
             if (director != null && interactor == director.Player && director.IsReachable(this)) director.Use(this);

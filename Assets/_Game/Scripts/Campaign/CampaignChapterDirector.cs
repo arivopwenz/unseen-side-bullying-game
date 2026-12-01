@@ -46,6 +46,7 @@ namespace BullyingGame.Campaign
         bool[] controlStates;
         bool modal, loading, unreadable, prepared, freeEpilogue;
         bool saveFailed;
+        GameOverUIController cachedGameOverUI;
         Transform markedPoint;
         string chapterHeading;
         int dismissedFrame;
@@ -149,6 +150,8 @@ namespace BullyingGame.Campaign
                 return;
             }
             if (dismissedFrame == Time.frameCount) return;
+            if (cachedGameOverUI == null) cachedGameOverUI = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+            if (cachedGameOverUI != null && cachedGameOverUI.IsShowing) return;
             if (input.Movement.Pause.WasPressedThisFrame()) { Pause(); return; }
             if (journal.WasPressedThisFrame()) { Journal(); return; }
             if (Complete)
@@ -309,8 +312,21 @@ namespace BullyingGame.Campaign
                         {
                             SetModal(GameState.Dialogue);
                             if (success) After(index);
-                            else view.ShowLines(new[] { "Kembali ke awal jalur. Perhatikan tanda ancaman dan cari bantuan orang dewasa." },
-                                () => RunTask(index));
+                            else
+                            {
+                                var gameOver = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+                                if (gameOver != null && gameOver.TryShow(
+                                    QuestFailureType.Action,
+                                    QuestFailureReason.Caught,
+                                    () => { RunTask(index); return true; },
+                                    "Kamu belum berhasil menghindari ancaman. Coba lagi dan cari tempat aman.",
+                                    () => view?.HideModal()))
+                                {
+                                    return;
+                                }
+                                view.ShowLines(new[] { "Kembali ke awal jalur. Perhatikan tanda ancaman dan cari bantuan orang dewasa." },
+                                    () => RunTask(index));
+                            }
                         });
                     }, CloseModal);
                 return;
@@ -351,6 +367,20 @@ namespace BullyingGame.Campaign
                 yield return null;
                 while (failureTimeline.state == UnityEngine.Playables.PlayState.Playing) yield return null;
                 GameStateManager.Instance.SetState(GameState.Dialogue);
+            }
+            var gameOver = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
+            if (gameOver != null && gameOver.TryShow(
+                QuestFailureType.Word,
+                QuestFailureReason.AttemptsExhausted,
+                () =>
+                {
+                    view.ShowLines(Step.lines, () => EncounterQuestion(index, 0, 3));
+                    return true;
+                },
+                reason,
+                () => view?.HideModal()))
+            {
+                yield break;
             }
             view.ShowLines(new[] { "Quest Kata gagal. " + reason, "Coba lagi dari awal percakapan." },
                 () => view.ShowLines(Step.lines, () => EncounterQuestion(index, 0, 3)));
