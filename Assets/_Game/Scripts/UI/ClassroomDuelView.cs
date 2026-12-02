@@ -16,6 +16,7 @@ namespace BullyingGame.UI
         private readonly DodgeTimerRing dodgeRing;
         private readonly RectTransform escapeCard;
         private readonly TMP_Text escapeLabel;
+        private readonly Image dodgeIcon, escapeIcon;
         private readonly DodgeTimerRing escapeRing;
         private readonly Image[] lifePips;
         private readonly DuelImpactGraphic impactGraphic;
@@ -72,6 +73,7 @@ namespace BullyingGame.UI
             dodgeRing = dodgeCard.gameObject.AddComponent<DodgeTimerRing>();
             dodgeRing.raycastTarget = false;
             dodgeLabel = Text(dodgeCard, "Tombol hindar", Vector2.zero, new Vector2(75, 60), 19);
+            dodgeIcon = KeyIcon(dodgeCard, Vector2.zero, new Vector2(59, 49));
             dodgeCard.gameObject.SetActive(false);
 
             impactRect = StoryOverlay.Rect(root.transform, "Benturan", Vector2.zero, new Vector2(150, 150));
@@ -82,7 +84,8 @@ namespace BullyingGame.UI
             escapeCard = StoryOverlay.Rect(root.transform, "QTE Lepas Pegangan", new Vector2(0, -148), new Vector2(124, 124));
             escapeRing = escapeCard.gameObject.AddComponent<DodgeTimerRing>();
             escapeRing.raycastTarget = false;
-            escapeLabel = Text(escapeCard, "Tombol dan jumlah tekanan", Vector2.down * 79, new Vector2(210, 32), 18);
+            escapeIcon = KeyIcon(escapeCard, new Vector2(-25, -81), new Vector2(31, 31));
+            escapeLabel = Text(escapeCard, "Tombol dan jumlah tekanan", Vector2.down * 81, new Vector2(90, 32), 18);
             escapeLabel.color = gold;
             escapeCard.gameObject.SetActive(false);
 
@@ -117,10 +120,13 @@ namespace BullyingGame.UI
             feedback.color = cue ? gold : Color.white;
         }
 
-        internal void DodgePrompt(string prompt, float fraction, bool accepted)
+        internal void DodgePrompt(string prompt, float fraction, bool accepted, Sprite icon = null)
         {
             dodgeCard.gameObject.SetActive(prompt != null);
             if (prompt == null) return;
+            dodgeIcon.sprite = icon;
+            dodgeIcon.enabled = !accepted && icon != null;
+            dodgeLabel.enabled = !dodgeIcon.enabled;
             dodgeLabel.text = prompt;
             Color color = accepted ? new Color32(133, 237, 181, 255) :
                 fraction < .3f ? new Color32(255, 146, 113, 255) : gold;
@@ -134,11 +140,14 @@ namespace BullyingGame.UI
                 lifePips[i].color = i < lives ? gold : new Color32(91, 97, 116, 255);
         }
 
-        internal void EscapePrompt(string key, int presses, int required, float elapsed)
+        internal void EscapePrompt(string key, int presses, int required, float elapsed, Sprite icon = null)
         {
             escapeCard.gameObject.SetActive(key != null);
             if (key == null) return;
-            escapeLabel.text = $"[{key}] {presses}/{required}";
+            escapeIcon.sprite = icon;
+            escapeIcon.enabled = icon != null;
+            escapeLabel.rectTransform.anchoredPosition = new Vector2(icon != null ? 22 : 0, -81);
+            escapeLabel.text = icon != null ? $"{presses}/{required}" : $"[{key}] {presses}/{required}";
             escapeRing.EscapeTime(elapsed);
         }
 
@@ -182,6 +191,14 @@ namespace BullyingGame.UI
                 answerLabels[i].color = i == selected ? new Color32(28, 31, 45, 255) : Color.white;
             }
             responseFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(remaining) * 420f);
+        }
+
+        private static Image KeyIcon(Transform parent, Vector2 position, Vector2 size)
+        {
+            var icon = StoryOverlay.Rect(parent, "Ikon tombol", position, size).gameObject.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            return icon;
         }
 
         private static RectTransform Backdrop(Transform parent, string name, Vector2 position, Vector2 size)

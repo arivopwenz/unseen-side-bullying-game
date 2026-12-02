@@ -52,12 +52,18 @@ namespace BullyingGame.Events
         [Header("Animator khusus duel")]
         [SerializeField] private RuntimeAnimatorController ajiDuelController, memetDuelController;
         [SerializeField, Range(1f, 2f)] private float reactionAssist = 1f;
+        [Header("Ikon tombol QTE")]
+        [SerializeField] private Sprite spaceIcon, eIcon, gIcon, gamepadAIcon;
         [SerializeField, Min(1)] private int maxLives = 4;
         [SerializeField, Min(.1f)] private float ajiWalkSpeed = 1.42f;
 
         private enum Phase { Intro, Approach, Cue, Recovery, Push, Grab, GrabRelease, Response, Frustration, Ending, Complete, GameOver }
         private Phase phase;
         private GameInputActions input;
+        private InputAction dodgeG;
+        private InputDevice lastControlDevice;
+        private int dodgeKeyIndex;
+        private bool UsesGamepad => lastControlDevice is Gamepad || Keyboard.current == null && Gamepad.current != null;
         private ClassroomDuelView view;
         private PlayableGraph rakaGraph, fatimahGraph;
         private static readonly int PunchSpeed = Animator.StringToHash("PunchSpeed");
@@ -93,6 +99,8 @@ namespace BullyingGame.Events
         {
             input = new GameInputActions();
             input.Movement.Enable();
+            dodgeG = new InputAction("Duel dodge G", InputActionType.Button, "<Keyboard>/g");
+            dodgeG.Enable();
             view = new ClassroomDuelView(transform, maxLives);
             lives = maxLives;
             if (ajiAnimator.isHuman)
@@ -128,6 +136,8 @@ namespace BullyingGame.Events
 
         private void Update()
         {
+            lastControlDevice = dodgeG.activeControl?.device ?? input.Movement.Jump.activeControl?.device ??
+                input.Movement.Interact.activeControl?.device ?? input.Movement.Move.activeControl?.device ?? lastControlDevice;
             if (chestOffsetApplied && ajiChest != null)
             {
                 ajiChest.localRotation = ajiChestRest;
@@ -244,7 +254,7 @@ namespace BullyingGame.Events
             Vector3 move = right * axis.x + forward * axis.y;
             stagger = Mathf.Max(0f, stagger - dt);
             if (phase == Phase.Cue && !cueAccepted && stagger <= 0f &&
-                input.Movement.Jump.WasPressedThisFrame())
+                DodgePressed())
             {
                 cueAccepted = true;
                 dodge = DodgeDuration;
@@ -330,7 +340,7 @@ namespace BullyingGame.Events
             }
             if (phase == Phase.Cue)
             {
-                view.DodgePrompt(cueAccepted ? "✓" : DodgeKey(), beat / cueDuration, cueAccepted);
+                ShowDodgePrompt(beat / cueDuration);
                 if (beat <= 0f)
                 {
                     ResolveBeat(distance);
@@ -382,7 +392,8 @@ namespace BullyingGame.Events
             cueDuration = (cueIndex == 0 ? seconds : seconds - .16f) * reactionAssist;
             beat = cueDuration;
             shot = ClassroomDuelShots.Shot.Dodge;
-            view.DodgePrompt(DodgeKey(), 1f, false);
+            dodgeKeyIndex = (pattern + cueIndex) % 2;
+            ShowDodgePrompt(1f);
             string state = dodgeSide > 0 ? "Cross Right" : "Cross Left";
             memet.SetFloat(PunchSpeed, PunchClipLength * .5f / beat);
             SetMemetPose(state, true);
@@ -459,7 +470,7 @@ namespace BullyingGame.Events
             view.TrackExit(null, 0f);
             SetState(GameState.QTE);
             view.Status(remaining, "Lepaskan pegangan Memet", "Tekan berulang sebelum jarum mencapai batas.", true);
-            view.EscapePrompt(InteractKey(), 0, EscapePresses, 0f);
+            ShowEscapePrompt(0f);
             return true;
         }
 
@@ -480,11 +491,11 @@ namespace BullyingGame.Events
                 float effort = Mathf.Sin((escapeTime - GrabApproachDuration) * 8f);
                 ajiAnimator.SetFloat(PushEffort, .47f + effort * .08f);
                 memet.SetFloat(PushEffort, .47f - effort * .08f);
-                if (timer < 1f && input.Movement.Interact.WasPressedThisFrame()) escapePresses++;
+                if (timer < 1f && input.Movement.Jump.WasPressedThisFrame()) escapePresses++;
             }
 
             view.Status(remaining, "Dorong balik Memet", "Tekan berulang sebelum kursor selesai berputar.", true);
-            view.EscapePrompt(InteractKey(), escapePresses, EscapePresses, timer);
+            ShowEscapePrompt(timer);
             if (escapePresses < EscapePresses && timer < 1f) return;
 
             view.EscapePrompt(null, 0, 0, 0f);
@@ -538,10 +549,24 @@ namespace BullyingGame.Events
             return action.GetBindingDisplayString(0);
         }
 
-        private string DodgeKey()
+        private bool DodgePressed()
         {
-            var device = input.Movement.Jump.activeControl?.device ?? input.Movement.Move.activeControl?.device;
-            return device is Gamepad gamepad ? gamepad.buttonSouth.displayName : "SPACE";
+            var action = UsesGamepad ? input.Movement.Jump :
+                dodgeKeyIndex == 0 ? input.Movement.Interact : dodgeG;
+            return action.WasPressedThisFrame();
+        }
+
+        private void ShowDodgePrompt(float time)
+        {
+            string key = UsesGamepad ? "A" : dodgeKeyIndex == 0 ? "E" : "G";
+            Sprite icon = UsesGamepad ? gamepadAIcon : dodgeKeyIndex == 0 ? eIcon : gIcon;
+            view.DodgePrompt(cueAccepted ? "✓" : key, time, cueAccepted, icon);
+        }
+
+        private void ShowEscapePrompt(float elapsed)
+        {
+            view.EscapePrompt(UsesGamepad ? "A" : "SPASI", escapePresses, EscapePresses, elapsed,
+                UsesGamepad ? gamepadAIcon : spaceIcon);
         }
 
         private bool CanPush() => streak >= 2 && phase == Phase.Recovery && beatsLeft == 0 &&
@@ -854,6 +879,7 @@ namespace BullyingGame.Events
 
         private void OnDestroy()
         {
+            dodgeG?.Dispose();
             input?.Dispose();
             if (rakaGraph.IsValid()) rakaGraph.Destroy();
             if (fatimahGraph.IsValid()) fatimahGraph.Destroy();

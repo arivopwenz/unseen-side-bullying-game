@@ -1892,6 +1892,7 @@ MonoBehaviour:
   label: "Bu Ratna \xB7 Laporkan kejadian"
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &21171934
@@ -5573,6 +5574,7 @@ MonoBehaviour:
   label: Meja kantin - Petunjuk
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 1525109044}
 --- !u!135 &102662739
@@ -23583,6 +23585,7 @@ MonoBehaviour:
   label: Bekal di kelas 8B
   director: {fileID: 567159997}
   radius: 2.2
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &384423203
@@ -25037,6 +25040,7 @@ MonoBehaviour:
   label: Bangku pojok - Bekal Bima
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 987470669}
 --- !u!135 &415054307
@@ -28162,6 +28166,7 @@ MonoBehaviour:
   label: Papan VIII A
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 780530594}
 --- !u!135 &469464037
@@ -33119,6 +33124,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.LevelOneView
   tutorialDialogue: {fileID: 574556115}
+  gameOverUI: {fileID: 0}
+  questKataUI: {fileID: 0}
   useExistingHUD: 0
   actionCardArtwork: {fileID: 5440874}
   actionCardImage: {fileID: 41973855}
@@ -33180,6 +33187,7 @@ MonoBehaviour:
   useExistingFlow: 0
   dayTwo: {fileID: 567159999}
   bottleGrab: {fileID: 567160000}
+  gameOverUI: {fileID: 0}
   journalAction:
     m_Name: Journal
     m_Type: 1
@@ -33343,6 +33351,29 @@ MonoBehaviour:
   - {fileID: 1214062848}
   - {fileID: 1549778817}
   interviewWaitPoint: {x: 12.45, y: 0.1, z: 20.9}
+  requireCorridorInterviews: 0
+  slowDownDistance: 6
+  stopDistance: 10
+  resumeDistance: 4
+  wrongDirectionDelay: 1.5
+  dialogueDuration: 3.5
+  dialogueCooldown: 8
+  reminderInterval: 10
+  guidanceLines:
+  - Eh, Ji! Kantinnya lewat sini.
+  - Mau ke mana, Ji? Ayo, nanti keburu bel masuk.
+  - Aku tunggu di sini, ya.
+  guidanceResumeLine: Nah, ayo lanjut!
+  bottleSearchAreaMarker: {fileID: 0}
+  bottleGroundCheckpoint: {fileID: 0}
+  lunchCheckpoint: {fileID: 0}
+  safeZoneMarker: {fileID: 0}
+  bottleRevealDistance: 8
+  bottleHintDelay: 25
+  chaseSpeedBeforeLunch: 3.8
+  chaseSpeedAfterLunch: 4.8
+  catchRadius: 0.85
+  chaseStartGrace: 1.8
   classroomExit: {fileID: 2079621815}
   reportClassroomDoor: {fileID: 1950543450}
   incidentProps: {fileID: 0}
@@ -33354,6 +33385,8 @@ MonoBehaviour:
   incidentScene: Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalCutscene.unity
   gameplayEnvironment: {fileID: 1950543449}
   timelineName: Timeline Canteen
+  cutsceneTransition: {fileID: 0}
+  useTransitionOnReturn: 1
 --- !u!114 &567160000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40287,6 +40320,7 @@ MonoBehaviour:
   label: Fatimah - Saksi
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 2138478853}
 --- !u!135 &716520829
@@ -44656,6 +44690,7 @@ MonoBehaviour:
   label: Kejadian koridor
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 2092514910}
 --- !u!135 &813096141
@@ -44801,6 +44836,7 @@ MonoBehaviour:
   label: "Bima \xB7 Serahkan botol"
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &816814015
@@ -50649,6 +50685,10 @@ MonoBehaviour:
   ajiDuelController: {fileID: 9100000, guid: c97f130dbe069a3449a2da4014a7ac4d, type: 2}
   memetDuelController: {fileID: 9100000, guid: 153b36ede9885464185a4047c96bde9e, type: 2}
   reactionAssist: 1
+  spaceIcon: {fileID: 21300000, guid: a1c67d4d4ef433845a11e854bcb2a828, type: 3}
+  eIcon: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
+  gIcon: {fileID: 21300000, guid: 69c63abbdc5bd614abb634e671ab4d45, type: 3}
+  gamepadAIcon: {fileID: 21300000, guid: c5cc2b29e38994345be8c1e8ee405c6c, type: 3}
   maxLives: 4
   ajiWalkSpeed: 1.42
 --- !u!4 &945310356
@@ -61464,6 +61504,7 @@ MonoBehaviour:
   label: Bima - Setelah dihadang
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 1823741693}
 --- !u!135 &1191945653
@@ -82965,6 +83006,7 @@ MonoBehaviour:
   label: Bima di kelas
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1619544458
@@ -85724,6 +85766,7 @@ MonoBehaviour:
   label: Bima di kantin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1671511985
@@ -87804,6 +87847,7 @@ MonoBehaviour:
   label: Botol Bima
   director: {fileID: 567159997}
   radius: 1.35
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1723964559
@@ -88949,6 +88993,7 @@ MonoBehaviour:
   label: Bangku taman - Tas orang lain
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 42718661}
 --- !u!135 &1757682919
@@ -91486,6 +91531,7 @@ MonoBehaviour:
   label: Jalur menuju kantin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1803861021
@@ -92318,6 +92364,7 @@ MonoBehaviour:
   label: Kursi kosong Sikka
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 97006616}
 --- !u!135 &1813770036
@@ -94172,6 +94219,7 @@ MonoBehaviour:
   label: Petugas Kantin - Minta izin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 259743148}
 --- !u!135 &1869992841
@@ -109156,6 +109204,7 @@ MonoBehaviour:
   label: Pot besar - Jejak langkah
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 983888776}
 --- !u!135 &2089913278
@@ -111083,6 +111132,7 @@ MonoBehaviour:
   label: Bicara dari area ramai
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &2145225056
