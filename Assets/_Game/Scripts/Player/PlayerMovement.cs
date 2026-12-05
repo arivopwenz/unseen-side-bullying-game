@@ -5,6 +5,8 @@ namespace BullyingGame.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovement : MonoBehaviour
     {
+        public event System.Action Jumped;
+
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private float sprintSpeed = 6f;
@@ -159,6 +161,7 @@ private float verticalVelocity;
             if (isGrounded)
             {
                 verticalVelocity = jumpForce;
+                Jumped?.Invoke();
                 if (animator != null)
                 {
                     if (hasJumpTriggerParam)

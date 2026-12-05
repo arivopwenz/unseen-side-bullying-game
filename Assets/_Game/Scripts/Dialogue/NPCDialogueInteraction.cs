@@ -34,7 +34,7 @@ namespace BullyingGame.Dialogue
         [Header("Referensi Existing")]
         [SerializeField] private Transform playerTransform;
         [SerializeField] private LevelOneDirector levelOneDirector;
-        [SerializeField] private InteractionPrompt interactionPrompt;
+        [SerializeField] private HoverInteraction interactionPrompt;
         [SerializeField] private Animator animator;
 
         [Header("Rotasi & Animasi Bicara")]
@@ -80,7 +80,7 @@ namespace BullyingGame.Dialogue
         private void Awake()
         {
             if (animator == null) animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
-            if (interactionPrompt == null) interactionPrompt = GetComponent<InteractionPrompt>();
+            if (interactionPrompt == null) interactionPrompt = GetComponent<HoverInteraction>();
             CacheAnimatorCapabilities();
         }
 

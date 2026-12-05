@@ -75,6 +75,7 @@ namespace BullyingGame.Events
         private Vector3 dodgeDirection, walkVelocity;
         private int pattern, streak, selected, beatsLeft, cueIndex;
         private bool calledRaka, askedRaka, exitPrompt, safeEnding, bufferedAdvance, paused, fatimahArrived;
+        private PauseMenuUI pauseMenu;
         private float fatimahShotTime;
         private int lives, escapePresses;
         private bool grabAttempted, frustrationPlayed, endingLoadFailed;
@@ -91,6 +92,7 @@ namespace BullyingGame.Events
 
         private void Awake()
         {
+            pauseMenu = FindFirstObjectByType<PauseMenuUI>();
             input = new GameInputActions();
             input.Movement.Enable();
             view = new ClassroomDuelView(transform, maxLives);
@@ -128,6 +130,16 @@ namespace BullyingGame.Events
 
         private void Update()
         {
+            if (pauseMenu != null && pauseMenu.isActiveAndEnabled)
+            {
+                bool menuPaused = pauseMenu.IsPaused;
+                if (paused != menuPaused)
+                {
+                    paused = menuPaused;
+                    ajiAnimator.speed = memet.speed = paused ? 0f : 1f;
+                }
+                if (paused) return;
+            }
             if (chestOffsetApplied && ajiChest != null)
             {
                 ajiChest.localRotation = ajiChestRest;
@@ -149,7 +161,7 @@ namespace BullyingGame.Events
                 return;
             }
 
-            if (input.Movement.Pause.WasPressedThisFrame())
+            if (pauseMenu == null && input.Movement.Pause.WasPressedThisFrame())
             {
                 paused = !paused;
                 ajiAnimator.speed = memet.speed = paused ? 0f : 1f;

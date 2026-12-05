@@ -26,7 +26,7 @@ namespace UnseenSide.Cutscenes
             if (speakerLabel) speakerLabel.text = speaker;
             if (dialogueLabel) dialogueLabel.text = line;
             if (sequenceLabel) sequenceLabel.text = sequence;
-            var color = speaker == "AJI" ? new Color32(137,213,232,255) : new Color32(255,204,112,255);
+            var color = new Color32(255,204,112,255);
             if (speakerAccent) speakerAccent.color = color;
             if (speakerLabel) speakerLabel.color = color;
         }

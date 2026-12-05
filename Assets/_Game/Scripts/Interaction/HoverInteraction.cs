@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UI;
 using BullyingGame.Core;
 using BullyingGame.Player;
@@ -8,12 +9,14 @@ using BullyingGame.UI;
 namespace BullyingGame.Interaction
 {
     /// <summary>
-    /// Reusable proximity interaction prompt component for NPCs, doors, and interactive objects.
-    /// Displays an existing Canvas/UI prompt with either the Keyboard (E) or Gamepad (X) sprite
-    /// when Aji is within range and gameplay allows interaction.
-    /// Visual-only: does not execute gameplay actions, input bindings, or modify Time.timeScale/cursor.
+    /// Reusable proximity hover interaction component for NPCs, doors, and interactive objects.
+    /// Displays an existing World Space Canvas/UI hover icon with either the Keyboard (E) or Gamepad (X)
+    /// sprite when Aji is within range and gameplay allows interaction.
+    /// On SwingDoor objects (e.g. daun-pintu), automatically positions the hover icon cleanly beside
+    /// the door leaf on the player's side and normalizes canvas scale against large FBX parent scales.
     /// </summary>
-    public class InteractionPrompt : MonoBehaviour
+    [MovedFrom(true, "BullyingGame.Interaction", null, "InteractionPrompt")]
+    public class HoverInteraction : MonoBehaviour
     {
         [Header("UI References")]
         [Tooltip("Root UI/Canvas GameObject to show or hide. Must NOT be the same GameObject as this component.")]
@@ -36,15 +39,37 @@ namespace BullyingGame.Interaction
         [Tooltip("Optional interaction point Transform. Uses SwingDoor.DoorwayPosition automatically on doors, else this Transform.")]
         [SerializeField] private Transform interactionPoint;
 
-        [Tooltip("Distance in Unity units within which the prompt becomes visible.")]
+        [Tooltip("Distance in Unity units within which the hover prompt becomes visible.")]
         [SerializeField, Min(0f)] private float interactionDistance = 2.0f;
 
         [Tooltip("If an IInteractable component exists on this object, require CanInteract() to be true.")]
         [SerializeField] private bool checkInteractableInterface = true;
 
-        [Header("Display")]
-        [Tooltip("Optional billboard rotation toward Main Camera for World Space canvases.")]
+        [Header("Display & Hover Motion")]
+        [Tooltip("Billboard rotation toward Main Camera for World Space canvases.")]
         [SerializeField] private bool faceCamera = true;
+
+        [Tooltip("Adds a gentle vertical floating bob to the hover icon.")]
+        [SerializeField] private bool enableHoverBob = true;
+
+        [SerializeField, Min(0f)] private float hoverAmplitude = 0.06f;
+        [SerializeField, Min(0f)] private float hoverSpeed = 3.2f;
+
+        [Header("Door Side Placement (daun-pintu)")]
+        [Tooltip("When attached to a SwingDoor, positions the hover icon cleanly beside the door leaf on the player's side.")]
+        [SerializeField] private bool placeBesideDoor = true;
+
+        [Tooltip("Extra horizontal margin beyond the door leaf edge so the icon floats cleanly beside the door.")]
+        [SerializeField, Min(0f)] private float doorSideMargin = 0.25f;
+
+        [Tooltip("Vertical offset relative to the door mesh center (around handle/chest height).")]
+        [SerializeField] private float doorHeightOffset = 0.0f;
+
+        [Tooltip("Forward offset toward the player's side of the doorway so the icon never clips into the door or wall.")]
+        [SerializeField, Min(0f)] private float doorPlayerSideOffset = 0.45f;
+
+        [Tooltip("Target uniform world scale for the World Space InteractionCanvas on doors (fixes scaled FBX doors like 226x).")]
+        [SerializeField, Min(0.0005f)] private float doorTargetWorldCanvasScale = 0.0045f;
 
         [Header("Optional Input")]
         [Tooltip("Optional PlayerInput reference if the scene uses PlayerInput control schemes.")]
@@ -56,8 +81,16 @@ namespace BullyingGame.Interaction
         private ActiveInputDeviceTracker _deviceTracker;
         private IInteractable _interactable;
         private SwingDoor _swingDoor;
+        private Renderer _cachedDoorRenderer;
         private ControlTutorialController _tutorialController;
         private UnityEngine.Camera _cachedCamera;
+
+        private Vector3 _basePromptLocalPos;
+        private bool _hasCachedBaseLocalPos;
+        private Vector3 _doorClosedCenter;
+        private Vector3 _doorClosedWidthAxis;
+        private float _doorHalfWidth;
+        private bool _hasDoorGeometry;
 
         private bool _isVisible;
         private bool _usingGamepad;
@@ -68,11 +101,18 @@ namespace BullyingGame.Interaction
         {
             _interactable = GetComponent<IInteractable>();
             _swingDoor = GetComponent<SwingDoor>();
+            _cachedDoorRenderer = GetComponentInChildren<Renderer>();
 
             if (promptRoot == gameObject)
             {
-                Debug.LogWarning($"[InteractionPrompt] '{name}': promptRoot tidak boleh menunjuk ke GameObject yang sama dengan InteractionPrompt.");
+                Debug.LogWarning($"[HoverInteraction] '{name}': promptRoot tidak boleh menunjuk ke GameObject yang sama dengan HoverInteraction.");
                 promptRoot = null;
+            }
+
+            if (promptRoot != null)
+            {
+                _basePromptLocalPos = promptRoot.transform.localPosition;
+                _hasCachedBaseLocalPos = true;
             }
 
             if (promptImage != null)
@@ -81,12 +121,16 @@ namespace BullyingGame.Interaction
                 promptImage.raycastTarget = false;
             }
 
+            CacheDoorGeometry();
+            NormalizeDoorCanvasScaleIfNeeded();
             ForceHideImmediate();
         }
 
         private void OnEnable()
         {
             CacheSceneReferences();
+            CacheDoorGeometry();
+            NormalizeDoorCanvasScaleIfNeeded();
             SubscribeInput();
             ForceHideImmediate();
             RefreshDeviceState(forceSpriteUpdate: true);
@@ -111,16 +155,129 @@ namespace BullyingGame.Interaction
                 if (!_warnedMissingRoot)
                 {
                     _warnedMissingRoot = true;
-                    Debug.LogWarning($"[InteractionPrompt] '{name}': promptRoot belum diisi di Inspector.");
+                    Debug.LogWarning($"[HoverInteraction] '{name}': promptRoot belum diisi di Inspector.");
                 }
                 return;
             }
 
             EvaluateProximity();
 
-            if (_isVisible && faceCamera)
+            if (_isVisible)
             {
-                UpdateBillboard();
+                UpdateHoverPlacement();
+                if (faceCamera)
+                {
+                    UpdateBillboard();
+                }
+            }
+        }
+
+        private void CacheDoorGeometry()
+        {
+            if (_swingDoor == null || _hasDoorGeometry) return;
+
+            if (_cachedDoorRenderer == null) _cachedDoorRenderer = GetComponentInChildren<Renderer>();
+            if (_cachedDoorRenderer != null)
+            {
+                Bounds b = _cachedDoorRenderer.bounds;
+                _doorClosedCenter = b.center;
+                if (b.size.x >= b.size.z)
+                {
+                    _doorClosedWidthAxis = Vector3.right;
+                    _doorHalfWidth = b.extents.x;
+                }
+                else
+                {
+                    _doorClosedWidthAxis = Vector3.forward;
+                    _doorHalfWidth = b.extents.z;
+                }
+                _hasDoorGeometry = true;
+            }
+            else
+            {
+                _doorClosedCenter = _swingDoor.DoorwayPosition + Vector3.up * 1.6f;
+                _doorClosedWidthAxis = Vector3.right;
+                _doorHalfWidth = 0.85f;
+                _hasDoorGeometry = true;
+            }
+        }
+
+        private void NormalizeDoorCanvasScaleIfNeeded()
+        {
+            if (_swingDoor == null || !placeBesideDoor || promptRoot == null) return;
+            Transform parent = promptRoot.transform.parent;
+            if (parent == null) return;
+
+            Vector3 ps = parent.lossyScale;
+            float sx = Mathf.Abs(ps.x) > 0.0001f ? doorTargetWorldCanvasScale / Mathf.Abs(ps.x) : doorTargetWorldCanvasScale;
+            float sy = Mathf.Abs(ps.y) > 0.0001f ? doorTargetWorldCanvasScale / Mathf.Abs(ps.y) : doorTargetWorldCanvasScale;
+            float sz = Mathf.Abs(ps.z) > 0.0001f ? doorTargetWorldCanvasScale / Mathf.Abs(ps.z) : doorTargetWorldCanvasScale;
+            promptRoot.transform.localScale = new Vector3(sx, sy, sz);
+        }
+
+        private void UpdateHoverPlacement()
+        {
+            if (promptRoot == null) return;
+            float bob = enableHoverBob ? Mathf.Sin(Time.unscaledTime * hoverSpeed) * hoverAmplitude : 0f;
+
+            if (_swingDoor != null && placeBesideDoor)
+            {
+                CacheDoorGeometry();
+                NormalizeDoorCanvasScaleIfNeeded();
+
+                Vector3 widthAxis = _doorClosedWidthAxis;
+                float halfWidth = _doorHalfWidth;
+                Vector3 center = _doorClosedCenter;
+
+                // Use live bounds if available so hover smoothly follows the door leaf edge
+                if (_cachedDoorRenderer != null)
+                {
+                    Bounds b = _cachedDoorRenderer.bounds;
+                    center = b.center;
+                    if (b.size.x >= b.size.z)
+                    {
+                        widthAxis = Vector3.right;
+                        halfWidth = b.extents.x;
+                    }
+                    else
+                    {
+                        widthAxis = Vector3.forward;
+                        halfWidth = b.extents.z;
+                    }
+                }
+
+                // Normal perpendicular to the door leaf, pointing toward the player's side of the doorway
+                Vector3 doorNormal = Vector3.Cross(Vector3.up, widthAxis).normalized;
+                if (player != null)
+                {
+                    Vector3 toPlayer = player.position - center;
+                    toPlayer.y = 0f;
+                    if (toPlayer.sqrMagnitude > 0.0001f && Vector3.Dot(doorNormal, toPlayer) < 0f)
+                        doorNormal = -doorNormal;
+                }
+
+                // Place horizontally beside the door leaf (on the camera-right side so it stays clear & readable)
+                float sideSign = 1f;
+                if (_cachedCamera == null) _cachedCamera = UnityEngine.Camera.main;
+                if (_cachedCamera != null)
+                {
+                    Vector3 camRight = Vector3.ProjectOnPlane(_cachedCamera.transform.right, Vector3.up);
+                    if (camRight.sqrMagnitude > 0.0001f)
+                        sideSign = Vector3.Dot(widthAxis, camRight.normalized) >= 0f ? 1f : -1f;
+                }
+
+                Vector3 worldPos = center
+                    + widthAxis * (sideSign * (halfWidth + doorSideMargin))
+                    + doorNormal * doorPlayerSideOffset;
+                worldPos.y = Mathf.Clamp(center.y + doorHeightOffset, 1.35f, 2.25f) + bob;
+
+                promptRoot.transform.position = worldPos;
+                return;
+            }
+
+            if (_hasCachedBaseLocalPos && enableHoverBob)
+            {
+                promptRoot.transform.localPosition = _basePromptLocalPos + Vector3.up * bob;
             }
         }
 
@@ -128,7 +285,7 @@ namespace BullyingGame.Interaction
         {
             if (player == null)
             {
-                PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
+                PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
                 if (pm != null)
                 {
                     player = pm.transform;
@@ -137,7 +294,7 @@ namespace BullyingGame.Interaction
 
             if (_tutorialController == null)
             {
-                _tutorialController = FindFirstObjectByType<ControlTutorialController>(FindObjectsInactive.Include);
+                _tutorialController = FindAnyObjectByType<ControlTutorialController>(FindObjectsInactive.Include);
             }
 
             if (_cachedCamera == null)
@@ -201,19 +358,16 @@ namespace BullyingGame.Interaction
 
         private bool DetectGamepadActive()
         {
-            // Primary: project's existing ActiveInputDeviceTracker (only switches on real input above threshold)
             if (_deviceTracker != null && _deviceTracker.Device != null)
             {
                 return _deviceTracker.Device is Gamepad;
             }
 
-            // Secondary: optional PlayerInput control scheme if assigned
             if (playerInput != null && !string.IsNullOrEmpty(playerInput.currentControlScheme))
             {
                 return playerInput.currentControlScheme.IndexOf("Gamepad", System.StringComparison.OrdinalIgnoreCase) >= 0;
             }
 
-            // Default fallback: Keyboard/Mouse (never assumes Gamepad just because one is plugged in)
             return false;
         }
 
@@ -252,6 +406,8 @@ namespace BullyingGame.Interaction
                 {
                     RefreshDeviceState(forceSpriteUpdate: !_hasAppliedSprite);
                     SetVisible(true);
+                    UpdateHoverPlacement();
+                    if (faceCamera) UpdateBillboard();
                 }
             }
             else if (_isVisible)
@@ -269,7 +425,7 @@ namespace BullyingGame.Interaction
 
             Vector3 anchorPos = GetInteractionWorldPosition();
             Vector3 diff = player.position - anchorPos;
-            diff.y = 0f; // Horizontal distance so character height offset doesn't skew trigger radius
+            diff.y = 0f;
             float maxSqr = interactionDistance * interactionDistance;
             return diff.sqrMagnitude <= maxSqr;
         }

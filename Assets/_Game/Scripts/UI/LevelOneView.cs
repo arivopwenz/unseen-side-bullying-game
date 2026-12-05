@@ -14,6 +14,7 @@ namespace BullyingGame.LevelOne
         [SerializeField] private BullyingGame.Prologue.PrologueDialogueCanvas tutorialDialogue;
         [SerializeField] private GameOverUIController gameOverUI;
         [SerializeField] private QuestKataUIController questKataUI;
+        [SerializeField] private PauseCanvasView pauseCanvas;
         private bool preserveQuestKataOnModal;
         private int dialogueVersion;
         private int wordAttemptVersion;
@@ -331,7 +332,7 @@ namespace BullyingGame.LevelOne
             bool worldPromptActive = false;
             if (director.Nearest != null)
             {
-                var wp = director.Nearest.GetComponent<BullyingGame.Interaction.InteractionPrompt>();
+                var wp = director.Nearest.GetComponent<BullyingGame.Interaction.HoverInteraction>();
                 worldPromptActive = wp != null && wp.isActiveAndEnabled && wp.IsPromptVisible;
             }
             prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
@@ -388,6 +389,7 @@ namespace BullyingGame.LevelOne
         }
         public void HideModal()
         {
+            pauseCanvas?.Hide();
             if (ownsChoiceCursor)
             {
                 Cursor.lockState = previousChoiceLock;
@@ -427,7 +429,11 @@ namespace BullyingGame.LevelOne
             }
             modal = null;
         }
-        public void CancelModal() => cancelModal?.Invoke();
+        public void CancelModal()
+        {
+            if (pauseCanvas != null && pauseCanvas.TryCloseTutorial()) return;
+            cancelModal?.Invoke();
+        }
 
         public void ScrollJournal(float delta)
         {
@@ -1280,6 +1286,14 @@ namespace BullyingGame.LevelOne
 
         public void ShowPause(Action close, Action saveAction, Action restart, Action returnToMenu = null, Action openTutorial = null)
         {
+            if (pauseCanvas != null)
+            {
+                HideModal();
+                hud.gameObject.SetActive(false);
+                cancelModal = close;
+                pauseCanvas.Show(close, restart, returnToMenu, controlsText);
+                return;
+            }
             var p = Modal("JEDA");
             controlHelp = Text(p, "Controls", controlsText ?? "", new Vector2(0, 80), new Vector2(1100, 420), 28);
             cancelModal = close;
@@ -1301,8 +1315,8 @@ namespace BullyingGame.LevelOne
         }
         public void ConfirmRestart(Action yes, Action no)
         {
-            var p = Modal("ULANG LEVEL 1?");
-            Text(p, "Warning", "Progres Kartu Aksi dan Kartu Kata Level 1 akan dimulai ulang.", Vector2.zero, new Vector2(1100, 200), 30);
+            var p = Modal("ULANG BAGIAN INI?");
+            Text(p, "Warning", "Progres pada bagian ini akan dimulai ulang.", Vector2.zero, new Vector2(1100, 200), 30);
             cancelModal = no;
             Select(StoryOverlay.Button(p, "Batal", new Vector2(-220, -345), new Vector2(260, 65), no));
             StoryOverlay.Button(p, "Ulang", new Vector2(220, -345), new Vector2(260, 65), yes);

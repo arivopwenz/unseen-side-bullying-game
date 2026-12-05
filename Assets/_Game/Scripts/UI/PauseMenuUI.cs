@@ -10,6 +10,7 @@ namespace BullyingGame.UI
     public class PauseMenuUI : MonoBehaviour
     {
         [Header("UI")]
+        [SerializeField] private PauseCanvasView authoredView;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button tutorialButton;
@@ -26,25 +27,40 @@ namespace BullyingGame.UI
         private float previousTimeScale;
         private CursorLockMode previousCursorLock;
         private bool previousCursorVisible;
+        private GameInputActions ownedInput;
+        private InputAction activePauseAction;
         public bool IsPaused => isPaused;
         private void Awake()
         {
+            if (authoredView != null) BootstrapLauncher.EnsurePersistentSystems();
+            if (controlTutorial == null) controlTutorial = FindFirstObjectByType<ControlTutorialController>();
+            if (authoredView != null) return;
             if(pausePanel!=null) pausePanel.SetActive(false);
             if(resumeButton!=null) resumeButton.onClick.AddListener(ResumeGame);
             if(tutorialButton!=null) tutorialButton.onClick.AddListener(OpenTutorialReference);
-            if(restartButton!=null) restartButton.onClick.AddListener(ReturnToMenu);
-            if(quitButton!=null) quitButton.onClick.AddListener(QuitGame);
+            if(restartButton!=null) restartButton.onClick.AddListener(RestartLevel);
+            if(quitButton!=null) quitButton.onClick.AddListener(ReturnToMenu);
         }
         private void OnEnable()
         {
-            if(pauseAction==null || pauseAction.action==null) return;
-            actionWasEnabled=pauseAction.action.enabled;
-            pauseAction.action.performed+=PausePressed;pauseAction.action.Enable();
+            if (pauseAction != null) activePauseAction = pauseAction.action;
+            else
+            {
+                ownedInput = new GameInputActions();
+                activePauseAction = ownedInput.Movement.Pause;
+            }
+            if (activePauseAction == null) return;
+            actionWasEnabled = activePauseAction.enabled;
+            activePauseAction.performed += PausePressed;
+            activePauseAction.Enable();
         }
         private void PausePressed(InputAction.CallbackContext context)
         {
+            var level = FindFirstObjectByType<BullyingGame.LevelOne.LevelOneDirector>();
+            if (level != null && level.isActiveAndEnabled) return;
             if(StoryOverlay.DismissedFrame==Time.frameCount)return;
             if(StoryOverlay.Current!=null){StoryOverlay.Current.Dismiss();return;}
+            if (authoredView != null && authoredView.TryCloseTutorial()) return;
             if(controlTutorial!=null && controlTutorial.IsGuidedPopupOpen) return;
             if(controlTutorial!=null && controlTutorial.IsReferenceOpen)
             {
@@ -70,6 +86,7 @@ namespace BullyingGame.UI
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             RefreshTutorialButtonState();
             if(pausePanel!=null) pausePanel.SetActive(true);
+            authoredView?.Show(ResumeGame, RestartLevel, ReturnToMenu);
             if(resumeButton!=null) UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(resumeButton.gameObject);
         }
         public void ResumeGame()
@@ -77,6 +94,7 @@ namespace BullyingGame.UI
             if(!isPaused) return;
             if(controlTutorial!=null && controlTutorial.IsReferenceOpen) controlTutorial.CloseReferenceTutorialImmediate();
             isPaused=false;Time.timeScale=previousTimeScale;
+            authoredView?.Hide();
             if(pausePanel!=null) pausePanel.SetActive(false);
             Cursor.lockState=previousCursorLock;Cursor.visible=previousCursorVisible;
             if(GameStateManager.Instance!=null && GameStateManager.Instance.CurrentState==GameState.Paused)
@@ -89,6 +107,7 @@ namespace BullyingGame.UI
         }
         public void OpenTutorialReference()
         {
+            if (isPaused && authoredView != null) { authoredView.ShowControls(); return; }
             if(!isPaused || controlTutorial==null || !controlTutorial.IsTutorialCompleted) return;
             if(pausePanel!=null) pausePanel.SetActive(false);
             controlTutorial.OpenReferenceTutorial();
@@ -106,6 +125,7 @@ namespace BullyingGame.UI
         }
         public void RefreshTutorialButtonState()
         {
+            if (authoredView != null) return;
             if(tutorialButton==null) return;
             bool available=controlTutorial!=null && controlTutorial.IsTutorialCompleted;
             tutorialButton.gameObject.SetActive(available);
@@ -116,7 +136,11 @@ namespace BullyingGame.UI
             ResumeGame();Time.timeScale=1;
             ChapterSceneFlow.Load(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         }
-        public void ShowSettings() => StorySettings.Show();
+        public void ShowSettings()
+        {
+            if (authoredView != null) authoredView.ShowSettings();
+            else StorySettings.Show();
+        }
         public void ReturnToMenu()
         {
             ResumeGame(); Time.timeScale=1;
@@ -126,11 +150,14 @@ namespace BullyingGame.UI
         private void OnDisable()
         {
             ResumeGame();
-            if(pauseAction!=null && pauseAction.action!=null)
+            if(activePauseAction != null)
             {
-                pauseAction.action.performed-=PausePressed;
-                if(!actionWasEnabled) pauseAction.action.Disable();
+                activePauseAction.performed -= PausePressed;
+                if(!actionWasEnabled) activePauseAction.Disable();
             }
+            ownedInput?.Dispose();
+            ownedInput = null;
+            activePauseAction = null;
         }
     }
 }

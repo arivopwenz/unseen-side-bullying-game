@@ -298,6 +298,7 @@ namespace BullyingGame.Prologue
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            button.gameObject.AddComponent<BullyingGame.UI.UICornerSelectIndicator>();
             button.onClick.AddListener(click);
             AddText(button.transform, label, Vector2.one * .5f, Vector2.zero, size, 22);
             return button;

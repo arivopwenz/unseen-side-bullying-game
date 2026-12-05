@@ -3484,6 +3484,81 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &142587977
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 142587978}
+  - component: {fileID: 142587980}
+  - component: {fileID: 142587979}
+  m_Layer: 5
+  m_Name: gradasi (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &142587978
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142587977}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 21.585297, y: 12.427784, z: 4.7135644}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 255818170}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 37, y: 0}
+  m_SizeDelta: {x: 39311.24, y: 12279.229}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &142587979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142587977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 64ad4ccb77adab448b00c16b87bbd22e, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &142587980
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142587977}
+  m_CullTransparentMesh: 1
 --- !u!1 &146880934
 GameObject:
   m_ObjectHideFlags: 0
@@ -3541,17 +3616,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160612480}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 21.585297, y: 12.427784, z: 4.7135644}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2145732917}
+  m_Father: {fileID: 255818170}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -34}
-  m_SizeDelta: {x: -1820, y: -980}
+  m_AnchoredPosition: {x: -37, y: 0}
+  m_SizeDelta: {x: 39311.24, y: 12279.229}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &160612482
 MonoBehaviour:
@@ -4938,6 +5013,44 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &255818169
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 255818170}
+  m_Layer: 5
+  m_Name: gradasi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &255818170
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255818169}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 160612481}
+  - {fileID: 142587978}
+  - {fileID: 1390790412}
+  m_Father: {fileID: 2145732917}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 37, y: -34}
+  m_SizeDelta: {x: -39211.24, y: -12179.229}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &262877947
 GameObject:
   m_ObjectHideFlags: 0
@@ -4949,6 +5062,7 @@ GameObject:
   - component: {fileID: 262877950}
   - component: {fileID: 262877949}
   - component: {fileID: 262877948}
+  - component: {fileID: 262877951}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -4999,7 +5113,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
-  m_FirstSelected: {fileID: 0}
+  m_FirstSelected: {fileID: 815710914}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
 --- !u!4 &262877950
@@ -5017,6 +5131,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &262877951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262877947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d4a86c8e184f54499ae8f4ea90cea3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.GamepadUIFocusHelper
+  preferredButtons:
+  - {fileID: 815710916}
+  - {fileID: 2061337619}
+  - {fileID: 1303153371}
+  - {fileID: 1415250770}
+  - {fileID: 1168424854}
 --- !u!1 &266304870
 GameObject:
   m_ObjectHideFlags: 0
@@ -14385,6 +14517,7 @@ GameObject:
   - component: {fileID: 815710918}
   - component: {fileID: 815710917}
   - component: {fileID: 815710916}
+  - component: {fileID: 815710919}
   m_Layer: 5
   m_Name: Mulai
   m_TagString: Untagged
@@ -14424,10 +14557,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
+    m_SelectOnUp: {fileID: 1168424854}
+    m_SelectOnDown: {fileID: 1415250770}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
@@ -14505,6 +14638,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 815710914}
   m_CullTransparentMesh: 1
+--- !u!114 &815710919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815710914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 11
+  cornerThickness: 3
+  outlineThickness: 1.6
+  cornerOffset: {x: 5, y: 3}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!43 &851038174
 Mesh:
   m_ObjectHideFlags: 0
@@ -19728,6 +19887,7 @@ GameObject:
   - component: {fileID: 1168424856}
   - component: {fileID: 1168424855}
   - component: {fileID: 1168424854}
+  - component: {fileID: 1168424857}
   m_Layer: 5
   m_Name: keluar
   m_TagString: Untagged
@@ -19767,10 +19927,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
+    m_SelectOnUp: {fileID: 1415250770}
+    m_SelectOnDown: {fileID: 815710916}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
@@ -19836,6 +19996,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1168424852}
   m_CullTransparentMesh: 1
+--- !u!114 &1168424857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1168424852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 11
+  cornerThickness: 3
+  outlineThickness: 1.6
+  cornerOffset: {x: 5, y: 3}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &1168986523
 GameObject:
   m_ObjectHideFlags: 0
@@ -22411,6 +22597,7 @@ GameObject:
   - component: {fileID: 1303153370}
   - component: {fileID: 1303153369}
   - component: {fileID: 1303153371}
+  - component: {fileID: 1303153372}
   m_Layer: 0
   m_Name: NextButton
   m_TagString: Untagged
@@ -22489,12 +22676,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnLeft: {fileID: 2061337619}
+    m_SelectOnRight: {fileID: 1554292263}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -22520,6 +22707,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1303153372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303153367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 14
+  cornerThickness: 3.8
+  outlineThickness: 1.6
+  cornerOffset: {x: 5, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!43 &1304504557
 Mesh:
   m_ObjectHideFlags: 0
@@ -23594,6 +23807,81 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &1390790411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1390790412}
+  - component: {fileID: 1390790414}
+  - component: {fileID: 1390790413}
+  m_Layer: 5
+  m_Name: gradasi (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1390790412
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390790411}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 21.585297, y: 12.427784, z: 4.7135644}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 255818170}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 37, y: 0}
+  m_SizeDelta: {x: 39311.24, y: 12279.229}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1390790413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390790411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0.23171896, b: 0.90188676, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 64ad4ccb77adab448b00c16b87bbd22e, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1390790414
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390790411}
+  m_CullTransparentMesh: 1
 --- !u!43 &1391316895
 Mesh:
   m_ObjectHideFlags: 0
@@ -23964,6 +24252,7 @@ GameObject:
   - component: {fileID: 1415250772}
   - component: {fileID: 1415250771}
   - component: {fileID: 1415250770}
+  - component: {fileID: 1415250773}
   m_Layer: 5
   m_Name: pengaturan
   m_TagString: Untagged
@@ -24003,10 +24292,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
+    m_SelectOnUp: {fileID: 815710916}
+    m_SelectOnDown: {fileID: 1168424854}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
@@ -24072,6 +24361,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1415250768}
   m_CullTransparentMesh: 1
+--- !u!114 &1415250773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1415250768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 11
+  cornerThickness: 3
+  outlineThickness: 1.6
+  cornerOffset: {x: 5, y: 3}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!43 &1433814225
 Mesh:
   m_ObjectHideFlags: 0
@@ -25519,6 +25834,7 @@ GameObject:
   - component: {fileID: 1554292262}
   - component: {fileID: 1554292261}
   - component: {fileID: 1554292263}
+  - component: {fileID: 1554292264}
   m_Layer: 0
   m_Name: PreviousButton
   m_TagString: Untagged
@@ -25597,12 +25913,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnLeft: {fileID: 1303153371}
+    m_SelectOnRight: {fileID: 2061337619}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -25628,6 +25944,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1554292264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1554292259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 14
+  cornerThickness: 3.8
+  outlineThickness: 1.6
+  cornerOffset: {x: 5, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!43 &1577607744
 Mesh:
   m_ObjectHideFlags: 0
@@ -33064,6 +33406,7 @@ GameObject:
   - component: {fileID: 2061337621}
   - component: {fileID: 2061337620}
   - component: {fileID: 2061337619}
+  - component: {fileID: 2061337623}
   m_Layer: 0
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -33084,12 +33427,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnLeft: {fileID: 1554292263}
+    m_SelectOnRight: {fileID: 1303153371}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -33173,6 +33516,32 @@ RectTransform:
   m_AnchoredPosition: {x: 564, y: -409}
   m_SizeDelta: {x: 240, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2061337623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061337618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 16
+  cornerThickness: 4.2
+  outlineThickness: 1.6
+  cornerOffset: {x: 6, y: 4}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!43 &2061536250
 Mesh:
   m_ObjectHideFlags: 0
@@ -34936,7 +35305,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 160612481}
+  - {fileID: 255818170}
   - {fileID: 98505449}
   - {fileID: 1701272016}
   m_Father: {fileID: 0}

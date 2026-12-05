@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -38,7 +38,9 @@ namespace BullyingGame.UI
                 var button = Button(panel, labels[i], new Vector2((i-(labels.Length-1)*.5f)*(width+10),-355), new Vector2(width,66),()=>clicked?.Invoke(index));
                 if(i==0) EventSystem.current?.SetSelectedGameObject(button.gameObject);
             }
-            view.cancel = new InputAction("ClosePanel",InputActionType.Button,"<Keyboard>/escape"); view.cancel.performed += _ => view.Dismiss(); view.cancel.Enable();
+            view.cancel = new InputAction("ClosePanel",InputActionType.Button,"<Keyboard>/escape");
+            view.cancel.AddBinding("<Gamepad>/buttonEast");
+            view.cancel.performed += _ => view.Dismiss(); view.cancel.Enable();
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             return view;
         }
@@ -60,6 +62,7 @@ namespace BullyingGame.UI
         {
             var r=Rect(parent,label,pos,size);var image=r.gameObject.AddComponent<Image>();image.color=new Color(.10f,.25f,.28f);var b=r.gameObject.AddComponent<Button>();b.targetGraphic=image;
             var colors=b.colors;colors.highlightedColor=new Color(.55f,.9f,.8f);colors.selectedColor=new Color(.55f,.9f,.8f);b.colors=colors;
+            r.gameObject.AddComponent<UICornerSelectIndicator>();
             var t=Text(r,"Label",label,Vector2.zero,size-new Vector2(16,8),22);t.alignment=TextAlignmentOptions.Center;b.onClick.AddListener(()=>action?.Invoke());return b;
         }
         private void OnDestroy() { cancel?.Dispose();if(Current==this)Current=null; }

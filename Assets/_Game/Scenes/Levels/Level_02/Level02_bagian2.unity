@@ -1892,6 +1892,7 @@ MonoBehaviour:
   label: "Bu Ratna \xB7 Laporkan kejadian"
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &21171934
@@ -1938,6 +1939,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &28484235
 GameObject:
@@ -5573,6 +5582,7 @@ MonoBehaviour:
   label: Meja kantin - Petunjuk
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 1525109044}
 --- !u!135 &102662739
@@ -5619,6 +5629,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &104216326
 Mesh:
@@ -9365,6 +9383,114 @@ Transform:
   m_Children: []
   m_Father: {fileID: 415054305}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &139138110
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788604076841137671, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7350690585418841289, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+      propertyPath: m_Name
+      value: CanvasTutorialManual
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+--- !u!114 &139138111 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1591760251464312599, guid: dd7e81f6328663048af7a7a2375479cf, type: 3}
+  m_PrefabInstance: {fileID: 139138110}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b6f3c8e46ff79d42b3267026af8e6d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.ControlTutorialController
 --- !u!43 &139644622
 Mesh:
   m_ObjectHideFlags: 0
@@ -20748,6 +20874,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &344474613
 GameObject:
@@ -23583,6 +23717,7 @@ MonoBehaviour:
   label: Bekal di kelas 8B
   director: {fileID: 567159997}
   radius: 2.2
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &384423203
@@ -23629,6 +23764,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &389927559
 Mesh:
@@ -25037,6 +25180,7 @@ MonoBehaviour:
   label: Bangku pojok - Bekal Bima
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 987470669}
 --- !u!135 &415054307
@@ -25083,6 +25227,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &419210306
 GameObject:
@@ -28162,6 +28314,7 @@ MonoBehaviour:
   label: Papan VIII A
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 780530594}
 --- !u!135 &469464037
@@ -28208,6 +28361,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &477359184
 GameObject:
@@ -33119,6 +33280,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.LevelOneView
   tutorialDialogue: {fileID: 574556115}
+  gameOverUI: {fileID: 0}
+  questKataUI: {fileID: 0}
+  pauseCanvas: {fileID: 1883913439}
   useExistingHUD: 0
   actionCardArtwork: {fileID: 5440874}
   actionCardImage: {fileID: 41973855}
@@ -33180,6 +33344,7 @@ MonoBehaviour:
   useExistingFlow: 0
   dayTwo: {fileID: 567159999}
   bottleGrab: {fileID: 567160000}
+  gameOverUI: {fileID: 0}
   journalAction:
     m_Name: Journal
     m_Type: 1
@@ -33343,6 +33508,29 @@ MonoBehaviour:
   - {fileID: 1214062848}
   - {fileID: 1549778817}
   interviewWaitPoint: {x: 12.45, y: 0.1, z: 20.9}
+  requireCorridorInterviews: 0
+  slowDownDistance: 6
+  stopDistance: 10
+  resumeDistance: 4
+  wrongDirectionDelay: 1.5
+  dialogueDuration: 3.5
+  dialogueCooldown: 8
+  reminderInterval: 10
+  guidanceLines:
+  - Eh, Ji! Kantinnya lewat sini.
+  - Mau ke mana, Ji? Ayo, nanti keburu bel masuk.
+  - Aku tunggu di sini, ya.
+  guidanceResumeLine: Nah, ayo lanjut!
+  bottleSearchAreaMarker: {fileID: 0}
+  bottleGroundCheckpoint: {fileID: 0}
+  lunchCheckpoint: {fileID: 0}
+  safeZoneMarker: {fileID: 0}
+  bottleRevealDistance: 8
+  bottleHintDelay: 25
+  chaseSpeedBeforeLunch: 3.8
+  chaseSpeedAfterLunch: 4.8
+  catchRadius: 0.85
+  chaseStartGrace: 1.8
   classroomExit: {fileID: 2079621815}
   reportClassroomDoor: {fileID: 1950543450}
   incidentProps: {fileID: 0}
@@ -33354,6 +33542,8 @@ MonoBehaviour:
   incidentScene: Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalCutscene.unity
   gameplayEnvironment: {fileID: 1950543449}
   timelineName: Timeline Canteen
+  cutsceneTransition: {fileID: 0}
+  useTransitionOnReturn: 1
 --- !u!114 &567160000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36016,6 +36206,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &642564333
 GameObject:
@@ -40287,6 +40485,7 @@ MonoBehaviour:
   label: Fatimah - Saksi
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 2138478853}
 --- !u!135 &716520829
@@ -40333,6 +40532,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &719559711
 GameObject:
@@ -42521,6 +42728,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &764239791
 Mesh:
@@ -44656,6 +44871,7 @@ MonoBehaviour:
   label: Kejadian koridor
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 2092514910}
 --- !u!135 &813096141
@@ -44702,6 +44918,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &813707528
 GameObject:
@@ -44801,6 +45025,7 @@ MonoBehaviour:
   label: "Bima \xB7 Serahkan botol"
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &816814015
@@ -44847,6 +45072,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &817704480
 GameObject:
@@ -61464,6 +61697,7 @@ MonoBehaviour:
   label: Bima - Setelah dihadang
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 1823741693}
 --- !u!135 &1191945653
@@ -61510,6 +61744,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1194644536
 GameObject:
@@ -65067,6 +65309,8 @@ GameObject:
   - component: {fileID: 1291150317}
   - component: {fileID: 1291150316}
   - component: {fileID: 1291150318}
+  - component: {fileID: 1291150319}
+  - component: {fileID: 1291150320}
   m_Layer: 2
   m_Name: Player
   m_TagString: Player
@@ -65205,6 +65449,36 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1291150319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291150311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11123d32bdf2374886b3194b0549a32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Audio.PlayerJumpAudio
+  jumpClip: {fileID: 8300000, guid: f6cae0e21c585cf47becc0001d3ea161, type: 3}
+  volume: 0.8
+--- !u!114 &1291150320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291150311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e3a3d4bee3da5049b1dbf72b205746e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Audio.PlayerFootstepAudio
+  footstepClip: {fileID: 8300000, guid: 98686784930a4ba4489aa12895f6059b, type: 3}
+  volume: 0.65
+  startOffset: 0.24
+  referenceRunSpeed: 6
 --- !u!1 &1292464662
 GameObject:
   m_ObjectHideFlags: 0
@@ -65892,6 +66166,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &1312388127
 Mesh:
@@ -68498,6 +68780,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1366988855
 GameObject:
@@ -72932,6 +73222,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1467907652
 GameObject:
@@ -75595,6 +75893,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1534186755
 GameObject:
@@ -76742,6 +77048,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7804692dd33062d44ba0dfcc2e6a3b3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.PauseMenuUI
+  authoredView: {fileID: 0}
   pausePanel: {fileID: 1653771614}
   resumeButton: {fileID: 396067071}
   tutorialButton: {fileID: 0}
@@ -82965,6 +83272,7 @@ MonoBehaviour:
   label: Bima di kelas
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1619544458
@@ -83011,6 +83319,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1623098073
 GameObject:
@@ -85724,6 +86040,7 @@ MonoBehaviour:
   label: Bima di kantin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1671511985
@@ -85770,6 +86087,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &1673270234
 Mesh:
@@ -87804,6 +88129,7 @@ MonoBehaviour:
   label: Botol Bima
   director: {fileID: 567159997}
   radius: 1.35
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1723964559
@@ -87850,6 +88176,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1725753828
 GameObject:
@@ -88949,6 +89283,7 @@ MonoBehaviour:
   label: Bangku taman - Tas orang lain
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 42718661}
 --- !u!135 &1757682919
@@ -88995,6 +89330,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &1760896582
 Mesh:
@@ -91486,6 +91829,7 @@ MonoBehaviour:
   label: Jalur menuju kantin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &1803861021
@@ -91532,6 +91876,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1803887539
 GameObject:
@@ -92318,6 +92670,7 @@ MonoBehaviour:
   label: Kursi kosong Sikka
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 97006616}
 --- !u!135 &1813770036
@@ -92364,6 +92717,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &1817508430
 Mesh:
@@ -94172,6 +94533,7 @@ MonoBehaviour:
   label: Petugas Kantin - Minta izin
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 259743148}
 --- !u!135 &1869992841
@@ -94218,6 +94580,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1871213033
 GameObject:
@@ -95111,6 +95481,118 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1001 &1883913438
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1634435335492290714, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Name
+      value: CanvasPause
+      objectReference: {fileID: 0}
+    - target: {fileID: 3244504437248249962, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: referenceTutorial
+      value: 
+      objectReference: {fileID: 139138111}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+--- !u!114 &1883913439 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3244504437248249962, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+  m_PrefabInstance: {fileID: 1883913438}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc8d838cd1fbca429ab3832f52c93ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.PauseCanvasView
 --- !u!1 &1884130728
 GameObject:
   m_ObjectHideFlags: 0
@@ -103976,7 +104458,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 0.1
-  m_NavMeshData: {fileID: 23800000, guid: ba42f44ef5124bb4f8c4c92db6d04557, type: 2}
+  m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 1
 --- !u!114 &1950543449 stripped
 MonoBehaviour:
@@ -104103,6 +104585,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!114 &1950543468
 MonoBehaviour:
@@ -104127,6 +104617,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &1954782039
 GameObject:
@@ -105528,7 +106026,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Player.PrototypeCharacterMotion
   headAim: {fileID: 478286869}
   handIK: {fileID: 1983813953}
-  emitFootsteps: 1
+  emitFootsteps: 0
   footstepClip: {fileID: 8300000, guid: f7bba108811297243ab515d0f635e643, type: 3}
 --- !u!114 &2010680114
 MonoBehaviour:
@@ -107506,6 +108004,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!43 &2067999903
 Mesh:
@@ -108800,6 +109306,14 @@ MonoBehaviour:
   interactionDistance: 2
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &2086974318
 GameObject:
@@ -109156,6 +109670,7 @@ MonoBehaviour:
   label: Pot besar - Jejak langkah
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 983888776}
 --- !u!135 &2089913278
@@ -109202,6 +109717,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &2092514910
 GameObject:
@@ -111083,6 +111606,7 @@ MonoBehaviour:
   label: Bicara dari area ramai
   director: {fileID: 567159997}
   radius: 3
+  maxVerticalDelta: 0
   gizmoColor: {r: 0.2, g: 0.85, b: 0.75, a: 1}
   markerVisual: {fileID: 0}
 --- !u!135 &2145225056
@@ -111129,6 +111653,14 @@ MonoBehaviour:
   interactionDistance: 2.5
   checkInteractableInterface: 1
   faceCamera: 1
+  enableHoverBob: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 3.2
+  placeBesideDoor: 1
+  doorSideMargin: 0.25
+  doorHeightOffset: 0
+  doorPlayerSideOffset: 0.45
+  doorTargetWorldCanvasScale: 0.0045
   playerInput: {fileID: 0}
 --- !u!1 &2146721254
 GameObject:
@@ -111309,3 +111841,5 @@ SceneRoots:
   - {fileID: 1322895651}
   - {fileID: 1427433062}
   - {fileID: 945310356}
+  - {fileID: 1883913438}
+  - {fileID: 139138110}

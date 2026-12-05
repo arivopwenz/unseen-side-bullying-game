@@ -32,7 +32,7 @@ namespace BullyingGame.UI
         [SerializeField] private Transform bimaTransform;
         [SerializeField] private PlayerInputHandler playerInputHandler;
         [SerializeField] private PlayerMovement playerMovement;
-        [SerializeField] private InteractionPrompt bimaInteractionPrompt;
+        [SerializeField] private HoverInteraction bimaInteractionPrompt;
         [SerializeField] private TutorialBimaGuide bimaGuide;
         [SerializeField] private TutorialCutsceneTrigger cutsceneTrigger;
 
