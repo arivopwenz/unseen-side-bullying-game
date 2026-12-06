@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a68f15f2a5d210458b8439de32da6c3, type: 3}
+  m_Name: Level03Bagian02_Fatimah
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
+  puzzleId: level03-bagian02-fatimah
+  title: Susun ajakan Radit untuk Fatimah
+  context: 
+  hint: 
+  feedback: 
+  response: 
+  phrases:
+  - id: kata0
+    text: Fat, boleh minta tolong?
+  - id: kata1
+    text: Fat, kamu wajib ikut.
+  - id: kata2
+    text: Fat, jangan ikut campur.
+  - id: kata3
+    text: Kami mau cerita ke Bu Ratna.
+  - id: kata4
+    text: Kami mau cari Memet dulu.
+  - id: kata5
+    text: Kami mau ramaiin grup.
+  - id: kata6
+    text: Mau temani kami?
+  - id: kata7
+    text: Biar kamu saja yang lapor.
+  - id: kata8
+    text: Kamu harus bela kami.
+  answer:
+  - kata0
+  - kata3
+  - kata6
+  timeLimitSeconds: 55
+  maxAttempts: 3
+  slotGroups:
+  - correctId: kata0
+    optionIds:
+    - kata0
+    - kata1
+    - kata2
+  - correctId: kata3
+    optionIds:
+    - kata3
+    - kata4
+    - kata5
+  - correctId: kata6
+    optionIds:
+    - kata6
+    - kata7
+    - kata8
