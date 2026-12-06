@@ -1,0 +1,184 @@
+using System;
+using System.Collections;
+using BullyingGame.LevelOne;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BullyingGame.Events
+{
+    public sealed class Level03BottleSearch : MonoBehaviour
+    {
+        [SerializeField] private Transform aji, bima, bottle;
+        [SerializeField] private Animator ajiAnimator, bimaAnimator;
+        [SerializeField] private Transform ajiGrip, bimaGrip;
+        [SerializeField] private CanvasGroup timer;
+        [SerializeField] private Image timerFill;
+        private Arm ajiRight, ajiLeft, bimaRight;
+        private Transform spine;
+        private Transform rim;
+        private Vector3 bottleCenter;
+        private Quaternion bottleRotation;
+        private Vector3 reachTarget;
+        private float searchWeight, handoffWeight, elapsed, revealWeight;
+        private bool carrying, returned;
+
+        private void Awake()
+        {
+            ajiRight = new Arm(ajiAnimator, false);
+            ajiLeft = new Arm(ajiAnimator, true);
+            bimaRight = new Arm(bimaAnimator, false);
+            if (ajiAnimator.isHuman) spine = ajiAnimator.GetBoneTransform(HumanBodyBones.Spine);
+            if (bottle.TryGetComponent(out MeshFilter mesh) && mesh.sharedMesh != null)
+                bottleCenter = mesh.sharedMesh.bounds.center;
+            bottleRotation = bottle.rotation;
+            PlaceGripInPalm(ajiAnimator, ajiGrip);
+            PlaceGripInPalm(bimaAnimator, bimaGrip);
+            timer.gameObject.SetActive(false);
+            bottle.gameObject.SetActive(false);
+        }
+
+        private static void PlaceGripInPalm(Animator animator, Transform grip)
+        {
+            if (!animator.isHuman) return;
+            var middle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            if (middle != null) grip.position = Vector3.Lerp(grip.parent.position, middle.position, .73f);
+        }
+
+        internal void Search(Transform spot, Transform opening, bool found, Action done)
+            => StartCoroutine(SearchBin(spot, opening, found, done));
+
+        internal void GiveBottle(Action done) => StartCoroutine(PassBottle(done));
+
+        private IEnumerator SearchBin(Transform spot, Transform opening, bool found, Action done)
+        {
+            rim = opening;
+            var motor = aji.GetComponent<CharacterController>();
+            double moveStarted = Time.realtimeSinceStartupAsDouble;
+            Vector3 approach = spot.position + Vector3.ProjectOnPlane(opening.position - spot.position, Vector3.up).normalized * .30f;
+            while (Time.realtimeSinceStartupAsDouble - moveStarted < .65)
+            {
+                Face(aji, rim.position);
+                Vector3 step = Vector3.ProjectOnPlane(approach - aji.position, Vector3.up);
+                if (step.sqrMagnitude < .0064f) break;
+                if (motor != null && motor.enabled) motor.Move(Vector3.ClampMagnitude(step, Time.unscaledDeltaTime * 5f));
+                yield return null;
+            }
+            timerFill.fillAmount = 0f;
+            timer.gameObject.SetActive(true);
+            const float duration = 2.85f;
+            double started = Time.realtimeSinceStartupAsDouble;
+            while ((elapsed = (float)(Time.realtimeSinceStartupAsDouble - started)) < duration)
+            {
+                float t = elapsed / duration;
+                timerFill.fillAmount = t;
+                searchWeight = Mathf.SmoothStep(0f, 1f, elapsed / .38f) * Mathf.SmoothStep(0f, 1f, (duration - elapsed) / .45f);
+                yield return null;
+            }
+            timerFill.fillAmount = 1f;
+            searchWeight = 0f;
+            rim = null;
+            yield return new WaitForSecondsRealtime(.16f);
+            timer.gameObject.SetActive(false);
+            if (found)
+            {
+                carrying = true;
+                revealWeight = 1f;
+                Attach(ajiGrip);
+                yield return new WaitForSecondsRealtime(.55f);
+                revealWeight = 0f;
+            }
+            done();
+        }
+
+        private IEnumerator PassBottle(Action done)
+        {
+            Face(aji, bima.position);
+            Face(bima, aji.position);
+            reachTarget = (ajiRight.Shoulder + bimaRight.Shoulder) * .5f - Vector3.up * .27f;
+            double started = Time.realtimeSinceStartupAsDouble;
+            while (Time.realtimeSinceStartupAsDouble - started < .82)
+            {
+                float t = (float)((Time.realtimeSinceStartupAsDouble - started) / .82);
+                handoffWeight = Mathf.Sin(t * Mathf.PI);
+                if (t >= .52f && !returned) Transfer();
+                yield return null;
+            }
+            if (!returned) Transfer();
+            handoffWeight = 0f;
+            done();
+        }
+
+        private void Transfer()
+        {
+            returned = true;
+            carrying = false;
+            Attach(bimaGrip);
+        }
+
+        private void Attach(Transform grip)
+        {
+            bottle.SetParent(grip, true);
+            PositionBottle(grip, grip == ajiGrip ? aji : bima);
+            bottle.gameObject.SetActive(true);
+        }
+
+        private void PositionBottle(Transform grip, Transform actor)
+        {
+            bottle.rotation = actor.rotation * bottleRotation;
+            bottle.position = grip.position - bottle.TransformVector(bottleCenter) - Vector3.up * .035f;
+        }
+
+        private void LateUpdate()
+        {
+            if (rim != null && searchWeight > 0f)
+            {
+                if (spine != null) spine.rotation = Quaternion.AngleAxis(35f * searchWeight, aji.right) * spine.rotation;
+                float sweep = Mathf.Sin(elapsed * 8.4f) * .11f;
+                float depth = Mathf.Sin(elapsed * 9.8f + .4f) * .06f;
+                ajiLeft.Reach(aji, rim.position - aji.right * .16f + Vector3.up * .06f - aji.forward * .09f, searchWeight, true);
+                ajiRight.Reach(aji, rim.position + aji.right * sweep + Vector3.up * depth, searchWeight);
+                return;
+            }
+            if (carrying || handoffWeight > 0f)
+            {
+                var hold = ajiRight.Shoulder + aji.forward * (.32f + .10f * revealWeight) + aji.right * .15f -
+                    Vector3.up * (.24f - .12f * revealWeight);
+                ajiRight.Reach(aji, Vector3.Lerp(hold, reachTarget, handoffWeight), carrying ? .92f : handoffWeight);
+                if (carrying) PositionBottle(ajiGrip, aji);
+            }
+            if (returned || handoffWeight > 0f)
+            {
+                var hold = bimaRight.Shoulder + bima.forward * .22f + bima.right * .12f - Vector3.up * .36f;
+                bimaRight.Reach(bima, Vector3.Lerp(hold, reachTarget, handoffWeight), returned ? .83f : handoffWeight);
+                if (returned) PositionBottle(bimaGrip, bima);
+            }
+        }
+
+        private static void Face(Transform actor, Vector3 target)
+        {
+            Vector3 direction = Vector3.ProjectOnPlane(target - actor.position, Vector3.up);
+            if (direction.sqrMagnitude > .001f) actor.rotation = Quaternion.LookRotation(direction);
+        }
+
+        private sealed class Arm
+        {
+            private readonly Transform upper, lower, hand;
+            public Vector3 Shoulder => upper != null ? upper.position : Vector3.zero;
+
+            public Arm(Animator animator, bool left)
+            {
+                if (animator == null || !animator.isHuman) return;
+                upper = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                lower = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                hand = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            }
+
+            public void Reach(Transform actor, Vector3 target, float amount, bool left = false)
+            {
+                if (upper == null || lower == null || hand == null) return;
+                LevelOneBottleGrab.ReachArm(upper, lower, hand, left ? -actor.right : actor.right,
+                    Vector3.Lerp(hand.position, target, amount));
+            }
+        }
+    }
+}

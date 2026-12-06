@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a68f15f2a5d210458b8439de32da6c3, type: 3}
+  m_Name: Level03AjiThankYou
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
+  puzzleId: level03-aji-terima-kasih
+  title: Balas Fatimah
+  context: Fatimah menawarkan bantuan. Susun pesan Aji untuk berterima kasih dan menerima tawarannya.
+  hint: Ucapkan terima kasih, ceritakan perasaanmu, lalu minta ditemani.
+  feedback: Setiap potongan punya peran dalam balasan Aji.
+  response: 
+  phrases:
+  - id: thanks
+    text: Makasih sudah dengerin aku.
+  - id: skip
+    text: Lupain aja pesannya.
+  - id: spread
+    text: Kirim fotonya lagi nanti.
+  - id: feeling
+    text: Aku masih bingung, Fat.
+  - id: ignore
+    text: Aku pura-pura nggak lihat.
+  - id: reply
+    text: Aku mau balas di grup.
+  - id: company
+    text: Besok temani aku, ya.
+  - id: silent
+    text: Besok jangan bahas lagi.
+  - id: alone
+    text: Aku mau hadapi sendiri.
+  answer:
+  - thanks
+  - feeling
+  - company
+  timeLimitSeconds: 65
+  maxAttempts: 3
+  slotGroups:
+  - correctId: thanks
+    optionIds:
+    - thanks
+    - skip
+    - spread
+  - correctId: feeling
+    optionIds:
+    - ignore
+    - reply
+    - feeling
+  - correctId: company
+    optionIds:
+    - alone
+    - company
+    - silent
