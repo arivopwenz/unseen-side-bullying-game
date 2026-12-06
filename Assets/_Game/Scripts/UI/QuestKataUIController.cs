@@ -110,6 +110,12 @@ namespace BullyingGame.UI
         private WordCardData _currentData;
         private Action _onSucceeded;
         private Action<QuestFailureReason> _onFailed;
+        private Action<string, int> _onCaptionEdited;
+        private bool _captionTimerStarted;
+        private const string CaptionInstruction = "Seret keping ke kotak untuk menyusun caption.";
+        private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
+        private string CurrentInstruction => _onCaptionEdited == null ? defaultInstruction :
+            _captionTimerStarted && _remainingTime <= 0f ? CaptionTimeUp : CaptionInstruction;
 
         // Per-attempt runtime state
         private readonly string[,] _optionIds = new string[3, 3];
@@ -333,6 +339,13 @@ namespace BullyingGame.UI
         /// Opens the QuestKata puzzle on CanvasQuest with dynamic WordCardData.
         /// </summary>
         public bool OpenPuzzle(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed)
+            => Open(data, onSucceeded, onFailed, null);
+
+        public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed)
+            => Open(data, onReviewed, null, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
+
+        private bool Open(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
+            Action<string, int> onCaptionEdited)
         {
             if (data == null || data.Answer == null || data.Answer.Length < 3)
             {
@@ -349,6 +362,8 @@ namespace BullyingGame.UI
             _currentData = data;
             _onSucceeded = onSucceeded;
             _onFailed = onFailed;
+            _onCaptionEdited = onCaptionEdited;
+            _captionTimerStarted = false;
 
             _totalTime = data.TimeLimitSeconds;
             _remainingTime = _totalTime;
@@ -377,7 +392,7 @@ namespace BullyingGame.UI
                 }
             }
 
-            SetInstruction(defaultInstruction);
+            SetInstruction(CurrentInstruction);
             RenderAttempts(_remainingAttempts);
             RenderTime(_remainingTime, _totalTime);
 
@@ -411,6 +426,7 @@ namespace BullyingGame.UI
             ClearAllIndicatorOverrides();
             _onSucceeded = null;
             _onFailed = null;
+            _onCaptionEdited = null;
             HideImmediate();
         }
 
@@ -510,13 +526,19 @@ namespace BullyingGame.UI
                 (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Paused);
             if (pausedOrUnfocused) return;
 
-            _remainingTime = Mathf.Max(0f, _remainingTime - Time.unscaledDeltaTime);
-            RenderTime(_remainingTime, _totalTime);
-
-            if (_remainingTime <= 0f)
+            if (_onCaptionEdited == null || (_captionTimerStarted && _remainingTime > 0f))
             {
-                TriggerFailure(QuestFailureReason.TimeExpired);
-                return;
+                _remainingTime = Mathf.Max(0f, _remainingTime - Time.unscaledDeltaTime);
+                RenderTime(_remainingTime, _totalTime);
+                if (_remainingTime <= 0f)
+                {
+                    if (_onCaptionEdited == null)
+                    {
+                        TriggerFailure(QuestFailureReason.TimeExpired);
+                        return;
+                    }
+                    SetInstruction(CurrentInstruction);
+                }
             }
 
             AnimatePuzzlePieceGlide(Time.unscaledDeltaTime);
@@ -823,10 +845,15 @@ namespace BullyingGame.UI
 
             RenderOptionVisual(slotIndex, optIdx);
             RenderSlotSocketVisual(slotIndex);
-            SetInstruction(defaultInstruction);
+            SetInstruction(CurrentInstruction);
             RefreshActionButtons();
 
             if (placeSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(placeSfx, 0.5f);
+            if (_onCaptionEdited != null && prevIdx != optIdx)
+            {
+                _captionTimerStarted = true;
+                NotifyCaptionEdited(slotIndex);
+            }
 
             FocusNextUnfilledOrSubmit();
             SyncIndicatorOverrides();
@@ -849,8 +876,9 @@ namespace BullyingGame.UI
                 RenderOptionVisual(slotIndex, prevIdx);
             }
             RenderSlotSocketVisual(slotIndex);
-            SetInstruction(defaultInstruction);
+            SetInstruction(CurrentInstruction);
             RefreshActionButtons();
+            NotifyCaptionEdited(slotIndex);
 
             if (prevIdx >= 0 && columns[slotIndex]?.optionButtons != null && prevIdx < columns[slotIndex].optionButtons.Length)
             {
@@ -879,8 +907,9 @@ namespace BullyingGame.UI
             }
 
             _requiresEditAfterWrong = false;
-            SetInstruction(defaultInstruction);
+            SetInstruction(CurrentInstruction);
             RefreshActionButtons();
+            NotifyCaptionEdited(2);
             FocusFirstAvailableOption();
             SyncIndicatorOverrides();
         }
@@ -888,6 +917,13 @@ namespace BullyingGame.UI
         public void SubmitCurrentSentence()
         {
             if (State != QuestKataState.Active || _isDraggingAny || _requiresEditAfterWrong) return;
+            if (_onCaptionEdited != null)
+            {
+                if (CountFilledSlots() < 3) return;
+                SetExternalPause(true);
+                _onSucceeded?.Invoke();
+                return;
+            }
 
             if (_remainingTime <= 0f)
             {
@@ -943,6 +979,14 @@ namespace BullyingGame.UI
             RefreshActionButtons();
             if (resetButton != null && resetButton.interactable) SelectUI(resetButton);
             SyncIndicatorOverrides();
+        }
+
+        private void NotifyCaptionEdited(int slotIndex)
+        {
+            if (_onCaptionEdited == null) return;
+            string caption = string.Join(" ", _placedOptionIds.Where(id => !string.IsNullOrEmpty(id))
+                .Select(_currentData.TextFor));
+            _onCaptionEdited.Invoke(caption, slotIndex);
         }
 
         private void TriggerFailure(QuestFailureReason reason)

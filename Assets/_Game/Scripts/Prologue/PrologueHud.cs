@@ -61,11 +61,11 @@ namespace BullyingGame.Prologue
             BuildMap(root, circle, triangle);
         }
 
-        internal void InitializeMinimap(RectTransform parent, Transform actor)
+        internal RectTransform InitializeMinimap(RectTransform parent, Transform actor)
         {
             player = actor;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(96)),
+            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(96)),
                 MakeSprite(Minimap.MakeTriangleTexture(64)), true);
         }
 
@@ -75,7 +75,7 @@ namespace BullyingGame.Prologue
             miniTarget.gameObject.SetActive(target != null);
         }
 
-        private void BuildMinimap(RectTransform root, Sprite circle, Sprite triangle, bool onRight)
+        private RectTransform BuildMinimap(RectTransform root, Sprite circle, Sprite triangle, bool onRight)
         {
             var mini = AddImage(root, "Minimap", onRight ? Vector2.one : new Vector2(0, 1), new Vector2(onRight ? -102 : 102, -102), new Vector2(156, 156), PanelColor, circle);
             var miniArea = AddImage(mini.transform, "Area", Vector2.one * .5f, Vector2.zero, new Vector2(146, 146),
@@ -85,6 +85,7 @@ namespace BullyingGame.Prologue
             AddText(mini.transform, "N", new Vector2(.5f, 1), new Vector2(0, -13), new Vector2(22, 22), 15);
             miniTarget = AddImage(mini.transform, "Objective dot", Vector2.one * .5f, Vector2.zero, new Vector2(15, 15), Gold, circle);
             miniPlayer = AddImage(mini.transform, "Player", Vector2.one * .5f, Vector2.zero, new Vector2(19, 19), Color.white, triangle);
+            return mini.rectTransform;
         }
 
         internal void SetTutorial(bool moved, bool jumped, bool sprinted, bool hide)

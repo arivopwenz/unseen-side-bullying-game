@@ -9,6 +9,7 @@ namespace BullyingGame.Events
 {
     internal sealed class MemetHomePrototype : MonoBehaviour
     {
+        private const string PhoneScene = "level03_Hp";
         [SerializeField] private CharacterController memet;
         [SerializeField] private Animator animator;
         [SerializeField] private Transform spawn, bagPoint, fatherPoint, motherPoint, phonePoint;
@@ -137,6 +138,11 @@ namespace BullyingGame.Events
                 SetState(GameState.Cinematic);
                 objective.text = "Memet membuka HP.";
                 prompt.transform.parent.gameObject.SetActive(false);
+                if (ChapterSceneFlow.CanLoad(PhoneScene) && ChapterSceneFlow.Load(PhoneScene))
+                {
+                    stage = Stage.Complete;
+                    return;
+                }
                 phone.transform.parent.gameObject.SetActive(true);
                 ShowPhone("Grup kelas\n\nDraf Memet\nTadi di kelas aku mau bilang...\n\nMemet menghapus drafnya.");
             }
