@@ -20,11 +20,16 @@ namespace BullyingGame.Events
     {
         internal const string AjiScene = "level03_Hp_Aji";
         private static Level03PhonePost[] pending;
+        internal static Level03PhonePost[] ReportPosts { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        internal static void Clear() => pending = null;
+        internal static void Clear()
+        {
+            pending = null;
+            ReportPosts = null;
+        }
 
-        internal static void Send(List<Level03PhonePost> posts) => pending = posts.ToArray();
+        internal static void Send(List<Level03PhonePost> posts) => ReportPosts = pending = posts.ToArray();
 
         internal static Level03PhonePost[] Receive()
         {

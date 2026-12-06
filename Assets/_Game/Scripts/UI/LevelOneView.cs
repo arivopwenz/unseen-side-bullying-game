@@ -142,6 +142,8 @@ namespace BullyingGame.LevelOne
             if (questMessage.text != text) Announce(text);
         }
 
+        internal void SetStoryQuestActor(Transform actor) => questMap.SetMinimapActor(actor);
+
         RectTransform storyQuestMinimap;
 
         RectTransform CreateQuestHud(Transform actor)
@@ -665,6 +667,26 @@ namespace BullyingGame.LevelOne
                     new Vector2(1080, height), () => picked(index));
                 if (i == 0) Select(button);
             }
+        }
+
+        internal void ShowPrivateReport(Sprite photo, string caption, Action<int> picked)
+        {
+            var panel = Modal("Ceritakan kejadian di grup");
+            Text(panel, "Keterangan", photo == null ? "Bu Ratna menunggu kamu mulai bercerita." :
+                "Kiriman Memet • Grup kelas", new Vector2(0, 256), new Vector2(1010, 55), 28);
+            if (photo != null)
+            {
+                var thumbnail = StoryOverlay.Rect(panel, "Lampiran chat", new Vector2(-324, 90), new Vector2(262, 226));
+                var image = thumbnail.gameObject.AddComponent<Image>();
+                image.sprite = photo;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                Text(panel, "Caption", caption, new Vector2(155, 90), new Vector2(630, 210), 29);
+            }
+            Select(StoryOverlay.Button(panel, "Tawarkan bukti untuk dilihat secara privat", new Vector2(0, -103),
+                new Vector2(920, 76), () => picked(0)));
+            StoryOverlay.Button(panel, "Ceritakan dulu apa yang kamu alami", new Vector2(0, -198),
+                new Vector2(920, 76), () => picked(1));
         }
         public void ShowDirectionalChoices(string question, string[] answers, int lives, float seconds,
             float duration, Action<int, float> finished)
