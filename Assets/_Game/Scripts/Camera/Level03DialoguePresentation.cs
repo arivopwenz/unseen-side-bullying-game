@@ -24,9 +24,12 @@ namespace BullyingGame.Camera
         private bool active;
         private float shoulderSide;
 
-        internal void Begin(Transform other)
+        internal void Begin(Transform other) => Begin(null, other);
+
+        internal void Begin(Transform player, Transform other)
         {
-            aji = Array.Find(actors, actor => actor.name == "Aji");
+            if (active) StopTalking();
+            aji = Array.Find(actors, actor => player == null ? actor.name == "Aji" : actor.root == player);
             visitor = Array.Find(actors, actor => actor.root == other);
             if (aji == null || visitor == null) return;
             active = true;

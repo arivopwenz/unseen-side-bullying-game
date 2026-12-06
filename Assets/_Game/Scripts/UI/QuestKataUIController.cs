@@ -112,6 +112,7 @@ namespace BullyingGame.UI
         private Action<QuestFailureReason> _onFailed;
         private Action<string, int> _onCaptionEdited;
         private bool _captionTimerStarted;
+        private bool _untimed;
         private const string CaptionInstruction = "Seret keping ke kotak untuk menyusun caption.";
         private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
         private string CurrentInstruction => _onCaptionEdited == null ? defaultInstruction :
@@ -341,11 +342,14 @@ namespace BullyingGame.UI
         public bool OpenPuzzle(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed)
             => Open(data, onSucceeded, onFailed, null);
 
+        public bool OpenUntimedPuzzle(WordCardData data, Action onSucceeded)
+            => Open(data, onSucceeded, null, null, untimed: true);
+
         public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed)
             => Open(data, onReviewed, null, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
 
         private bool Open(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
-            Action<string, int> onCaptionEdited)
+            Action<string, int> onCaptionEdited, bool untimed = false)
         {
             if (data == null || data.Answer == null || data.Answer.Length < 3)
             {
@@ -364,6 +368,12 @@ namespace BullyingGame.UI
             _onFailed = onFailed;
             _onCaptionEdited = onCaptionEdited;
             _captionTimerStarted = false;
+            _untimed = untimed;
+            if (timeIcon != null) timeIcon.gameObject.SetActive(!untimed);
+            if (timeBackground != null) timeBackground.gameObject.SetActive(!untimed);
+            if (timeFill != null) timeFill.gameObject.SetActive(!untimed);
+            foreach (var heart in heartImages)
+                if (heart != null) heart.gameObject.SetActive(!untimed);
 
             _totalTime = data.TimeLimitSeconds;
             _remainingTime = _totalTime;
@@ -392,7 +402,7 @@ namespace BullyingGame.UI
                 }
             }
 
-            SetInstruction(CurrentInstruction);
+            SetInstruction(untimed && !string.IsNullOrEmpty(data.Hint) ? data.Hint : CurrentInstruction);
             RenderAttempts(_remainingAttempts);
             RenderTime(_remainingTime, _totalTime);
 
@@ -526,7 +536,7 @@ namespace BullyingGame.UI
                 (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Paused);
             if (pausedOrUnfocused) return;
 
-            if (_onCaptionEdited == null || (_captionTimerStarted && _remainingTime > 0f))
+            if (!_untimed && (_onCaptionEdited == null || (_captionTimerStarted && _remainingTime > 0f)))
             {
                 _remainingTime = Mathf.Max(0f, _remainingTime - Time.unscaledDeltaTime);
                 RenderTime(_remainingTime, _totalTime);
@@ -963,7 +973,7 @@ namespace BullyingGame.UI
                 return;
             }
 
-            _remainingAttempts = Mathf.Max(0, _remainingAttempts - 1);
+            if (!_untimed) _remainingAttempts = Mathf.Max(0, _remainingAttempts - 1);
             RenderAttempts(_remainingAttempts);
             if (wrongSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(wrongSfx, 0.55f);
 
