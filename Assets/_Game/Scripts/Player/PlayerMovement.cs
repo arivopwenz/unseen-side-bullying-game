@@ -22,6 +22,7 @@ namespace BullyingGame.Player
                 [Header("Animation")]
         [SerializeField] private string speedParameterName = "Speed";
         [SerializeField] private float animationDampTime = 0.12f;
+        [SerializeField] private bool animateActualMovement;
 
         private Animator animator;
 private float verticalVelocity;
@@ -132,7 +133,7 @@ private float verticalVelocity;
                 animator.SetBool(groundedBoolName, characterController.isGrounded);
             }
 
-            UpdateAnimation(velocity);
+            UpdateAnimation(animateActualMovement && characterController.enabled ? characterController.velocity : velocity);
             RotateTowardsMovement(movement);
         }
 

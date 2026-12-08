@@ -44,12 +44,13 @@ namespace BullyingGame.Events
             view.EnableStoryQuestHud(aji.transform);
             awaitingReport = true;
             SetState(GameState.Playing);
-            view.ShowStoryObjective("Temui Bu Ratna bersama teman-teman", reportPoint);
+            view.ShowStoryObjective("Temui Bu Ratna di kantor guru", reportPoint);
         }
 
         private void LateUpdate()
         {
-            if (GameStateManager.Instance?.CurrentState == GameState.Dialogue && input.Movement.Interact.WasPressedThisFrame())
+            if (GameStateManager.Instance?.CurrentState is GameState.Dialogue or GameState.Quest &&
+                input.Movement.Interact.WasPressedThisFrame())
                 view.AdvanceDialogue();
         }
 
@@ -71,12 +72,16 @@ namespace BullyingGame.Events
         private void ChooseReport()
         {
             SetState(GameState.Quest);
-            var posts = Level03PhoneExchange.ReportPosts;
-            var post = posts != null && posts.Length > 0 ? posts[posts.Length - 1] : default;
-            view.ShowPrivateReport(post.Photo, post.Caption, choice => Talk(teacher, new[]
+            bool hasEvidence = Level03PhoneExchange.ReportPosts?.Length > 0;
+            dialogue.Begin(aji.transform, teacher);
+            dialogue.Speak("Bu Ratna");
+            view.ShowDirectionalChoices("Bu Ratna: Kamu mau mulai dari bukti di HP, atau dari pengalamanmu sendiri?",
+                new[] { "Tawarkan bukti secara privat", "", "", "Ceritakan pengalamanmu dulu" }, 0, 0f, 0f, (choice, _) => Talk(teacher, new[]
             {
                 choice == 0
-                    ? "Aji: Saya simpan kirimannya, Bu. Nanti boleh Ibu saja yang lihat? Saya khawatir fotonya makin tersebar."
+                    ? hasEvidence
+                        ? "Aji: Saya simpan kirimannya di HP, Bu. Nanti boleh Ibu saja yang lihat? Saya khawatir fotonya makin tersebar."
+                        : "Aji: Nanti boleh Ibu bantu lihat kirimannya secara pribadi? Saya khawatir fotonya makin tersebar."
                     : "Aji: Saya mulai dari yang saya alami dulu, Bu. Waktu fotonya masuk grup, saya takut masuk kelas dan ketemu teman-teman.",
                 "Bu Ratna: Terima kasih kalian sudah datang. Ibu akan bantu. Di ruang BK kita bisa bicara tanpa didengar orang-orang di koridor.",
                 "Bu Ratna: Raka, sampaikan ke Memet bahwa Ibu memanggilnya. Kami tunggu di depan ruang BK."
@@ -112,7 +117,7 @@ namespace BullyingGame.Events
             }, () =>
             {
                 SetState(GameState.Playing);
-                view.ShowStoryObjective("Ikuti Raka ke ruang BK", walk.ClassDoor);
+                view.ShowStoryObjective("Ikuti Raka ke ruang BK", walk.Door);
                 walk.Begin(EnterDoor);
             });
         }
