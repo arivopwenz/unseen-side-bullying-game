@@ -21,12 +21,12 @@ namespace BullyingGame.LevelOne
         internal Vector2 DialogueOffset => dialogueOffset;
         internal void Hide() => transform.parent.gameObject.SetActive(false);
 
-        internal RectTransform Show(string[] answers, int lives,
+        internal RectTransform Show(string[] answers, int lives, bool timed,
             out Image[] cards, out TMP_Text[] labels, out Image timer)
         {
             var content = layout;
             content.Find("Petunjuk").GetComponent<TMP_Text>().text =
-                $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3";
+                timed ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi";
             var directions = new[] { "Atas", "Kiri", "Kanan", "Bawah" };
             var arrows = new[] { "↑", "←", "→", "↓" };
             cards = new Image[directions.Length];
@@ -35,10 +35,12 @@ namespace BullyingGame.LevelOne
             {
                 var tile = content.Find(directions[i]);
                 cards[i] = tile.GetComponent<Image>();
-                labels[i] = tile.GetComponentInChildren<TMP_Text>();
+                labels[i] = tile.GetComponentInChildren<TMP_Text>(true);
+                tile.gameObject.SetActive(!string.IsNullOrEmpty(answers[i]));
                 labels[i].text = arrows[i] + "  " + answers[i];
             }
             timer = content.Find("Timer/Isi").GetComponent<Image>();
+            timer.transform.parent.gameObject.SetActive(timed);
             content.gameObject.SetActive(true);
             transform.parent.gameObject.SetActive(true);
             gameObject.SetActive(true);
