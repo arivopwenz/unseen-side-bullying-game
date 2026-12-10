@@ -1,3 +1,4 @@
+using System.Collections;
 using BullyingGame.Core;
 using BullyingGame.UI;
 using TMPro;
@@ -10,7 +11,15 @@ namespace BullyingGame.Events
     internal sealed class MemetHomePrototype : MonoBehaviour
     {
         [SerializeField] private CharacterController memet;
-        [SerializeField] private Animator animator;
+        [SerializeField] private Animator animator, fatherAnimator, motherAnimator;
+        [SerializeField] private Transform fatherStandingPoint;
+        [SerializeField, Min(0f)] private float fatherDismissTime = 3.1f;
+        private static readonly int MotherArguing = Animator.StringToHash("Sedang Menegur");
+        private static readonly int FatherStanding = Animator.StringToHash("Berdiri");
+        private const float FatherSitDuration = .42f;
+        private Vector3 fatherSeatPosition;
+        private bool fatherHasStartedSitting;
+        private static readonly int FatherDismiss = Animator.StringToHash("Dismiss");
         [SerializeField] private Transform spawn, bagPoint, fatherPoint, motherPoint, phonePoint;
         [SerializeField] private GameObject carriedBag, placedBag;
 
@@ -27,6 +36,14 @@ namespace BullyingGame.Events
 
         private void Awake()
         {
+            if (fatherAnimator == null) fatherAnimator = FindFatherAnimator();
+            if (fatherAnimator != null && fatherStandingPoint != null)
+            {
+                fatherSeatPosition = fatherAnimator.transform.position;
+                fatherAnimator.transform.position = fatherStandingPoint.position;
+                fatherAnimator.SetBool(FatherStanding, true);
+            }
+
             input = new GameInputActions();
             input.Movement.Enable();
             memet.enabled = false;
@@ -71,6 +88,7 @@ namespace BullyingGame.Events
                     else
                     {
                         dialogue = null;
+                        if (motherAnimator != null) motherAnimator.SetBool(MotherArguing, false);
                         speech.transform.parent.gameObject.SetActive(false);
                         SetState(GameState.Playing);
                     }
@@ -108,6 +126,16 @@ namespace BullyingGame.Events
                     objective.text = "Masuk kamar Memet dan buka HP.";
                     if (Near(phonePoint)) { target = phonePoint; action = "Buka HP"; }
                     break;
+            }
+            if (target == null && spokeToFather && Near(fatherPoint))
+            {
+                target = fatherPoint;
+                action = "Bicara dengan Ayah";
+            }
+            if (target == null && spokeToMother && Near(motherPoint))
+            {
+                target = motherPoint;
+                action = "Bicara dengan Ibu";
             }
             prompt.transform.parent.gameObject.SetActive(target != null);
             prompt.text = target != null ? "[" + InteractKey() + "] " + action : "";
@@ -182,7 +210,47 @@ namespace BullyingGame.Events
             ShowLine();
         }
 
-        private void ShowLine() => speech.text = dialogue[lineIndex] + "\n\n[" + InteractKey() + "] Lanjut";
+        private Animator FindFatherAnimator()
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var actor in root.GetComponentsInChildren<Animator>())
+                    if (actor.runtimeAnimatorController != null && actor.runtimeAnimatorController.name == "bapak_galak")
+                        return actor;
+
+            return null;
+        }
+
+        private void ShowLine()
+        {
+            string line = dialogue[lineIndex];
+            if (motherAnimator != null && line.StartsWith("Ibu\n", System.StringComparison.Ordinal))
+                motherAnimator.SetBool(MotherArguing, true);
+            if (fatherAnimator != null && line.StartsWith("Ayah\n", System.StringComparison.Ordinal))
+            {
+                fatherAnimator.SetTrigger(FatherDismiss);
+                if (!fatherHasStartedSitting && fatherStandingPoint != null)
+                {
+                    fatherHasStartedSitting = true;
+                    StartCoroutine(SitAfterDismissal());
+                }
+            }
+
+            speech.text = line + "\n\n[" + InteractKey() + "] Lanjut";
+        }
+        private IEnumerator SitAfterDismissal()
+        {
+            yield return new WaitForSeconds(fatherDismissTime);
+            Vector3 standing = fatherAnimator.transform.position;
+            fatherAnimator.SetBool(FatherStanding, false);
+            for (float elapsed = 0f; elapsed < FatherSitDuration; elapsed += Time.deltaTime)
+            {
+                float weight = Mathf.SmoothStep(0f, 1f, elapsed / FatherSitDuration);
+                fatherAnimator.transform.position = Vector3.Lerp(standing, fatherSeatPosition, weight);
+                yield return null;
+            }
+            fatherAnimator.transform.position = fatherSeatPosition;
+        }
+
         private void ShowPhone(string line) => phone.text = line + "\n\n[" + InteractKey() + "] Lanjut";
 
         private void AdvancePhone()
