@@ -127,14 +127,33 @@ namespace BullyingGame.LevelOne
             questMap.InitializeMinimap(hud, player);
         }
 
-        void CreateQuestHud(LevelOneDirector director)
+        internal void EnableStoryQuestHud(Transform actor)
+        {
+            storyQuestMinimap = CreateQuestHud(actor);
+            trackerPanel.gameObject.SetActive(false);
+            promptBackdrop.gameObject.SetActive(false);
+            actionPanel.gameObject.SetActive(false);
+            navigation.gameObject.SetActive(false);
+        }
+
+        internal void ShowStoryObjective(string text, Transform target)
+        {
+            questMap.SetMinimapTarget(target);
+            if (questMessage.text != text) Announce(text);
+        }
+
+        internal void SetStoryQuestActor(Transform actor) => questMap.SetMinimapActor(actor);
+
+        RectTransform storyQuestMinimap;
+
+        RectTransform CreateQuestHud(Transform actor)
         {
             questLayer = StoryOverlay.Rect(canvas, "Quest HUD", Vector2.zero, Vector2.zero);
             questLayer.anchorMin = Vector2.zero;
             questLayer.anchorMax = Vector2.one;
             questLayer.sizeDelta = Vector2.zero;
             questMap = questLayer.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
-            questMap.InitializeMinimap(questLayer, director.Player.transform);
+            var minimap = questMap.InitializeMinimap(questLayer, actor);
             if (questCenter != null && questDock != null)
             {
                 questMessage = Instantiate(questCenter, questLayer, false);
@@ -142,10 +161,11 @@ namespace BullyingGame.LevelOne
                 questMessage.text = "";
                 questCenter.gameObject.SetActive(false);
                 questDock.gameObject.SetActive(false);
-                return;
+                return minimap;
             }
             questMessage = Text(questLayer, "Quest", "", Vector2.zero, Vector2.zero, 46);
             StyleQuest(questMessage);
+            return minimap;
         }
 
         void StyleQuest(TMP_Text text)
@@ -186,21 +206,29 @@ namespace BullyingGame.LevelOne
                 rect.anchorMin = Vector2.Lerp(a.anchorMin,b.anchorMin,t);
                 rect.anchorMax = Vector2.Lerp(a.anchorMax,b.anchorMax,t);
                 rect.pivot = Vector2.Lerp(a.pivot,b.pivot,t);
-                rect.anchoredPosition = Vector2.Lerp(a.anchoredPosition,b.anchoredPosition,t);
+                rect.anchoredPosition = Vector2.Lerp(a.anchoredPosition, QuestDockPosition(b.anchoredPosition), t);
                 rect.sizeDelta = Vector2.Lerp(a.sizeDelta,b.sizeDelta,t);
                 questMessage.fontSize = Mathf.Lerp(questCenter.fontSize,questDock.fontSize,t);
                 var style = t >= 1 ? questDock : questCenter;
                 questMessage.font = style.font;
                 questMessage.color = style.color;
-                questMessage.alignment = style.alignment;
+                questMessage.alignment = t >= 1 && storyQuestMinimap != null ? TextAlignmentOptions.TopRight : style.alignment;
                 return;
             }
             rect.anchorMin = rect.anchorMax = Vector2.Lerp(new Vector2(.5f, .53f), Vector2.one, t);
             rect.pivot = Vector2.Lerp(Vector2.one * .5f, Vector2.one, t);
-            rect.anchoredPosition = Vector2.Lerp(Vector2.zero, new Vector2(-24, -194), t);
+            rect.anchoredPosition = Vector2.Lerp(Vector2.zero, QuestDockPosition(new Vector2(-24, -194)), t);
             rect.sizeDelta = new Vector2(Mathf.Lerp(Mathf.Min(1080, canvas.rect.width * .88f), 370, t), 130);
             questMessage.fontSize = Mathf.Lerp(46, 28, t);
             questMessage.alignment = t >= 1 ? TextAlignmentOptions.TopRight : TextAlignmentOptions.Center;
+        }
+
+        Vector2 QuestDockPosition(Vector2 authoredPosition)
+        {
+            if (storyQuestMinimap == null) return authoredPosition;
+            const float gapBelowMinimap = 12f;
+            return storyQuestMinimap.anchoredPosition + new Vector2(storyQuestMinimap.rect.xMax,
+                storyQuestMinimap.rect.yMin - gapBelowMinimap);
         }
 
         void Awake()
@@ -241,7 +269,7 @@ namespace BullyingGame.LevelOne
             navigation = Text(hud, "Destination", "", new Vector2(0, 430), new Vector2(660, 90), 24); navigation.alignment = TextAlignmentOptions.Center;
             saveText = Text(hud, "Save and controls", "", new Vector2(-560, -480), new Vector2(720, 65), 21);
             var director = GetComponent<LevelOneDirector>();
-            if (director != null && director.IsDayTwo) CreateQuestHud(director);
+            if (director != null && director.IsDayTwo) CreateQuestHud(director.Player.transform);
         }
         public void ShowCompanionGuidance(string speaker, string message, float duration = 3.5f)
         {
@@ -640,6 +668,7 @@ namespace BullyingGame.LevelOne
                 if (i == 0) Select(button);
             }
         }
+
         public void ShowDirectionalChoices(string question, string[] answers, int lives, float seconds,
             float duration, Action<int, float> finished)
         {
@@ -648,7 +677,7 @@ namespace BullyingGame.LevelOne
             if (authoredDirectionalLayout != null)
             {
                 bool canvasDialogue = tutorialDialogue != null && tutorialDialogue.IsConfigured;
-                modal = authoredDirectionalLayout.Show(answers, lives,
+                modal = authoredDirectionalLayout.Show(answers, lives, duration > 0f,
                     out var authoredCards, out var authoredLabels, out var authoredBar);
                 usingAuthoredDirectionalLayout = true;
                 if (canvasDialogue)
@@ -701,6 +730,7 @@ namespace BullyingGame.LevelOne
                 labels[i].fontSizeMax = choiceFontSize;
                 labels[i].raycastTarget = false;
                 cards[i].color = idleColor;
+                tile.gameObject.SetActive(!string.IsNullOrEmpty(answers[i]));
             }
 
             var clock = StoryOverlay.Rect(panel, "Jalur timer", choiceTimerPosition, choiceTimerSize);
@@ -712,7 +742,8 @@ namespace BullyingGame.LevelOne
             fill.pivot = new Vector2(0, .5f);
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
-            var hint = Text(panel, "Petunjuk", $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3",
+            clock.gameObject.SetActive(duration > 0f);
+            var hint = Text(panel, "Petunjuk", duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
@@ -743,26 +774,28 @@ namespace BullyingGame.LevelOne
         {
             int selected = -1;
             bool confirmed = false;
+            bool timed = duration > 0f;
             Vector2 gesture = Vector2.zero;
             var idleColors = cards.Select(card => card.color).ToArray();
             var textColors = labels.Select(label => label.color).ToArray();
             advanceDialogue = () => { if (selected >= 0) confirmed = true; };
             while (root != null && root.gameObject.activeInHierarchy)
             {
-                float fraction = Mathf.Clamp01(remaining / duration);
+                float fraction = timed ? Mathf.Clamp01(remaining / duration) : 1f;
                 bar.rectTransform.localScale = new Vector3(fraction, 1f, 1f);
                 bar.color = Color.Lerp(timerEmpty, timerFull, fraction);
                 if (panel != null)
                     panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 1190f, root.rect.height / 420f);
-                if (remaining <= 0 || confirmed) break;
+                if ((timed && remaining <= 0f) || confirmed) break;
                 var mouse = UnityEngine.InputSystem.Mouse.current;
                 if (mouse != null)
                 {
                     gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + mouse.delta.ReadValue();
                     if (gesture.sqrMagnitude >= 14f * 14f)
                     {
-                        selected = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
+                        int candidate = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
                             ? (gesture.x < 0 ? 1 : 2) : (gesture.y > 0 ? 0 : 3);
+                        if (cards[candidate].gameObject.activeInHierarchy) selected = candidate;
                         gesture = Vector2.zero;
                         for (int i = 0; i < cards.Length; i++)
                         {
@@ -772,7 +805,7 @@ namespace BullyingGame.LevelOne
                     }
                 }
                 yield return null;
-                remaining -= Time.unscaledDeltaTime;
+                if (timed) remaining -= Time.unscaledDeltaTime;
             }
             if (root == null) yield break;
             for (int i = 0; i < cards.Length; i++)
@@ -782,7 +815,7 @@ namespace BullyingGame.LevelOne
             }
             if (!root.gameObject.activeInHierarchy) yield break;
             HideModal();
-            finished(remaining > 0 && confirmed ? selected : -1, Mathf.Max(0, remaining));
+            finished((!timed || remaining > 0f) && confirmed ? selected : -1, Mathf.Max(0, remaining));
         }
 
         public void ShowDialogueQuestCard(string objectiveText, Action finished)
@@ -799,7 +832,14 @@ namespace BullyingGame.LevelOne
             else ShowCardArtwork(actionCardArtwork, actionCardImage, () => ShowCard("Kartu Aksi", objectiveText, finished));
         }
 
-        void ShowCardArtwork(CanvasGroup artwork, Image image, Action finished, string message = null)
+        public void ShowActionCardArtwork(string objectiveText, Action finished)
+        {
+            if (actionCardArtwork != null && actionCardImage != null && actionCardImage.sprite != null)
+                ShowCardArtwork(actionCardArtwork, actionCardImage, finished, objectiveText, useRealTime: true);
+            else ShowCard("Kartu Aksi", objectiveText, finished);
+        }
+
+        void ShowCardArtwork(CanvasGroup artwork, Image image, Action finished, string message = null, bool useRealTime = false)
         {
             if (artwork == null || image == null || image.sprite == null)
             {
@@ -822,16 +862,17 @@ namespace BullyingGame.LevelOne
             }
             artwork.alpha = 0f;
             artwork.gameObject.SetActive(true);
-            cardReveal = StartCoroutine(RevealCardArtwork(finished));
+            cardReveal = StartCoroutine(RevealCardArtwork(finished, useRealTime));
         }
 
-        IEnumerator RevealCardArtwork(Action finished)
+        IEnumerator RevealCardArtwork(Action finished, bool useRealTime)
         {
             const float popEnd = .36f;
             const float flipEnd = 1.26f;
             float exitStart = cardObjective != null ? 5f : 2f;
             float exitEnd = exitStart + .28f;
             float elapsed = 0f;
+            double started = Time.realtimeSinceStartupAsDouble;
             while (elapsed < exitEnd)
             {
                 float pop = Mathf.Clamp01(elapsed / popEnd);
@@ -854,7 +895,7 @@ namespace BullyingGame.LevelOne
                 }
                 activeCardArtwork.alpha = Mathf.Clamp01(pop * 3f) * (1f - exit);
                 yield return null;
-                elapsed += Mathf.Min(Time.unscaledDeltaTime, .09f);
+                elapsed = useRealTime ? (float)(Time.realtimeSinceStartupAsDouble - started) : elapsed + Mathf.Min(Time.unscaledDeltaTime, .09f);
             }
 
             cardReveal = null;
@@ -887,7 +928,8 @@ namespace BullyingGame.LevelOne
         {
             var panel = Modal(heading.ToUpperInvariant());
             Text(panel, "Objective", objectiveText, Vector2.zero, new Vector2(1060, 260), 46);
-            Select(StoryOverlay.Button(panel, "Lanjut", new Vector2(400, -345), new Vector2(260, 65), finished));
+            if (finished != null)
+                Select(StoryOverlay.Button(panel, "Lanjut", new Vector2(400, -345), new Vector2(260, 65), finished));
             StartCoroutine(RevealCard(panel));
         }
         static System.Collections.IEnumerator RevealCard(RectTransform panel)

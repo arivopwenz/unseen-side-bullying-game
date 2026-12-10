@@ -1,0 +1,273 @@
+using UnityEngine;
+using UnityEngine.Serialization;
+
+namespace BullyingGame.Events
+{
+    [DefaultExecutionOrder(-75)]
+    public sealed class PhoneCloseup : MonoBehaviour
+    {
+        [Header("Pemeran")]
+        [FormerlySerializedAs("memet")]
+        [SerializeField] private Animator actor;
+        [SerializeField] private Transform seat;
+        [SerializeField] private Transform phone;
+        [SerializeField] private Transform shot;
+        [SerializeField] private bool preserveHead;
+
+        [Header("Ketukan")]
+        [SerializeField] private AudioSource tapAudio;
+        [SerializeField] private AudioClip tapClip;
+
+        private const float ContactTime = .086f;
+        private const float ReleaseTime = .23f;
+        private static readonly HumanBodyBones[] LeftFingers =
+        {
+            HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftMiddleProximal,
+            HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftLittleProximal
+        };
+        private static readonly HumanBodyBones[] RightFingers =
+        {
+            HumanBodyBones.RightIndexProximal, HumanBodyBones.RightMiddleProximal,
+            HumanBodyBones.RightRingProximal, HumanBodyBones.RightLittleProximal
+        };
+
+        private Arm left;
+        private Arm right;
+        private Transform hips;
+        private Transform head;
+        private float composeOffset;
+        private float tapTime = 1f;
+        private bool composing;
+        private bool seated;
+        private Vector2 tapTarget;
+        private Vector2 previousTapTarget;
+        private float pressAtStart;
+        private float press;
+        private Vector2 tapPosition;
+        private Vector3 fullHeadScale;
+        private float revealTime;
+        private bool revealing;
+
+        private void Awake()
+        {
+            if (actor == null || !actor.isHuman || phone == null || shot == null || seat == null)
+            {
+                Debug.LogError("PhoneCloseup requires a humanoid Avatar, seat, phone and POV shot.", this);
+                enabled = false;
+                return;
+            }
+
+            actor.applyRootMotion = false;
+            actor.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            left = new Arm(actor, true, LeftFingers);
+            right = new Arm(actor, false, RightFingers);
+            head = actor.GetBoneTransform(HumanBodyBones.Head);
+            hips = actor.GetBoneTransform(HumanBodyBones.Hips);
+            if (!left.Ready || !right.Ready || head == null || hips == null)
+            {
+                Debug.LogError("The phone actor's Avatar is missing arm, head, hip or finger bones.", this);
+                enabled = false;
+            }
+            else fullHeadScale = head.localScale;
+        }
+
+        internal void SetComposing(bool value) => composing = value;
+        internal void RevealFace()
+        {
+            composing = false;
+            revealing = true;
+        }
+
+        internal void Tap(float lane) => BeginTap(new Vector2(Mathf.Lerp(.012f, .054f, lane), -.066f));
+        internal void TapSend() => BeginTap(new Vector2(.061f, -.113f));
+
+        private void BeginTap(Vector2 target)
+        {
+            previousTapTarget = tapPosition;
+            tapTarget = target;
+            pressAtStart = press;
+            tapTime = 0f;
+        }
+
+        private void LateUpdate()
+        {
+            if (!seated)
+            {
+                // Align the pelvis once and leave the seated clip's small idle motions intact.
+                actor.transform.position += seat.position - hips.position;
+                seated = true;
+                if (!preserveHead) head.localScale = Vector3.one * .001f;
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            composeOffset = Mathf.Lerp(composeOffset, composing ? 1f : 0f, 1f - Mathf.Exp(-10f * dt));
+            float previousTime = tapTime;
+            tapTime += dt;
+            if (previousTime < ContactTime && tapTime >= ContactTime && tapAudio != null && tapClip != null)
+                tapAudio.PlayOneShot(tapClip, .23f);
+
+            float approach = Mathf.SmoothStep(0f, 1f, tapTime / ContactTime);
+            tapPosition = Vector2.Lerp(previousTapTarget, tapTarget, approach);
+            press = Mathf.Lerp(pressAtStart, 1f, approach)
+                * (1f - Mathf.SmoothStep(0f, 1f, (tapTime - ContactTime - .026f) / ReleaseTime));
+            float sinceContact = Mathf.Max(0f, tapTime - ContactTime);
+            float vibration = Mathf.Sin(sinceContact * 140f) * Mathf.Exp(-sinceContact * 34f);
+
+            Transform body = actor.transform;
+            Vector3 shoulders = (left.UpperArm.position + right.UpperArm.position) * .5f;
+            Vector3 atRest = shoulders + body.forward * .278f + body.up * .016f;
+            Vector3 eye = shoulders + body.up * .295f + body.forward * .089f;
+            Quaternion view = Quaternion.LookRotation(atRest - eye, body.up);
+            phone.SetPositionAndRotation(atRest + view * new Vector3(0f, -.00155f * vibration, 0f),
+                view * Quaternion.Euler(-8f + .55f * vibration, 0f, -4f + 2f * composeOffset));
+            PoseHands(body);
+            if (revealing)
+            {
+                revealTime += dt;
+                RevealActor(body, shoulders, eye, view);
+            }
+            else
+            {
+                Vector3 eyeClearance = preserveHead ? view * Vector3.forward * .036f : Vector3.zero;
+                shot.SetPositionAndRotation(eye + eyeClearance + view * Vector3.right * (.168f * composeOffset), view);
+            }
+        }
+
+        private void RevealActor(Transform body, Vector3 shoulders, Vector3 eye, Quaternion pov)
+        {
+            float amount = Mathf.SmoothStep(0f, 1f, revealTime / .78f);
+            Vector3 face = shoulders + body.up * .42f + body.forward * .13f;
+            Vector3 location = face + body.forward * .88f + body.right * .36f + body.up * .075f;
+            Vector3 position = Vector3.Lerp(eye, location, amount);
+            shot.SetPositionAndRotation(position,
+                Quaternion.Slerp(pov, Quaternion.LookRotation(face - location, body.up), amount));
+            if (amount > .47f) head.localScale = fullHeadScale;
+        }
+
+        private void PoseHands(Transform body)
+        {
+            Vector3 leftElbow = left.UpperArm.position - body.right * .28f - body.up * .38f;
+            Vector3 rightElbow = right.UpperArm.position + body.right * .28f - body.up * .38f;
+
+            left.Reach(phone.TransformPoint(new Vector3(-.18f, -.31f, .063f)),
+                phone.rotation * Quaternion.Euler(17f, -10f, -20f), leftElbow);
+            float resting = 1f - press;
+            right.Reach(phone.TransformPoint(new Vector3(.265f - .074f * press + .115f * resting,
+                    -.357f + .035f * press - .077f * resting, -.026f)),
+                phone.rotation * Quaternion.Euler(-30f, 20f, 31f - 10f * press), rightElbow);
+
+            if (left.Thumb.Ready)
+            {
+                left.CurlFingers(-1f, 51f);
+                left.Thumb.Reach(phone.TransformPoint(new Vector3(-.123f, -.089f, -.018f)));
+            }
+            if (right.Thumb.Ready)
+            {
+                right.CurlFingers(1f, 42f);
+                Vector3 hover = phone.TransformPoint(new Vector3(.299f, -.343f, -.052f));
+                Vector3 touch = phone.TransformPoint(new Vector3(tapPosition.x, tapPosition.y, -.004f) / phone.localScale.x);
+                right.Thumb.Reach(Vector3.Lerp(hover, touch, press));
+            }
+        }
+
+        private sealed class Arm
+        {
+            public Transform UpperArm { get; }
+            public Thumb Thumb { get; }
+            public bool Ready => UpperArm != null && forearm != null && wrist != null;
+
+            private readonly Transform forearm;
+            private readonly Transform wrist;
+            private readonly Transform[][] fingers = new Transform[4][];
+            private readonly Quaternion[][] fingerRest = new Quaternion[4][];
+
+            public Arm(Animator animator, bool left, HumanBodyBones[] fingerBones)
+            {
+                UpperArm = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                forearm = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                wrist = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                Thumb = new Thumb(animator, left);
+
+                for (int i = 0; i < fingers.Length; i++)
+                {
+                    fingers[i] = new Transform[3];
+                    fingerRest[i] = new Quaternion[3];
+                    for (int joint = 0; joint < 3; joint++)
+                    {
+                        Transform bone = animator.GetBoneTransform(fingerBones[i] + joint);
+                        fingers[i][joint] = bone;
+                        if (bone != null) fingerRest[i][joint] = bone.localRotation;
+                    }
+                }
+            }
+
+            public void Reach(Vector3 target, Quaternion handRotation, Vector3 pole)
+            {
+                Vector3 shoulder = UpperArm.position;
+                float upperLength = Vector3.Distance(shoulder, forearm.position);
+                float lowerLength = Vector3.Distance(forearm.position, wrist.position);
+                Vector3 direction = (target - shoulder).normalized;
+                float distance = Mathf.Clamp(Vector3.Distance(shoulder, target),
+                    Mathf.Abs(upperLength - lowerLength) + .002f, upperLength + lowerLength - .002f);
+                Vector3 bend = Vector3.ProjectOnPlane(pole - shoulder, direction).normalized;
+                float along = (distance * distance + upperLength * upperLength - lowerLength * lowerLength) / (2f * distance);
+                float height = Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - along * along));
+                Vector3 elbow = shoulder + direction * along + bend * height;
+                UpperArm.rotation = Quaternion.FromToRotation(forearm.position - shoulder, elbow - shoulder) * UpperArm.rotation;
+                Vector3 reach = shoulder + direction * distance;
+                forearm.rotation = Quaternion.FromToRotation(wrist.position - forearm.position, reach - forearm.position) * forearm.rotation;
+                wrist.rotation = handRotation;
+            }
+
+            public void CurlFingers(float side, float amount)
+            {
+                for (int finger = 0; finger < fingers.Length; finger++)
+                {
+                    for (int joint = 0; joint < 3; joint++)
+                    {
+                        var bone = fingers[finger][joint];
+                        if (bone == null) continue;
+                        float angle = amount * (joint == 0 ? .72f : joint == 1 ? 1f : .56f);
+                        bone.localRotation = fingerRest[finger][joint] * Quaternion.AngleAxis(side * angle, Vector3.right);
+                    }
+                }
+            }
+        }
+
+        private sealed class Thumb
+        {
+            public bool Ready => joints[0] != null && joints[1] != null && joints[2] != null && end != null;
+
+            private readonly Transform[] joints = new Transform[3];
+            private readonly Quaternion[] rest = new Quaternion[3];
+            private readonly Transform end;
+
+            public Thumb(Animator animator, bool left)
+            {
+                var first = left ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal;
+                for (int i = 0; i < joints.Length; i++)
+                {
+                    joints[i] = animator.GetBoneTransform(first + i);
+                    if (joints[i] != null) rest[i] = joints[i].localRotation;
+                }
+                var distal = joints[2];
+                if (distal != null && distal.childCount > 0) end = distal.GetChild(0);
+            }
+
+            public void Reach(Vector3 goal)
+            {
+                for (int i = 0; i < joints.Length; i++) joints[i].localRotation = rest[i];
+                for (int pass = 0; pass < 5; pass++)
+                {
+                    for (int i = joints.Length - 1; i >= 0; i--)
+                    {
+                        Transform joint = joints[i];
+                        var correction = Quaternion.FromToRotation(end.position - joint.position, goal - joint.position);
+                        joint.rotation = correction * joint.rotation;
+                        joint.localRotation = Quaternion.RotateTowards(rest[i], joint.localRotation, i == 0 ? 64f : 47f);
+                    }
+                }
+            }
+        }
+    }
+}

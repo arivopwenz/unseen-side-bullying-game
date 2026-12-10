@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a68f15f2a5d210458b8439de32da6c3, type: 3}
+  m_Name: BK_Sanggahan_1
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
+  puzzleId: L04-BK-1
+  title: Susun respons Memet soal foto
+  context: 
+  hint: Susun alasan Memet bahwa editan fotonya cuma bercanda.
+  feedback: 
+  response: Aku cuma edit fotonya buat bercanda.
+  phrases:
+  - id: 0-0
+    text: Aku cuma
+  - id: 0-1
+    text: Mereka sempat
+  - id: 0-2
+    text: Raka yang
+  - id: 1-0
+    text: edit fotonya
+  - id: 1-1
+    text: lihat fotonya
+  - id: 1-2
+    text: tanya soal foto
+  - id: 2-0
+    text: buat bercanda.
+  - id: 2-1
+    text: sebelum pulang.
+  - id: 2-2
+    text: di depan kelas.
+  answer:
+  - 0-0
+  - 1-0
+  - 2-0
+  timeLimitSeconds: 40
+  maxAttempts: 3
+  slotGroups:
+  - correctId: 0-0
+    optionIds:
+    - 0-0
+    - 0-1
+    - 0-2
+  - correctId: 1-0
+    optionIds:
+    - 1-0
+    - 1-1
+    - 1-2
+  - correctId: 2-0
+    optionIds:
+    - 2-0
+    - 2-1
+    - 2-2
