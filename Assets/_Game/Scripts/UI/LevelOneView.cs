@@ -121,6 +121,12 @@ namespace BullyingGame.LevelOne
             tutorialDialogue.SetVisible(false);
         }
 
+        internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
+        {
+            if (tutorialDialogue != null)
+                tutorialDialogue.SetFamilyPortraits(father, mother, shader, font);
+        }
+
         internal void EnableCampaignMap(Transform player)
         {
             questMap = hud.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
@@ -138,11 +144,82 @@ namespace BullyingGame.LevelOne
 
         internal void ShowStoryObjective(string text, Transform target)
         {
-            questMap.SetMinimapTarget(target);
+            questMap?.SetMinimapTarget(target);
             if (questMessage.text != text) Announce(text);
         }
 
         internal void SetStoryQuestActor(Transform actor) => questMap.SetMinimapActor(actor);
+
+        private bool objectiveAtTop;
+
+        internal void UseTopStoryHud(TMP_FontAsset font)
+        {
+            dialogueFont = font != null ? font : TMP_Settings.defaultFontAsset;
+            objectiveAtTop = true;
+            questLayer = StoryOverlay.Rect(canvas, "Quest HUD", Vector2.zero, Vector2.zero);
+            questLayer.anchorMin = Vector2.zero;
+            questLayer.anchorMax = Vector2.one;
+            questMessage = Text(questLayer, "Quest Tengah", "", Vector2.zero, Vector2.zero, 46);
+            StyleQuest(questMessage);
+            trackerPanel.gameObject.SetActive(false);
+            actionPanel.gameObject.SetActive(false);
+            navigation.gameObject.SetActive(false);
+            saveText.gameObject.SetActive(false);
+            promptBackdrop.gameObject.SetActive(false);
+        }
+
+        private Image storyInteractIcon;
+
+        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite panelArt)
+        {
+            promptBackdrop.anchorMin = promptBackdrop.anchorMax = new Vector2(.5f, 0f);
+            promptBackdrop.anchoredPosition = new Vector2(0f, 118f);
+            promptBackdrop.sizeDelta = new Vector2(620f, 70f);
+            var background = promptBackdrop.GetComponent<Image>();
+            background.sprite = panelArt;
+            background.color = panelArt != null ? new Color(1f, 1f, 1f, .88f) : new Color(.025f, .06f, .1f, .78f);
+            background.raycastTarget = false;
+            prompt.font = dialogueFont;
+            prompt.fontSize = 33f;
+            prompt.raycastTarget = false;
+            storyInteractIcon = StoryOverlay.Rect(promptBackdrop, "Ikon E", new Vector2(-245f, 0f), new Vector2(50f, 50f))
+                .gameObject.AddComponent<Image>();
+            storyInteractIcon.sprite = keyIcon;
+            storyInteractIcon.preserveAspect = true;
+            storyInteractIcon.raycastTarget = false;
+        }
+
+        internal void SetStoryScreenPrompt(string key, string action)
+        {
+            bool visible = !string.IsNullOrEmpty(action);
+            promptBackdrop.gameObject.SetActive(visible);
+            if (!visible) return;
+            bool showIcon = storyInteractIcon.sprite != null && string.Equals(key, "E", StringComparison.OrdinalIgnoreCase);
+            storyInteractIcon.enabled = showIcon;
+            prompt.text = showIcon ? action : $"[{key}] {action}";
+            prompt.rectTransform.anchoredPosition = new Vector2(showIcon ? 25f : 0f, 0f);
+            prompt.rectTransform.sizeDelta = new Vector2(showIcon ? 500f : 580f, 64f);
+        }
+
+        internal void SetTopStoryObjective(string text)
+        {
+            if (questMessage != null && questMessage.text != text) Announce(text);
+        }
+
+        internal void UseStoryWordCard(Sprite sprite)
+        {
+            if (sprite == null) return;
+            var card = StoryOverlay.Rect(canvas, "Canvas_KartuKata", Vector2.zero, Vector2.zero);
+            card.anchorMin = Vector2.zero;
+            card.anchorMax = Vector2.one;
+            wordCardArtwork = card.gameObject.AddComponent<CanvasGroup>();
+            card.gameObject.AddComponent<Image>().color = new Color(.02f, .04f, .06f, .78f);
+            wordCardImage = StoryOverlay.Rect(card, "Image_KartuAksi", Vector2.zero, new Vector2(570, 760))
+                .gameObject.AddComponent<Image>();
+            wordCardImage.sprite = sprite;
+            wordCardImage.preserveAspect = true;
+            card.gameObject.SetActive(false);
+        }
 
         RectTransform storyQuestMinimap;
 
@@ -197,8 +274,16 @@ namespace BullyingGame.LevelOne
 
         void PositionQuest()
         {
-            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((questElapsed - 10f) / .55f));
             var rect = questMessage.rectTransform;
+            if (objectiveAtTop)
+            {
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+                rect.pivot = new Vector2(.5f, 1f);
+                rect.anchoredPosition = new Vector2(0f, -35f);
+                rect.sizeDelta = new Vector2(Mathf.Min(1300f, canvas.rect.width * .91f), 100f);
+                return;
+            }
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((questElapsed - 10f) / .55f));
             if (questCenter != null && questDock != null)
             {
                 var a = questCenter.rectTransform;
@@ -821,7 +906,7 @@ namespace BullyingGame.LevelOne
         public void ShowDialogueQuestCard(string objectiveText, Action finished)
         {
             if (wordCardArtwork != null && wordCardImage != null && wordCardImage.sprite != null)
-                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText);
+                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText, useRealTime: objectiveAtTop);
             else ShowCard("Kartu Kata", objectiveText, finished);
         }
 

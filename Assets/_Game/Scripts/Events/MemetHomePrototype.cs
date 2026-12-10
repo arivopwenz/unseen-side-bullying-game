@@ -1,10 +1,11 @@
 using System.Collections;
 using BullyingGame.Core;
 using BullyingGame.UI;
-using TMPro;
+using BullyingGame.Dialogue;
+using BullyingGame.LevelOne;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace BullyingGame.Events
 {
@@ -15,6 +16,7 @@ namespace BullyingGame.Events
         [SerializeField] private Animator animator, fatherAnimator, motherAnimator;
         [SerializeField] private Transform fatherStandingPoint;
         [SerializeField, Min(0f)] private float fatherDismissTime = 3.1f;
+        private static readonly int MemetSpeaking = Animator.StringToHash("MemetSpeaking");
         private static readonly int MotherArguing = Animator.StringToHash("Sedang Menegur");
         private static readonly int FatherStanding = Animator.StringToHash("Berdiri");
         private const float FatherSitDuration = .42f;
@@ -24,14 +26,16 @@ namespace BullyingGame.Events
         [SerializeField] private Transform spawn, bagPoint, fatherPoint, motherPoint, phonePoint;
         [SerializeField] private GameObject carriedBag, placedBag;
 
-        private enum Stage { Bag, Parents, Bedroom, Phone, Complete }
+        private enum Stage { Bag, PlacingBag, Parents, Bedroom, Phone, Complete }
         private Stage stage;
         private bool spokeToFather, spokeToMother;
-        private string[] dialogue;
-        private int lineIndex, phonePage;
+        private bool talking;
+        private LevelOneView view;
+        private WorldStoryPrompt worldPrompt;
+        private Vector3 bagSurface;
+        private ActiveInputDeviceTracker device;
         private GameInputActions input;
         [SerializeField] private Transform gameplayCamera;
-        private TMP_Text objective, prompt, speech, phone;
         private const float WalkSpeed = 2.1f;
         private static readonly int LocomotionSpeed = Animator.StringToHash("Speed");
 
@@ -46,33 +50,38 @@ namespace BullyingGame.Events
             }
 
             input = new GameInputActions();
-            input.Movement.Enable();
             memet.enabled = false;
             memet.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
             memet.enabled = true;
             animator.applyRootMotion = false;
-            var hud = new GameObject("HUD Rumah Memet", typeof(Canvas), typeof(CanvasScaler));
-            hud.transform.SetParent(transform, false);
-            var canvas = hud.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 320;
-            var scaler = hud.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            objective = Panel(hud.transform, "Tujuan", new Vector2(.5f, 1), new Vector2(0, -60), new Vector2(730, 70), 30);
-            prompt = Panel(hud.transform, "Aksi", new Vector2(.5f, 0), new Vector2(0, 70), new Vector2(620, 65), 26);
-            speech = Panel(hud.transform, "Dialog rumah", new Vector2(.5f, 0), new Vector2(0, 120), new Vector2(1020, 145), 28);
-            phone = Panel(hud.transform, "HP Memet", new Vector2(.5f, .5f), Vector2.zero, new Vector2(530, 520), 30);
-            speech.transform.parent.gameObject.SetActive(false);
-            phone.transform.parent.gameObject.SetActive(false);
-            if (placedBag != null) placedBag.SetActive(false);
+            view = Level03PresentationAssets.CreateView(transform);
+            Level03PresentationAssets.ConfigureScreenPrompt(view);
+            view.SetGameplayVisible(true);
+            if (carriedBag == null)
+                carriedBag = memet.transform.Find("Bag")?.gameObject;
+            if (placedBag != null && placedBag != carriedBag) placedBag.SetActive(false);
             if (carriedBag != null) carriedBag.SetActive(true);
+        }
+
+        private void OnEnable()
+        {
+            if (input != null) input.Movement.Enable();
+        }
+
+        private void OnDisable()
+        {
+            if (input != null) input.Movement.Disable();
+            if (worldPrompt != null) worldPrompt.Hide();
+            if (view != null) view.SetStoryScreenPrompt(null, null);
         }
 
         private void Start()
         {
             var camera = UnityEngine.Camera.main;
             if (gameplayCamera == null && camera != null) gameplayCamera = camera.transform;
+            FindBedSurface(out bagSurface);
+            worldPrompt = Level03PresentationAssets.CreateWorldPrompt(transform);
+            device = new ActiveInputDeviceTracker();
             SetState(GameState.Playing);
         }
 
@@ -80,30 +89,16 @@ namespace BullyingGame.Events
 
         private void Tick(bool interact, Vector2 movement)
         {
-            if (dialogue != null)
+            if (talking)
             {
+                worldPrompt.Hide();
                 Move(Vector2.zero);
-                if (interact)
-                {
-                    if (++lineIndex < dialogue.Length) ShowLine();
-                    else
-                    {
-                        dialogue = null;
-                        if (motherAnimator != null) motherAnimator.SetBool(MotherArguing, false);
-                        speech.transform.parent.gameObject.SetActive(false);
-                        SetState(GameState.Playing);
-                    }
-                }
+                if (interact) view.AdvanceDialogue();
                 return;
             }
-            if (stage == Stage.Phone)
+            if (stage == Stage.Complete || stage == Stage.Phone || stage == Stage.PlacingBag || Campaign.ChapterClosingTransition.IsOpening)
             {
-                Move(Vector2.zero);
-                if (interact) AdvancePhone();
-                return;
-            }
-            if (stage == Stage.Complete)
-            {
+                worldPrompt.Hide();
                 Move(Vector2.zero);
                 return;
             }
@@ -114,17 +109,17 @@ namespace BullyingGame.Events
             switch (stage)
             {
                 case Stage.Bag:
-                    objective.text = "Taruh tas di ruang tengah.";
+                    view.SetTopStoryObjective("Taruh tas di atas kasur.");
                     if (Near(bagPoint)) { target = bagPoint; action = "Taruh tas"; }
                     break;
                 case Stage.Parents:
-                    objective.text = spokeToFather ? "Bicara dengan Ibu." : spokeToMother
-                        ? "Bicara dengan Ayah." : "Bicara dengan Ayah atau Ibu.";
+                    view.SetTopStoryObjective(spokeToFather ? "Bicara dengan Ibu." : spokeToMother
+                        ? "Bicara dengan Ayah." : "Bicara dengan Ayah atau Ibu.");
                     if (!spokeToFather && Near(fatherPoint)) { target = fatherPoint; action = "Bicara dengan Ayah"; }
                     else if (!spokeToMother && Near(motherPoint)) { target = motherPoint; action = "Bicara dengan Ibu"; }
                     break;
                 case Stage.Bedroom:
-                    objective.text = "Masuk kamar Memet dan buka HP.";
+                    view.SetTopStoryObjective("Masuk kamar Memet dan buka HP.");
                     if (Near(phonePoint)) { target = phonePoint; action = "Buka HP"; }
                     break;
             }
@@ -138,15 +133,12 @@ namespace BullyingGame.Events
                 target = motherPoint;
                 action = "Bicara dengan Ibu";
             }
-            prompt.transform.parent.gameObject.SetActive(target != null);
-            prompt.text = target != null ? "[" + InteractKey() + "] " + action : "";
+            UpdateInteractionPrompt(target, action);
             if (target == null || !interact) return;
 
             if (target == bagPoint)
             {
-                if (carriedBag != null) carriedBag.SetActive(false);
-                if (placedBag != null) placedBag.SetActive(true);
-                stage = Stage.Parents;
+                StartCoroutine(PlaceBag());
             }
             else if (target == fatherPoint)
             {
@@ -162,20 +154,151 @@ namespace BullyingGame.Events
             }
             else
             {
-                stage = Stage.Phone;
-                SetState(GameState.Cinematic);
-                objective.text = "Memet membuka HP.";
-                prompt.transform.parent.gameObject.SetActive(false);
-                if (ChapterSceneFlow.CanLoad(PhoneScene) && ChapterSceneFlow.Load(PhoneScene))
-                {
-                    stage = Stage.Complete;
-                    return;
-                }
-                phone.transform.parent.gameObject.SetActive(true);
-                ShowPhone("Grup kelas\n\nDraf Memet\nTadi di kelas aku mau bilang...\n\nMemet menghapus drafnya.");
+                StartCoroutine(OpenPhoneCutscene());
             }
             if (stage == Stage.Parents && spokeToFather && spokeToMother) stage = Stage.Bedroom;
         }
+
+        private IEnumerator PlaceBag()
+        {
+            stage = Stage.PlacingBag;
+            worldPrompt.Hide();
+            Move(Vector2.zero);
+            if (placedBag != null && placedBag != carriedBag)
+            {
+                if (carriedBag != null) carriedBag.SetActive(false);
+                placedBag.SetActive(true);
+            }
+            else if (carriedBag != null)
+            {
+                var bag = carriedBag.transform;
+                Vector3 start = bag.position;
+                Quaternion startRotation = bag.rotation;
+                bag.SetParent(transform, true);
+                Vector3 surface = bagSurface;
+                Quaternion upright = Quaternion.Euler(0f, bagPoint.eulerAngles.y, 0f);
+                bag.rotation = upright;
+                var baseMesh = bag.Find("Bag base");
+                var renderer = baseMesh != null ? baseMesh.GetComponentInChildren<Renderer>() : bag.GetComponentInChildren<Renderer>();
+                Vector3 settle = renderer != null
+                    ? surface + bag.position - new Vector3(renderer.bounds.center.x, renderer.bounds.min.y, renderer.bounds.center.z)
+                    : surface;
+                bag.rotation = startRotation;
+                const float duration = .64f;
+                for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                    bag.SetPositionAndRotation(Vector3.Lerp(start, settle, t) + Vector3.up * (.17f * Mathf.Sin(t * Mathf.PI)),
+                        Quaternion.Slerp(startRotation, upright, t));
+                    yield return null;
+                }
+                bag.SetPositionAndRotation(settle, upright);
+            }
+            stage = Stage.Parents;
+        }
+
+        private void FindBedSurface(out Vector3 surface)
+        {
+            surface = bagPoint.position + bagPoint.forward * .45f + Vector3.up * .48f;
+            MeshFilter mattress = null;
+            float bestDistance = float.PositiveInfinity;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var bed in root.GetComponentsInChildren<Transform>())
+            {
+                if (!bed.name.StartsWith("bed (", System.StringComparison.OrdinalIgnoreCase)) continue;
+                var mesh = bed.GetComponentInChildren<MeshFilter>();
+                var bedRenderer = mesh != null ? mesh.GetComponent<Renderer>() : null;
+                if (bedRenderer == null) continue;
+                Bounds bounds = bedRenderer.bounds;
+                Vector3 distance = bounds.ClosestPoint(bagPoint.position) - bagPoint.position;
+                distance.y = 0f;
+                if (distance.sqrMagnitude >= bestDistance) continue;
+                bestDistance = distance.sqrMagnitude;
+                surface = bounds.center;
+                surface.y = bounds.min.y + bounds.size.y * .48f;
+                mattress = mesh;
+            }
+            if (mattress == null || mattress.sharedMesh == null) return;
+            // An inactive or missing scene collider should not affect contact with the rendered mattress.
+            var contact = mattress.GetComponent<MeshCollider>();
+            bool temporary = contact == null || !contact.enabled || contact.sharedMesh != mattress.sharedMesh;
+            if (temporary)
+            {
+                contact = mattress.gameObject.AddComponent<MeshCollider>();
+                contact.sharedMesh = mattress.sharedMesh;
+            }
+            Physics.SyncTransforms();
+            if (contact.Raycast(new Ray(surface + Vector3.up * 2f, Vector3.down), out var hit, 4f))
+                surface.y = hit.point.y + .001f;
+            if (temporary)
+            {
+                contact.enabled = false;
+                Destroy(contact);
+            }
+        }
+
+        private IEnumerator OpenPhoneCutscene()
+        {
+            stage = Stage.Phone;
+            view.SetStoryScreenPrompt(null, null);
+            SetState(GameState.Cinematic);
+            worldPrompt.Hide();
+            view.SetGameplayVisible(false);
+            Move(Vector2.zero);
+            var wipe = Level03PresentationAssets.CreateTransition(transform);
+            yield return wipe.Close();
+
+            var shot = new GameObject("CM — Memet membuka HP");
+            shot.transform.SetParent(transform, false);
+            Transform actor = memet.transform;
+            Transform headBone = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            Vector3 focus = headBone != null ? headBone.position + Vector3.up * .04f : actor.position + Vector3.up * 1.02f;
+            Vector3 offset = PhoneShotOffset(actor, focus);
+            shot.transform.SetPositionAndRotation(focus + offset, Quaternion.LookRotation(-offset));
+            var virtualCamera = shot.AddComponent<CinemachineCamera>();
+            virtualCamera.Priority = 200;
+            var lens = virtualCamera.Lens;
+            lens.FieldOfView = 47f;
+            lens.NearClipPlane = .04f;
+            virtualCamera.Lens = lens;
+            yield return wipe.Reveal();
+            yield return Level03PresentationAssets.Monologue(view, "Memet",
+                "Tadi semua lihat aku. Hmm… aku masih punya foto-foto itu.", 3.4f);
+            if (ChapterSceneFlow.Load(PhoneScene))
+            {
+                stage = Stage.Complete;
+                yield break;
+            }
+            Destroy(shot);
+            Destroy(wipe.gameObject);
+            view.SetGameplayVisible(true);
+            stage = Stage.Bedroom;
+            SetState(GameState.Playing);
+        }
+
+        private static Vector3 PhoneShotOffset(Transform actor, Vector3 focus)
+        {
+            Vector3 front = actor.forward * 1.05f + Vector3.up * .10f;
+            Vector3 side = actor.right * .48f;
+            Vector3 best = front;
+            float bestDistance = 0f;
+            foreach (Vector3 candidate in new[] { front + side, front - side, side * 2f, -side * 2f })
+            {
+                Vector3 direction = candidate.normalized;
+                float clearDistance = candidate.magnitude;
+                foreach (var hit in Physics.SphereCastAll(focus, .13f, direction, clearDistance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (!hit.transform.IsChildOf(actor))
+                        clearDistance = Mathf.Min(clearDistance, Mathf.Max(.10f, hit.distance - .11f));
+                }
+                if (clearDistance <= bestDistance) continue;
+                bestDistance = clearDistance;
+                best = direction * clearDistance;
+            }
+            return best;
+        }
+
 
         private bool Near(Transform target)
         {
@@ -208,12 +331,48 @@ namespace BullyingGame.Events
         private void BeginDialogue(Transform marker, params string[] lines)
         {
             memet.transform.rotation = marker.rotation;
-            dialogue = lines;
-            lineIndex = 0;
-            prompt.transform.parent.gameObject.SetActive(false);
-            speech.transform.parent.gameObject.SetActive(true);
+            talking = true;
+            worldPrompt.Hide();
             SetState(GameState.Dialogue);
-            ShowLine();
+            var dialogue = System.Array.ConvertAll(lines, line =>
+            {
+                int split = line.IndexOf('\n');
+                return new DialogueLine { speakerName = line[..split], text = line[(split + 1)..] };
+            });
+            view.ShowDialogueLines(dialogue, AnimateSpeaker, () =>
+            {
+                talking = false;
+                animator.SetBool(MemetSpeaking, false);
+                if (motherAnimator != null) motherAnimator.SetBool(MotherArguing, false);
+                SetState(GameState.Playing);
+                view.SetGameplayVisible(true);
+            });
+        }
+
+        private void UpdateInteractionPrompt(Transform target, string action)
+        {
+            string key = InteractKey();
+            bool openingPhone = target != null && target == phonePoint;
+            view.SetStoryScreenPrompt(key, openingPhone ? action : null);
+            if (stage == Stage.Bag)
+            {
+                if ((memet.transform.position - bagSurface).sqrMagnitude <= 2.65f * 2.65f)
+                    worldPrompt.Show(bagSurface + Vector3.up * .48f, key, "Taruh tas", target == bagPoint);
+                else worldPrompt.Hide();
+                return;
+            }
+            if (target == null || openingPhone)
+            {
+                worldPrompt.Hide();
+                return;
+            }
+
+            Animator actor = target == fatherPoint ? fatherAnimator : motherAnimator;
+            var head = actor != null && actor.isHuman ? actor.GetBoneTransform(HumanBodyBones.Head) : null;
+            Vector3 position = head != null
+                ? head.position + Vector3.up * .71f
+                : (actor != null ? actor.transform.position : target.position) + Vector3.up * 1.60f;
+            worldPrompt.Show(position, key, action, true);
         }
 
         private Animator FindFatherAnimator()
@@ -226,23 +385,19 @@ namespace BullyingGame.Events
             return null;
         }
 
-        private void ShowLine()
+        private void AnimateSpeaker(DialogueLine line)
         {
-            string line = dialogue[lineIndex];
-            if (motherAnimator != null && line.StartsWith("Ibu\n", System.StringComparison.Ordinal))
-                motherAnimator.SetBool(MotherArguing, true);
-            if (fatherAnimator != null && line.StartsWith("Ayah\n", System.StringComparison.Ordinal))
+            animator.SetBool(MemetSpeaking, line.speakerName == "Memet");
+            if (motherAnimator != null) motherAnimator.SetBool(MotherArguing, line.speakerName == "Ibu");
+            if (fatherAnimator == null || line.speakerName != "Ayah") return;
+            fatherAnimator.SetTrigger(FatherDismiss);
+            if (!fatherHasStartedSitting && fatherStandingPoint != null)
             {
-                fatherAnimator.SetTrigger(FatherDismiss);
-                if (!fatherHasStartedSitting && fatherStandingPoint != null)
-                {
-                    fatherHasStartedSitting = true;
-                    StartCoroutine(SitAfterDismissal());
-                }
+                fatherHasStartedSitting = true;
+                StartCoroutine(SitAfterDismissal());
             }
-
-            speech.text = line + "\n\n[" + InteractKey() + "] Lanjut";
         }
+
         private IEnumerator SitAfterDismissal()
         {
             yield return new WaitForSeconds(fatherDismissTime);
@@ -257,42 +412,9 @@ namespace BullyingGame.Events
             fatherAnimator.transform.position = fatherSeatPosition;
         }
 
-        private void ShowPhone(string line) => phone.text = line + "\n\n[" + InteractKey() + "] Lanjut";
-
-        private void AdvancePhone()
-        {
-            switch (++phonePage)
-            {
-                case 1:
-                    ShowPhone("Galeri\n\nFoto Bima dan foto Aji jatuh.\n\nMemet membuka hasil editnya.");
-                    break;
-                case 2:
-                    ShowPhone("Grup kelas\n\nMemet mengirim dua gambar.\n\nSatu reaksi tertawa masuk.");
-                    break;
-                default:
-                    phone.transform.parent.gameObject.SetActive(false);
-                    objective.text = "Chapter 3 • Pembuka selesai";
-                    stage = Stage.Complete;
-                    SetState(GameState.Result);
-                    break;
-            }
-        }
-
         private string InteractKey()
         {
-            var action = input.Movement.Interact;
-            var control = action.activeControl;
-            return control != null ? control.shortDisplayName ?? control.displayName : action.GetBindingDisplayString(0);
-        }
-
-        private static TMP_Text Panel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, int font)
-        {
-            var rect = StoryOverlay.Rect(parent, name, position, size);
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.gameObject.AddComponent<Image>().color = new Color(.055f, .07f, .095f, .94f);
-            var label = StoryOverlay.Text(rect, "Teks", "", Vector2.zero, size - new Vector2(36, 18), font);
-            label.alignment = TextAlignmentOptions.Center;
-            return label;
+            return InputPromptResolver.Label(input.Movement.Interact, device?.Device);
         }
 
         private static void SetState(GameState state) => GameStateManager.Instance?.SetState(state);
@@ -300,6 +422,7 @@ namespace BullyingGame.Events
         private void OnDestroy()
         {
             input?.Dispose();
+            device?.Dispose();
         }
     }
 }

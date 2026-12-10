@@ -26,6 +26,7 @@ namespace BullyingGame.Core
         public QuestData ActiveQuest { get; private set; }
         public int ChapterNumber => chapterIndex + 1;
         public bool IsChapterComplete { get; private set; }
+        internal bool IsChangingScene => changingScene;
         private int chapterIndex, reflectionIndex;
         private bool advancePending, reflectionPending, waitingForVideo, changingScene;
         private QuestManager quests;

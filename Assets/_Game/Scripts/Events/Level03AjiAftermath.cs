@@ -5,7 +5,7 @@ using BullyingGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
+using BullyingGame.Campaign;
 using UnityEngine.UI;
 
 namespace BullyingGame.Events
@@ -28,17 +28,26 @@ namespace BullyingGame.Events
         [SerializeField] private WordCardData replyPuzzle;
         [SerializeField] private AudioSource notificationAudio;
         [SerializeField] private AudioClip messageChime;
-        [SerializeField] private CanvasGroup curtain, chapterEnd;
+        [SerializeField] private CanvasGroup chapterEnd;
         [SerializeField] private Button continueToSchool;
 
-        private enum Stage { Waiting, Group, Portrait, Fatimah, Puzzle, Thanked, Raka, Anonymous, Ended }
+        private enum Stage { Waiting, Group, Portrait, Fatimah, QuestIntro, Puzzle, Thanked, Raka, Anonymous, Ended }
         private Stage stage;
+        private Level03PhoneEffects effects;
+        private LevelOneView view;
+        private bool replyCardShown;
+
+        internal void BindView(LevelOneView presentation) => view = presentation;
 
         private void Awake()
         {
             fatimahPortrait.onClick.AddListener(OpenFatimah);
             action.onClick.AddListener(Advance);
-            if (continueToSchool != null) continueToSchool.onClick.AddListener(ContinueToSchool);
+            if (chapterEnd != null) chapterEnd.gameObject.SetActive(false);
+            if (continueToSchool != null) continueToSchool.gameObject.SetActive(false);
+            effects = Level03PhoneEffects.Attach(transform);
+            quest.IncorrectSubmitted += OnIncorrect;
+            quest.PieceEdited += OnPieceEdited;
         }
 
         internal void Begin()
@@ -50,11 +59,12 @@ namespace BullyingGame.Events
 
         private IEnumerator ShowMemetThenFatimahNotice()
         {
-            yield return new WaitForSecondsRealtime(.66f);
-            memetMessage.SetActive(true);
+            yield return new WaitForSecondsRealtime(1.25f);
             Chime();
-            yield return new WaitForSecondsRealtime(3.1f);
+            yield return Level03PhoneEffects.Reveal(memetMessage);
+            yield return new WaitForSecondsRealtime(5.8f);
             stage = Stage.Portrait;
+            view?.SetTopStoryObjective("Baca pesan pribadi Fatimah.");
             portraitNotice.SetActive(true);
             Chime();
             Focus(fatimahPortrait);
@@ -67,10 +77,9 @@ namespace BullyingGame.Events
             closeup.Tap(.5f);
             portraitNotice.SetActive(false);
             groupThread.SetActive(false);
-            ShowThread("Fatimah", fatimah,
+            StartCoroutine(ReceiveThread("Fatimah", fatimah,
                 "Ji, aku lihat yang terjadi di grup. Kamu pasti capek menghadapi semua itu.",
-                "Kalau kamu mau, besok aku temani bicara sama Bu Ratna.");
-            SetAction("Balas Fatimah");
+                "Kalau kamu mau, besok aku temani bicara sama Bu Ratna.", "Balas Fatimah"));
         }
 
         private void Advance()
@@ -79,15 +88,32 @@ namespace BullyingGame.Events
             {
                 case Stage.Fatimah: OpenPuzzle(); break;
                 case Stage.Thanked: OpenRaka(); break;
-                case Stage.Raka: StartCoroutine(OpenAnonymous()); break;
+                case Stage.Raka: OpenAnonymous(); break;
                 case Stage.Anonymous: StartCoroutine(EndChapter()); break;
             }
         }
 
         private void OpenPuzzle()
         {
-            if (!quest.OpenPuzzle(replyPuzzle, SendThanks, _ => RetryThanks())) return;
+            if (!replyCardShown && view != null)
+            {
+                replyCardShown = true;
+                stage = Stage.QuestIntro;
+                action.gameObject.SetActive(false);
+                view.ShowDialogueQuestCard("Susun balasan untuk Fatimah.", OpenPuzzle);
+                return;
+            }
+            if (!quest.OpenPuzzle(replyPuzzle, SendThanks, _ => RetryThanks()))
+            {
+                stage = Stage.Fatimah;
+                view?.SetGameplayVisible(true);
+                SetAction("Susun ulang balasan");
+                return;
+            }
+            view?.SetGameplayVisible(true);
+            view?.SetTopStoryObjective("Susun balasan untuk Fatimah.");
             stage = Stage.Puzzle;
+            effects.SetPressure(new Color(.65f, .024f, .066f), 0f);
             GameStateManager.Instance?.SetState(GameState.Quest);
             closeup.Tap(.9f);
             closeup.SetComposing(true);
@@ -104,6 +130,7 @@ namespace BullyingGame.Events
             reply.text = string.Join(" ", lines);
             reply.transform.parent.gameObject.SetActive(true);
             status.text = "Balasan terkirim";
+            view?.SetTopStoryObjective("Baca pesan berikutnya.");
             StartCoroutine(NotifyRaka());
         }
 
@@ -118,12 +145,13 @@ namespace BullyingGame.Events
         private void RestorePhone()
         {
             closeup.SetComposing(false);
+            effects.SetPressure(new Color(.65f, .024f, .066f), 0f);
             GameStateManager.Instance?.SetState(GameState.Cinematic);
         }
 
         private IEnumerator NotifyRaka()
         {
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSecondsRealtime(4.5f);
             Chime();
             SetAction("Baca pesan Raka");
         }
@@ -132,72 +160,103 @@ namespace BullyingGame.Events
         {
             stage = Stage.Raka;
             closeup.Tap(.85f);
-            ShowThread("Raka", raka, "Ji, besok pas jam istirahat temui aku, ya. Ada yang mau kubicarain.");
-            status.text = "Dibaca";
-            action.gameObject.SetActive(false);
-            StartCoroutine(NotifyAnonymous());
+            StartCoroutine(ReadRaka());
+        }
+
+        private IEnumerator ReadRaka()
+        {
+            yield return ReceiveThread("Raka", raka,
+                "Ji, besok pas jam istirahat temui aku, ya. Ada yang mau kubicarain.");
+            yield return NotifyAnonymous();
         }
 
         private IEnumerator NotifyAnonymous()
         {
-            yield return new WaitForSecondsRealtime(2.4f);
+            yield return new WaitForSecondsRealtime(5.5f);
             Chime();
             SetAction("Baca pesan baru");
         }
 
-        private IEnumerator OpenAnonymous()
+        private void OpenAnonymous()
         {
             stage = Stage.Anonymous;
-            action.gameObject.SetActive(false);
             closeup.Tap(.85f);
-            ShowThread("Anonim", anonymous,
-                "Hai, Ji. Boleh kenalan? Aku lihat kiriman Memet tadi. Kalau kamu nyaman cerita, apa yang terjadi sebelum itu?");
-            status.text = "Anonim sedang mengetik…";
-            yield return new WaitForSecondsRealtime(2.5f);
-            secondMessage.text = "Nggak apa-apa kalau kamu belum siap jawab. Kamu nggak pantas diperlakukan begitu, Ji. Jangan nyerah, ya. Besok kamu boleh minta ditemani.";
-            secondMessage.transform.parent.gameObject.SetActive(true);
-            status.text = "Dibaca";
-            Chime();
-            yield return new WaitForSecondsRealtime(2.2f);
-            SetAction("Selesai membaca");
+            StartCoroutine(ReceiveThread("Anonim", anonymous,
+                "Hai, Ji. Boleh kenalan? Aku lihat kiriman Memet tadi. Kalau kamu nyaman cerita, apa yang terjadi sebelum itu?",
+                "Nggak apa-apa kalau kamu belum siap jawab. Kamu nggak pantas diperlakukan begitu, Ji. Jangan nyerah, ya. Besok kamu boleh minta ditemani.",
+                null));
         }
 
         private IEnumerator EndChapter()
         {
             stage = Stage.Ended;
+            view?.SetGameplayVisible(false);
             action.gameObject.SetActive(false);
             closeup.TapSend();
             yield return new WaitForSecondsRealtime(.3f);
-            curtain.blocksRaycasts = true;
-            yield return Level03PhoneExchange.Fade(curtain, 1f, 1f);
             GameStateManager.Instance?.SetState(GameState.Result);
-            chapterEnd.gameObject.SetActive(true);
-            yield return Level03PhoneExchange.Fade(chapterEnd, 1f, .58f);
-            if (continueToSchool != null)
-            {
-                continueToSchool.interactable = true;
-                Focus(continueToSchool);
-            }
+            ChapterClosingTransition.Play("Chapter 3 • Bagian 1 selesai",
+                () => ChapterSceneFlow.Load(Level03PartTwoDirector.SceneName), () =>
+                {
+                    stage = Stage.Anonymous;
+                    SetAction("Coba pindah lagi");
+                });
         }
 
-        private void ContinueToSchool()
-        {
-            if (stage != Stage.Ended || !continueToSchool.interactable) return;
-            continueToSchool.interactable = false;
-            SceneManager.LoadSceneAsync(Level03PartTwoDirector.SceneName);
-        }
-
-        private void ShowThread(string name, Sprite avatar, string message, string followup = null)
+        private IEnumerator ReceiveThread(string name, Sprite avatar, string message, string followup = null, string next = null)
         {
             participant.text = name;
             portrait.sprite = avatar;
             anonymousBadge.SetActive(avatar == anonymous);
-            firstMessage.text = message;
-            secondMessage.text = followup ?? string.Empty;
-            secondMessage.transform.parent.gameObject.SetActive(followup != null);
+            action.gameObject.SetActive(false);
+            GameObject first = firstMessage.transform.parent.gameObject;
+            GameObject second = secondMessage.transform.parent.gameObject;
+            first.SetActive(false);
+            second.SetActive(false);
             reply.transform.parent.gameObject.SetActive(false);
-            status.text = string.Empty;
             privateThread.SetActive(true);
+            status.text = name + " sedang mengetik…";
+            yield return new WaitForSecondsRealtime(2.8f);
+            firstMessage.text = message;
+            Chime();
+            yield return Level03PhoneEffects.Reveal(first);
+            if (followup != null)
+            {
+                yield return new WaitForSecondsRealtime(5f);
+                secondMessage.text = followup;
+                Chime();
+                yield return Level03PhoneEffects.Reveal(second);
+            }
+            status.text = "Dibaca";
+            if (next != null)
+            {
+                yield return new WaitForSecondsRealtime(3.4f);
+                SetAction(next);
+            }
+            else if (stage == Stage.Anonymous)
+            {
+                yield return new WaitForSecondsRealtime(9f);
+                yield return EndChapter();
+            }
+        }
+
+        private void OnIncorrect(int remaining)
+        {
+            if (stage != Stage.Puzzle) return;
+            effects.SetPressure(new Color(.65f, .024f, .066f), remaining == 1 ? .57f : 0f);
+            effects.Pulse();
+        }
+
+        private void OnPieceEdited(int slot)
+        {
+            if (stage == Stage.Puzzle) closeup.Tap(Mathf.Clamp(slot, 0, 2) / 2f);
+        }
+
+        private void OnDestroy()
+        {
+            if (quest == null) return;
+            quest.IncorrectSubmitted -= OnIncorrect;
+            quest.PieceEdited -= OnPieceEdited;
         }
 
         private void SetAction(string label)
