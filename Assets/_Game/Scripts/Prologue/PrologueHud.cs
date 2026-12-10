@@ -75,6 +75,8 @@ namespace BullyingGame.Prologue
             miniTarget.gameObject.SetActive(target != null);
         }
 
+        internal void SetMinimapActor(Transform actor) => player = actor;
+
         private RectTransform BuildMinimap(RectTransform root, Sprite circle, Sprite triangle, bool onRight)
         {
             var mini = AddImage(root, "Minimap", onRight ? Vector2.one : new Vector2(0, 1), new Vector2(onRight ? -102 : 102, -102), new Vector2(156, 156), PanelColor, circle);

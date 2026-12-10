@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a68f15f2a5d210458b8439de32da6c3, type: 3}
+  m_Name: BK_Sanggahan_2
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
+  puzzleId: L04-BK-2
+  title: Susun respons Memet soal reaksi teman
+  context: 
+  hint: Susun alasan Memet bahwa teman-temannya salah paham.
+  feedback: 
+  response: Mereka keluar dari grup karena salah paham.
+  phrases:
+  - id: 0-0
+    text: Mereka keluar
+  - id: 0-1
+    text: Aji datang
+  - id: 0-2
+    text: Aku hapus
+  - id: 1-0
+    text: dari grup
+  - id: 1-1
+    text: pagi tadi
+  - id: 1-2
+    text: pesan itu
+  - id: 2-0
+    text: karena salah paham.
+  - id: 2-1
+    text: sebelum bel.
+  - id: 2-2
+    text: waktu istirahat.
+  answer:
+  - 0-0
+  - 1-0
+  - 2-0
+  timeLimitSeconds: 40
+  maxAttempts: 3
+  slotGroups:
+  - correctId: 0-0
+    optionIds:
+    - 0-0
+    - 0-1
+    - 0-2
+  - correctId: 1-0
+    optionIds:
+    - 1-0
+    - 1-1
+    - 1-2
+  - correctId: 2-0
+    optionIds:
+    - 2-0
+    - 2-1
+    - 2-2
