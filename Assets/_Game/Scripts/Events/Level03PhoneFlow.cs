@@ -7,7 +7,6 @@ using BullyingGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BullyingGame.Events
@@ -28,7 +27,6 @@ namespace BullyingGame.Events
 
         [Header("Quest Kata")]
         [SerializeField] private QuestKataUIController puzzle;
-        [SerializeField] private CanvasGroup questCard;
         [SerializeField] private MemeRound[] rounds;
 
         [Header("Pilihan foto")]
@@ -55,10 +53,15 @@ namespace BullyingGame.Events
         private bool previousVisibility;
         private readonly List<Level03PhonePost> sent = new List<Level03PhonePost>(3);
 
+        private Level03PhoneEffects effects;
+        private LevelOneView view;
+
         private MemeRound Round => rounds[roundIndex];
 
         private void Start()
         {
+            effects = Level03PhoneEffects.Attach(transform);
+            view = Level03PresentationAssets.CreateView(transform);
             previousLock = Cursor.lockState;
             Level03PhoneExchange.Clear();
             previousVisibility = Cursor.visible;
@@ -74,7 +77,13 @@ namespace BullyingGame.Events
             nextPhoto.onClick.AddListener(NextRound);
             editButton.onClick.AddListener(EditCaption);
             continueButton.onClick.AddListener(ConfirmReview);
-            ShowGallery();
+            puzzle.UseCaptionReviewFrame(continueButton);
+            if (sentStatus.GetComponent<CanvasGroup>() == null)
+                sentStatus.gameObject.AddComponent<CanvasGroup>();
+            phase = Phase.Introduction;
+            gallery.SetActive(false);
+            SetState(GameState.Cinematic);
+            StartCoroutine(BeginMission());
         }
 
         private void OnDestroy()
@@ -83,12 +92,21 @@ namespace BullyingGame.Events
             Cursor.visible = previousVisibility;
         }
 
+        private IEnumerator BeginMission()
+        {
+            var loading = LoadingScreenController.Instance;
+            while (loading != null && loading.IsLoading) yield return null;
+            view.ShowDialogueQuestCard("Pilih foto, lalu susun caption untuk dikirim ke grup kelas.", ShowGallery);
+        }
+
         private void ShowGallery()
         {
             phase = Phase.Gallery;
             selectedPhoto = -1;
             closeup.SetComposing(true);
             SetState(GameState.Quest);
+            view.SetGameplayVisible(true);
+            view.SetTopStoryObjective("Pilih foto " + Round.Character + " untuk grup kelas.");
 
             galleryTitle.text = "Pilih foto " + Round.Character;
             galleryProgress.text = $"Putaran {roundIndex + 1} dari {rounds.Length}";
@@ -134,25 +152,10 @@ namespace BullyingGame.Events
             attachmentCount.text = "1 foto";
             gallery.SetActive(false);
             closeup.Tap(.75f);
-            StartCoroutine(RevealQuestCard());
-        }
-
-        private IEnumerator RevealQuestCard()
-        {
-            questCard.gameObject.SetActive(true);
-            float elapsed = 0f;
-            const float duration = 1.2f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                questCard.alpha = Mathf.Min(Mathf.SmoothStep(0f, 1f, t / .25f),
-                    1f - Mathf.SmoothStep(0f, 1f, (t - .73f) / .27f));
-                questCard.transform.localScale = Vector3.one * Mathf.Lerp(.91f, 1.02f, Mathf.SmoothStep(0f, 1f, t));
-                yield return null;
-            }
-
-            questCard.gameObject.SetActive(false);
+            closeup.SetEmphasis(.42f);
+            effects.SetPressure(new Color(.19f, .025f, .08f), .30f);
+            effects.Pulse();
+            view.SetTopStoryObjective("Susun caption untuk foto " + Round.Character + ".");
             if (puzzle.OpenCaption(Round.Caption, UpdateDraft, ShowReview))
             {
                 phase = Phase.Compose;
@@ -173,6 +176,7 @@ namespace BullyingGame.Events
             phase = Phase.Review;
             closeup.SetComposing(false);
             draftStatus.text = "Draf  •  Grup kelas";
+            view.SetTopStoryObjective("Tinjau caption dan kirim ke grup kelas.");
             sentStatus.text = "Kirim";
             sentStatus.alignment = TextAlignmentOptions.MidlineRight;
             sentStatus.gameObject.SetActive(true);
@@ -185,6 +189,7 @@ namespace BullyingGame.Events
             if (phase != Phase.Review) return;
             phase = Phase.Compose;
             reviewControls.SetActive(false);
+            view.SetTopStoryObjective("Susun caption untuk foto " + Round.Character + ".");
             closeup.SetComposing(true);
             draftStatus.text = "Draf " + Round.Character;
             sentStatus.gameObject.SetActive(false);
@@ -196,6 +201,7 @@ namespace BullyingGame.Events
             if (phase != Phase.Review) return;
             phase = Phase.Sending;
             reviewControls.SetActive(false);
+            view.SetGameplayVisible(false);
             puzzle.ClosePuzzle();
             SetState(GameState.Cinematic);
             StartCoroutine(MemetSends());
@@ -209,31 +215,72 @@ namespace BullyingGame.Events
             draftStatus.text = "Memet";
             attachmentCount.text = $"{roundIndex + 1}/{rounds.Length}";
             sentStatus.text = "Terkirim ke Grup kelas";
+            effects.SetPressure(new Color(.34f, .025f, .07f), .38f);
+            effects.Pulse();
+            yield return Level03PhoneEffects.Reveal(sentStatus.gameObject);
             sentStatus.alignment = TextAlignmentOptions.MidlineLeft;
-            phase = Phase.Sent;
             sent.Add(new Level03PhonePost(memePhoto.sprite, captionLabel.text));
-
-            if (roundIndex + 1 < rounds.Length)
+            bool last = roundIndex + 1 >= rounds.Length;
+            if (last) closeup.RevealFace();
+            string thought = roundIndex switch
             {
+                0 => "Hehe, sudah terkirim. Lihat saja, nanti yang lain pasti ikut ketawa.",
+                1 => "Nah, yang ini lebih lucu. Pasti sekarang mereka nunggu kirimanku lagi.",
+                _ => "Akhirnya semua lihat kirimanku. Rasanya puas juga."
+            };
+            yield return Level03PresentationAssets.Monologue(view, "Memet", thought, 3.8f);
+            phase = Phase.Sent;
+
+            if (!last)
+            {
+                view.SetGameplayVisible(true);
+                view.SetTopStoryObjective("Lanjutkan ke foto berikutnya.");
                 nextLabel.text = "Lanjut ke " + rounds[roundIndex + 1].Character;
                 nextPhoto.gameObject.SetActive(true);
                 Focus(nextPhoto);
             }
-            else if (transitionCurtain != null && Application.CanStreamedLevelBeLoaded(Level03PhoneExchange.AjiScene))
+            else
             {
-                yield return new WaitForSecondsRealtime(1.35f);
-                closeup.RevealFace();
-                yield return new WaitForSecondsRealtime(1.70f);
-                yield return Level03PhoneExchange.Fade(transitionCurtain, 1f, .65f);
-                Level03PhoneExchange.Send(sent);
-                yield return SceneManager.LoadSceneAsync(Level03PhoneExchange.AjiScene);
+                yield return new WaitForSecondsRealtime(.65f);
+                yield return SwitchToAji();
             }
+        }
+
+        private IEnumerator SwitchToAji()
+        {
+            phase = Phase.Sending;
+            nextPhoto.gameObject.SetActive(false);
+            view.SetGameplayVisible(false);
+            if (transitionCurtain != null)
+            {
+                var ownerCanvas = transitionCurtain.GetComponentInParent<Canvas>(true);
+                if (ownerCanvas != null) ownerCanvas.sortingOrder = 9997;
+                yield return Level03PhoneExchange.Fade(transitionCurtain, 1f, .65f);
+            }
+            Level03PhoneExchange.Send(sent);
+            if (ChapterSceneFlow.Load(Level03PhoneExchange.AjiScene)) yield break;
+
+            if (transitionCurtain != null)
+                yield return Level03PhoneExchange.Fade(transitionCurtain, 0f, .45f);
+            phase = Phase.Sent;
+            view.SetGameplayVisible(true);
+            view.SetTopStoryObjective("HP Aji belum bisa dibuka.");
+            nextLabel.text = "Coba lagi";
+            nextPhoto.gameObject.SetActive(true);
+            Focus(nextPhoto);
         }
 
         private void NextRound()
         {
-            if (phase != Phase.Sent || roundIndex + 1 >= rounds.Length) return;
+            if (phase != Phase.Sent) return;
+            if (roundIndex + 1 >= rounds.Length)
+            {
+                StartCoroutine(SwitchToAji());
+                return;
+            }
             roundIndex++;
+            effects.SetPressure(new Color(.19f, .025f, .08f), 0f);
+            closeup.SetEmphasis(0f);
             ShowGallery();
         }
 

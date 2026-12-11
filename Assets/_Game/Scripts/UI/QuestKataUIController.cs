@@ -88,13 +88,15 @@ namespace BullyingGame.UI
         [SerializeField] private AudioClip wrongSfx;
         [SerializeField] private AudioClip successSfx;
 
-        // Legacy serialized fields retained harmlessly so existing prefab YAML never warns
+        // Shared Quest Kata artwork from the Level 01 prefab.
         [SerializeField, HideInInspector] private Sprite filledSlotSprite;
         [SerializeField, HideInInspector] private Color filledSlotColor = Color.white;
 
         public QuestKataState State { get; private set; } = QuestKataState.Hidden;
         public bool IsOpen => State != QuestKataState.Hidden;
         public int RemainingAttempts => _remainingAttempts;
+        internal event Action<int> IncorrectSubmitted;
+        internal event Action<int> PieceEdited;
         public float RemainingTime => _remainingTime;
         public float TotalTime => _totalTime;
         public int SelectedColumn => _selectedCol;
@@ -200,6 +202,28 @@ namespace BullyingGame.UI
             cb.disabledColor = new Color(0.82f, 0.84f, 0.88f, 0.55f);
             cb.fadeDuration = 0.06f;
             btn.colors = cb;
+        }
+
+        internal void UseCaptionReviewFrame(Button send)
+        {
+            ApplyCaptionFrame(submitButton);
+            ApplyCaptionFrame(send);
+        }
+
+        private void ApplyCaptionFrame(Button button)
+        {
+            if (button == null || filledSlotSprite == null || !(button.targetGraphic is Image image)) return;
+            image.sprite = filledSlotSprite;
+            image.overrideSprite = null;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.color = Color.white;
+            ConfigureCleanButtonColors(button);
+            var ink = new Color32(25, 47, 81, 255);
+            foreach (var label in button.GetComponentsInChildren<TMP_Text>(true))
+                label.color = ink;
+            foreach (var label in button.GetComponentsInChildren<Text>(true))
+                label.color = ink;
         }
 
         private void CacheInitialVisuals()
@@ -975,6 +999,7 @@ namespace BullyingGame.UI
 
             if (!_untimed) _remainingAttempts = Mathf.Max(0, _remainingAttempts - 1);
             RenderAttempts(_remainingAttempts);
+            IncorrectSubmitted?.Invoke(_remainingAttempts);
             if (wrongSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(wrongSfx, 0.55f);
 
             if (_remainingAttempts <= 0)
@@ -993,6 +1018,7 @@ namespace BullyingGame.UI
 
         private void NotifyCaptionEdited(int slotIndex)
         {
+            PieceEdited?.Invoke(slotIndex);
             if (_onCaptionEdited == null) return;
             string caption = string.Join(" ", _placedOptionIds.Where(id => !string.IsNullOrEmpty(id))
                 .Select(_currentData.TextFor));

@@ -728,9 +728,13 @@ namespace BullyingGame.Events
 
         private void LoadEndingScene()
         {
-            endingLoadFailed = !ChapterSceneFlow.Load(endingScene);
-            if (endingLoadFailed)
-                view.Status(0f, "Chapter 2 selesai", "Pindah scene gagal • [" + InteractKey() + "] Coba lagi", false);
+            endingLoadFailed = false;
+            Campaign.ChapterClosingTransition.Play("Chapter 02 selesai",
+                () => ChapterSceneFlow.Load(endingScene), () =>
+                {
+                    endingLoadFailed = true;
+                    view.Status(0f, "Chapter 2 selesai", "Pindah scene gagal • [" + InteractKey() + "] Coba lagi", false);
+                });
         }
 
         private IEnumerator PlayFrustration()

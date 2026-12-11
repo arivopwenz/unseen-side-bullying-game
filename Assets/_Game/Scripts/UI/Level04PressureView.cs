@@ -15,9 +15,16 @@ namespace BullyingGame.UI
 
         private void Awake()
         {
+            edgeTexture = CreateEdgeTexture();
+            vignette.texture = edgeTexture;
+            SetPressure(0f, "");
+            Render();
+        }
+
+        internal static Texture2D CreateEdgeTexture()
+        {
             const int size = 128;
-            edgeTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            edgeTexture.wrapMode = TextureWrapMode.Clamp;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             var pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
@@ -28,11 +35,9 @@ namespace BullyingGame.UI
                     float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.53f, 1.22f, radial));
                     pixels[y * size + x] = new Color32(255, 255, 255, (byte)(edge * 255f));
                 }
-            edgeTexture.SetPixels32(pixels);
-            edgeTexture.Apply(false, true);
-            vignette.texture = edgeTexture;
-            SetPressure(0f, "");
-            Render();
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
         }
 
         internal void SetPressure(float amount, string message)

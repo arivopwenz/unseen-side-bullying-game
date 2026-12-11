@@ -366,8 +366,10 @@ namespace BullyingGame.Events
             stage = Stage.Finished;
             SetModal(GameState.Result);
             aji.SetCursorLock(false);
-            view.ShowCard("Chapter 3 Bagian 2 selesai", "Aji, Raka, Bima, Radit, dan Fatimah siap menemui Bu Ratna.",
-                () => UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Level04SchoolDirector.SceneName));
+            Campaign.ChapterClosingTransition.Play("Chapter 3 • Bagian 2 selesai",
+                () => ChapterSceneFlow.Load(Level04SchoolDirector.SceneName),
+                () => view.ShowCard("Perpindahan tertunda", "Chapter 4 belum bisa dibuka.", Finish),
+                "Aji, Raka, Bima, Radit, dan Fatimah siap menemui Bu Ratna.");
         }
     }
 }

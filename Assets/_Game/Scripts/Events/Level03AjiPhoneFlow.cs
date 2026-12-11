@@ -1,5 +1,7 @@
 using System.Collections;
 using BullyingGame.Core;
+using BullyingGame.LevelOne;
+using BullyingGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -38,9 +40,13 @@ namespace BullyingGame.Events
         private int photo;
         private CursorLockMode previousLock;
         private bool previousVisibility;
+        private LevelOneView view;
+        private int lastReactedPhoto = -1;
 
         private void Start()
         {
+            view = Level03PresentationAssets.CreateView(transform);
+            aftermath?.BindView(view);
             previousLock = Cursor.lockState;
             previousVisibility = Cursor.visible;
             Cursor.lockState = CursorLockMode.None;
@@ -69,9 +75,13 @@ namespace BullyingGame.Events
 
         private IEnumerator Arrive()
         {
+            var loading = LoadingScreenController.Instance;
+            while (loading != null && loading.IsLoading) yield return null;
             yield return Level03PhoneExchange.Fade(curtain, 0f, .72f);
             yield return new WaitForSecondsRealtime(.58f);
             phase = Phase.Notification;
+            view.SetGameplayVisible(true);
+            view.SetTopStoryObjective("Buka pesan baru di grup kelas.");
             ShowNotification("Memet  •  Grup kelas", $"{posts.Length} foto baru", messageChime);
             openChat.gameObject.SetActive(true);
             Focus(openChat);
@@ -87,8 +97,9 @@ namespace BullyingGame.Events
             lockScreen.SetActive(false);
             photoThread.SetActive(true);
             photoControls.SetActive(true);
+            view.SetTopStoryObjective("Baca kiriman Memet di grup kelas.");
             ShowPhoto();
-            Focus(next);
+            StartCoroutine(ReactToPhoto());
         }
 
         private void PreviousPhoto()
@@ -107,6 +118,7 @@ namespace BullyingGame.Events
                 photo++;
                 closeup.Tap(.9f);
                 ShowPhoto();
+                if (photo > lastReactedPhoto) StartCoroutine(ReactToPhoto());
                 return;
             }
 
@@ -115,6 +127,7 @@ namespace BullyingGame.Events
             photoControls.SetActive(false);
             photoThread.SetActive(false);
             replies.SetActive(true);
+            view.SetTopStoryObjective("Baca tanggapan teman-teman.");
             StartCoroutine(PlayReplies());
         }
 
@@ -130,13 +143,34 @@ namespace BullyingGame.Events
             nextLabel.text = photo + 1 < posts.Length ? "Foto berikutnya" : "Lihat chat";
         }
 
+        private IEnumerator ReactToPhoto()
+        {
+            lastReactedPhoto = photo;
+            previous.interactable = false;
+            next.interactable = false;
+            string thought = photo switch
+            {
+                0 => "Kenapa foto teman dijadikan bahan tertawaan? Aku kesal lihatnya.",
+                1 => "Ini sudah keterlaluan. Apa dia mikir rasanya kalau fotonya sendiri yang disebar?",
+                _ => "Itu fotoku. Aku muak kita diperlakukan begini. Aku perlu bicara sama seseorang."
+            };
+            yield return Level03PresentationAssets.Monologue(view, "Aji", thought, 4.2f);
+            previous.interactable = photo > 0;
+            next.interactable = true;
+            Focus(next);
+        }
+
         private IEnumerator PlayReplies()
         {
-            yield return new WaitForSecondsRealtime(.52f);
+            bimaMessage.SetActive(false);
+            bimaLeft.SetActive(false);
+            raditMessage.SetActive(false);
+            raditLeft.SetActive(false);
+            yield return new WaitForSecondsRealtime(2f);
             yield return ShowReply("Bima", bimaMessage, bimaLeft);
-            yield return new WaitForSecondsRealtime(1.05f);
+            yield return new WaitForSecondsRealtime(2.4f);
             yield return ShowReply("Radit", raditMessage, raditLeft);
-            yield return new WaitForSecondsRealtime(1.25f);
+            yield return new WaitForSecondsRealtime(2f);
             notification.SetActive(false);
             threadStatus.text = "2 anggota keluar";
             phase = Phase.Complete;
@@ -148,14 +182,15 @@ namespace BullyingGame.Events
             typingStatus.text = author + " sedang mengetik…";
             typingStatus.gameObject.SetActive(true);
             ShowNotification("Grup kelas", typingStatus.text, messageChime);
-            yield return new WaitForSecondsRealtime(1.35f);
+            yield return new WaitForSecondsRealtime(3.2f);
             notification.SetActive(false);
             typingStatus.gameObject.SetActive(false);
-            message.SetActive(true);
-            yield return new WaitForSecondsRealtime(2.25f);
-            departure.SetActive(true);
+            notificationAudio.PlayOneShot(messageChime);
+            yield return Level03PhoneEffects.Reveal(message);
+            yield return new WaitForSecondsRealtime(5f);
             ShowNotification("Grup kelas", author + " keluar dari grup.", leaveChime);
-            yield return new WaitForSecondsRealtime(1.25f);
+            yield return Level03PhoneEffects.Reveal(departure);
+            yield return new WaitForSecondsRealtime(2f);
             notification.SetActive(false);
         }
 
