@@ -81,6 +81,7 @@ namespace BullyingGame.Interaction
         private ActiveInputDeviceTracker _deviceTracker;
         private IInteractable _interactable;
         private SwingDoor _swingDoor;
+        private WorldStoryPrompt _storyPrompt;
         private Renderer _cachedDoorRenderer;
         private ControlTutorialController _tutorialController;
         private UnityEngine.Camera _cachedCamera;
@@ -165,10 +166,8 @@ namespace BullyingGame.Interaction
             if (_isVisible)
             {
                 UpdateHoverPlacement();
-                if (faceCamera)
-                {
-                    UpdateBillboard();
-                }
+                if (_storyPrompt != null) UpdateStoryPrompt();
+                else if (faceCamera) UpdateBillboard();
             }
         }
 
@@ -407,7 +406,8 @@ namespace BullyingGame.Interaction
                     RefreshDeviceState(forceSpriteUpdate: !_hasAppliedSprite);
                     SetVisible(true);
                     UpdateHoverPlacement();
-                    if (faceCamera) UpdateBillboard();
+                    if (_storyPrompt != null) UpdateStoryPrompt();
+                    else if (faceCamera) UpdateBillboard();
                 }
             }
             else if (_isVisible)
@@ -470,6 +470,14 @@ namespace BullyingGame.Interaction
         private void SetVisible(bool visible)
         {
             _isVisible = visible;
+            if (_interactable is Level03PartTwoPoint or Level04TeacherPoint)
+            {
+                if (visible && _storyPrompt == null)
+                    _storyPrompt = Level03PresentationAssets.CreateWorldPrompt(transform);
+                else if (!visible && _storyPrompt != null)
+                    _storyPrompt.Hide();
+                return;
+            }
             if (promptRoot != null && promptRoot.activeSelf != visible)
             {
                 promptRoot.SetActive(visible);
@@ -478,11 +486,31 @@ namespace BullyingGame.Interaction
 
         private void ForceHideImmediate()
         {
-            _isVisible = false;
+            SetVisible(false);
             if (promptRoot != null && promptRoot.activeSelf)
             {
                 promptRoot.SetActive(false);
             }
+        }
+
+        private void UpdateStoryPrompt()
+        {
+            Vector3 position = promptRoot.transform.position;
+            float headClearance = _interactable switch
+            {
+                Level04TeacherPoint => .35f,
+                Level03PartTwoPoint { Kind: Level03PartTwoPoint.Role.Raka or Level03PartTwoPoint.Role.Bima
+                    or Level03PartTwoPoint.Role.Radit or Level03PartTwoPoint.Role.Fatimah } => .22f,
+                _ => 0f
+            };
+            if (headClearance > 0f)
+            {
+                position += Vector3.up * headClearance;
+                position += Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up).normalized * .12f;
+            }
+
+            _storyPrompt.Show(position, _usingGamepad ? "X" : "E", _interactable.GetPromptText(), true,
+                _usingGamepad ? gamepadSprite : keyboardSprite);
         }
 
         private void UpdateBillboard()

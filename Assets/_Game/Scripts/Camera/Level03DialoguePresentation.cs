@@ -13,6 +13,40 @@ namespace BullyingGame.Camera
             public string name;
             public Transform root;
             public Animator animator;
+            private Transform hips, leftFoot, rightFoot;
+            private float standingFootHeight;
+
+            public void RememberFootHeight()
+            {
+                if (hips != null || !animator.isHuman) return;
+                if (!animator.hasTransformHierarchy)
+                {
+                    AnimatorUtility.DeoptimizeTransformHierarchy(animator.gameObject);
+                    animator.Update(0f);
+                }
+                leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                if (leftFoot == null || rightFoot == null) return;
+                hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                standingFootHeight = LowestFootY() - animator.transform.position.y;
+            }
+
+            public void KeepFeetDown(bool talking)
+            {
+                if (hips == null) return;
+                if (!talking && !animator.IsInTransition(0))
+                {
+                    hips = null;
+                    return;
+                }
+
+                // The retargeted Talking pose can lift both feet with no root movement.
+                // Correct the skeleton while keeping the actor and its collider in place.
+                float rise = LowestFootY() - animator.transform.position.y - standingFootHeight;
+                if (rise > 0f) hips.position -= Vector3.up * rise;
+            }
+
+            private float LowestFootY() => Mathf.Min(leftFoot.position.y, rightFoot.position.y);
         }
 
         [SerializeField] private CinemachineCamera dialogueCamera;
@@ -46,6 +80,7 @@ namespace BullyingGame.Camera
             StopTalking();
             speaker = next;
             if (speaker?.animator == null || !speaker.animator.HasState(0, Talking)) return;
+            speaker.RememberFootHeight();
             var state = speaker.animator.GetCurrentAnimatorStateInfo(0);
             if (state.fullPathHash != 0) returnStates[speaker.animator] = state.fullPathHash;
             speaker.animator.CrossFadeInFixedTime(Talking, .18f, 0);
@@ -68,6 +103,8 @@ namespace BullyingGame.Camera
 
         private void LateUpdate()
         {
+            foreach (var actor in actors)
+                actor.KeepFeetDown(actor == speaker && actor.animator != null && returnStates.ContainsKey(actor.animator));
             if (active) UpdateShot(false);
         }
 

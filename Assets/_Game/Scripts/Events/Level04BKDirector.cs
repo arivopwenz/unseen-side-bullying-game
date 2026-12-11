@@ -16,7 +16,7 @@ namespace BullyingGame.Events
         [SerializeField] private Level03DialoguePresentation dialogue;
         [SerializeField] private QuestKataUIController cards;
         [SerializeField] private Level04PressureView pressure;
-        [SerializeField] private Transform memet, aji, teacher;
+        [SerializeField] private Transform memet, aji, teacher, pakBeni;
         [SerializeField] private Animator memetAnimator;
         [SerializeField] private CinemachineCamera breakdownCamera;
         [SerializeField] private WordCardData[] rounds;
@@ -35,9 +35,11 @@ namespace BullyingGame.Events
         private void Start()
         {
             view.UseTutorialDialogue();
-            Talk(teacher, new[]
+            Talk(pakBeni != null ? pakBeni : teacher, new[]
             {
-                Line("Bu Ratna", "Tarik napas dulu, Met. Ibu ingin dengar satu per satu apa yang terjadi semalam."),
+                pakBeni != null
+                    ? Line("Pak Beni", "Tarik napas dulu, Met. Bapak ingin dengar satu per satu apa yang terjadi semalam.")
+                    : Line("Bu Ratna", "Tarik napas dulu, Met. Ibu ingin dengar satu per satu apa yang terjadi semalam."),
                 Line("Aji", "Foto Bima, Radit, dan fotoku muncul di grup kelas. Foto-fotonya sudah diedit, dan nama pengirimnya namamu, Met.")
             }, OpenRound);
         }

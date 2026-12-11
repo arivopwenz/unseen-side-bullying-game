@@ -9,13 +9,14 @@ namespace BullyingGame.UI
     {
         private CanvasGroup group;
         private Image icon;
+        private Sprite keyboardIcon;
         private TMP_Text label;
         private UnityEngine.Camera sceneCamera;
         private string shownKey, shownAction;
 
         internal static WorldStoryPrompt Create(Transform owner, TMP_FontAsset font, Sprite keyIcon, Sprite panelArt)
         {
-            var root = new GameObject("Interaksi Rumah Memet — World Space", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            var root = new GameObject("Interaksi — World Space", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
             root.layer = owner.gameObject.layer;
             root.transform.SetParent(owner, false);
             var rect = root.GetComponent<RectTransform>();
@@ -34,7 +35,7 @@ namespace BullyingGame.UI
             plate.raycastTarget = false;
             prompt.icon = StoryOverlay.Rect(rect, "Ikon E", new Vector2(-132f, 0), new Vector2(50f, 50f))
                 .gameObject.AddComponent<Image>();
-            prompt.icon.sprite = keyIcon;
+            prompt.keyboardIcon = keyIcon;
             prompt.icon.preserveAspect = true;
             prompt.icon.raycastTarget = false;
             prompt.label = StoryOverlay.Text(rect, "Aksi", "", new Vector2(24f, 0f), new Vector2(244f, 64f), 30f);
@@ -44,18 +45,20 @@ namespace BullyingGame.UI
             return prompt;
         }
 
-        internal void Show(Vector3 worldPosition, string key, string action, bool inRange)
+        internal void Show(Vector3 worldPosition, string key, string action, bool inRange, Sprite buttonIcon = null)
         {
             transform.position = worldPosition;
             if (shownKey != key || shownAction != action)
             {
                 shownKey = key;
                 shownAction = action;
-                bool keyboard = icon.sprite != null && string.Equals(key, "E", StringComparison.OrdinalIgnoreCase);
-                icon.enabled = keyboard;
-                label.text = keyboard ? action : $"[{key}] {action}";
-                label.rectTransform.anchoredPosition = new Vector2(keyboard ? 24f : 0f, 0f);
-                label.rectTransform.sizeDelta = new Vector2(keyboard ? 244f : 318f, 64f);
+                icon.sprite = buttonIcon != null ? buttonIcon
+                    : string.Equals(key, "E", StringComparison.OrdinalIgnoreCase) ? keyboardIcon : null;
+                bool hasIcon = icon.sprite != null;
+                icon.enabled = hasIcon;
+                label.text = hasIcon ? action : $"[{key}] {action}";
+                label.rectTransform.anchoredPosition = new Vector2(hasIcon ? 24f : 0f, 0f);
+                label.rectTransform.sizeDelta = new Vector2(hasIcon ? 244f : 318f, 64f);
             }
             group.alpha = inRange ? 1f : .64f;
             gameObject.SetActive(true);

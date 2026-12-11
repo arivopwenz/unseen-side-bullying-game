@@ -765,10 +765,11 @@ namespace BullyingGame.LevelOne
         {
             HideModal();
             hud.gameObject.SetActive(false);
+            bool confirmOnly = duration <= 0f && answers.Count(answer => !string.IsNullOrEmpty(answer)) == 1;
             if (authoredDirectionalLayout != null)
             {
                 bool canvasDialogue = tutorialDialogue != null && tutorialDialogue.IsConfigured;
-                modal = authoredDirectionalLayout.Show(answers, lives, duration > 0f,
+                modal = authoredDirectionalLayout.Show(answers, lives, duration > 0f, confirmOnly,
                     out var authoredCards, out var authoredLabels, out var authoredBar);
                 usingAuthoredDirectionalLayout = true;
                 if (canvasDialogue)
@@ -782,7 +783,7 @@ namespace BullyingGame.LevelOne
                 StartDirectionalInput(null, authoredCards, authoredLabels, authoredBar,
                     authoredDirectionalLayout.HighlightText, authoredDirectionalLayout.Highlight,
                     authoredDirectionalLayout.TimerFull, authoredDirectionalLayout.TimerEmpty,
-                    seconds, duration, finished);
+                    seconds, duration, confirmOnly, finished);
                 return;
             }
 
@@ -811,7 +812,7 @@ namespace BullyingGame.LevelOne
                 var tile = StoryOverlay.Rect(panel, "Pilihan " + arrows[i], positions[i], size);
                 cards[i] = tile.gameObject.AddComponent<Image>();
                 cards[i].raycastTarget = false;
-                labels[i] = Text(tile, "Jawaban", arrows[i] + "  " + answers[i], Vector2.zero,
+                labels[i] = Text(tile, "Jawaban", confirmOnly ? answers[i] : arrows[i] + "  " + answers[i], Vector2.zero,
                     size - new Vector2(24, 4), choiceFontSize);
                 labels[i].color = choiceTextColor;
                 if (directionalChoiceFont != null) labels[i].font = directionalChoiceFont;
@@ -834,19 +835,19 @@ namespace BullyingGame.LevelOne
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             clock.gameObject.SetActive(duration > 0f);
-            var hint = Text(panel, "Petunjuk", duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
+            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
             if (directionalChoiceFont != null) hint.font = directionalChoiceFont;
 
             StartDirectionalInput(panel, cards, labels, bar, idleColor, activeColor,
-                choiceTimerFull, choiceTimerEmpty, seconds, duration, finished);
+                choiceTimerFull, choiceTimerEmpty, seconds, duration, confirmOnly, finished);
         }
 
         void StartDirectionalInput(RectTransform panel, Image[] cards, TMP_Text[] labels, Image bar,
             Color highlightText, Color active, Color timerFull, Color timerEmpty,
-            float seconds, float duration, Action<int, float> finished)
+            float seconds, float duration, bool confirmOnly, Action<int, float> finished)
         {
             previousChoiceLock = Cursor.lockState;
             cursorWasVisible = Cursor.visible;
@@ -855,12 +856,12 @@ namespace BullyingGame.LevelOne
             Cursor.visible = false;
             dialogueOpenedFrame = Time.frameCount;
             StartCoroutine(TrackDirectionalChoice(modal, panel, cards, labels, bar, highlightText, active,
-                timerFull, timerEmpty, seconds, duration, finished));
+                timerFull, timerEmpty, seconds, duration, confirmOnly, finished));
         }
 
         IEnumerator TrackDirectionalChoice(RectTransform root, RectTransform panel, Image[] cards,
             TMP_Text[] labels, Image bar, Color highlightText, Color active, Color timerFull, Color timerEmpty,
-            float remaining, float duration,
+            float remaining, float duration, bool confirmOnly,
             Action<int, float> finished)
         {
             int selected = -1;
@@ -869,6 +870,16 @@ namespace BullyingGame.LevelOne
             Vector2 gesture = Vector2.zero;
             var idleColors = cards.Select(card => card.color).ToArray();
             var textColors = labels.Select(label => label.color).ToArray();
+            if (confirmOnly)
+            {
+                selected = Array.FindIndex(cards, card => card != null && card.gameObject.activeSelf);
+                if (selected >= 0)
+                {
+                    cards[selected].color = active;
+                    labels[selected].color = highlightText;
+                }
+            }
+
             advanceDialogue = () => { if (selected >= 0) confirmed = true; };
             while (root != null && root.gameObject.activeInHierarchy)
             {
@@ -879,7 +890,7 @@ namespace BullyingGame.LevelOne
                     panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 1190f, root.rect.height / 420f);
                 if ((timed && remaining <= 0f) || confirmed) break;
                 var mouse = UnityEngine.InputSystem.Mouse.current;
-                if (mouse != null)
+                if (!confirmOnly && mouse != null)
                 {
                     gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + mouse.delta.ReadValue();
                     if (gesture.sqrMagnitude >= 14f * 14f)
