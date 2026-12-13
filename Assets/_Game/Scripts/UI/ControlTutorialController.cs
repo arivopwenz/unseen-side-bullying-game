@@ -380,6 +380,8 @@ namespace BullyingGame.UI
         {
             bool isReference = _mode == TutorialMode.Reference;
             int count = pages != null ? pages.Count : 0;
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            var selectedButton = selected != null ? selected.GetComponent<Button>() : null;
 
             if (understandButton != null)
             {
@@ -398,10 +400,19 @@ namespace BullyingGame.UI
                 nextButton.gameObject.SetActive(isReference);
                 nextButton.interactable = isReference && count > 1 && _currentIndex < count - 1;
             }
-            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-            var selectedButton = selected != null ? selected.GetComponent<Button>() : null;
-            if (selectedButton != null && !selectedButton.IsInteractable() && understandButton != null)
-                EventSystem.current.SetSelectedGameObject(understandButton.gameObject);
+            if (selectedButton != null && selectedButton.transform.IsChildOf(panelRoot) &&
+                (!selectedButton.isActiveAndEnabled || !selectedButton.IsInteractable()))
+                FocusPopupButton();
+        }
+
+        private void FocusPopupButton()
+        {
+            var button = understandButton;
+            if (button == null)
+                button = nextButton != null && nextButton.IsInteractable() ? nextButton : previousButton;
+
+            if (button != null && button.isActiveAndEnabled && button.IsInteractable())
+                EventSystem.current?.SetSelectedGameObject(button.gameObject);
         }
 
         #endregion
@@ -535,11 +546,7 @@ namespace BullyingGame.UI
             }
 
             _phase = TutorialPhase.Popup;
-
-            if (understandButton != null && understandButton.gameObject.activeInHierarchy)
-            {
-                EventSystem.current?.SetSelectedGameObject(understandButton.gameObject);
-            }
+            FocusPopupButton();
         }
 
         private IEnumerator HidePopupRoutine()

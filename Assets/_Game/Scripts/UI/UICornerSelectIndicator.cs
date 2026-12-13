@@ -132,11 +132,29 @@ namespace BullyingGame.UI
         }
 
         public void OnSelect(BaseEventData eventData) => RefreshVisualImmediate();
-        public void OnDeselect(BaseEventData eventData) => RefreshVisualImmediate();
+
+        public void OnDeselect(BaseEventData eventData)
+        {
+            // EventSystem sends OnDeselect before replacing its current selection.
+            RefreshVisualImmediate(includeEventSelection: false);
+        }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (!showOnPointerHover) return;
+
+            var eventSystem = EventSystem.current;
+            if (autoTrackSelection && eventSystem != null && _selectable != null)
+            {
+                if (!_selectable.isActiveAndEnabled || !_selectable.IsInteractable()) return;
+
+                var hit = eventData.pointerCurrentRaycast.gameObject;
+                if (hit != null && hit.GetComponentInParent<Selectable>() != _selectable) return;
+
+                eventSystem.SetSelectedGameObject(gameObject, eventData);
+                return;
+            }
+
             _isPointerHovered = true;
             RefreshVisualImmediate();
         }
@@ -172,9 +190,11 @@ namespace BullyingGame.UI
             }
         }
 
-        public void RefreshVisualImmediate()
+        public void RefreshVisualImmediate() => RefreshVisualImmediate(includeEventSelection: true);
+
+        private void RefreshVisualImmediate(bool includeEventSelection)
         {
-            _effectiveState = ResolveDesiredState();
+            _effectiveState = ResolveDesiredState(includeEventSelection);
             ApplyStateScale(_effectiveState);
             if (_bracketsGraphic != null)
             {
@@ -184,13 +204,13 @@ namespace BullyingGame.UI
             }
         }
 
-        private CornerSelectVisualState ResolveDesiredState()
+        private CornerSelectVisualState ResolveDesiredState(bool includeEventSelection = true)
         {
             if (_selectable == null) _selectable = GetComponent<Selectable>();
-            bool interactable = _selectable == null || _selectable.IsInteractable();
+            bool interactable = _selectable == null || (_selectable.isActiveAndEnabled && _selectable.IsInteractable());
 
             bool isEventSelected = false;
-            if (autoTrackSelection && interactable && EventSystem.current != null)
+            if (includeEventSelection && autoTrackSelection && interactable && EventSystem.current != null)
             {
                 isEventSelected = EventSystem.current.currentSelectedGameObject == gameObject;
             }

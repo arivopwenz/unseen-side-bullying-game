@@ -7,6 +7,8 @@ using BullyingGame.Core;
 using BullyingGame.Save;
 using BullyingGame.LevelOne;
 using BullyingGame.Campaign;
+using BullyingGame.Audio;
+using UnityEngine.EventSystems;
 
 namespace BullyingGame.UI
 {
@@ -31,7 +33,6 @@ namespace BullyingGame.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             GameStateManager.Instance.SetState(GameState.MainMenu);
-            AudioListener.volume = PlayerPrefs.GetFloat("MasterVolume", .8f);
             if (newGameButton != null) newGameButton.onClick.AddListener(NewGame);
             if (continueButton != null)
             {
@@ -43,14 +44,14 @@ namespace BullyingGame.UI
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (volumeSlider != null)
             {
-                volumeSlider.value = AudioListener.volume;
-                volumeSlider.onValueChanged.AddListener(SetVolume);
+                volumeSlider.SetValueWithoutNotify(MasterVolume.Value);
+                volumeSlider.onValueChanged.AddListener(MasterVolume.Set);
             }
             if (statusText != null) statusText.text = SaveManager.Instance.LastError ?? (SaveManager.Instance.CurrentData.campaignCompleted
                 ? "Cerita selesai. Dukungan dan pemantauan sekolah berlanjut."
                 : "Aji • 5 chapter • 15 misi\nWASD bergerak • Mouse kamera • E interaksi • J jurnal • M peta • Esc jeda");
             if (newGameButton != null)
-                UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(newGameButton.gameObject);
+                EventSystem.current?.SetSelectedGameObject(newGameButton.gameObject);
         }
         public void NewGame()
         {
@@ -106,9 +107,15 @@ namespace BullyingGame.UI
                 if (statusText != null) statusText.text = "Scene chapter belum tersedia.";
             }
         }
-        public void ToggleSettings() => StorySettings.Show();
+        public void ToggleSettings()
+        {
+            StorySettings.Show(() =>
+            {
+                if (settingsButton != null && settingsButton.isActiveAndEnabled)
+                    EventSystem.current?.SetSelectedGameObject(settingsButton.gameObject);
+            });
+        }
         public void ShowHelp() => StorySettings.Help();
-        private void SetVolume(float value) { AudioListener.volume = Mathf.Clamp01(value); PlayerPrefs.SetFloat("MasterVolume", AudioListener.volume); }
         private void OnDisable() => PlayerPrefs.Save();
         public void Quit() => Application.Quit();
     }

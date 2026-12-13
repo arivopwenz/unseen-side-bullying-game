@@ -2,13 +2,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using TMPro;
 using Unity.Cinemachine;
+using BullyingGame.Audio;
 
 namespace BullyingGame.UI
 {
     public class StorySettings : MonoBehaviour
     {
+        private const string ControlHelpResource = "ControlHelp";
         private static readonly Dictionary<TMP_Text,float> baseFonts = new Dictionary<TMP_Text,float>();
         private static readonly Dictionary<CinemachineInputAxisController,float[]> baseGains = new Dictionary<CinemachineInputAxisController,float[]>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -16,7 +20,6 @@ namespace BullyingGame.UI
         private static void Loaded(Scene scene, LoadSceneMode mode) { baseFonts.Clear(); baseGains.Clear(); Apply(); }
         public static void Apply()
         {
-            AudioListener.volume=PlayerPrefs.GetFloat("MasterVolume",.8f);
             float scale=PlayerPrefs.GetFloat("Story.TextScale",1);
             foreach(var t in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
@@ -35,12 +38,24 @@ namespace BullyingGame.UI
         }
         public static void Show(Action onClose=null)
         {
-            var panel=StoryOverlay.Show("Pengaturan", "",new[]{"Bantuan kontrol","Selesai"},i=>{if(i==0){StoryOverlay.Current?.Dismiss();Help(()=>Show(onClose));}else StoryOverlay.Current?.Dismiss();},onClose);
+            bool switchingToHelp = false;
+            var panel = StoryOverlay.Show("Pengaturan", "", new[] { "Bantuan kontrol", "Selesai" }, index =>
+            {
+                if (index == 0)
+                {
+                    switchingToHelp = true;
+                    Help(() => Show(onClose));
+                    switchingToHelp = false;
+                }
+                else StoryOverlay.Current?.Dismiss();
+            }, () =>
+            {
+                PlayerPrefs.Save();
+                if (!switchingToHelp) onClose?.Invoke();
+            });
             panel.Body.gameObject.SetActive(false);
             Action refresh=()=>{PlayerPrefs.Save();Apply();};
-            var volume=StoryOverlay.Button(panel.Content,"",new Vector2(0,-60),new Vector2(990,70),null);
-            Action volumeLabel=()=>volume.GetComponentInChildren<TMP_Text>().text="Volume: "+Mathf.RoundToInt(PlayerPrefs.GetFloat("MasterVolume",.8f)*100)+"%  (pilih untuk mengubah)";
-            volume.onClick.AddListener(()=>{float v=PlayerPrefs.GetFloat("MasterVolume",.8f)+.2f;PlayerPrefs.SetFloat("MasterVolume",v>1.05f?0:v);refresh();volumeLabel();});volumeLabel();
+            var volume = CreateVolumeSlider(panel.Content);
             var text=StoryOverlay.Button(panel.Content,"",new Vector2(0,-150),new Vector2(990,70),null);
             Action textLabel=()=>text.GetComponentInChildren<TMP_Text>().text="Ukuran teks: "+Mathf.RoundToInt(PlayerPrefs.GetFloat("Story.TextScale",1)*100)+"%";
             text.onClick.AddListener(()=>{float s=PlayerPrefs.GetFloat("Story.TextScale",1);PlayerPrefs.SetFloat("Story.TextScale",s<1.05f?1.15f:s<1.2f?1.3f:1);refresh();textLabel();});textLabel();
@@ -54,8 +69,61 @@ namespace BullyingGame.UI
             Action instantLabel=()=>instant.GetComponentInChildren<TMP_Text>().text="Teks langsung lengkap: "+(PlayerPrefs.GetInt("Story.InstantText",0)==1?"Ya":"Tidak");
             instant.onClick.AddListener(()=>{PlayerPrefs.SetInt("Story.InstantText",1-PlayerPrefs.GetInt("Story.InstantText",0));refresh();instantLabel();});instantLabel();
             foreach(var r in panel.Content.GetComponentsInChildren<RectTransform>()) if(r.parent==panel.Content){r.anchorMin=r.anchorMax=new Vector2(.5f,1);}
+            EventSystem.current?.SetSelectedGameObject(volume.gameObject);
         }
-        public static void Help(Action onClose=null) => StoryOverlay.Show("Bantuan kontrol",
-            "WASD — berjalan\nMouse — putar kamera\nShift — lari ringan\nE — bicara atau berinteraksi\nJ — jurnal fakta\nM — peta sekolah\nEsc — jeda / tutup panel\nEnter atau klik Lanjut — baca dialog\nTombol arah dan Enter — pilih respons/menu\n\nTidak ada batas waktu pilihan bantuan. Guru dapat dimintai bantuan walau catatan belum lengkap. Keluar di tengah adegan kembali ke checkpoint terakhir yang stabil. Kamera dan teks dapat disesuaikan di Pengaturan.",new[]{"Kembali"},_=>StoryOverlay.Current?.Dismiss(),onClose);
+
+        private static Slider CreateVolumeSlider(RectTransform parent)
+        {
+            var row = StoryOverlay.Rect(parent, "Volume Utama", new Vector2(0, -60), new Vector2(990, 70));
+            var background = row.gameObject.AddComponent<Image>();
+            background.color = new Color(.10f, .25f, .28f);
+            background.raycastTarget = false;
+
+            var label = StoryOverlay.Text(row, "Label", "Volume Utama", new Vector2(-333, 0), new Vector2(250, 42), 22);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            var percentage = StoryOverlay.Text(row, "Persentase", "", new Vector2(411, 0), new Vector2(90, 42), 22);
+            percentage.alignment = TextAlignmentOptions.Center;
+
+            var slider = DefaultControls.CreateSlider(new DefaultControls.Resources()).GetComponent<Slider>();
+            slider.name = "Slider Volume Utama";
+            var rect = (RectTransform)slider.transform;
+            rect.SetParent(row, false);
+            rect.anchoredPosition = new Vector2(60, 0);
+            rect.sizeDelta = new Vector2(540, 42);
+            slider.transform.Find("Background").GetComponent<Image>().color = new Color(.035f, .07f, .09f);
+            slider.fillRect.GetComponent<Image>().color = new Color(.32f, .67f, .59f);
+            var colors = slider.colors;
+            colors.highlightedColor = colors.selectedColor = new Color(.55f, .9f, .8f);
+            slider.colors = colors;
+            slider.maxValue = 100;
+            slider.wholeNumbers = true;
+            slider.SetValueWithoutNotify(Mathf.RoundToInt(MasterVolume.Value * 100));
+            percentage.text = $"{slider.value:0}%";
+            slider.onValueChanged.AddListener(value =>
+            {
+                MasterVolume.Set(value / 100);
+                percentage.text = $"{value:0}%";
+            });
+            return slider;
+        }
+        public static void Help(Action onClose = null)
+        {
+            var prefab = Resources.Load<GameObject>(ControlHelpResource);
+            if (prefab == null || !prefab.TryGetComponent<StoryOverlay>(out var overlayPrefab))
+            {
+                Debug.LogError("Prefab Bantuan Kontrol tidak ditemukan.");
+                return;
+            }
+
+            var previousSelection = EventSystem.current?.currentSelectedGameObject;
+            var view = StoryOverlay.ShowPrefab(overlayPrefab, onClose ?? (() =>
+            {
+                if (previousSelection != null && previousSelection.activeInHierarchy)
+                    EventSystem.current?.SetSelectedGameObject(previousSelection);
+            }));
+            var tutorial = view.GetComponent<ControlTutorialController>();
+            tutorial.ReferenceClosed += view.Dismiss;
+            tutorial.OpenReferenceTutorial();
+        }
     }
 }
