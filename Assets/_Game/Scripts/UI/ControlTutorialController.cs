@@ -100,8 +100,6 @@ namespace BullyingGame.UI
         [SerializeField] private TutorialBimaDialogueScenario interactScenario;
         [SerializeField] private string interactScenarioPageId = "interact";
         [SerializeField] private AudioClip popupSfx;
-        [SerializeField] private AudioClip confirmSfx;
-        [SerializeField] private AudioClip navigationSfx;
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.45f;
 
         [Header("Events")]
@@ -238,7 +236,6 @@ namespace BullyingGame.UI
                 return;
             }
 
-            PlaySfx(navigationSfx);
             RenderPage(_currentIndex + 1);
             _lastReferenceIndex = _currentIndex;
         }
@@ -255,7 +252,6 @@ namespace BullyingGame.UI
                 return;
             }
 
-            PlaySfx(navigationSfx);
             RenderPage(_currentIndex - 1);
             _lastReferenceIndex = _currentIndex;
         }
@@ -267,8 +263,6 @@ namespace BullyingGame.UI
             {
                 return;
             }
-
-            PlaySfx(confirmSfx);
 
             if (_mode == TutorialMode.Guided)
             {
@@ -496,7 +490,7 @@ namespace BullyingGame.UI
             }
 
             RenderPage(pageIndex);
-            PlaySfx(popupSfx);
+            if (_mode == TutorialMode.Guided) PlaySfx(popupSfx);
 
             if (panelCanvasGroup != null)
             {

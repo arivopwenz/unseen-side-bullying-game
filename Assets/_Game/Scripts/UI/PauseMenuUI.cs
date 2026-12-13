@@ -35,7 +35,13 @@ namespace BullyingGame.UI
             if (authoredView != null) BootstrapLauncher.EnsurePersistentSystems();
             if (controlTutorial == null) controlTutorial = FindFirstObjectByType<ControlTutorialController>();
             if (authoredView != null) return;
-            if(pausePanel!=null) pausePanel.SetActive(false);
+            if (pausePanel != null)
+            {
+                pausePanel.SetActive(false);
+                foreach (var button in pausePanel.GetComponentsInChildren<Button>(true))
+                    if (!button.TryGetComponent<UICornerSelectIndicator>(out _))
+                        button.gameObject.AddComponent<UICornerSelectIndicator>();
+            }
             if(resumeButton!=null) resumeButton.onClick.AddListener(ResumeGame);
             if(tutorialButton!=null) tutorialButton.onClick.AddListener(OpenTutorialReference);
             if(restartButton!=null) restartButton.onClick.AddListener(RestartLevel);

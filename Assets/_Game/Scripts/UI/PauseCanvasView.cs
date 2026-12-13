@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace BullyingGame.UI
@@ -18,6 +19,7 @@ namespace BullyingGame.UI
         [SerializeField] private ControlTutorialController referenceTutorial;
 
         private CanvasGroup visibility;
+        private GameObject pauseEventSystem;
         private Action resume, restart, menu;
         public bool IsOpen { get; private set; }
 
@@ -48,6 +50,7 @@ namespace BullyingGame.UI
             if (referenceTutorial != null && referenceTutorial.IsReferenceOpen)
                 referenceTutorial.CloseReferenceTutorialImmediate();
             SetVisible(false);
+            if (pauseEventSystem != null) pauseEventSystem.SetActive(false);
         }
 
         private void SetVisible(bool visible)
@@ -65,10 +68,28 @@ namespace BullyingGame.UI
         private void Restore()
         {
             if (!IsOpen) return;
+            // Some levels keep their EventSystem under an inactive quest root.
+            if (EventSystem.current == null)
+            {
+                if (pauseEventSystem == null)
+                {
+                    pauseEventSystem = new GameObject("Pause EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                    pauseEventSystem.transform.SetParent(transform, false);
+                }
+                else pauseEventSystem.SetActive(true);
+            }
             SetVisible(true);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             EventSystem.current?.SetSelectedGameObject(resumeButton.gameObject);
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsOpen || !visibility.interactable) return;
+            var events = EventSystem.current;
+            if (events != null && events.currentSelectedGameObject == null && resumeButton.IsInteractable())
+                events.SetSelectedGameObject(resumeButton.gameObject);
         }
 
         public void ShowSettings()

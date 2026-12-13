@@ -692,7 +692,8 @@ namespace BullyingGame.UI
             {
                 _selectedCol = -1;
                 _selectedOpt = -1;
-                TryPlaceOption(slotIndex, _optionIds[slotIndex, optionIndex], optionIndex);
+                if (TryPlaceOption(slotIndex, _optionIds[slotIndex, optionIndex], optionIndex))
+                    UIAudio.Confirm();
             }
             else if (_placedOptionIndices[slotIndex] == optionIndex)
             {

@@ -143,6 +143,7 @@ MonoBehaviour:
   restartButton: {fileID: 4468041738060116297}
   menuButton: {fileID: 8741353888254856378}
   tutorialButton: {fileID: 6806825381359692369}
+  referenceTutorial: {fileID: 0}
 --- !u!114 &8850333456792127916
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -175,6 +176,7 @@ GameObject:
   - component: {fileID: 50041916845521310}
   - component: {fileID: 8543112397689568188}
   - component: {fileID: 5943722258959100991}
+  - component: {fileID: 2410402293265878907}
   m_Layer: 5
   m_Name: lanjutkan
   m_TagString: Untagged
@@ -283,6 +285,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2410402293265878907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3297189514148888962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &3359950376211181356
 GameObject:
   m_ObjectHideFlags: 0
@@ -295,6 +323,7 @@ GameObject:
   - component: {fileID: 7819355950305318141}
   - component: {fileID: 9032654062091296112}
   - component: {fileID: 6806825381359692369}
+  - component: {fileID: 1742488454450652930}
   m_Layer: 5
   m_Name: Btn-tutorial
   m_TagString: Untagged
@@ -403,6 +432,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1742488454450652930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3359950376211181356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &3526205488757335903
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,6 +470,7 @@ GameObject:
   - component: {fileID: 5971527272825972337}
   - component: {fileID: 7322810864002150737}
   - component: {fileID: 8741353888254856378}
+  - component: {fileID: 7722667138100808608}
   m_Layer: 5
   m_Name: keluar
   m_TagString: Untagged
@@ -523,6 +579,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7722667138100808608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526205488757335903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &3881979588564891073
 GameObject:
   m_ObjectHideFlags: 0
@@ -610,6 +692,7 @@ GameObject:
   - component: {fileID: 4766922394028206842}
   - component: {fileID: 9002211619820620835}
   - component: {fileID: 4468041738060116297}
+  - component: {fileID: 6793507470591353385}
   m_Layer: 5
   m_Name: ulangi
   m_TagString: Untagged
@@ -718,6 +801,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6793507470591353385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4875049663005429194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &5610216767921935570
 GameObject:
   m_ObjectHideFlags: 0
@@ -805,6 +914,7 @@ GameObject:
   - component: {fileID: 6873072966856867729}
   - component: {fileID: 8279425993697006748}
   - component: {fileID: 9017495352247371645}
+  - component: {fileID: 5270668197422324745}
   m_Layer: 5
   m_Name: pengaturan
   m_TagString: Untagged
@@ -913,6 +1023,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5270668197422324745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5696274905782559198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &5807621812784399421
 GameObject:
   m_ObjectHideFlags: 0

@@ -90,6 +90,7 @@ namespace BullyingGame.UI
             rect.SetParent(row, false);
             rect.anchoredPosition = new Vector2(60, 0);
             rect.sizeDelta = new Vector2(540, 42);
+            slider.gameObject.AddComponent<UICornerSelectIndicator>();
             slider.transform.Find("Background").GetComponent<Image>().color = new Color(.035f, .07f, .09f);
             slider.fillRect.GetComponent<Image>().color = new Color(.32f, .67f, .59f);
             var colors = slider.colors;

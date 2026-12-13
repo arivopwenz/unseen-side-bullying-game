@@ -594,7 +594,11 @@ namespace BullyingGame.LevelOne
                 }
                 Display();
                 dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () => { if (++page < lines.Length) Display(); else End(); };
+                advanceDialogue = () =>
+                {
+                    UIAudio.Confirm();
+                    if (++page < lines.Length) Display(); else End();
+                };
                 cancelModal = End;
                 if (advanceHint != null) advanceHint.SetActive(true);
                 else
@@ -639,7 +643,11 @@ namespace BullyingGame.LevelOne
                 }
                 Display();
                 dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () => { if (++page < lines.Length) Display(); else End(); };
+                advanceDialogue = () =>
+                {
+                    UIAudio.Confirm();
+                    if (++page < lines.Length) Display(); else End();
+                };
                 if (advanceHint != null) advanceHint.SetActive(true);
                 else
                 {
@@ -880,7 +888,12 @@ namespace BullyingGame.LevelOne
                 }
             }
 
-            advanceDialogue = () => { if (selected >= 0) confirmed = true; };
+            advanceDialogue = () =>
+            {
+                if (selected < 0 || confirmed) return;
+                UIAudio.Confirm();
+                confirmed = true;
+            };
             while (root != null && root.gameObject.activeInHierarchy)
             {
                 float fraction = timed ? Mathf.Clamp01(remaining / duration) : 1f;
@@ -897,7 +910,11 @@ namespace BullyingGame.LevelOne
                     {
                         int candidate = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
                             ? (gesture.x < 0 ? 1 : 2) : (gesture.y > 0 ? 0 : 3);
-                        if (cards[candidate].gameObject.activeInHierarchy) selected = candidate;
+                        if (candidate != selected && cards[candidate].gameObject.activeInHierarchy)
+                        {
+                            selected = candidate;
+                            UIAudio.Hover();
+                        }
                         gesture = Vector2.zero;
                         for (int i = 0; i < cards.Length; i++)
                         {
@@ -1213,6 +1230,7 @@ namespace BullyingGame.LevelOne
                     void TryPlace()
                     {
                         if (filled[slot]) return;
+                        UIAudio.Confirm();
                         if (!correct)
                         {
                             lives--;

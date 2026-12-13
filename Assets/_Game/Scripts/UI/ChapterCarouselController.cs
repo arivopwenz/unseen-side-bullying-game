@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using TMPro;
 using BullyingGame.Audio;
@@ -83,9 +84,6 @@ namespace BullyingGame.UI
         [SerializeField] private trigger_menu menuTrigger;
 
         [Header("Optional Audio References")]
-        [SerializeField] private AudioClip navigationSfx;
-        [SerializeField] private AudioClip confirmSfx;
-        [SerializeField] private AudioClip backSfx;
         [SerializeField] private AudioClip lockedSfx;
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.45f;
 
@@ -163,6 +161,8 @@ namespace BullyingGame.UI
         private bool _hasInitialized;
         private bool _isTransitioning;
         private bool _isLoadingScene;
+        private int _lastSelectionFrame = -1;
+        private int _lastConfirmationFrame = -1;
         private float _lastInputTime = -10f;
         private bool _stickNeutral = true;
 
@@ -231,7 +231,9 @@ namespace BullyingGame.UI
 
         #region Public API
 
-        public void NextChapter()
+        public void NextChapter() => NextChapter(clicked: false);
+
+        private void NextChapter(bool clicked)
         {
             if (_isLoadingScene || ChapterCount <= 1)
             {
@@ -248,10 +250,12 @@ namespace BullyingGame.UI
                 nextIndex = 0;
             }
 
-            SelectChapter(nextIndex);
+            SelectChapter(nextIndex, clicked);
         }
 
-        public void PreviousChapter()
+        public void PreviousChapter() => PreviousChapter(clicked: false);
+
+        private void PreviousChapter(bool clicked)
         {
             if (_isLoadingScene || ChapterCount <= 1)
             {
@@ -268,10 +272,12 @@ namespace BullyingGame.UI
                 prevIndex = ChapterCount - 1;
             }
 
-            SelectChapter(prevIndex);
+            SelectChapter(prevIndex, clicked);
         }
 
-        public void SelectChapter(int index)
+        public void SelectChapter(int index) => SelectChapter(index, clicked: false);
+
+        private void SelectChapter(int index, bool clicked)
         {
             if (_isLoadingScene || ChapterCount == 0)
             {
@@ -279,15 +285,17 @@ namespace BullyingGame.UI
             }
 
             int clamped = ClampIndex(index);
-            if (clamped == _selectedIndex && !_isTransitioning)
+            if (clamped == _selectedIndex)
             {
                 return;
             }
 
             _selectedIndex = clamped;
             _lastInputTime = Time.unscaledTime;
+            _lastSelectionFrame = Time.frameCount;
 
-            PlaySfx(navigationSfx);
+            if (clicked) UIAudio.Confirm();
+            else UIAudio.Hover();
             StartSlideTransition(_selectedIndex);
             StartTextTransition(_selectedIndex);
             UpdateNavigationButtons();
@@ -296,11 +304,12 @@ namespace BullyingGame.UI
 
         public void ConfirmChapter()
         {
-            if (_isLoadingScene || !IsValidIndex(_selectedIndex))
+            if (_isLoadingScene || _lastConfirmationFrame == Time.frameCount || !IsValidIndex(_selectedIndex))
             {
                 return;
             }
 
+            _lastConfirmationFrame = Time.frameCount;
             ChapterEntry entry = chapterEntries[_selectedIndex];
             if (!entry.isUnlocked)
             {
@@ -317,7 +326,7 @@ namespace BullyingGame.UI
             }
 
             _isLoadingScene = true;
-            PlaySfx(confirmSfx);
+            UIAudio.Confirm();
             onChapterConfirmed?.Invoke(entry);
 
             if (LevelLoader.Instance != null)
@@ -354,7 +363,7 @@ namespace BullyingGame.UI
                 return;
             }
 
-            PlaySfx(backSfx);
+            UIAudio.Confirm();
             onBackRequested?.Invoke();
 
             if (menuTrigger != null)
@@ -431,8 +440,18 @@ namespace BullyingGame.UI
             }
             else
             {
-                SelectChapter(cardIndex);
+                SelectChapter(cardIndex, clicked: true);
             }
+        }
+
+        internal bool HandlesButton(Button button) =>
+            button == previousButton || button == nextButton || button == confirmButton;
+
+        internal void PlayPointerHover(PointerEventData eventData)
+        {
+            // The raycast target can change under a stationary pointer while the cards slide.
+            if (isActiveAndEnabled && !_isLoadingScene && !_isTransitioning && eventData.IsPointerMoving())
+                UIAudio.PointerEnter(eventData);
         }
 
         private void CacheTextPositions()
@@ -470,14 +489,12 @@ namespace BullyingGame.UI
         {
             if (previousButton != null)
             {
-                previousButton.onClick.RemoveListener(PreviousChapter);
-                previousButton.onClick.AddListener(PreviousChapter);
+                previousButton.onClick.AddListener(() => PreviousChapter(clicked: true));
             }
 
             if (nextButton != null)
             {
-                nextButton.onClick.RemoveListener(NextChapter);
-                nextButton.onClick.AddListener(NextChapter);
+                nextButton.onClick.AddListener(() => NextChapter(clicked: true));
             }
 
             if (confirmButton != null)
@@ -560,7 +577,7 @@ namespace BullyingGame.UI
 
             if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
             {
-                ConfirmChapter();
+                ConfirmFromShortcut();
                 return;
             }
 
@@ -595,7 +612,7 @@ namespace BullyingGame.UI
 
             if (gp.buttonSouth.wasPressedThisFrame)
             {
-                ConfirmChapter();
+                ConfirmFromShortcut();
                 return;
             }
 
@@ -644,6 +661,22 @@ namespace BullyingGame.UI
             {
                 NextChapter();
             }
+        }
+
+        private void ConfirmFromShortcut()
+        {
+            if (_lastSelectionFrame == Time.frameCount) return;
+
+            var events = EventSystem.current;
+            var selected = events?.currentSelectedGameObject;
+            if (selected != null && events.sendNavigationEvents &&
+                selected.TryGetComponent<Button>(out var button) && HandlesButton(button) &&
+                button.isActiveAndEnabled && button.IsInteractable() &&
+                events.currentInputModule is InputSystemUIInputModule module &&
+                module.submit?.action?.WasPerformedThisFrame() == true)
+                return;
+
+            ConfirmChapter();
         }
 
         #endregion
@@ -997,7 +1030,7 @@ namespace BullyingGame.UI
     /// Lightweight click proxy attached to each chapter card so clicking the selected card
     /// confirms it and clicking an adjacent visible card selects it.
     /// </summary>
-    internal class ChapterCardClickProxy : MonoBehaviour, IPointerClickHandler
+    internal class ChapterCardClickProxy : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler
     {
         private ChapterCarouselController _controller;
         private int _index;
@@ -1006,6 +1039,11 @@ namespace BullyingGame.UI
         {
             _controller = controller;
             _index = index;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _controller?.PlayPointerHover(eventData);
         }
 
         public void OnPointerClick(PointerEventData eventData)
