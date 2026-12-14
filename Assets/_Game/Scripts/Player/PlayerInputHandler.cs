@@ -24,6 +24,8 @@ namespace BullyingGame.Player
 
         private void OnEnable()
         {
+            if (!TryGetComponent<BullyingGame.Audio.PlayerFootstepAudio>(out _))
+                gameObject.AddComponent<BullyingGame.Audio.PlayerFootstepAudio>();
             EnsureInputActions();
             inputActions.Movement.Enable();
         }

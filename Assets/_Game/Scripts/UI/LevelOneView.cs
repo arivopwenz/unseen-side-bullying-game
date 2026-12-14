@@ -51,6 +51,7 @@ namespace BullyingGame.LevelOne
         ScrollRect journalScroll;
         [Header("Keep the project's existing quest HUD")]
         [SerializeField] private bool useExistingHUD;
+        [SerializeField] private Sprite questObjectiveBackground;
         [Header("Kartu Aksi")]
         [SerializeField] private CanvasGroup actionCardArtwork;
         [SerializeField] private Image actionCardImage;
@@ -73,6 +74,7 @@ namespace BullyingGame.LevelOne
         float nextRouteUpdate;
         Vector3 waypoint;
         RectTransform questLayer;
+        RectTransform questBanner;
         TMP_Text questMessage, cardObjective;
         BullyingGame.Prologue.PrologueHud questMap;
         float questElapsed;
@@ -233,6 +235,40 @@ namespace BullyingGame.LevelOne
             questLayer.sizeDelta = Vector2.zero;
             questMap = questLayer.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
             var minimap = questMap.InitializeMinimap(questLayer, actor);
+            if (questObjectiveBackground != null)
+            {
+                if (questCenter != null) questCenter.gameObject.SetActive(false);
+                if (questDock != null) questDock.gameObject.SetActive(false);
+                questBanner = StoryOverlay.Rect(questLayer, "Tujuan Quest", new Vector2(0, -32), new Vector2(880, 88));
+                questBanner.anchorMin = questBanner.anchorMax = new Vector2(.5f, 1f);
+                questBanner.pivot = new Vector2(.5f, 1f);
+                var backing = StoryOverlay.Rect(questBanner, "Kontras teks", Vector2.zero, Vector2.zero);
+                backing.anchorMin = new Vector2(.005f, .18f);
+                backing.anchorMax = new Vector2(.995f, .82f);
+                var backingImage = backing.gameObject.AddComponent<Image>();
+                backingImage.color = new Color32(13, 27, 52, 219);
+                backingImage.raycastTarget = false;
+                var art = StoryOverlay.Rect(questBanner, "Gradasi", Vector2.zero, Vector2.zero);
+                art.anchorMin = Vector2.zero;
+                art.anchorMax = Vector2.one;
+                var background = art.gameObject.AddComponent<Image>();
+                background.sprite = questObjectiveBackground;
+                background.raycastTarget = false;
+                questMessage = Text(questBanner, "Instruksi", "", Vector2.zero, Vector2.zero, 30);
+                questMessage.rectTransform.anchorMin = new Vector2(.035f, .19f);
+                questMessage.rectTransform.anchorMax = new Vector2(.965f, .81f);
+                questMessage.alignment = TextAlignmentOptions.Center;
+                questMessage.color = Color.white;
+                questMessage.enableAutoSizing = true;
+                questMessage.fontSizeMin = 20;
+                questMessage.fontSizeMax = 30;
+                var direction = navigation.rectTransform;
+                direction.anchorMin = direction.anchorMax = new Vector2(.5f, 1f);
+                direction.anchoredPosition = new Vector2(0, -151);
+                direction.sizeDelta = new Vector2(660, 52);
+                questBanner.gameObject.SetActive(false);
+                return minimap;
+            }
             if (questCenter != null && questDock != null)
             {
                 questMessage = Instantiate(questCenter, questLayer, false);
@@ -276,6 +312,12 @@ namespace BullyingGame.LevelOne
 
         void PositionQuest()
         {
+            if (questBanner != null)
+            {
+                questBanner.gameObject.SetActive(!string.IsNullOrWhiteSpace(questMessage.text));
+                questBanner.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(880f, canvas.rect.width * .55f));
+                return;
+            }
             var rect = questMessage.rectTransform;
             if (objectiveAtTop)
             {

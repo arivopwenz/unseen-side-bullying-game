@@ -13,11 +13,34 @@ namespace BullyingGame.UI
     public class StorySettings : MonoBehaviour
     {
         private const string ControlHelpResource = "ControlHelp";
+        private const string SensitivityKey = "Story.Sensitivity";
+        private const float BaseLookBoost = 1.12f;
+        private static readonly float[] sensitivityOptions = { .5f, 1f, 1.5f, 2f, 2.5f };
         private static readonly Dictionary<TMP_Text,float> baseFonts = new Dictionary<TMP_Text,float>();
-        private static readonly Dictionary<CinemachineInputAxisController,float[]> baseGains = new Dictionary<CinemachineInputAxisController,float[]>();
+        private sealed class CameraGain
+        {
+            internal float Value;
+        }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CinemachineInputAxisController.Reader, CameraGain> baseGains = new();
+
+        private static int SensitivityIndex
+        {
+            get
+            {
+                float saved = PlayerPrefs.GetFloat(SensitivityKey, 1f);
+                int best = 1;
+                for (int i = 0; i < sensitivityOptions.Length; i++)
+                    if (Mathf.Abs(sensitivityOptions[i] - saved) < Mathf.Abs(sensitivityOptions[best] - saved))
+                        best = i;
+                return best;
+            }
+        }
+
+        internal static float LookMultiplier => BaseLookBoost * sensitivityOptions[SensitivityIndex];
+        internal static bool InvertLookY => PlayerPrefs.GetInt("Story.InvertY", 0) == 1;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; Apply(); }
-        private static void Loaded(Scene scene, LoadSceneMode mode) { baseFonts.Clear(); baseGains.Clear(); Apply(); }
+        private static void Loaded(Scene scene, LoadSceneMode mode) { baseFonts.Clear(); Apply(); }
         public static void Apply()
         {
             float scale=PlayerPrefs.GetFloat("Story.TextScale",1);
@@ -29,11 +52,17 @@ namespace BullyingGame.UI
             }
             var sequence=UnityEngine.Object.FindAnyObjectByType<BullyingGame.Core.StoryChapterSequence>();
             if(sequence!=null&&sequence.ActiveQuest!=null)UnityEngine.Object.FindAnyObjectByType<QuestHUDUI>()?.RefreshQuest(sequence.ActiveQuest);
-            foreach(var axis in UnityEngine.Object.FindObjectsByType<CinemachineInputAxisController>(FindObjectsSortMode.None))
+            float look = LookMultiplier;
+            bool invertY = InvertLookY;
+            foreach (var axis in UnityEngine.Object.FindObjectsByType<CinemachineInputAxisController>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if(!baseGains.ContainsKey(axis)){var gains=new float[axis.Controllers.Count];for(int i=0;i<gains.Length;i++)gains[i]=axis.Controllers[i].Input.Gain;baseGains[axis]=gains;}
-                for(int i=0;i<axis.Controllers.Count&&i<baseGains[axis].Length;i++)
-                    axis.Controllers[i].Input.Gain=baseGains[axis][i]*PlayerPrefs.GetFloat("Story.Sensitivity",1)*(i==1&&PlayerPrefs.GetInt("Story.InvertY",0)==1?-1:1);
+                foreach (var control in axis.Controllers)
+                {
+                    if (control.Name != "Look Orbit X" && control.Name != "Look Orbit Y") continue;
+                    float gain = baseGains.GetValue(control.Input, reader => new CameraGain { Value = reader.Gain }).Value;
+                    control.Input.Gain = gain * look * (invertY && control.Name == "Look Orbit Y" ? -1 : 1);
+                }
             }
         }
         public static void Show(Action onClose=null)
@@ -60,8 +89,20 @@ namespace BullyingGame.UI
             Action textLabel=()=>text.GetComponentInChildren<TMP_Text>().text="Ukuran teks: "+Mathf.RoundToInt(PlayerPrefs.GetFloat("Story.TextScale",1)*100)+"%";
             text.onClick.AddListener(()=>{float s=PlayerPrefs.GetFloat("Story.TextScale",1);PlayerPrefs.SetFloat("Story.TextScale",s<1.05f?1.15f:s<1.2f?1.3f:1);refresh();textLabel();});textLabel();
             var sensitivity=StoryOverlay.Button(panel.Content,"",new Vector2(0,-240),new Vector2(990,70),null);
-            Action sensitivityLabel=()=>sensitivity.GetComponentInChildren<TMP_Text>().text="Sensitivitas kamera: "+PlayerPrefs.GetFloat("Story.Sensitivity",1).ToString("0.0")+"x";
-            sensitivity.onClick.AddListener(()=>{float s=PlayerPrefs.GetFloat("Story.Sensitivity",1);PlayerPrefs.SetFloat("Story.Sensitivity",s<.75f?1:s<1.25f?1.5f:.5f);refresh();sensitivityLabel();});sensitivityLabel();
+            void ShowSensitivity()
+            {
+                float option = sensitivityOptions[SensitivityIndex];
+                string label = option.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("id-ID"));
+                sensitivity.GetComponentInChildren<TMP_Text>().text = $"Sensitivitas kamera  {label}x";
+            }
+            sensitivity.onClick.AddListener(() =>
+            {
+                int next = (SensitivityIndex + 1) % sensitivityOptions.Length;
+                PlayerPrefs.SetFloat(SensitivityKey, sensitivityOptions[next]);
+                refresh();
+                ShowSensitivity();
+            });
+            ShowSensitivity();
             var invert=StoryOverlay.Button(panel.Content,"",new Vector2(0,-330),new Vector2(990,70),null);
             Action invertLabel=()=>invert.GetComponentInChildren<TMP_Text>().text="Balik sumbu vertikal: "+(PlayerPrefs.GetInt("Story.InvertY",0)==1?"Ya":"Tidak");
             invert.onClick.AddListener(()=>{PlayerPrefs.SetInt("Story.InvertY",1-PlayerPrefs.GetInt("Story.InvertY",0));refresh();invertLabel();});invertLabel();

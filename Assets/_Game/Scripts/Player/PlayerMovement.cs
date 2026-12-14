@@ -21,6 +21,7 @@ namespace BullyingGame.Player
         private CharacterController characterController;
         private Vector2 moveInput;
         private bool isSprinting;
+        internal bool IsSprinting => isSprinting;
                 [Header("Animation")]
         [SerializeField] private string speedParameterName = "Speed";
         [SerializeField] private float animationDampTime = 0.12f;

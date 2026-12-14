@@ -82,19 +82,22 @@ namespace BullyingGame.Prologue
 
             if (canOrbit && Cursor.lockState == CursorLockMode.Locked)
             {
+                float look = BullyingGame.UI.StorySettings.LookMultiplier;
+                float vertical = BullyingGame.UI.StorySettings.InvertLookY ? -1f : 1f;
                 if (Mouse.current != null)
                 {
-                    Vector2 delta = Mouse.current.delta.ReadValue() * sensitivity;
+                    Vector2 delta = Mouse.current.delta.ReadValue() * (sensitivity * look);
                     yaw += delta.x;
-                    pitch = Mathf.Clamp(pitch - delta.y, -15f, 48f);
+                    pitch = Mathf.Clamp(pitch - delta.y * vertical, -15f, 48f);
                 }
                 if (Gamepad.current != null)
                 {
                     Vector2 stick = Gamepad.current.rightStick.ReadValue();
                     if (stick.sqrMagnitude > 0.02f)
                     {
-                        yaw += stick.x * gamepadSensitivity * Time.deltaTime;
-                        pitch = Mathf.Clamp(pitch - stick.y * gamepadSensitivity * Time.deltaTime, -15f, 48f);
+                        float gain = gamepadSensitivity * look * Time.deltaTime;
+                        yaw += stick.x * gain;
+                        pitch = Mathf.Clamp(pitch - stick.y * gain * vertical, -15f, 48f);
                     }
                 }
             }

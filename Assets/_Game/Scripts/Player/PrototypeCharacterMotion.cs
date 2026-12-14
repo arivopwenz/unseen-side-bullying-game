@@ -18,6 +18,7 @@ namespace BullyingGame.Player
         private Animator animator;
         private NavMeshAgent agent;
         private CharacterController controller;
+        private PlayerFootstepAudio playerFootsteps;
         private float stepAt;
         private static readonly int Speed = Animator.StringToHash("Speed");
         private void Awake()
@@ -38,7 +39,10 @@ namespace BullyingGame.Player
             if (emitFootsteps && speed > .3f && Time.time > stepAt)
             {
                 stepAt = Time.time + .42f;
-                AudioManager.Instance?.PlaySFX(footstepClip, .1f);
+                // Gameplay footsteps are handled by the player component when present.
+                if (playerFootsteps == null) playerFootsteps = GetComponentInParent<PlayerFootstepAudio>();
+                if (playerFootsteps == null || !playerFootsteps.HandlesGameplay)
+                    AudioManager.Instance?.PlaySFX(footstepClip, .1f);
             }
         }
     }
