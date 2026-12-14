@@ -123,12 +123,6 @@ namespace BullyingGame.Prologue
                 correctSentence.anchorMax = Vector2.one;
                 correctSentence.SetAsFirstSibling();
                 var panel = correctSentence.gameObject.AddComponent<Image>();
-                var background = canvasUtama.GetComponent<Image>();
-                if (background && background.sprite)
-                {
-                    panel.sprite = background.sprite;
-                    panel.type = background.type;
-                }
                 panel.color = new Color32(15, 29, 61, 247);
                 panel.raycastTarget = false;
 
@@ -148,7 +142,7 @@ namespace BullyingGame.Prologue
                     label.raycastTarget = false;
                 }
 
-                AddLabel("Rangkaianmu benar", new Vector2(.13f, .72f), new Vector2(.94f, .97f), 19,
+                AddLabel("Rangkaianmu benar", new Vector2(.31f, .72f), new Vector2(.94f, .97f), 19,
                     new Color32(255, 235, 166, 255));
                 correctSentence.GetChild(0).GetComponent<Text>().text = "RANGKAIANMU BENAR";
                 AddLabel("Nasihat Aji", new Vector2(.13f, .22f), new Vector2(.95f, .72f), 24,
