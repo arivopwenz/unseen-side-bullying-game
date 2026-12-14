@@ -79,6 +79,7 @@ namespace BullyingGame.UI
         [SerializeField, Min(0f)] private float defaultPracticeSeconds = 2f;
 
         [Header("Guided Mode")]
+        [SerializeField] private bool referenceOnly;
         [SerializeField] private bool autoStartOnTutorialEntry = true;
         [SerializeField] private bool playOncePerProgress = false;
         [SerializeField] private bool forceReplayGuided = false;
@@ -99,12 +100,11 @@ namespace BullyingGame.UI
         [SerializeField] private TutorialBimaDialogueScenario interactScenario;
         [SerializeField] private string interactScenarioPageId = "interact";
         [SerializeField] private AudioClip popupSfx;
-        [SerializeField] private AudioClip confirmSfx;
-        [SerializeField] private AudioClip navigationSfx;
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.45f;
 
         [Header("Events")]
         public UnityEvent OnTutorialCompleted;
+        public event Action ReferenceClosed;
 
         public TutorialMode Mode => _mode;
         public TutorialPhase Phase => _phase;
@@ -142,6 +142,7 @@ namespace BullyingGame.UI
 
         private void Start()
         {
+            if (referenceOnly) return;
             if (GameStateManager.Instance != null &&
                 (GameStateManager.Instance.CurrentState == GameState.Boot || GameStateManager.Instance.CurrentState == GameState.Loading))
             {
@@ -235,7 +236,6 @@ namespace BullyingGame.UI
                 return;
             }
 
-            PlaySfx(navigationSfx);
             RenderPage(_currentIndex + 1);
             _lastReferenceIndex = _currentIndex;
         }
@@ -252,7 +252,6 @@ namespace BullyingGame.UI
                 return;
             }
 
-            PlaySfx(navigationSfx);
             RenderPage(_currentIndex - 1);
             _lastReferenceIndex = _currentIndex;
         }
@@ -264,8 +263,6 @@ namespace BullyingGame.UI
             {
                 return;
             }
-
-            PlaySfx(confirmSfx);
 
             if (_mode == TutorialMode.Guided)
             {
@@ -377,6 +374,8 @@ namespace BullyingGame.UI
         {
             bool isReference = _mode == TutorialMode.Reference;
             int count = pages != null ? pages.Count : 0;
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            var selectedButton = selected != null ? selected.GetComponent<Button>() : null;
 
             if (understandButton != null)
             {
@@ -395,6 +394,19 @@ namespace BullyingGame.UI
                 nextButton.gameObject.SetActive(isReference);
                 nextButton.interactable = isReference && count > 1 && _currentIndex < count - 1;
             }
+            if (selectedButton != null && selectedButton.transform.IsChildOf(panelRoot) &&
+                (!selectedButton.isActiveAndEnabled || !selectedButton.IsInteractable()))
+                FocusPopupButton();
+        }
+
+        private void FocusPopupButton()
+        {
+            var button = understandButton;
+            if (button == null)
+                button = nextButton != null && nextButton.IsInteractable() ? nextButton : previousButton;
+
+            if (button != null && button.isActiveAndEnabled && button.IsInteractable())
+                EventSystem.current?.SetSelectedGameObject(button.gameObject);
         }
 
         #endregion
@@ -478,7 +490,7 @@ namespace BullyingGame.UI
             }
 
             RenderPage(pageIndex);
-            PlaySfx(popupSfx);
+            if (_mode == TutorialMode.Guided) PlaySfx(popupSfx);
 
             if (panelCanvasGroup != null)
             {
@@ -528,11 +540,7 @@ namespace BullyingGame.UI
             }
 
             _phase = TutorialPhase.Popup;
-
-            if (understandButton != null && understandButton.gameObject.activeInHierarchy)
-            {
-                EventSystem.current?.SetSelectedGameObject(understandButton.gameObject);
-            }
+            FocusPopupButton();
         }
 
         private IEnumerator HidePopupRoutine()
@@ -575,6 +583,7 @@ namespace BullyingGame.UI
             _phase = TutorialPhase.Hidden;
             _activeRoutine = null;
             pauseMenu?.ReturnFromTutorialReference();
+            ReferenceClosed?.Invoke();
         }
 
         private IEnumerator WaitForConfirmButtonsReleased()

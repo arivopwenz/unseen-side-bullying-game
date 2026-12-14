@@ -36,6 +36,8 @@ namespace BullyingGame.Events
         private Transform hips;
         private Transform head;
         private float composeOffset;
+        private float emphasis;
+        private float emphasisTarget;
         private float tapTime = 1f;
         private bool composing;
         private bool seated;
@@ -72,6 +74,7 @@ namespace BullyingGame.Events
         }
 
         internal void SetComposing(bool value) => composing = value;
+        internal void SetEmphasis(float amount) => emphasisTarget = Mathf.Clamp01(amount);
         internal void RevealFace()
         {
             composing = false;
@@ -101,6 +104,7 @@ namespace BullyingGame.Events
 
             float dt = Time.unscaledDeltaTime;
             composeOffset = Mathf.Lerp(composeOffset, composing ? 1f : 0f, 1f - Mathf.Exp(-10f * dt));
+            emphasis = Mathf.MoveTowards(emphasis, emphasisTarget, dt * 2f);
             float previousTime = tapTime;
             tapTime += dt;
             if (previousTime < ContactTime && tapTime >= ContactTime && tapAudio != null && tapClip != null)
@@ -116,7 +120,7 @@ namespace BullyingGame.Events
             Transform body = actor.transform;
             Vector3 shoulders = (left.UpperArm.position + right.UpperArm.position) * .5f;
             Vector3 atRest = shoulders + body.forward * .278f + body.up * .016f;
-            Vector3 eye = shoulders + body.up * .295f + body.forward * .089f;
+            Vector3 eye = shoulders + body.up * (.295f - .024f * emphasis) + body.forward * (.089f + .014f * emphasis);
             Quaternion view = Quaternion.LookRotation(atRest - eye, body.up);
             phone.SetPositionAndRotation(atRest + view * new Vector3(0f, -.00155f * vibration, 0f),
                 view * Quaternion.Euler(-8f + .55f * vibration, 0f, -4f + 2f * composeOffset));
@@ -152,19 +156,25 @@ namespace BullyingGame.Events
             left.Reach(phone.TransformPoint(new Vector3(-.18f, -.31f, .063f)),
                 phone.rotation * Quaternion.Euler(17f, -10f, -20f), leftElbow);
             float resting = 1f - press;
-            right.Reach(phone.TransformPoint(new Vector3(.265f - .074f * press + .115f * resting,
-                    -.357f + .035f * press - .077f * resting, -.026f)),
-                phone.rotation * Quaternion.Euler(-30f, 20f, 31f - 10f * press), rightElbow);
+            Vector3 target = preserveHead
+                ? new Vector3(.25f + .12f * resting, -.34f - .09f * resting, .04f)
+                : new Vector3(.265f - .074f * press + .115f * resting, -.357f + .035f * press - .077f * resting, -.026f);
+            Vector3 roll = preserveHead
+                ? new Vector3(-20f, 13f, 18f - 8f * press)
+                : new Vector3(-30f, 20f, 31f - 10f * press);
+            right.Reach(phone.TransformPoint(target), phone.rotation * Quaternion.Euler(roll), rightElbow);
 
+            // Imported Avatars can use different finger axes. The Aji rig needs a
+            // palm-relative curl and less wrist roll to keep the knuckles off the glass.
             if (left.Thumb.Ready)
             {
-                left.CurlFingers(-1f, 51f);
+                left.CurlFingers(-1f, 51f, preserveHead);
                 left.Thumb.Reach(phone.TransformPoint(new Vector3(-.123f, -.089f, -.018f)));
             }
             if (right.Thumb.Ready)
             {
-                right.CurlFingers(1f, 42f);
-                Vector3 hover = phone.TransformPoint(new Vector3(.299f, -.343f, -.052f));
+                right.CurlFingers(1f, preserveHead ? 31f : 42f, preserveHead);
+                Vector3 hover = phone.TransformPoint(new Vector3(.299f, -.343f, preserveHead ? .015f : -.052f));
                 Vector3 touch = phone.TransformPoint(new Vector3(tapPosition.x, tapPosition.y, -.004f) / phone.localScale.x);
                 right.Thumb.Reach(Vector3.Lerp(hover, touch, press));
             }
@@ -219,8 +229,11 @@ namespace BullyingGame.Events
                 wrist.rotation = handRotation;
             }
 
-            public void CurlFingers(float side, float amount)
+            public void CurlFingers(float side, float amount, bool anatomical)
             {
+                Vector3 across = Vector3.zero;
+                if (anatomical && fingers[0][0] != null && fingers[3][0] != null)
+                    across = (fingers[0][0].position - fingers[3][0].position).normalized * side;
                 for (int finger = 0; finger < fingers.Length; finger++)
                 {
                     for (int joint = 0; joint < 3; joint++)
@@ -228,7 +241,11 @@ namespace BullyingGame.Events
                         var bone = fingers[finger][joint];
                         if (bone == null) continue;
                         float angle = amount * (joint == 0 ? .72f : joint == 1 ? 1f : .56f);
-                        bone.localRotation = fingerRest[finger][joint] * Quaternion.AngleAxis(side * angle, Vector3.right);
+                        bone.localRotation = fingerRest[finger][joint];
+                        if (across.sqrMagnitude > .5f)
+                            bone.rotation = Quaternion.AngleAxis(angle, across) * bone.rotation;
+                        else
+                            bone.localRotation *= Quaternion.AngleAxis(side * angle, Vector3.right);
                     }
                 }
             }
@@ -236,11 +253,11 @@ namespace BullyingGame.Events
 
         private sealed class Thumb
         {
-            public bool Ready => joints[0] != null && joints[1] != null && joints[2] != null && end != null;
+            public bool Ready => joints[0] != null && joints[1] != null && joints[2] != null;
 
             private readonly Transform[] joints = new Transform[3];
             private readonly Quaternion[] rest = new Quaternion[3];
-            private readonly Transform end;
+            private readonly Vector3 tip;
 
             public Thumb(Animator animator, bool left)
             {
@@ -251,7 +268,19 @@ namespace BullyingGame.Events
                     if (joints[i] != null) rest[i] = joints[i].localRotation;
                 }
                 var distal = joints[2];
-                if (distal != null && distal.childCount > 0) end = distal.GetChild(0);
+                if (distal == null || joints[1] == null) return;
+                Vector3 fingerLength = distal.position - joints[1].position;
+                tip = distal.InverseTransformVector(fingerLength * .72f);
+                for (int i = 0; i < distal.childCount; i++)
+                {
+                    Transform child = distal.GetChild(i);
+                    Vector3 towardChild = child.position - distal.position;
+                    if (Vector3.Dot(towardChild.normalized, fingerLength.normalized) < .7f ||
+                        towardChild.magnitude < fingerLength.magnitude * .3f ||
+                        towardChild.magnitude > fingerLength.magnitude * 1.5f) continue;
+                    tip = child.localPosition;
+                    break;
+                }
             }
 
             public void Reach(Vector3 goal)
@@ -262,7 +291,7 @@ namespace BullyingGame.Events
                     for (int i = joints.Length - 1; i >= 0; i--)
                     {
                         Transform joint = joints[i];
-                        var correction = Quaternion.FromToRotation(end.position - joint.position, goal - joint.position);
+                        var correction = Quaternion.FromToRotation(joints[2].TransformPoint(tip) - joint.position, goal - joint.position);
                         joint.rotation = correction * joint.rotation;
                         joint.localRotation = Quaternion.RotateTowards(rest[i], joint.localRotation, i == 0 ? 64f : 47f);
                     }

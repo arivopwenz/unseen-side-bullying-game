@@ -134,6 +134,7 @@ namespace BullyingGame.Campaign
             }
             Teleport(spawn);
             Ready = true;
+            freeEpilogue = content.chapter == 5 && data.complete && Complete;
             ActivateStep();
             RefreshPrompts();
             GameStateManager.Instance.SetState(GameState.Playing);
@@ -141,7 +142,7 @@ namespace BullyingGame.Campaign
         }
         void Update()
         {
-            if (!Ready || loading) return;
+            if (!Ready || loading || ChapterClosingTransition.IsOpening) return;
             if (modal)
             {
                 if (input.Movement.Interact.WasPressedThisFrame()) view.AdvanceDialogue();
@@ -675,41 +676,27 @@ namespace BullyingGame.Campaign
             SetModal(GameState.Result);
             CampaignCheckpoint.AddJournal(data, content.reflection);
             bool end = content.chapter == 5;
-            view.ShowOptions(end ? "UNSEEN SIDE — TAMAT" : content.title + " selesai", content.reflection,
-                end ? new[] { "Credits", "Jelajahi epilog", "Menu utama" } : new[] { "Lanjut chapter berikutnya", "Jurnal" },
-                option =>
-                {
-                    if (loading) return;
-                    if (!end && option == 1) { prepared = false; Journal(); return; }
-                    if (end && option == 0)
-                    {
-                        view.ShowLines(new[] { "UNSEEN SIDE", "Dibuat oleh tim pengembang UNSEEN SIDE.",
-                            "Model, animasi, dan aset mengikuti kredit lisensi proyek.",
-                            "Terima kasih sudah belajar mendengar, membantu, dan mencari perlindungan." }, () => { prepared = false; CloseModal(); });
-                        return;
-                    }
-                    if (end && option == 1)
-                    {
-                        data.complete = true;
-                        if (!Save()) { prepared = false; SaveError(ChapterResult); return; }
-                        freeEpilogue = true;
-                        CloseModal();
-                        return;
-                    }
-                    int next = Mathf.Min(5, content.chapter + 1);
-                    data.activeChapter = next;
-                    data.unlockedChapter = Mathf.Max(data.unlockedChapter, next);
-                    data.complete = end;
-                    if (!Save()) { prepared = false; SaveError(ChapterResult); return; }
-                    loading = ChapterSceneFlow.Load(end ? "01_MainMenu" : content.nextScene);
-                    if (loading) view.HideModal();
-                    else
-                    {
-                        prepared = false;
-                        view.ShowOptions("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
-                            new[] { "Coba lagi" }, _ => ChapterResult());
-                    }
-                });
+            int next = Mathf.Min(5, content.chapter + 1);
+            string destination = end ? "01_MainMenu" : content.nextScene;
+            bool saveFailed = false;
+            ChapterClosingTransition.Play(end ? "UNSEEN SIDE — TAMAT" : content.title + " selesai", () =>
+            {
+                if (!ChapterSceneFlow.CanLoad(destination)) return false;
+                data.activeChapter = next;
+                data.unlockedChapter = Mathf.Max(data.unlockedChapter, next);
+                data.complete = end;
+                saveFailed = !Save();
+                if (saveFailed) return false;
+                loading = ChapterSceneFlow.Load(destination);
+                if (loading) view.HideModal();
+                return loading;
+            }, () =>
+            {
+                prepared = false;
+                if (saveFailed) SaveError(ChapterResult);
+                else view.ShowOptions("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
+                    new[] { "Coba lagi" }, _ => ChapterResult());
+            }, content.reflection);
         }
         void RefreshPrompts()
         {

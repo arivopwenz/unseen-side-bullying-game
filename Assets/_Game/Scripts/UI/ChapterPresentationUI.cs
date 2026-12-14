@@ -49,7 +49,15 @@ namespace BullyingGame.UI
         private void Completed(NarrativeChapterData chapter, bool last)
         {
             if (last && SaveManager.Instance != null) SaveManager.Instance.CurrentData.campaignCompleted = true;
-            if (endPanel != null) endPanel.SetActive(true);
+            if (endPanel != null) endPanel.SetActive(false);
+            Campaign.ChapterClosingTransition.Play(last ? "UNSEEN SIDE — TAMAT" : chapter.ChapterTitle + " selesai", () =>
+            {
+                Next();
+                return sequence != null && sequence.IsChangingScene;
+            }, () =>
+            {
+                if (endPanel != null) endPanel.SetActive(true);
+            }, chapter.ClosingMessage);
             if (endTitle != null) endTitle.text = last ? "Dukungan berlanjut" : "Chapter selesai";
             if (endMessage != null) endMessage.text = chapter.ClosingMessage;
             if (nextLabel != null) nextLabel.text = last ? "Menu utama" : "Lanjut ke chapter berikutnya";

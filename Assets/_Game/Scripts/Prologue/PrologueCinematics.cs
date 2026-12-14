@@ -15,6 +15,29 @@ namespace BullyingGame.Prologue
         [SerializeField] private PlayableDirector tanyaSikka;
         [SerializeField] private PlayableDirector istirahat;
 
+        [Header("Timeline Actors")]
+        [SerializeField] private Animator[] cinematicActors;
+
+        private void Awake()
+        {
+            if (cinematicActors == null) return;
+            foreach (var actor in cinematicActors)
+            {
+                if (actor == null || actor.runtimeAnimatorController == null) continue;
+                // Gameplay movement is disabled here, so Timeline actors need a
+                // grounded idle state instead of the controller's falling state.
+                foreach (var parameter in actor.parameters)
+                {
+                    if (parameter.name == "Grounded" && parameter.type == AnimatorControllerParameterType.Bool)
+                        actor.SetBool(parameter.nameHash, true);
+                    else if (parameter.name == "Speed" && parameter.type == AnimatorControllerParameterType.Float)
+                        actor.SetFloat(parameter.nameHash, 0f);
+                    else if (parameter.name == "Jump" && parameter.type == AnimatorControllerParameterType.Trigger)
+                        actor.ResetTrigger(parameter.nameHash);
+                }
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSequence() => Pending = Sequence.None;
 

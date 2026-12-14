@@ -32,7 +32,7 @@ namespace BullyingGame.UI
         [SerializeField] private Transform bimaTransform;
         [SerializeField] private PlayerInputHandler playerInputHandler;
         [SerializeField] private PlayerMovement playerMovement;
-        [SerializeField] private InteractionPrompt bimaInteractionPrompt;
+        [SerializeField] private HoverInteraction bimaInteractionPrompt;
         [SerializeField] private TutorialBimaGuide bimaGuide;
         [SerializeField] private TutorialCutsceneTrigger cutsceneTrigger;
 
@@ -45,9 +45,7 @@ namespace BullyingGame.UI
         [Header("Interaction Settings")]
         [SerializeField, Min(1f)] private float talkRange = 4.0f;
         [SerializeField] private string approachHint = "Dekati Bima untuk bertanya arah ke Kelas VIII A";
-        [SerializeField] private string talkPrompt = "[E / X] Bicara dengan Bima";
         [SerializeField] private string followObjectiveHint = "Menuju pintu Kelas VIII A untuk mengikuti Bima";
-        [SerializeField] private string continueHint = "\n<size=15><i>(Tekan E / X / Enter untuk lanjut)</i></size>";
 
         [Header("Dialogue Lines (Aji & Bima — Menuju Kelas VIII A)")]
         [SerializeField] private List<TutorialDialogueLine> dialogueLines = new List<TutorialDialogueLine>();
@@ -116,7 +114,7 @@ namespace BullyingGame.UI
                 if (interactPromptText != null)
                 {
                     interactPromptText.gameObject.SetActive(canInteractNow);
-                    interactPromptText.text = inRange ? talkPrompt : approachHint;
+                    interactPromptText.text = inRange ? "Bicara dengan Bima" : approachHint;
                 }
 
                 if (canInteractNow && inRange && WasInteractPressed())
@@ -191,7 +189,7 @@ namespace BullyingGame.UI
             for (int i = 0; i < dialogueLines.Count; i++)
             {
                 ShowLine(dialogueLines[i]);
-                PlaySfx(advanceSfx);
+                if (i == 0) PlaySfx(advanceSfx);
 
                 yield return null;
                 while (true)
@@ -200,6 +198,7 @@ namespace BullyingGame.UI
                     {
                         if (WasAdvancePressed())
                         {
+                            UIAudio.Confirm();
                             break;
                         }
                     }
@@ -241,7 +240,7 @@ namespace BullyingGame.UI
             if (dialogueText != null)
             {
                 dialogueText.supportRichText = true;
-                dialogueText.text = (line.text ?? string.Empty) + continueHint;
+                dialogueText.text = line.text ?? string.Empty;
             }
         }
 

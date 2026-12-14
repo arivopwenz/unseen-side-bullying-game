@@ -108,6 +108,7 @@ namespace BullyingGame.Prologue
 
         private void Update()
         {
+            if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Paused) return;
             if (stage == Stage.Loading) return;
             bool interact = input.Movement.Interact.WasPressedThisFrame();
 

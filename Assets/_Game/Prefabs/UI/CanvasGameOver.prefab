@@ -316,6 +316,7 @@ GameObject:
   - component: {fileID: 5274052389430588878}
   - component: {fileID: 3168110357585118832}
   - component: {fileID: 8754126267480575121}
+  - component: {fileID: 9070261470390987594}
   m_Layer: 5
   m_Name: btn-cobalagi
   m_TagString: Untagged
@@ -424,6 +425,107 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &9070261470390987594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5413881973480841179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 18
+  cornerThickness: 4.5
+  outlineThickness: 1.6
+  cornerOffset: {x: 6, y: 4}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
+--- !u!1 &6036871147422445500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2257869537282495807}
+  - component: {fileID: 5726927704018592443}
+  - component: {fileID: 5708985194093205756}
+  m_Layer: 5
+  m_Name: Bg
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2257869537282495807
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6036871147422445500}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2173865654930564465}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &5726927704018592443
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6036871147422445500}
+  m_CullTransparentMesh: 1
+--- !u!114 &5708985194093205756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6036871147422445500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.79607844}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &6625573920782078999
 GameObject:
   m_ObjectHideFlags: 0
@@ -457,6 +559,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2257869537282495807}
   - {fileID: 6870910399135886602}
   - {fileID: 1784176547322412811}
   - {fileID: 6872072635063296379}
@@ -676,6 +779,7 @@ GameObject:
   - component: {fileID: 4909658793067401017}
   - component: {fileID: 1368927360437581011}
   - component: {fileID: 2496931404020956299}
+  - component: {fileID: 8122934315075775099}
   m_Layer: 5
   m_Name: btn-kemenu
   m_TagString: Untagged
@@ -784,6 +888,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8122934315075775099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7846294522953188326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 18
+  cornerThickness: 4.5
+  outlineThickness: 1.6
+  cornerOffset: {x: 6, y: 4}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &8141522103442791023
 GameObject:
   m_ObjectHideFlags: 0

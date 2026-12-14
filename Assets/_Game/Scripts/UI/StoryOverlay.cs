@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -19,7 +19,8 @@ namespace BullyingGame.UI
         {
             if (Current != null) Current.Dismiss();
             var root = new GameObject("StoryOverlay", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StoryOverlay));
-            var view = root.GetComponent<StoryOverlay>(); Current = view; view.dismissed = onDismiss;
+            var view = root.GetComponent<StoryOverlay>();
+            view.Activate(onDismiss);
             var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 500;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight = .5f;
             var dim = Rect(root.transform,"Backdrop",Vector2.zero,new Vector2(4000,3000)); dim.gameObject.AddComponent<Image>().color = new Color(.015f,.025f,.04f,.8f);
@@ -38,9 +39,26 @@ namespace BullyingGame.UI
                 var button = Button(panel, labels[i], new Vector2((i-(labels.Length-1)*.5f)*(width+10),-355), new Vector2(width,66),()=>clicked?.Invoke(index));
                 if(i==0) EventSystem.current?.SetSelectedGameObject(button.gameObject);
             }
-            view.cancel = new InputAction("ClosePanel",InputActionType.Button,"<Keyboard>/escape"); view.cancel.performed += _ => view.Dismiss(); view.cancel.Enable();
-            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             return view;
+        }
+
+        public static StoryOverlay ShowPrefab(StoryOverlay prefab, Action onDismiss = null)
+        {
+            if (Current != null) Current.Dismiss();
+            var view = Instantiate(prefab);
+            view.Activate(onDismiss);
+            return view;
+        }
+
+        private void Activate(Action onDismiss)
+        {
+            Current = this;
+            dismissed = onDismiss;
+            cancel = new InputAction("ClosePanel",InputActionType.Button,"<Keyboard>/escape");
+            cancel.AddBinding("<Gamepad>/buttonEast");
+            cancel.performed += _ => Dismiss();
+            cancel.Enable();
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
         public void Dismiss()
         {
@@ -60,6 +78,7 @@ namespace BullyingGame.UI
         {
             var r=Rect(parent,label,pos,size);var image=r.gameObject.AddComponent<Image>();image.color=new Color(.10f,.25f,.28f);var b=r.gameObject.AddComponent<Button>();b.targetGraphic=image;
             var colors=b.colors;colors.highlightedColor=new Color(.55f,.9f,.8f);colors.selectedColor=new Color(.55f,.9f,.8f);b.colors=colors;
+            r.gameObject.AddComponent<UICornerSelectIndicator>();
             var t=Text(r,"Label",label,Vector2.zero,size-new Vector2(16,8),22);t.alignment=TextAlignmentOptions.Center;b.onClick.AddListener(()=>action?.Invoke());return b;
         }
         private void OnDestroy() { cancel?.Dispose();if(Current==this)Current=null; }

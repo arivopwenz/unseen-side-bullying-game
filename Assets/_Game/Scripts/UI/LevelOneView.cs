@@ -14,6 +14,7 @@ namespace BullyingGame.LevelOne
         [SerializeField] private BullyingGame.Prologue.PrologueDialogueCanvas tutorialDialogue;
         [SerializeField] private GameOverUIController gameOverUI;
         [SerializeField] private QuestKataUIController questKataUI;
+        [SerializeField] private PauseCanvasView pauseCanvas;
         private bool preserveQuestKataOnModal;
         private int dialogueVersion;
         private int wordAttemptVersion;
@@ -121,6 +122,12 @@ namespace BullyingGame.LevelOne
             tutorialDialogue.SetVisible(false);
         }
 
+        internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
+        {
+            if (tutorialDialogue != null)
+                tutorialDialogue.SetFamilyPortraits(father, mother, shader, font);
+        }
+
         internal void EnableCampaignMap(Transform player)
         {
             questMap = hud.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
@@ -138,11 +145,82 @@ namespace BullyingGame.LevelOne
 
         internal void ShowStoryObjective(string text, Transform target)
         {
-            questMap.SetMinimapTarget(target);
+            questMap?.SetMinimapTarget(target);
             if (questMessage.text != text) Announce(text);
         }
 
         internal void SetStoryQuestActor(Transform actor) => questMap.SetMinimapActor(actor);
+
+        private bool objectiveAtTop;
+
+        internal void UseTopStoryHud(TMP_FontAsset font)
+        {
+            dialogueFont = font != null ? font : TMP_Settings.defaultFontAsset;
+            objectiveAtTop = true;
+            questLayer = StoryOverlay.Rect(canvas, "Quest HUD", Vector2.zero, Vector2.zero);
+            questLayer.anchorMin = Vector2.zero;
+            questLayer.anchorMax = Vector2.one;
+            questMessage = Text(questLayer, "Quest Tengah", "", Vector2.zero, Vector2.zero, 46);
+            StyleQuest(questMessage);
+            trackerPanel.gameObject.SetActive(false);
+            actionPanel.gameObject.SetActive(false);
+            navigation.gameObject.SetActive(false);
+            saveText.gameObject.SetActive(false);
+            promptBackdrop.gameObject.SetActive(false);
+        }
+
+        private Image storyInteractIcon;
+
+        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite panelArt)
+        {
+            promptBackdrop.anchorMin = promptBackdrop.anchorMax = new Vector2(.5f, 0f);
+            promptBackdrop.anchoredPosition = new Vector2(0f, 118f);
+            promptBackdrop.sizeDelta = new Vector2(620f, 70f);
+            var background = promptBackdrop.GetComponent<Image>();
+            background.sprite = panelArt;
+            background.color = panelArt != null ? new Color(1f, 1f, 1f, .88f) : new Color(.025f, .06f, .1f, .78f);
+            background.raycastTarget = false;
+            prompt.font = dialogueFont;
+            prompt.fontSize = 33f;
+            prompt.raycastTarget = false;
+            storyInteractIcon = StoryOverlay.Rect(promptBackdrop, "Ikon E", new Vector2(-245f, 0f), new Vector2(50f, 50f))
+                .gameObject.AddComponent<Image>();
+            storyInteractIcon.sprite = keyIcon;
+            storyInteractIcon.preserveAspect = true;
+            storyInteractIcon.raycastTarget = false;
+        }
+
+        internal void SetStoryScreenPrompt(string key, string action)
+        {
+            bool visible = !string.IsNullOrEmpty(action);
+            promptBackdrop.gameObject.SetActive(visible);
+            if (!visible) return;
+            bool showIcon = storyInteractIcon.sprite != null && string.Equals(key, "E", StringComparison.OrdinalIgnoreCase);
+            storyInteractIcon.enabled = showIcon;
+            prompt.text = showIcon ? action : $"[{key}] {action}";
+            prompt.rectTransform.anchoredPosition = new Vector2(showIcon ? 25f : 0f, 0f);
+            prompt.rectTransform.sizeDelta = new Vector2(showIcon ? 500f : 580f, 64f);
+        }
+
+        internal void SetTopStoryObjective(string text)
+        {
+            if (questMessage != null && questMessage.text != text) Announce(text);
+        }
+
+        internal void UseStoryWordCard(Sprite sprite)
+        {
+            if (sprite == null) return;
+            var card = StoryOverlay.Rect(canvas, "Canvas_KartuKata", Vector2.zero, Vector2.zero);
+            card.anchorMin = Vector2.zero;
+            card.anchorMax = Vector2.one;
+            wordCardArtwork = card.gameObject.AddComponent<CanvasGroup>();
+            card.gameObject.AddComponent<Image>().color = new Color(.02f, .04f, .06f, .78f);
+            wordCardImage = StoryOverlay.Rect(card, "Image_KartuAksi", Vector2.zero, new Vector2(570, 760))
+                .gameObject.AddComponent<Image>();
+            wordCardImage.sprite = sprite;
+            wordCardImage.preserveAspect = true;
+            card.gameObject.SetActive(false);
+        }
 
         RectTransform storyQuestMinimap;
 
@@ -197,8 +275,16 @@ namespace BullyingGame.LevelOne
 
         void PositionQuest()
         {
-            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((questElapsed - 10f) / .55f));
             var rect = questMessage.rectTransform;
+            if (objectiveAtTop)
+            {
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+                rect.pivot = new Vector2(.5f, 1f);
+                rect.anchoredPosition = new Vector2(0f, -35f);
+                rect.sizeDelta = new Vector2(Mathf.Min(1300f, canvas.rect.width * .91f), 100f);
+                return;
+            }
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((questElapsed - 10f) / .55f));
             if (questCenter != null && questDock != null)
             {
                 var a = questCenter.rectTransform;
@@ -359,7 +445,7 @@ namespace BullyingGame.LevelOne
             bool worldPromptActive = false;
             if (director.Nearest != null)
             {
-                var wp = director.Nearest.GetComponent<BullyingGame.Interaction.InteractionPrompt>();
+                var wp = director.Nearest.GetComponent<BullyingGame.Interaction.HoverInteraction>();
                 worldPromptActive = wp != null && wp.isActiveAndEnabled && wp.IsPromptVisible;
             }
             prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
@@ -416,6 +502,7 @@ namespace BullyingGame.LevelOne
         }
         public void HideModal()
         {
+            pauseCanvas?.Hide();
             if (ownsChoiceCursor)
             {
                 Cursor.lockState = previousChoiceLock;
@@ -455,7 +542,11 @@ namespace BullyingGame.LevelOne
             }
             modal = null;
         }
-        public void CancelModal() => cancelModal?.Invoke();
+        public void CancelModal()
+        {
+            if (pauseCanvas != null && pauseCanvas.TryCloseTutorial()) return;
+            cancelModal?.Invoke();
+        }
 
         public void ScrollJournal(float delta)
         {
@@ -503,7 +594,11 @@ namespace BullyingGame.LevelOne
                 }
                 Display();
                 dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () => { if (++page < lines.Length) Display(); else End(); };
+                advanceDialogue = () =>
+                {
+                    UIAudio.Confirm();
+                    if (++page < lines.Length) Display(); else End();
+                };
                 cancelModal = End;
                 if (advanceHint != null) advanceHint.SetActive(true);
                 else
@@ -548,7 +643,11 @@ namespace BullyingGame.LevelOne
                 }
                 Display();
                 dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () => { if (++page < lines.Length) Display(); else End(); };
+                advanceDialogue = () =>
+                {
+                    UIAudio.Confirm();
+                    if (++page < lines.Length) Display(); else End();
+                };
                 if (advanceHint != null) advanceHint.SetActive(true);
                 else
                 {
@@ -674,10 +773,11 @@ namespace BullyingGame.LevelOne
         {
             HideModal();
             hud.gameObject.SetActive(false);
+            bool confirmOnly = duration <= 0f && answers.Count(answer => !string.IsNullOrEmpty(answer)) == 1;
             if (authoredDirectionalLayout != null)
             {
                 bool canvasDialogue = tutorialDialogue != null && tutorialDialogue.IsConfigured;
-                modal = authoredDirectionalLayout.Show(answers, lives, duration > 0f,
+                modal = authoredDirectionalLayout.Show(answers, lives, duration > 0f, confirmOnly,
                     out var authoredCards, out var authoredLabels, out var authoredBar);
                 usingAuthoredDirectionalLayout = true;
                 if (canvasDialogue)
@@ -691,7 +791,7 @@ namespace BullyingGame.LevelOne
                 StartDirectionalInput(null, authoredCards, authoredLabels, authoredBar,
                     authoredDirectionalLayout.HighlightText, authoredDirectionalLayout.Highlight,
                     authoredDirectionalLayout.TimerFull, authoredDirectionalLayout.TimerEmpty,
-                    seconds, duration, finished);
+                    seconds, duration, confirmOnly, finished);
                 return;
             }
 
@@ -720,7 +820,7 @@ namespace BullyingGame.LevelOne
                 var tile = StoryOverlay.Rect(panel, "Pilihan " + arrows[i], positions[i], size);
                 cards[i] = tile.gameObject.AddComponent<Image>();
                 cards[i].raycastTarget = false;
-                labels[i] = Text(tile, "Jawaban", arrows[i] + "  " + answers[i], Vector2.zero,
+                labels[i] = Text(tile, "Jawaban", confirmOnly ? answers[i] : arrows[i] + "  " + answers[i], Vector2.zero,
                     size - new Vector2(24, 4), choiceFontSize);
                 labels[i].color = choiceTextColor;
                 if (directionalChoiceFont != null) labels[i].font = directionalChoiceFont;
@@ -743,19 +843,19 @@ namespace BullyingGame.LevelOne
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             clock.gameObject.SetActive(duration > 0f);
-            var hint = Text(panel, "Petunjuk", duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
+            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
             if (directionalChoiceFont != null) hint.font = directionalChoiceFont;
 
             StartDirectionalInput(panel, cards, labels, bar, idleColor, activeColor,
-                choiceTimerFull, choiceTimerEmpty, seconds, duration, finished);
+                choiceTimerFull, choiceTimerEmpty, seconds, duration, confirmOnly, finished);
         }
 
         void StartDirectionalInput(RectTransform panel, Image[] cards, TMP_Text[] labels, Image bar,
             Color highlightText, Color active, Color timerFull, Color timerEmpty,
-            float seconds, float duration, Action<int, float> finished)
+            float seconds, float duration, bool confirmOnly, Action<int, float> finished)
         {
             previousChoiceLock = Cursor.lockState;
             cursorWasVisible = Cursor.visible;
@@ -764,12 +864,12 @@ namespace BullyingGame.LevelOne
             Cursor.visible = false;
             dialogueOpenedFrame = Time.frameCount;
             StartCoroutine(TrackDirectionalChoice(modal, panel, cards, labels, bar, highlightText, active,
-                timerFull, timerEmpty, seconds, duration, finished));
+                timerFull, timerEmpty, seconds, duration, confirmOnly, finished));
         }
 
         IEnumerator TrackDirectionalChoice(RectTransform root, RectTransform panel, Image[] cards,
             TMP_Text[] labels, Image bar, Color highlightText, Color active, Color timerFull, Color timerEmpty,
-            float remaining, float duration,
+            float remaining, float duration, bool confirmOnly,
             Action<int, float> finished)
         {
             int selected = -1;
@@ -778,7 +878,22 @@ namespace BullyingGame.LevelOne
             Vector2 gesture = Vector2.zero;
             var idleColors = cards.Select(card => card.color).ToArray();
             var textColors = labels.Select(label => label.color).ToArray();
-            advanceDialogue = () => { if (selected >= 0) confirmed = true; };
+            if (confirmOnly)
+            {
+                selected = Array.FindIndex(cards, card => card != null && card.gameObject.activeSelf);
+                if (selected >= 0)
+                {
+                    cards[selected].color = active;
+                    labels[selected].color = highlightText;
+                }
+            }
+
+            advanceDialogue = () =>
+            {
+                if (selected < 0 || confirmed) return;
+                UIAudio.Confirm();
+                confirmed = true;
+            };
             while (root != null && root.gameObject.activeInHierarchy)
             {
                 float fraction = timed ? Mathf.Clamp01(remaining / duration) : 1f;
@@ -788,14 +903,18 @@ namespace BullyingGame.LevelOne
                     panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 1190f, root.rect.height / 420f);
                 if ((timed && remaining <= 0f) || confirmed) break;
                 var mouse = UnityEngine.InputSystem.Mouse.current;
-                if (mouse != null)
+                if (!confirmOnly && mouse != null)
                 {
                     gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + mouse.delta.ReadValue();
                     if (gesture.sqrMagnitude >= 14f * 14f)
                     {
                         int candidate = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
                             ? (gesture.x < 0 ? 1 : 2) : (gesture.y > 0 ? 0 : 3);
-                        if (cards[candidate].gameObject.activeInHierarchy) selected = candidate;
+                        if (candidate != selected && cards[candidate].gameObject.activeInHierarchy)
+                        {
+                            selected = candidate;
+                            UIAudio.Hover();
+                        }
                         gesture = Vector2.zero;
                         for (int i = 0; i < cards.Length; i++)
                         {
@@ -821,7 +940,7 @@ namespace BullyingGame.LevelOne
         public void ShowDialogueQuestCard(string objectiveText, Action finished)
         {
             if (wordCardArtwork != null && wordCardImage != null && wordCardImage.sprite != null)
-                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText);
+                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText, useRealTime: objectiveAtTop);
             else ShowCard("Kartu Kata", objectiveText, finished);
         }
 
@@ -1111,6 +1230,7 @@ namespace BullyingGame.LevelOne
                     void TryPlace()
                     {
                         if (filled[slot]) return;
+                        UIAudio.Confirm();
                         if (!correct)
                         {
                             lives--;
@@ -1322,6 +1442,14 @@ namespace BullyingGame.LevelOne
 
         public void ShowPause(Action close, Action saveAction, Action restart, Action returnToMenu = null, Action openTutorial = null)
         {
+            if (pauseCanvas != null)
+            {
+                HideModal();
+                hud.gameObject.SetActive(false);
+                cancelModal = close;
+                pauseCanvas.Show(close, restart, returnToMenu, controlsText);
+                return;
+            }
             var p = Modal("JEDA");
             controlHelp = Text(p, "Controls", controlsText ?? "", new Vector2(0, 80), new Vector2(1100, 420), 28);
             cancelModal = close;
@@ -1343,8 +1471,8 @@ namespace BullyingGame.LevelOne
         }
         public void ConfirmRestart(Action yes, Action no)
         {
-            var p = Modal("ULANG LEVEL 1?");
-            Text(p, "Warning", "Progres Kartu Aksi dan Kartu Kata Level 1 akan dimulai ulang.", Vector2.zero, new Vector2(1100, 200), 30);
+            var p = Modal("ULANG BAGIAN INI?");
+            Text(p, "Warning", "Progres pada bagian ini akan dimulai ulang.", Vector2.zero, new Vector2(1100, 200), 30);
             cancelModal = no;
             Select(StoryOverlay.Button(p, "Batal", new Vector2(-220, -345), new Vector2(260, 65), no));
             StoryOverlay.Button(p, "Ulang", new Vector2(220, -345), new Vector2(260, 65), yes);

@@ -186,13 +186,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 2
-  m_Radius: 0.78
+  m_Height: 2.4
+  m_Radius: 0.32
   m_SlopeLimit: 45
-  m_StepOffset: 0.01
-  m_SkinWidth: 0.0001
+  m_StepOffset: 0.35
+  m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 1.2, z: 0}
 --- !u!114 &6469705721139779393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,8 +205,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8f67560dde239940a9cdec9bcdaafeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Player.PlayerMovement
-  moveSpeed: 2
-  sprintSpeed: 3
+  moveSpeed: 4
+  sprintSpeed: 6
   rotationSpeed: 12
   cameraTransform: {fileID: 0}
   gravity: -20

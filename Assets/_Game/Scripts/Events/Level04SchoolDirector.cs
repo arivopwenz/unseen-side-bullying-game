@@ -9,12 +9,14 @@ using BullyingGame.UI.Transitions;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
 
 namespace BullyingGame.Events
 {
     public sealed class Level04SchoolDirector : MonoBehaviour
     {
         internal const string SceneName = "Level04_PanggilanBK";
+        private const float TransitionHoldSeconds = 2f;
 
         [SerializeField] private LevelOneView view;
         [SerializeField] private Level03DialoguePresentation dialogue;
@@ -75,14 +77,12 @@ namespace BullyingGame.Events
             bool hasEvidence = Level03PhoneExchange.ReportPosts?.Length > 0;
             dialogue.Begin(aji.transform, teacher);
             dialogue.Speak("Bu Ratna");
-            view.ShowDirectionalChoices("Bu Ratna: Kamu mau mulai dari bukti di HP, atau dari pengalamanmu sendiri?",
-                new[] { "Tawarkan bukti secara privat", "", "", "Ceritakan pengalamanmu dulu" }, 0, 0f, 0f, (choice, _) => Talk(teacher, new[]
+            view.ShowDirectionalChoices("Bu Ratna: Kalau ada bukti kirimannya, kamu bisa menunjukkannya ke Ibu secara pribadi.",
+                new[] { "Tawarkan bukti secara privat", "", "", "" }, 0, 0f, 0f, (_, _) => Talk(teacher, new[]
             {
-                choice == 0
-                    ? hasEvidence
-                        ? "Aji: Saya simpan kirimannya di HP, Bu. Nanti boleh Ibu saja yang lihat? Saya khawatir fotonya makin tersebar."
-                        : "Aji: Nanti boleh Ibu bantu lihat kirimannya secara pribadi? Saya khawatir fotonya makin tersebar."
-                    : "Aji: Saya mulai dari yang saya alami dulu, Bu. Waktu fotonya masuk grup, saya takut masuk kelas dan ketemu teman-teman.",
+                hasEvidence
+                    ? "Aji: Saya simpan kirimannya di HP, Bu. Nanti boleh Ibu saja yang lihat? Saya khawatir fotonya makin tersebar."
+                    : "Aji: Nanti boleh Ibu bantu lihat kirimannya secara pribadi? Saya khawatir fotonya makin tersebar.",
                 "Bu Ratna: Terima kasih kalian sudah datang. Ibu akan bantu. Di ruang BK kita bisa bicara tanpa didengar orang-orang di koridor.",
                 "Bu Ratna: Raka, sampaikan ke Memet bahwa Ibu memanggilnya. Kami tunggu di depan ruang BK."
             }, () => StartCoroutine(SwitchPerspective())));
@@ -92,6 +92,7 @@ namespace BullyingGame.Events
         {
             SetState(GameState.Cinematic);
             yield return transition.Close();
+            yield return new WaitForSecondsRealtime(TransitionHoldSeconds);
             for (int i = 0; i < reportingGroup.Length; i++)
             {
                 var controller = reportingGroup[i].GetComponent<CharacterController>();
@@ -99,6 +100,7 @@ namespace BullyingGame.Events
                 reportingGroup[i].SetPositionAndRotation(positionsAtBK[i].position, positionsAtBK[i].rotation);
                 if (controller != null) controller.enabled = true;
             }
+            walk.StageForEscort();
             aji.enabled = false;
             aji.GetComponent<PlayerMovement>().enabled = false;
             currentPlayer = memet;
@@ -107,6 +109,7 @@ namespace BullyingGame.Events
             if (gameplayCamera.LookAt == ajiCameraTarget) gameplayCamera.LookAt = memetCameraTarget;
             gameplayCamera.PreviousStateIsValid = false;
             view.SetStoryQuestActor(memet.transform);
+            yield return null;
             yield return transition.Reveal();
             yield return walk.ApproachMemet();
             Talk(walk.Raka, new[]
@@ -151,7 +154,7 @@ namespace BullyingGame.Events
             yield return transition.Close();
             if (doorCutscene.playableAsset == null || doorCutscene.duration < .05d)
             {
-                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Level04BKDirector.SceneName);
+                BeginRoomLoad();
                 yield break;
             }
             bool finished = false;
@@ -163,7 +166,30 @@ namespace BullyingGame.Events
             yield return new WaitUntil(() => finished);
             doorCutscene.stopped -= Stopped;
             yield return transition.Close();
-            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Level04BKDirector.SceneName);
+            BeginRoomLoad();
+        }
+
+        private void BeginRoomLoad()
+        {
+            // Keep the covered canvas and its coroutine alive when this scene unloads.
+            transition.transform.SetParent(null, true);
+            DontDestroyOnLoad(transition.gameObject);
+            transition.StartCoroutine(LoadRoomUnderCover(transition));
+        }
+
+        private static IEnumerator LoadRoomUnderCover(CircularPuzzleTransitionController cover)
+        {
+            try
+            {
+                yield return new WaitForSecondsRealtime(TransitionHoldSeconds);
+                yield return SceneManager.LoadSceneAsync(Level04BKDirector.SceneName);
+                yield return null;
+                yield return cover.Reveal();
+            }
+            finally
+            {
+                Destroy(cover.gameObject);
+            }
         }
 
         // Timeline signal immediately before Memet's apology.

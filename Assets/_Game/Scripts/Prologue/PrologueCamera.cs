@@ -13,10 +13,32 @@ namespace BullyingGame.Prologue
         [SerializeField] private float gamepadSensitivity = 140f;
         [SerializeField] private CinemachineCamera gameplayCamera;
         private CinemachineCamera dialogueCamera;
+        private CinemachineOrbitalFollow orbitalFollow;
+        private CinemachineInputAxisController inputAxisController;
+        private BullyingGame.UI.ControlTutorialController tutorialController;
+        private bool wasOrbitAllowed;
         private float yaw;
         private float pitch = 15f;
 
-        private void Start() => yaw = player.eulerAngles.y;
+        private void Awake()
+        {
+            if (gameplayCamera != null)
+            {
+                orbitalFollow = gameplayCamera.GetComponent<CinemachineOrbitalFollow>();
+                inputAxisController = gameplayCamera.GetComponent<CinemachineInputAxisController>();
+            }
+            tutorialController = FindAnyObjectByType<BullyingGame.UI.ControlTutorialController>(FindObjectsInactive.Include);
+        }
+
+        private void Start()
+        {
+            if (player != null)
+            {
+                yaw = player.eulerAngles.y;
+                if (orbitalFollow != null)
+                    orbitalFollow.HorizontalAxis.Value = yaw;
+            }
+        }
 
         internal void BeginDialogue(CinemachineCamera shot)
         {
@@ -38,7 +60,27 @@ namespace BullyingGame.Prologue
             if (player == null) return;
             bool playing = BullyingGame.Core.GameStateManager.Instance == null ||
                 BullyingGame.Core.GameStateManager.Instance.CurrentState == BullyingGame.Core.GameState.Playing;
-            if (playing && dialogueCamera == null && Cursor.lockState == CursorLockMode.Locked)
+            bool tutorialOpen = tutorialController != null &&
+                (tutorialController.IsGuidedPopupOpen || tutorialController.IsReferenceOpen);
+            bool canOrbit = playing && dialogueCamera == null && !tutorialOpen && Time.timeScale > 0f;
+
+            // When CM Gameplay uses Level01's Cinemachine 3 OrbitalFollow + InputAxisController rig,
+            // let Cinemachine drive camera movement & damping cleanly while gating input by gameplay state.
+            if (orbitalFollow != null)
+            {
+                if (canOrbit && !wasOrbitAllowed && Cursor.lockState != CursorLockMode.Locked)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                }
+                wasOrbitAllowed = canOrbit;
+
+                if (inputAxisController != null && inputAxisController.enabled != canOrbit)
+                    inputAxisController.enabled = canOrbit;
+                return;
+            }
+
+            if (canOrbit && Cursor.lockState == CursorLockMode.Locked)
             {
                 if (Mouse.current != null)
                 {

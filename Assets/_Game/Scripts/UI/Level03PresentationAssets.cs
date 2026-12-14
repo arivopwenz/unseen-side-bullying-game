@@ -1,0 +1,66 @@
+using System.Collections;
+using BullyingGame.LevelOne;
+using BullyingGame.UI.Transitions;
+using TMPro;
+using UnityEngine;
+
+namespace BullyingGame.UI
+{
+    public sealed class Level03PresentationAssets : ScriptableObject
+    {
+        [SerializeField] private TMP_FontAsset objectiveFont, speakerFont;
+        [SerializeField] private Texture2D fatherPortrait, motherPortrait;
+        [SerializeField] private Shader familyPortraitShader;
+        [SerializeField] private Sprite interactIcon, wordCard, worldPanel;
+        [SerializeField] private CircularPuzzleTransitionController circularTransition;
+
+        internal TMP_FontAsset ObjectiveFont => objectiveFont;
+
+        internal static Level03PresentationAssets Load() => Resources.Load<Level03PresentationAssets>("Level03Presentation");
+
+        internal static LevelOneView CreateView(Transform parent)
+        {
+            var assets = Load();
+            var ui = new GameObject("Presentasi Level01");
+            ui.transform.SetParent(parent, false);
+            var view = ui.AddComponent<LevelOneView>();
+            view.UseTutorialDialogue();
+            if (assets != null)
+                view.SetFamilyPortraits(assets.fatherPortrait, assets.motherPortrait, assets.familyPortraitShader, assets.speakerFont);
+            view.UseTopStoryHud(assets != null ? assets.objectiveFont : null);
+            view.UseStoryWordCard(assets != null ? assets.wordCard : null);
+            view.SetGameplayVisible(false);
+            return view;
+        }
+
+        internal static void ConfigureScreenPrompt(LevelOneView view)
+        {
+            var assets = Load();
+            view.ConfigureStoryScreenPrompt(assets != null ? assets.interactIcon : null, assets != null ? assets.worldPanel : null);
+        }
+
+        internal static WorldStoryPrompt CreateWorldPrompt(Transform parent)
+        {
+            var assets = Load();
+            return WorldStoryPrompt.Create(parent, assets != null ? assets.objectiveFont : null,
+                assets != null ? assets.interactIcon : null, assets != null ? assets.worldPanel : null);
+        }
+
+        internal static CircularPuzzleTransitionController CreateTransition(Transform parent)
+        {
+            var assets = Load();
+            if (assets != null && assets.circularTransition != null)
+                return Instantiate(assets.circularTransition, parent);
+            var transition = new GameObject("Circular Puzzle Transition");
+            transition.transform.SetParent(parent, false);
+            return transition.AddComponent<CircularPuzzleTransitionController>();
+        }
+
+        internal static IEnumerator Monologue(LevelOneView view, string speaker, string line, float seconds)
+        {
+            view.ShowCompanionGuidance(speaker, line, seconds);
+            yield return new WaitForSecondsRealtime(seconds);
+            view.HideGuidanceToast();
+        }
+    }
+}

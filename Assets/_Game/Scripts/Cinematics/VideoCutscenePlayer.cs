@@ -29,9 +29,31 @@ namespace BullyingGame.Cinematics
             Instance=this;
             if(videoPlayer==null) videoPlayer=GetComponent<VideoPlayer>();
             videoPlayer.playOnAwake=false;videoPlayer.isLooping=false;
+            RouteVideoAudio();
             videoPlayer.loopPointReached+=Ended;videoPlayer.prepareCompleted+=Prepared;videoPlayer.errorReceived+=Error;
             if(videoScreenUI!=null) videoScreenUI.SetActive(false);
         }
+
+        private void RouteVideoAudio()
+        {
+            if (videoPlayer.audioOutputMode != VideoAudioOutputMode.Direct) return;
+
+            // Send embedded audio through the listener so it follows the game's master volume.
+            var sources = new AudioSource[videoPlayer.controlledAudioTrackCount];
+            for (ushort track = 0; track < sources.Length; track++)
+            {
+                var source = videoPlayer.gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.volume = videoPlayer.GetDirectAudioVolume(track);
+                source.mute = videoPlayer.GetDirectAudioMute(track);
+                sources[track] = source;
+            }
+
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            for (ushort track = 0; track < sources.Length; track++)
+                videoPlayer.SetTargetAudioSource(track, sources[track]);
+        }
+
         public void PlayVideo(VideoClip clip) => TryPlayVideo(clip);
         public bool TryPlayVideo(VideoClip clip)
         {

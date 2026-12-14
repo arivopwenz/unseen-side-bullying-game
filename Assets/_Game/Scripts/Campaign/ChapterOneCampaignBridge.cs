@@ -17,19 +17,14 @@ namespace BullyingGame.Campaign
             if (chapter.IsDayTwo && ChapterSceneFlow.Load("CH1_QuestAksiDone")) return;
             GameStateManager.Instance.SetState(GameState.Result);
             var view = GetComponent<LevelOneView>();
-            view.ShowOptions("Chapter 1 selesai", "Membantu teman berarti mendengar, bertindak dengan aman, " +
-                "dan mencari bantuan. Bima berhak merasa aman.\n\nTindakan Pertama • Catatan Bima",
-                new[] { "Lanjut ke Chapter 2", "Menu utama" }, index =>
-                {
-                    chapter.Save();
-                    if (chapter.SaveFailed || !CampaignCheckpoint.AcceptChapterOne())
-                    {
-                        view.ShowLines(new[] { "Progres belum tersimpan. Coba lagi setelah memeriksa penyimpanan." },
-                            () => { shown = false; view.HideModal(); });
-                        return;
-                    }
-                    ChapterSceneFlow.Load(index == 0 ? "Level02" : "01_MainMenu");
-                });
+            ChapterClosingTransition.Play("Chapter 01 selesai", () =>
+            {
+                if (!ChapterSceneFlow.CanLoad("Level02")) return false;
+                chapter.Save();
+                return !chapter.SaveFailed && CampaignCheckpoint.AcceptChapterOne() && ChapterSceneFlow.Load("Level02");
+            }, () => view.ShowLines(new[] { "Progres atau perpindahan tertunda." },
+                () => { shown = false; view.HideModal(); }),
+                "Bima berhak merasa aman. Mendengarkan, bertindak dengan aman, dan mencari bantuan bisa membantu teman.");
         }
     }
 }

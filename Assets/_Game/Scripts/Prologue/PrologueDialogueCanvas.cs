@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using BullyingGame.UI;
+using TMPro;
 
 namespace BullyingGame.Prologue
 {
@@ -36,6 +38,36 @@ namespace BullyingGame.Prologue
         }
 
         private Vector2 directionalOffset;
+        private Texture2D fatherPortrait, motherPortrait;
+        private Material familyMaterial;
+        private RawImage familyBanner;
+        private TMP_Text familyName;
+
+        internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
+        {
+            if (shader == null || imageKarakter == null || (father == null && mother == null)) return;
+            fatherPortrait = father;
+            motherPortrait = mother;
+            familyMaterial = new Material(shader);
+            var rect = StoryOverlay.Rect(imageKarakter.transform, "Profil keluarga Memet", Vector2.zero, Vector2.zero);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            familyBanner = rect.gameObject.AddComponent<RawImage>();
+            familyBanner.material = familyMaterial;
+            familyBanner.raycastTarget = false;
+            familyName = StoryOverlay.Text(rect, "Nama keluarga", "", Vector2.zero, Vector2.zero, 96);
+            familyName.rectTransform.anchorMin = new Vector2(.40f, .34f);
+            familyName.rectTransform.anchorMax = new Vector2(.98f, .66f);
+            familyName.alignment = TextAlignmentOptions.Center;
+            familyName.color = new Color32(25, 47, 81, 255);
+            if (font != null) familyName.font = font;
+            familyBanner.gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (familyMaterial != null) Destroy(familyMaterial);
+        }
 
         internal void ApplyDirectionalOffset(Vector2 offset)
         {
@@ -62,8 +94,7 @@ namespace BullyingGame.Prologue
 
             Sprite sprite = line?.portrait;
             if (sprite == null) sprite = FindPortrait(actor, speaker);
-            imageKarakter.sprite = sprite;
-            imageKarakter.enabled = sprite != null;
+            RenderPortrait(speaker, sprite);
         }
 
         internal void ShowLine(string speaker, string text)
@@ -72,8 +103,31 @@ namespace BullyingGame.Prologue
             teksDialogue.text = text;
             if (namaKarakter != null) namaKarakter.text = speaker;
             string name = speaker.Split('(')[0].Trim();
-            imageKarakter.sprite = FindPortrait(null, name);
-            imageKarakter.enabled = imageKarakter.sprite != null;
+            RenderPortrait(name, FindPortrait(null, name));
+        }
+
+        private void RenderPortrait(string name, Sprite sprite)
+        {
+            if (familyBanner != null)
+            {
+                Texture2D familyPhoto = name switch
+                {
+                    "Ayah" => fatherPortrait,
+                    "Ibu" => motherPortrait,
+                    _ => null
+                };
+                familyBanner.gameObject.SetActive(familyPhoto != null);
+                if (familyPhoto != null)
+                {
+                    familyBanner.texture = familyPhoto;
+                    familyMaterial.SetFloat("_PortraitAspect", familyPhoto.width / (float)familyPhoto.height);
+                    familyName.text = name;
+                    imageKarakter.enabled = false;
+                    return;
+                }
+            }
+            imageKarakter.sprite = sprite;
+            imageKarakter.enabled = sprite != null;
         }
 
         private Sprite FindPortrait(PrologueDialogueActor actor, string speaker)

@@ -12,13 +12,20 @@ namespace BullyingGame.Events
         [SerializeField] private LevelOneView view;
         [SerializeField] private NavMeshAgent raka;
         [SerializeField] private Animator rakaAnimator;
-        [SerializeField] private Transform memet, meetingPoint, officeDoor;
+        [SerializeField] private Transform memet, meetingPoint, officeDoor, escortStart;
         private static readonly int Speed = Animator.StringToHash("Speed");
         private float farthestWalked, bestRemaining, routeDistance;
         private float nextProgressCheck;
 
         public Transform Raka => raka.transform;
         public Transform Door => officeDoor;
+
+        internal void StageForEscort()
+        {
+            StopRaka();
+            if (escortStart != null)
+                raka.transform.SetPositionAndRotation(escortStart.position, escortStart.rotation);
+        }
 
         public IEnumerator ApproachMemet()
         {
@@ -68,8 +75,8 @@ namespace BullyingGame.Events
                     float desired = pace * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.15f, 5.2f, gap)));
                     raka.speed = Mathf.MoveTowards(raka.speed, desired, Time.deltaTime * 2.4f);
                     raka.isStopped = !playing || atDoor;
-                    AnimateRaka(raka.isStopped ? 0f : raka.velocity.magnitude);
                 }
+                AnimateRaka(raka.isOnNavMesh && !raka.isStopped ? raka.velocity.magnitude : 0f);
                 yield return null;
             }
             StopRaka();
@@ -117,11 +124,21 @@ namespace BullyingGame.Events
             }
         }
 
-        private void AnimateRaka(float speed) => rakaAnimator.SetFloat(Speed, speed, .14f, Time.deltaTime);
+        private void AnimateRaka(float speed)
+        {
+            if (speed <= .05f)
+                rakaAnimator.SetFloat(Speed, 0f);
+            else
+                rakaAnimator.SetFloat(Speed, speed, .14f, Time.deltaTime);
+        }
 
         private void StopRaka()
         {
-            if (raka.isOnNavMesh) raka.isStopped = true;
+            if (raka.isOnNavMesh)
+            {
+                raka.isStopped = true;
+                raka.ResetPath();
+            }
             AnimateRaka(0f);
         }
     }

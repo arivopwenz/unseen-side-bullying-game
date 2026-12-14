@@ -167,6 +167,7 @@ namespace BullyingGame.LevelOne
         }
         void Update()
         {
+            if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
             if (playerInteraction == null && player != null)
                 playerInteraction = player.GetComponent<PlayerInteraction>();
             var door = Ready && !IsModal && dismissedFrame != Time.frameCount &&

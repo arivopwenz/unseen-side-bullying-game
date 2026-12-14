@@ -43,10 +43,14 @@ namespace BullyingGame.UI
         {
             vh.Clear();
             Rect r = GetPixelAdjustedRect();
-            float xMin = r.xMin - offset.x;
-            float xMax = r.xMax + offset.x;
-            float yMin = r.yMin - offset.y;
-            float yMax = r.yMax + offset.y;
+            float rxMin = Mathf.Min(r.xMin, r.xMax);
+            float rxMax = Mathf.Max(r.xMin, r.xMax);
+            float ryMin = Mathf.Min(r.yMin, r.yMax);
+            float ryMax = Mathf.Max(r.yMin, r.yMax);
+            float xMin = rxMin - offset.x;
+            float xMax = rxMax + offset.x;
+            float yMin = ryMin - offset.y;
+            float yMax = ryMax + offset.y;
 
             float maxLenX = Mathf.Max(4f, (xMax - xMin) * 0.42f);
             float maxLenY = Mathf.Max(4f, (yMax - yMin) * 0.42f);
