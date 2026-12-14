@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
 using BullyingGame.Core;
+using BullyingGame.LevelOne;
 
 namespace BullyingGame.UI
 {
@@ -97,6 +98,15 @@ namespace BullyingGame.UI
         private bool _baseScaleCached;
         private bool _listenersBound;
         private Coroutine _activeCoroutine;
+        private LevelOneFailureShot _shot;
+        private RectTransform _backdrop;
+        private AudioSource _music;
+        private Text _reason;
+
+        private void OnDisable()
+        {
+            if (IsShowing) ForceHideImmediate();
+        }
 
         private void Awake()
         {
@@ -267,6 +277,18 @@ namespace BullyingGame.UI
             ConfigureButtonNavigation();
             BindButtonListenersOnce();
 
+            var director = GetComponentInParent<LevelOneDirector>();
+            if (!director) director = FindFirstObjectByType<LevelOneDirector>();
+            if (director && director.gameObject.scene == gameObject.scene && animatedPanel && raycastBlocker)
+            {
+                _shot = LevelOneFailureShot.ForPlayer(director);
+                if (_shot != null)
+                {
+                    director.LibraryView?.SetGameplayVisible(false);
+                    if (!_backdrop) BuildFailureLayout();
+                }
+            }
+
             // Render ALL visual elements fresh so no stale icon/title/text persists from previous failures
             ApplyVisualState(type, reason, customDescription);
 
@@ -289,13 +311,59 @@ namespace BullyingGame.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
-            if (failureSfx != null)
-            {
-                BullyingGame.Audio.AudioManager.Instance?.PlaySFX(failureSfx, failureSfxVolume);
-            }
-
             if (_activeCoroutine != null) StopCoroutine(_activeCoroutine);
             _activeCoroutine = StartCoroutine(ShowRoutine());
+        }
+
+        private void BuildFailureLayout()
+        {
+            var scaler = GetComponent<CanvasScaler>();
+            if (scaler) scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            var bg = transform.Find("Bg");
+            if (bg) bg.gameObject.SetActive(false);
+            _backdrop = WordPuzzleBackdrop.Create(transform);
+            _backdrop.name = "Latar Tugas Gagal";
+            _backdrop.SetAsFirstSibling();
+            _backdrop.GetComponent<WordPuzzleBackdrop>().FailurePalette = true;
+
+            void Place(Transform child, float x, float y, float w, float h)
+            {
+                if (!(child is RectTransform r)) return;
+                // The original title, buttons and icons are siblings of Dasar.
+                if (r != animatedPanel && r.parent != animatedPanel) r.SetParent(animatedPanel, false);
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
+                // The selection indicator caches each button's authored scale in Awake.
+                if (!r.TryGetComponent<Button>(out _)) r.localScale = Vector3.one;
+                r.sizeDelta = new Vector2(w / r.localScale.x, h / r.localScale.y);
+                r.anchoredPosition = new Vector2(x, y);
+                if (r.TryGetComponent<Image>(out var image)) image.preserveAspect = true;
+            }
+
+            Place(animatedPanel, 0, -14, 1180, 702);
+            _panelBaseScale = Vector3.one;
+            if (titleImage) Place(titleImage.transform, 0, 337, 714, 160);
+            if (timeIcon) Place(timeIcon.transform, 0, 128, 192, 188);
+            if (unhealthIcon) Place(unhealthIcon.transform, 0, 128, 220, 183);
+            Place(mainMenuButton.transform, -215, -273, 357, 100);
+            Place(retryButton.transform, 215, -273, 357, 100);
+            if (descriptionLegacyText)
+            {
+                Place(descriptionLegacyText.transform, 0, -117, 950, 126);
+                descriptionLegacyText.alignment = TextAnchor.MiddleCenter;
+                descriptionLegacyText.color = Color.white;
+                descriptionLegacyText.resizeTextForBestFit = true;
+                descriptionLegacyText.resizeTextMinSize = 25;
+                descriptionLegacyText.resizeTextMaxSize = 40;
+                _reason = Instantiate(descriptionLegacyText, animatedPanel);
+                _reason.name = "Penyebab";
+                Place(_reason.transform, 0, -19, 940, 84);
+                _reason.resizeTextMaxSize = 58;
+                _reason.color = new Color32(255, 214, 86, 255);
+            }
+            _music = gameObject.AddComponent<AudioSource>();
+            _music.playOnAwake = false;
+            _music.clip = Resources.Load<AudioClip>("SFX/TugasGagal");
+            _music.volume = .84f;
         }
 
         private void ApplyVisualState(QuestFailureType type, QuestFailureReason reason, string customDescription)
@@ -317,6 +385,21 @@ namespace BullyingGame.UI
             string desc = !string.IsNullOrWhiteSpace(customDescription)
                 ? customDescription
                 : ResolveDefaultDescription(type, reason);
+            if (_reason)
+            {
+                bool caught = reason == QuestFailureReason.Caught;
+                _reason.text = showTime ? "Waktu habis!" : showUnhealth ? "Kesempatan habis!" :
+                    caught ? "Memet menyusul Aji!" : "Belum berhasil";
+                if (caught && unhealthIcon) unhealthIcon.SetActive(true);
+                if (string.IsNullOrWhiteSpace(customDescription))
+                {
+                    if (caught) desc = "Coba lagi dari titik terakhir dan cari jalan ke tempat aman.";
+                    else if (type == QuestFailureType.Word && showTime)
+                        desc = "Pasangkan ketiga keping, lalu tekan Ucapkan sebelum waktu habis.";
+                    else if (type == QuestFailureType.Word && showUnhealth)
+                        desc = "Pilih kalimat yang membela Bima tanpa mengejek teman.";
+                }
+            }
             SetDescriptionText(desc);
         }
 
@@ -343,7 +426,31 @@ namespace BullyingGame.UI
 
         private IEnumerator ShowRoutine()
         {
-            if (enableAnimation)
+            if (_shot != null)
+            {
+                canvasGroup.alpha = 1;
+                animatedPanel.gameObject.SetActive(false);
+                _backdrop.gameObject.SetActive(false);
+                raycastBlocker.transform.SetAsLastSibling();
+                raycastBlocker.color = Color.clear;
+                yield return _shot.Play(raycastBlocker);
+                _backdrop.gameObject.SetActive(true);
+                animatedPanel.gameObject.SetActive(true);
+                if (_music.clip) _music.Play();
+                for (float t = 0; t < .45f; t += Time.unscaledDeltaTime)
+                {
+                    float u = t / .45f;
+                    raycastBlocker.color = new Color(0, 0, 0, 1 - Mathf.SmoothStep(0, 1, u));
+                    animatedPanel.localScale = _panelBaseScale * (1 - .15f * Mathf.Pow(1 - u, 3) + .03f * Mathf.Sin(u * Mathf.PI));
+                    yield return null;
+                }
+                raycastBlocker.color = Color.clear;
+                raycastBlocker.transform.SetSiblingIndex(animatedPanel.GetSiblingIndex());
+            }
+            else if (failureSfx != null)
+                BullyingGame.Audio.AudioManager.Instance?.PlaySFX(failureSfx, failureSfxVolume);
+
+            if (_shot == null && enableAnimation)
             {
                 float elapsed = 0f;
                 float dur = Mathf.Max(fadeInDuration, popDuration);
@@ -460,6 +567,7 @@ namespace BullyingGame.UI
 
         private IEnumerator LeaveToMenuRoutine()
         {
+            if (_music) _music.Stop();
             // Allow quest owner to stop timers/AI/subscriptions cleanly without saving failed state
             try { _onLeaveToMenu?.Invoke(); }
             catch (Exception ex) { Debug.LogException(ex); }
@@ -494,6 +602,7 @@ namespace BullyingGame.UI
                 {
                     elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
                     canvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / dur));
+                    if (_music) _music.volume = .84f * canvasGroup.alpha;
                     yield return null;
                 }
             }
@@ -515,6 +624,20 @@ namespace BullyingGame.UI
 
         private void SetHiddenImmediate()
         {
+            _shot?.Restore();
+            _shot = null;
+            if (_music)
+            {
+                _music.Stop();
+                _music.volume = .84f;
+                raycastBlocker.color = Color.clear;
+                if (gameObject.activeInHierarchy)
+                {
+                    raycastBlocker.transform.SetSiblingIndex(1);
+                    animatedPanel.gameObject.SetActive(true);
+                    _backdrop.gameObject.SetActive(true);
+                }
+            }
             State = GameOverUIState.Hidden;
             if (canvasGroup != null)
             {

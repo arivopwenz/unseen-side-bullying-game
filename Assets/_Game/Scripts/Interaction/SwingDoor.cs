@@ -11,8 +11,12 @@ namespace BullyingGame.Interaction
         [SerializeField] private bool reverseHinge;
         [SerializeField] private bool reverseSwing;
         [SerializeField, Min(1f)] private float degreesPerSecond = 240f;
+        [SerializeField, Range(0f, 1f)] private float soundVolume = .9f;
 
         private MeshCollider doorCollider;
+        private AudioSource doorAudio;
+        private AudioClip openSound, swingSound, shutSound;
+        private bool swingingOpen;
         private Vector3 hinge;
         private Vector3 hingeAxis;
         private Vector3 closedPosition;
@@ -29,6 +33,9 @@ namespace BullyingGame.Interaction
 
         private void Awake()
         {
+            openSound = Resources.Load<AudioClip>("SFX/Doors/Open");
+            swingSound = Resources.Load<AudioClip>("SFX/Doors/Swing");
+            shutSound = Resources.Load<AudioClip>("SFX/Doors/Shut");
             doorCollider = GetComponent<MeshCollider>();
             var worldBounds = doorCollider.bounds;
             interactionAnchor = transform.parent.InverseTransformPoint(worldBounds.center);
@@ -83,14 +90,42 @@ namespace BullyingGame.Interaction
             targetAngle = reverseSwing ? -inwardAngle : inwardAngle;
         }
 
+        private void PlayDoorSound(AudioClip clip, float gain)
+        {
+            if (clip == null || soundVolume <= 0f) return;
+            if (doorAudio == null)
+            {
+                doorAudio = gameObject.AddComponent<AudioSource>();
+                doorAudio.playOnAwake = false;
+                doorAudio.spatialBlend = 1f;
+                doorAudio.dopplerLevel = 0f;
+                doorAudio.rolloffMode = AudioRolloffMode.Linear;
+                doorAudio.minDistance = 6f;
+                doorAudio.maxDistance = 18f;
+            }
+
+            // A reversal replaces the previous sound on this door only.
+            doorAudio.clip = clip;
+            doorAudio.volume = soundVolume * gain;
+            doorAudio.Play();
+        }
+
         private void Update()
         {
-            if (angle == targetAngle) return;
+            if (angle == targetAngle || Time.deltaTime <= 0f) return;
 
+            float previousAngle = angle;
             angle = Mathf.MoveTowards(angle, targetAngle, degreesPerSecond * Time.deltaTime);
             var swing = Quaternion.AngleAxis(angle, hingeAxis);
             transform.localPosition = hinge + swing * (closedPosition - hinge);
             transform.localRotation = swing * closedRotation;
+
+            // Follow actual motion so player and NPC requests share the same cues.
+            bool opening = targetAngle != 0f;
+            if (angle == 0f) PlayDoorSound(shutSound, .86f);
+            else if (previousAngle == 0f) PlayDoorSound(openSound, 1f);
+            else if (opening != swingingOpen) PlayDoorSound(swingSound, .17f);
+            swingingOpen = opening;
         }
     }
 }

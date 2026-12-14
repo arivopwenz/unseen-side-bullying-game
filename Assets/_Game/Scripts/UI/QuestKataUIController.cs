@@ -150,6 +150,8 @@ namespace BullyingGame.UI
         private int _attemptId;
         private float _openReleaseGateUntil;
         private Vector3 _panelBaseScale = Vector3.one;
+        private RectTransform _wordBackdrop;
+        private float _revealTime;
 
         private void Awake()
         {
@@ -169,11 +171,13 @@ namespace BullyingGame.UI
 
         private void OnDestroy()
         {
+            if (_wordBackdrop != null) Destroy(_wordBackdrop.gameObject);
             UnbindListeners();
         }
 
         private void OnDisable()
         {
+            if (_wordBackdrop != null) _wordBackdrop.gameObject.SetActive(false);
             CancelAllDrags();
         }
 
@@ -363,8 +367,9 @@ namespace BullyingGame.UI
         /// <summary>
         /// Opens the QuestKata puzzle on CanvasQuest with dynamic WordCardData.
         /// </summary>
-        public bool OpenPuzzle(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed)
-            => Open(data, onSucceeded, onFailed, null);
+        public bool OpenPuzzle(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
+            bool showBackdrop = false)
+            => Open(data, onSucceeded, onFailed, null, showBackdrop: showBackdrop);
 
         public bool OpenUntimedPuzzle(WordCardData data, Action onSucceeded)
             => Open(data, onSucceeded, null, null, untimed: true);
@@ -373,7 +378,7 @@ namespace BullyingGame.UI
             => Open(data, onReviewed, null, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
 
         private bool Open(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
-            Action<string, int> onCaptionEdited, bool untimed = false)
+            Action<string, int> onCaptionEdited, bool untimed = false, bool showBackdrop = false)
         {
             if (data == null || data.Answer == null || data.Answer.Length < 3)
             {
@@ -436,6 +441,25 @@ namespace BullyingGame.UI
                 panelRoot.transform.localScale = _panelBaseScale;
                 panelRoot.SetActive(true);
             }
+            if (showBackdrop && _wordBackdrop == null && panelRoot != null)
+            {
+                _wordBackdrop = WordPuzzleBackdrop.Create(panelRoot.transform.parent);
+                _wordBackdrop.SetSiblingIndex(panelRoot.transform.GetSiblingIndex());
+            }
+            if (_wordBackdrop != null) _wordBackdrop.gameObject.SetActive(showBackdrop);
+            if (showBackdrop && panelCanvasGroup != null)
+            {
+                _revealTime = 0f;
+                panelCanvasGroup.alpha = 0f;
+                panelCanvasGroup.interactable = false;
+                panelCanvasGroup.blocksRaycasts = false;
+            }
+            else ActivatePuzzle();
+            return true;
+        }
+
+        private void ActivatePuzzle()
+        {
             if (panelCanvasGroup != null)
             {
                 panelCanvasGroup.alpha = 1f;
@@ -448,7 +472,6 @@ namespace BullyingGame.UI
             RefreshActionButtons();
             FocusFirstAvailableOption();
             SyncIndicatorOverrides();
-            return true;
         }
 
         public void ClosePuzzle()
@@ -466,8 +489,13 @@ namespace BullyingGame.UI
 
         public void SetExternalPause(bool paused)
         {
-            if (State != QuestKataState.Active) return;
+            if (State != QuestKataState.Active && State != QuestKataState.Opening) return;
             _externalPaused = paused;
+            if (State == QuestKataState.Opening)
+            {
+                panelCanvasGroup.alpha = paused ? 0f : _revealTime;
+                return;
+            }
             if (paused) CancelAllDrags();
             if (panelCanvasGroup != null)
             {
@@ -488,6 +516,7 @@ namespace BullyingGame.UI
         private void HideImmediate()
         {
             State = QuestKataState.Hidden;
+            if (_wordBackdrop != null) _wordBackdrop.gameObject.SetActive(false);
             if (panelCanvasGroup != null)
             {
                 panelCanvasGroup.alpha = 0f;
@@ -554,6 +583,13 @@ namespace BullyingGame.UI
 
         private void Update()
         {
+            if (State == QuestKataState.Opening && !_externalPaused)
+            {
+                _revealTime = Mathf.Clamp01(_revealTime + Time.unscaledDeltaTime / .25f);
+                panelCanvasGroup.alpha = Mathf.SmoothStep(0, 1, _revealTime);
+                if (_revealTime >= 1f) ActivatePuzzle();
+                return;
+            }
             if (State != QuestKataState.Active) return;
 
             bool pausedOrUnfocused = _externalPaused || !Application.isFocused ||
@@ -990,7 +1026,9 @@ namespace BullyingGame.UI
             if (allCorrect)
             {
                 State = QuestKataState.Succeeded;
-                if (successSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(successSfx, 0.6f);
+                // The dedicated result canvas plays its own three-note reveal.
+                if (successSfx != null && (_wordBackdrop == null || !_wordBackdrop.gameObject.activeSelf))
+                    BullyingGame.Audio.AudioManager.Instance?.PlaySFX(successSfx, 0.6f);
                 SetInstruction("Tepat! Susunan kata sudah sesuai.");
                 var successCb = _onSucceeded;
                 ClosePuzzle();
