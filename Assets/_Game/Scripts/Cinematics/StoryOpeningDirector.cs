@@ -113,7 +113,7 @@ namespace BullyingGame.Cinematics
         }
         private void FrameLine(DialogueLine line)
         {
-            if(!IsRunning || timeline==null || line==null) return;
+            if(!IsRunning || timeline==null || line==null || line.ContinuesPreviousLine) return;
             Transform focus=null;
             Unity.Cinemachine.CinemachineCamera authoredShot = null;
             float shotTime = 1.2f;

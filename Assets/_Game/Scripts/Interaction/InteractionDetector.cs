@@ -9,6 +9,13 @@ namespace BullyingGame.Interaction
        public event Action<IInteractable> OnInteractableChanged;
        private readonly List<IInteractable> nearbyInteractables = new List<IInteractable>();
        public IInteractable CurrentInteractable { get; private set; }
+       internal Level03PartTwoPoint VisibleChapterPoint { get; private set; }
+
+        internal void SetVisibleChapterPoint(Level03PartTwoPoint point, bool visible)
+        {
+            if (visible) VisibleChapterPoint = point;
+            else if (VisibleChapterPoint == point) VisibleChapterPoint = null;
+        }
 
         public SwingDoor FindNearbyDoor()
         {
@@ -29,6 +36,7 @@ namespace BullyingGame.Interaction
        private void OnTriggerEnter(Collider other)
        {
         var interactable = other.GetComponentInParent<IInteractable>();
+        if (interactable is Level03PartTwoPoint) return;
         if (interactable != null && !nearbyInteractables.Contains(interactable))
         {
             nearbyInteractables.Add(interactable);

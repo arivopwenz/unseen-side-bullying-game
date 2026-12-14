@@ -252,7 +252,7 @@ namespace BullyingGame.Dialogue
 
         private void OnDialogueLineDisplayed(DialogueLine line)
         {
-            if (!isInConversation) return;
+            if (!isInConversation || (line != null && line.ContinuesPreviousLine)) return;
             bool myTurn = line != null && IsSpeakerThisNpc(line.speakerName);
             SetTalkingAnimation(myTurn);
         }

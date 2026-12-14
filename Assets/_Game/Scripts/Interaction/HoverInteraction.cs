@@ -82,6 +82,7 @@ namespace BullyingGame.Interaction
         private IInteractable _interactable;
         private SwingDoor _swingDoor;
         private WorldStoryPrompt _storyPrompt;
+        private InteractionDetector _chapterDetector;
         private Renderer _cachedDoorRenderer;
         private ControlTutorialController _tutorialController;
         private UnityEngine.Camera _cachedCamera;
@@ -296,6 +297,9 @@ namespace BullyingGame.Interaction
                 _tutorialController = FindAnyObjectByType<ControlTutorialController>(FindObjectsInactive.Include);
             }
 
+            if (_interactable is Level03PartTwoPoint && player != null)
+                _chapterDetector = player.GetComponent<InteractionDetector>();
+
             if (_cachedCamera == null)
             {
                 _cachedCamera = UnityEngine.Camera.main;
@@ -449,6 +453,9 @@ namespace BullyingGame.Interaction
 
         private bool DoesGameplayAllowPrompt()
         {
+            if (_interactable is Level03PartTwoPoint && !PlayerInteraction.CanUseInteraction())
+                return false;
+
             if (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading)
             {
                 return false;
@@ -473,9 +480,14 @@ namespace BullyingGame.Interaction
             if (_interactable is Level03PartTwoPoint or Level04TeacherPoint)
             {
                 if (visible && _storyPrompt == null)
+                {
                     _storyPrompt = Level03PresentationAssets.CreateWorldPrompt(transform);
+                    if (_interactable is Level03PartTwoPoint) _storyPrompt.transform.localScale *= 1.2f;
+                }
                 else if (!visible && _storyPrompt != null)
                     _storyPrompt.Hide();
+                if (_interactable is Level03PartTwoPoint point && _chapterDetector != null)
+                    _chapterDetector.SetVisibleChapterPoint(point, visible);
                 return;
             }
             if (promptRoot != null && promptRoot.activeSelf != visible)

@@ -15,6 +15,7 @@ namespace BullyingGame.UI
         [SerializeField] private CircularPuzzleTransitionController circularTransition;
 
         internal TMP_FontAsset ObjectiveFont => objectiveFont;
+        internal Sprite WordCard => wordCard;
 
         internal static Level03PresentationAssets Load() => Resources.Load<Level03PresentationAssets>("Level03Presentation");
 

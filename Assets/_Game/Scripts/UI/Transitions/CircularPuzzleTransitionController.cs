@@ -65,6 +65,8 @@ namespace BullyingGame.UI.Transitions
         [SerializeField, Min(0.05f)] private float zoomDuration = 0.45f;
         [SerializeField, Min(0.05f)] private float revealDuration = 0.55f;
 
+        internal void SetRevealDuration(float seconds) => revealDuration = Mathf.Max(.05f, seconds);
+
         [Header("Motion Parameters")]
         [SerializeField] private float zoomRotationDegrees = 180f;
         [SerializeField, Min(1f)] private float lockPulseScale = 1.035f;

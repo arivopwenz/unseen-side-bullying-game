@@ -1,5 +1,6 @@
 using System.Collections;
 using BullyingGame.Core;
+using BullyingGame.Dialogue;
 using BullyingGame.Prologue;
 using BullyingGame.UI;
 using TMPro;
@@ -96,9 +97,7 @@ namespace BullyingGame.Campaign
             Frame(radit);
             Vector3 facing = Vector3.ProjectOnPlane(player.position - radit.position, Vector3.up);
             if (facing.sqrMagnitude > .001f) radit.rotation = Quaternion.LookRotation(facing);
-            prompt.text = "[E] Lanjut";
-            dialogue.ShowLine("Aji", "Dit, kita ke perpustakaan bareng, yuk?");
-            do { yield return null; } while (!Pressed());
+            yield return ReadLine("Aji", "Dit, kita ke perpustakaan bareng, yuk?");
             if (raditTalking != null)
             {
                 talking = PlayableGraph.Create("Radit berbicara");
@@ -106,8 +105,7 @@ namespace BullyingGame.Campaign
                 AnimationPlayableOutput.Create(talking, "Radit", animator).SetSourcePlayable(clip);
                 talking.Play();
             }
-            dialogue.ShowLine("Radit", "Yuk, Ji. Aku mau cari buku buat tugas Bu Guru.");
-            do { yield return null; } while (!Pressed());
+            yield return ReadLine("Radit", "Yuk, Ji. Aku mau cari buku buat tugas Bu Guru.");
             if (talking.IsValid()) talking.Destroy();
             animator.Rebind();
             shot.Exit();
@@ -196,6 +194,16 @@ namespace BullyingGame.Campaign
             }
             agent.ResetPath();
             animator.runtimeAnimatorController = raditIdle;
+        }
+
+        private IEnumerator ReadLine(string speaker, string line)
+        {
+            foreach (string page in DialogueReading.Pages(line))
+                yield return DialogueReading.ReadPage(page, ready =>
+                {
+                    dialogue.ShowLine(speaker, page);
+                    prompt.text = ready ? "[E] Lanjut" : "";
+                }, Pressed);
         }
 
         static bool Pressed() => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;

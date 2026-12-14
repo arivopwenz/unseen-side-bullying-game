@@ -1,12 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using BullyingGame.Audio;
 using TMPro;
 using Unity.Cinemachine;
-using BullyingGame.Audio;
 
 namespace BullyingGame.UI
 {
@@ -17,9 +18,10 @@ namespace BullyingGame.UI
         private static readonly Dictionary<CinemachineInputAxisController,float[]> baseGains = new Dictionary<CinemachineInputAxisController,float[]>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; Apply(); }
-        private static void Loaded(Scene scene, LoadSceneMode mode) { baseFonts.Clear(); baseGains.Clear(); Apply(); }
+        private static void Loaded(Scene scene, LoadSceneMode mode) { baseFonts.Clear(); Apply(); }
         public static void Apply()
         {
+
             float scale=PlayerPrefs.GetFloat("Story.TextScale",1);
             foreach(var t in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
@@ -29,12 +31,69 @@ namespace BullyingGame.UI
             }
             var sequence=UnityEngine.Object.FindAnyObjectByType<BullyingGame.Core.StoryChapterSequence>();
             if(sequence!=null&&sequence.ActiveQuest!=null)UnityEngine.Object.FindAnyObjectByType<QuestHUDUI>()?.RefreshQuest(sequence.ActiveQuest);
-            foreach(var axis in UnityEngine.Object.FindObjectsByType<CinemachineInputAxisController>(FindObjectsSortMode.None))
+            var removedCameras = new List<CinemachineInputAxisController>();
+            foreach (var camera in baseGains.Keys)
+                if (camera == null) removedCameras.Add(camera);
+            foreach (var camera in removedCameras)
+                baseGains.Remove(camera);
+
+            float sensitivity = PlayerPrefs.GetFloat("Story.Sensitivity", 1f);
+            bool invertY = PlayerPrefs.GetInt("Story.InvertY", 0) == 1;
+            foreach (var axis in FindObjectsByType<CinemachineInputAxisController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if(!baseGains.ContainsKey(axis)){var gains=new float[axis.Controllers.Count];for(int i=0;i<gains.Length;i++)gains[i]=axis.Controllers[i].Input.Gain;baseGains[axis]=gains;}
-                for(int i=0;i<axis.Controllers.Count&&i<baseGains[axis].Length;i++)
-                    axis.Controllers[i].Input.Gain=baseGains[axis][i]*PlayerPrefs.GetFloat("Story.Sensitivity",1)*(i==1&&PlayerPrefs.GetInt("Story.InvertY",0)==1?-1:1);
+                if (!baseGains.TryGetValue(axis, out var gains))
+                {
+                    gains = new float[axis.Controllers.Count];
+                    for (int i = 0; i < gains.Length; i++)
+                        gains[i] = axis.Controllers[i].Input.Gain;
+                    baseGains.Add(axis, gains);
+                    ConfigureChapterOrbit(axis);
+                }
+
+                for (int i = 0; i < axis.Controllers.Count && i < gains.Length; i++)
+                    axis.Controllers[i].Input.Gain = gains[i] * sensitivity * (i == 1 && invertY ? -1f : 1f);
             }
+        }
+
+        private static void ConfigureChapterOrbit(CinemachineInputAxisController axis)
+        {
+            const string chapterFolderPrefix = "Assets/_Game/Scenes/Levels/Level_0";
+            var path = axis.gameObject.scene.path;
+            if (!path.StartsWith(chapterFolderPrefix, StringComparison.Ordinal) ||
+                path.Length <= chapterFolderPrefix.Length + 1 ||
+                path[chapterFolderPrefix.Length] is < '1' or > '4' ||
+                path[chapterFolderPrefix.Length + 1] != '/' ||
+                axis.ReadControlValueOverride != null) return;
+
+            var horizontal = axis.Controllers.Find(controller => controller.Name == "Look Orbit X");
+            var vertical = axis.Controllers.Find(controller => controller.Name == "Look Orbit Y");
+            if (horizontal == null || vertical == null) return;
+
+            float horizontalGain = Mathf.Abs(horizontal.Input.Gain);
+            float verticalGain = Mathf.Abs(vertical.Input.Gain);
+            if (horizontalGain <= 0f || verticalGain <= 0f) return;
+
+            horizontal.Driver.AccelTime = vertical.Driver.AccelTime = .05f;
+            horizontal.Driver.DecelTime = vertical.Driver.DecelTime = .07f;
+            axis.ReadControlValueOverride = (action, hint, context, readDefault) =>
+            {
+                bool pitch = hint == IInputAxisOwner.AxisDescriptor.Hints.Y;
+                var orbit = pitch ? vertical : horizontal;
+                if (action.id != orbit.Input.InputAction?.action?.id ||
+                    action.activeControl is not UnityEngine.InputSystem.Controls.Vector2Control control ||
+                    control.device is not Mouse)
+                    return readDefault(action, hint, context, null);
+
+                // Read mouse displacement without the shared Look binding's multiplier.
+                // Cinemachine integrates speed; mouse delta already measures movement per frame.
+                var delta = control.ReadValue();
+                float amount = pitch ? delta.y * .034f / verticalGain : delta.x * .045f / horizontalGain;
+                if (Time.deltaTime <= 0f) return 0f;
+                if (orbit.Input.CancelDeltaTime)
+                    return axis.IgnoreTimeScale ? amount * Time.deltaTime / Time.unscaledDeltaTime : amount;
+                float frameTime = axis.IgnoreTimeScale ? Time.unscaledDeltaTime : Time.deltaTime;
+                return amount / frameTime;
+            };
         }
         public static void Show(Action onClose=null)
         {

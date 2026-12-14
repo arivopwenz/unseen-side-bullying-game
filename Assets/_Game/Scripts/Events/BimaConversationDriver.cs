@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Linq;
+using BullyingGame.Dialogue;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -129,10 +131,19 @@ namespace BullyingGame.Events
             if (subtitleCanvas != null) subtitleCanvas.SetActive(true);
             for (int i = 0; i < dialogueLines.Length; i++)
             {
-                if (lineText != null) lineText.text = "<b>" + dialogueLines[i].speaker + ":</b> " + dialogueLines[i].text;
-                SetCameraForLine(dialogueLines[i].speaker);
-                if (autoAdvance) yield return new WaitForSeconds(2f);
-                else { while (!IsEPressed()) yield return null; }
+                var line = dialogueLines[i];
+                SetCameraForLine(line.speaker);
+                var hint = subtitleCanvas != null ? subtitleCanvas.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(item => item.name == "SubtitleHint") : null;
+                foreach (string page in DialogueReading.Pages(line.text))
+                {
+                    yield return DialogueReading.ReadPage(page, ready =>
+                    {
+                        if (hint) hint.gameObject.SetActive(ready);
+                        if (lineText != null)
+                            lineText.text = $"<b>{line.speaker}:</b> {page}" + (ready && !hint ? "\n[E] Lanjut" : "");
+                    }, autoAdvance ? null : IsEPressed);
+                }
             }
             if (subtitleCanvas != null) subtitleCanvas.SetActive(false);
             ConversationDone = true;

@@ -1,4 +1,5 @@
 using System.Collections;
+using BullyingGame.Dialogue;
 using UnityEngine;
 using TMPro;
 using BullyingGame.Core;
@@ -130,9 +131,9 @@ namespace BullyingGame.NPC
             }
             foreach (string line in lines)
             {
-                subtitleText.text = line;
                 float voiceLen = VoiceLinePlayer.PlayLine(line);
-                yield return new WaitForSeconds(voiceLen > 0f ? voiceLen + 0.25f : lineDisplayTime);
+                yield return DialogueReading.PlaySubtitle(line, voiceLen > 0f ? voiceLen + .25f : lineDisplayTime,
+                    page => subtitleText.text = page);
             }
             subtitleText.text = "";
         }

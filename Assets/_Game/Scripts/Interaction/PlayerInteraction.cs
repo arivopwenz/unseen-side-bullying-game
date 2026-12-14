@@ -65,6 +65,8 @@ namespace BullyingGame.Interaction
 
         private IInteractable GetInteractionTarget()
         {
+            var chapterPoint = detector.VisibleChapterPoint;
+            if (chapterPoint != null && chapterPoint.CanInteract()) return chapterPoint;
             var target = detector.CurrentInteractable;
             return target == null || target is SwingDoor ? FindNearbyDoor() : target;
         }

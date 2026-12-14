@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
+using BullyingGame.Dialogue;
 namespace UnseenSide.Cutscenes
 {
     [System.Serializable]
@@ -9,6 +10,8 @@ namespace UnseenSide.Cutscenes
         public string speaker;
         public string line;
         public string sequence;
+        internal string[] pages;
+        internal float readingSeconds;
     }
     public sealed class PrologueDialogueClip : PlayableAsset, ITimelineClipAsset
     {
@@ -21,6 +24,8 @@ namespace UnseenSide.Cutscenes
             var p = ScriptPlayable<PrologueDialogueBehaviour>.Create(graph);
             var b = p.GetBehaviour();
             b.speaker = speaker; b.line = dialogue; b.sequence = sequence;
+            b.pages = DialogueReading.Pages(dialogue);
+            b.readingSeconds = DialogueReading.TotalSeconds(b.pages);
             return p;
         }
     }

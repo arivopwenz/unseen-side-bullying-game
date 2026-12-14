@@ -25,6 +25,10 @@ namespace BullyingGame.Dialogue
         private DialogueLine[] activeLines;
         private int selectedChoice = -1;
         private bool responsePlaying;
+        private float remainingReadTime;
+        private int readyFrame;
+        internal bool CanAdvance => IsDialogueActive && !IsAwaitingChoice && !IsPaused &&
+            remainingReadTime <= 0f && readyFrame < Time.frameCount;
 
         private void Awake()
         {
@@ -59,6 +63,7 @@ namespace BullyingGame.Dialogue
                 System.Array.Copy(prefix, activeLines, prefix.Length);
                 System.Array.Copy(dialogue.lines, 0, activeLines, prefix.Length, dialogue.lines.Length);
             }
+            activeLines = DialogueReading.Paginate(activeLines);
             selectedChoice = -1;
             responsePlaying = false;
             IsAwaitingChoice = false;
@@ -76,7 +81,7 @@ namespace BullyingGame.Dialogue
 
         public void NextLine()
         {
-            if (!IsDialogueActive || IsAwaitingChoice || IsPaused) return;
+            if (!CanAdvance) return;
 
             currentLineIndex++;
 
@@ -119,7 +124,7 @@ namespace BullyingGame.Dialogue
                 summary == null || summary.lines == null || summary.lines.Length == 0) return false;
             foreach (var line in summary.lines) if (line == null) return false;
             // Keep the owning NPC subscribed; only reading the summary completes its objective.
-            activeLines = summary.lines;
+            activeLines = DialogueReading.Paginate(summary.lines);
             currentLineIndex = 0;
             DisplayCurrentLine();
             return true;
@@ -135,7 +140,7 @@ namespace BullyingGame.Dialogue
             selectedChoice = index;
             responsePlaying = true;
             IsAwaitingChoice = false;
-            activeLines = response.Lines;
+            activeLines = DialogueReading.Paginate(response.Lines);
             currentLineIndex = 0;
             DisplayCurrentLine();
             return true;
@@ -161,7 +166,16 @@ namespace BullyingGame.Dialogue
 
         private void DisplayCurrentLine()
         {
+            remainingReadTime = DialogueReading.Seconds(CurrentLine?.text);
+            readyFrame = Time.frameCount;
             OnLineDisplayed?.Invoke(CurrentLine);
+        }
+
+        private void Update()
+        {
+            if (!IsDialogueActive || IsPaused || remainingReadTime <= 0f) return;
+            remainingReadTime -= Time.unscaledDeltaTime;
+            if (remainingReadTime <= 0f) readyFrame = Time.frameCount;
         }
 
         private void OnDisable() => EndDialogue();

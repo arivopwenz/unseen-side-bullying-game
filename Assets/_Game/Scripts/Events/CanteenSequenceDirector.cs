@@ -5,6 +5,7 @@ using UnityEngine.AI;
 using UnityEngine.Playables;
 using TMPro;
 using BullyingGame.NPC;
+using BullyingGame.Dialogue;
 using BullyingGame.UI;
 
 namespace BullyingGame.Events
@@ -329,8 +330,7 @@ namespace BullyingGame.Events
             foreach (string line in walkChatLines)
             {
                 if (Phase != CanteenPhase.ToCanteen && Phase != CanteenPhase.Arrived) yield break;
-                SetSubtitle(line);
-                yield return new WaitForSeconds(4f);
+                yield return DialogueReading.PlaySubtitle(line, 4f, SetSubtitle);
             }
             SetSubtitle("");
         }
@@ -676,14 +676,18 @@ namespace BullyingGame.Events
 
         private IEnumerator ShowLine(string line)
         {
-            SetSubtitle(line);
-            yield return new WaitForSeconds(0.25f);
-            float t = 0f;
-            while (t < lineDisplayTime)
+            var entry = DialogueReading.ParseNamed(line);
+            string prefix = string.IsNullOrEmpty(entry.speakerName) ? "" : entry.speakerName + ": ";
+            foreach (string page in DialogueReading.Pages(entry.text))
             {
-                t += Time.deltaTime;
-                if (PressedE()) break;
-                yield return null;
+                float remaining = Mathf.Max(.75f, lineDisplayTime - DialogueReading.Seconds(page));
+                yield return DialogueReading.ReadPage(page,
+                    ready => SetSubtitle(prefix + page + (ready ? "\n[E] Lanjut" : "")),
+                    () =>
+                    {
+                        remaining -= Time.deltaTime;
+                        return PressedE() || remaining <= 0f;
+                    });
             }
         }
 

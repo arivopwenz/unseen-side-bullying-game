@@ -115,10 +115,14 @@ namespace BullyingGame.UI
         private Action<string, int> _onCaptionEdited;
         private bool _captionTimerStarted;
         private bool _untimed;
+        private bool _guidedResponse;
+        private const string GuidedTitle = "KATAKAN SEJUJURNYA";
         private const string CaptionInstruction = "Seret keping ke kotak untuk menyusun caption.";
         private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
-        private string CurrentInstruction => _onCaptionEdited == null ? defaultInstruction :
-            _captionTimerStarted && _remainingTime <= 0f ? CaptionTimeUp : CaptionInstruction;
+        private string CurrentInstruction => _untimed && !string.IsNullOrEmpty(_currentData?.Hint)
+            ? _currentData.Hint
+            : _onCaptionEdited == null ? defaultInstruction :
+                _captionTimerStarted && _remainingTime <= 0f ? CaptionTimeUp : CaptionInstruction;
 
         // Per-attempt runtime state
         private readonly string[,] _optionIds = new string[3, 3];
@@ -369,11 +373,14 @@ namespace BullyingGame.UI
         public bool OpenUntimedPuzzle(WordCardData data, Action onSucceeded)
             => Open(data, onSucceeded, null, null, untimed: true);
 
+        internal bool OpenGuidedResponse(WordCardData data, Action onSucceeded)
+            => Open(data, onSucceeded, null, null, untimed: true, guidedResponse: true);
+
         public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed)
             => Open(data, onReviewed, null, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
 
         private bool Open(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
-            Action<string, int> onCaptionEdited, bool untimed = false)
+            Action<string, int> onCaptionEdited, bool untimed = false, bool guidedResponse = false)
         {
             if (data == null || data.Answer == null || data.Answer.Length < 3)
             {
@@ -393,6 +400,7 @@ namespace BullyingGame.UI
             _onCaptionEdited = onCaptionEdited;
             _captionTimerStarted = false;
             _untimed = untimed;
+            _guidedResponse = guidedResponse;
             if (timeIcon != null) timeIcon.gameObject.SetActive(!untimed);
             if (timeBackground != null) timeBackground.gameObject.SetActive(!untimed);
             if (timeFill != null) timeFill.gameObject.SetActive(!untimed);
@@ -426,7 +434,7 @@ namespace BullyingGame.UI
                 }
             }
 
-            SetInstruction(untimed && !string.IsNullOrEmpty(data.Hint) ? data.Hint : CurrentInstruction);
+            SetInstruction(CurrentInstruction);
             RenderAttempts(_remainingAttempts);
             RenderTime(_remainingTime, _totalTime);
 
@@ -744,7 +752,7 @@ namespace BullyingGame.UI
 
             for (int c = 0; c < 3; c++) RenderSlotSocketVisual(c);
 
-            SetInstruction(defaultInstruction);
+            SetInstruction(CurrentInstruction);
             RefreshActionButtons();
 
             if (restoreFocusToOption && prevCol >= 0 && prevCol < 3 &&
@@ -977,17 +985,17 @@ namespace BullyingGame.UI
             State = QuestKataState.Validating;
             RefreshActionButtons();
 
-            bool allCorrect = true;
+            int firstIncorrect = -1;
             for (int c = 0; c < 3; c++)
             {
                 if (_placedOptionIds[c] != _correctIds[c])
                 {
-                    allCorrect = false;
+                    firstIncorrect = c;
                     break;
                 }
             }
 
-            if (allCorrect)
+            if (firstIncorrect < 0)
             {
                 State = QuestKataState.Succeeded;
                 if (successSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(successSfx, 0.6f);
@@ -1010,7 +1018,9 @@ namespace BullyingGame.UI
             }
 
             _requiresEditAfterWrong = true;
-            SetInstruction("Susunan kata belum tepat. Lepas atau ganti keping untuk memperbaiki.");
+            SetInstruction(_guidedResponse
+                ? $"Coba ganti keping di kotak {firstIncorrect + 1}. Baca lagi dari kiri ke kanan."
+                : "Susunan kata belum tepat. Lepas atau ganti keping untuk memperbaiki.");
             State = QuestKataState.Active;
             RefreshActionButtons();
             if (resetButton != null && resetButton.interactable) SelectUI(resetButton);
@@ -1147,8 +1157,10 @@ namespace BullyingGame.UI
 
         private void SetInstruction(string value)
         {
-            if (instructionLegacyText != null) instructionLegacyText.text = value;
-            if (instructionTmpText != null) instructionTmpText.text = value;
+            if (instructionLegacyText != null)
+                instructionLegacyText.text = _guidedResponse ? $"{GuidedTitle}\n{value}" : value;
+            if (instructionTmpText != null)
+                instructionTmpText.text = _guidedResponse ? $"{GuidedTitle}\n<size=77%>{value}</size>" : value;
         }
 
         private void RefreshActionButtons()
