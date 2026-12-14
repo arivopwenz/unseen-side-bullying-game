@@ -26,6 +26,7 @@ namespace BullyingGame.Prologue
 
         [Header("Aji dari Canvas yang sudah dibuat")]
         [SerializeField] private Sprite ajiSprite;
+        internal Sprite AjiPortrait => ajiSprite;
 
         [Header("Sprite semua karakter")]
         [SerializeField] private CharacterPortrait[] characters = Array.Empty<CharacterPortrait>();
@@ -42,6 +43,7 @@ namespace BullyingGame.Prologue
         private Material familyMaterial;
         private RawImage familyBanner;
         private TMP_Text familyName;
+        private RectTransform correctSentence;
 
         internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
         {
@@ -80,6 +82,7 @@ namespace BullyingGame.Prologue
 
         internal void SetVisible(bool visible)
         {
+            if (correctSentence != null) correctSentence.gameObject.SetActive(false);
             if (canvasUtama != null) canvasUtama.SetActive(visible);
             if (imageKarakter != null) imageKarakter.gameObject.SetActive(visible);
             if (teksDialogue != null) teksDialogue.gameObject.SetActive(visible);
@@ -88,6 +91,7 @@ namespace BullyingGame.Prologue
 
         internal void ShowLine(PrologueDialogueActor actor, PrologueDialogueActor.Line line)
         {
+            if (correctSentence != null && correctSentence.gameObject.activeSelf) SetVisible(true);
             string speaker = string.IsNullOrWhiteSpace(line?.speaker) ? actor.DisplayName : line.speaker;
             teksDialogue.text = line?.text ?? "";
             if (namaKarakter != null) namaKarakter.text = speaker;
@@ -104,6 +108,50 @@ namespace BullyingGame.Prologue
             if (namaKarakter != null) namaKarakter.text = speaker;
             string name = speaker.Split('(')[0].Trim();
             RenderPortrait(name, FindPortrait(null, name));
+        }
+
+        internal void ShowCorrectSentence(string[] phrases)
+        {
+            string sentence = string.Join(" ", phrases);
+            ShowLine("Aji", sentence);
+            if (!canvasUtama || !teksDialogue || phrases.Length == 0) return;
+
+            if (correctSentence == null)
+            {
+                correctSentence = StoryOverlay.Rect(canvasUtama.transform, "Rangkaian benar", Vector2.zero, Vector2.zero);
+                correctSentence.anchorMin = Vector2.zero;
+                correctSentence.anchorMax = Vector2.one;
+                correctSentence.SetAsFirstSibling();
+                var panel = correctSentence.gameObject.AddComponent<Image>();
+                panel.color = new Color32(15, 29, 61, 247);
+                panel.raycastTarget = false;
+
+                void AddLabel(string name, Vector2 min, Vector2 max, int size, Color color)
+                {
+                    var rect = StoryOverlay.Rect(correctSentence, name, Vector2.zero, Vector2.zero);
+                    rect.anchorMin = min;
+                    rect.anchorMax = max;
+                    var label = rect.gameObject.AddComponent<Text>();
+                    label.font = teksDialogue.font;
+                    label.fontSize = size;
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 14;
+                    label.resizeTextMaxSize = size;
+                    label.alignment = TextAnchor.MiddleLeft;
+                    label.color = color;
+                    label.raycastTarget = false;
+                }
+
+                AddLabel("Rangkaianmu benar", new Vector2(.31f, .72f), new Vector2(.94f, .97f), 19,
+                    new Color32(255, 235, 166, 255));
+                correctSentence.GetChild(0).GetComponent<Text>().text = "RANGKAIANMU BENAR";
+                AddLabel("Nasihat Aji", new Vector2(.13f, .22f), new Vector2(.95f, .72f), 24,
+                    new Color32(255, 209, 73, 255));
+            }
+            var body = correctSentence.GetChild(1).GetComponent<Text>();
+            body.text = string.Join("\n", phrases);
+            teksDialogue.gameObject.SetActive(false);
+            correctSentence.gameObject.SetActive(true);
         }
 
         private void RenderPortrait(string name, Sprite sprite)

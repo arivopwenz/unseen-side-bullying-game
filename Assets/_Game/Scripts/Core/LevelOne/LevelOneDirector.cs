@@ -420,7 +420,7 @@ namespace BullyingGame.LevelOne
             dayTwo.BeginStoryShot();
             void Open() => view.ShowDayTwoPuzzle(current.puzzle, Progress, () =>
             {
-                AddJournal("Raka memberi petunjuk: botol Bima ada di dekat pohon besar di sekitar tumpukan peti, dan bekalnya ada di meja kelas 8B.");
+                AddJournal($"Menurut Raka, botol Bima ada di atas tumpukan peti di {dayTwo.BottleSearchLocation}. Bekalnya ada di meja kelas 8B.");
                 Resolve(current);
             }, CloseModal, Save);
             view.ShowLines(new[]
@@ -686,7 +686,7 @@ namespace BullyingGame.LevelOne
             IsDayTwo && Step.id == "incident" && !Progress.bimaPackedLunch && !dayTwo.HasLibraryRoute ? "Tunggu Bima mengambil bekalnya." :
             IsDayTwo && Step.id == "incident" && (Progress.bimaPackedLunch || dayTwo.HasLibraryRoute) ? dayTwo.CanteenObjective :
             IsDayTwo && Step.id == "words" ? "Susul Memet dan Raka." :
-            IsDayTwo && Searching && !Progress.bottleTaken ? "Cari botol Bima di taman." :
+            IsDayTwo && Searching && !Progress.bottleTaken ? $"Cari botol Bima di {dayTwo.BottleSearchLocation}." :
             IsDayTwo && Searching && Progress.bottleTaken ? "Hindari Memet dan ambil bekal di kelas 8B." :
             IsDayTwo && Step.id == "return" && !Progress.safeZoneReached ? "Pergi ke tempat yang aman." :
             IsDayTwo && Step.id == "return" && Progress.safeZoneReached ? "Kembalikan botol dan bekal kepada Bima." :

@@ -61,6 +61,7 @@ namespace BullyingGame.LevelOne
         CanvasGroup wordCardArtwork, activeCardArtwork;
         Image wordCardImage, activeCardImage;
         Coroutine cardReveal;
+        WordPuzzleIntro wordIntro;
         Vector3 cardRestScale;
         RectTransform trackerPanel;
         WordCardData puzzle;
@@ -580,7 +581,7 @@ namespace BullyingGame.LevelOne
             => PresentDialogue(lines?.Select(DialogueReading.ParseNamed).ToArray(), null, finished, skippable: true);
 
         private void PresentDialogue(DialogueLine[] lines, Action<DialogueLine> onLineDisplayed,
-            Action finished, bool skippable)
+            Action finished, bool skippable, string[] correctPhrases = null)
         {
             if (lines == null || lines.Length == 0) { finished?.Invoke(); return; }
             var pages = DialogueReading.Paginate(lines);
@@ -659,7 +660,8 @@ namespace BullyingGame.LevelOne
                 var line = pages[index];
                 string name = line.speakerName ?? "";
                 string text = line.text ?? "";
-                if (tutorialDialogue != null) tutorialDialogue.ShowLine(name, text);
+                if (tutorialDialogue != null && index == 0 && correctPhrases != null) tutorialDialogue.ShowCorrectSentence(correctPhrases);
+                else if (tutorialDialogue != null) tutorialDialogue.ShowLine(name, text);
                 else
                 {
                     speaker.text = name;
@@ -1034,6 +1036,8 @@ namespace BullyingGame.LevelOne
                 StopCoroutine(cardReveal);
                 cardReveal = null;
             }
+            wordIntro?.Dispose();
+            wordIntro = null;
             if (activeCardArtwork != null) activeCardArtwork.gameObject.SetActive(false);
             if (activeCardImage != null)
             {
@@ -1069,7 +1073,59 @@ namespace BullyingGame.LevelOne
         static void Select(Button button) => UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(button.gameObject);
         public void ShowDayTwoPuzzle(WordCardData data, LevelOneSaveData progress, Action completed, Action close, Action saved)
         {
-            ShowCardArtwork(wordCardArtwork, wordCardImage, () => BeginWordPuzzleAttempt(data, completed), "Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
+            if (wordCardImage == null || wordCardImage.sprite == null)
+            {
+                BeginWordPuzzleAttempt(data, completed);
+                return;
+            }
+
+            HideModal();
+            SetGameplayVisible(false);
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+            wordIntro = new WordPuzzleIntro(transform, wordCardImage.sprite, speakerFont, dialogueFont,
+                "Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
+            cardReveal = StartCoroutine(RevealWordPuzzle(data, completed));
+        }
+
+        IEnumerator RevealWordPuzzle(WordCardData data, Action completed)
+        {
+            yield return wordIntro.Play();
+            cardReveal = null;
+            HideCardArtwork();
+            BeginWordPuzzleAttempt(data, completed);
+        }
+
+        void ShowWordResult(WordCardData data, Action completed)
+        {
+            HideModal();
+            SetGameplayVisible(false);
+            previousChoiceLock = Cursor.lockState;
+            cursorWasVisible = Cursor.visible;
+            ownsChoiceCursor = true;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            var root = WordPuzzleIntro.CreateCanvas(transform, "Hasil Rangkai Kata");
+            modal = (RectTransform)root.transform;
+            var result = root.AddComponent<WordPuzzleResult>();
+            dialogueOpenedFrame = Time.frameCount;
+            advanceDialogue = result.Continue;
+            string[] phrases = data.Answer.Select(data.TextFor).ToArray();
+            result.Show(tutorialDialogue != null ? tutorialDialogue.AjiPortrait : null,
+                speakerFont, dialogueFont, phrases, () =>
+                {
+                    string[] replies = !string.IsNullOrWhiteSpace(data.Response)
+                        ? data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
+                        : new[]
+                        {
+                            "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
+                            "Memet: Terserah!",
+                            "Raka: Ji, botolnya ada di atas tumpukan peti. Bekalnya ada di meja kelas 8B.",
+                            "Memet: Rak! Kenapa kamu kasih tahu dia?!"
+                        };
+                    var lines = new[] { "Aji: " + string.Join(" ", phrases) }.Concat(replies).ToArray();
+                    PresentDialogue(lines.Select(DialogueReading.ParseNamed).ToArray(), null, completed, skippable: false, correctPhrases: phrases);
+                });
         }
 
         void BeginWordPuzzleAttempt(WordCardData data, Action completed)
@@ -1092,18 +1148,7 @@ namespace BullyingGame.LevelOne
                     onSucceeded: () =>
                     {
                         puzzleVisible = false;
-                        string spoken = "Aji: " + string.Join(" ", data.Answer.Select(data.TextFor));
-                        string[] postLines = !string.IsNullOrWhiteSpace(data.Response)
-                            ? new[] { spoken }.Concat(data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l))).ToArray()
-                            : new[]
-                            {
-                                spoken,
-                                "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
-                                "Memet: Terserah!",
-                                "Raka: Ji, botolnya ada dekat pohon besar, di sekitar tumpukan peti. Bekalnya ada di meja kelas 8B.",
-                                "Memet: Rak! Kenapa kamu kasih tahu dia?!"
-                            };
-                        ShowLines(postLines, completed);
+                        ShowWordResult(data, completed);
                     },
                     onFailed: failReason =>
                     {
@@ -1135,7 +1180,8 @@ namespace BullyingGame.LevelOne
                                     : "Waktu habis. Coba susun kata yang tepat sekali lagi."
                             },
                             () => BeginWordPuzzleAttempt(data, completed));
-                    });
+                    },
+                    showBackdrop: true);
                 return;
             }
 
@@ -1308,18 +1354,7 @@ namespace BullyingGame.LevelOne
             if (panel == null || !panel.gameObject.activeSelf || attemptId != wordAttemptVersion) yield break;
             if (filled.All(x=>x))
             {
-                string spoken = "Aji: " + string.Join(" ", data.Answer.Select(data.TextFor));
-                string[] postLines = !string.IsNullOrWhiteSpace(data.Response)
-                    ? new[] { spoken }.Concat(data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l))).ToArray()
-                    : new[]
-                    {
-                        spoken,
-                        "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
-                        "Memet: Terserah!",
-                        "Raka: Ji, botolnya ada dekat pohon besar, di sekitar tumpukan peti. Bekalnya ada di meja kelas 8B.",
-                        "Memet: Rak! Kenapa kamu kasih tahu dia?!"
-                    };
-                ShowLines(postLines, completed);
+                ShowWordResult(data, completed);
             }
             else
             {

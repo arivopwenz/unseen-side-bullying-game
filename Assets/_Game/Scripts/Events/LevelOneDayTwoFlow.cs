@@ -100,6 +100,7 @@ namespace BullyingGame.LevelOne
         private float escortSpeed;
         private bool reachedDoor;
         private CinemachineCamera conversationCamera;
+        [SerializeField] private LevelOneGardenConversation gardenConversation;
         private BullyingGame.Prologue.PrologueDialogueShot currentShot;
 
         internal void BeginShot(Transform actor, Transform other = null)
@@ -124,12 +125,22 @@ namespace BullyingGame.LevelOne
         internal void BeginStoryShot()
         {
             var teacher = director.Step.id == "report" ? GameObject.Find("IbuGuru_Kelas") : null;
-            if (director.Step.id == "words") { BeginShot(incidentProps.Pursuer.transform); return; }
+            if (director.Step.id == "words")
+            {
+                if (gardenConversation != null)
+                {
+                    EndShot();
+                    gardenConversation.BeginDialogue();
+                }
+                else BeginShot(incidentProps.Pursuer.transform);
+                return;
+            }
             BeginShot(teacher != null ? teacher.transform : bima.transform);
         }
 
         internal void EndShot()
         {
+            if (gardenConversation != null) gardenConversation.EndDialogue();
             if (libraryQuizCameraActive)
             {
                 libraryQuizCamera.Priority = libraryQuizPreviousPriority;
@@ -158,6 +169,8 @@ namespace BullyingGame.LevelOne
 
         [Header("Revisi Alur — Search Area, Chase & SafeZone")]
         [SerializeField] private Transform bottleSearchAreaMarker;
+        [SerializeField] private string bottleSearchLocation = "taman dekat pohon besar";
+        public string BottleSearchLocation => bottleSearchLocation;
         [SerializeField] private Transform bottleGroundCheckpoint;
         [SerializeField] private Transform lunchCheckpoint;
         [SerializeField] private Transform safeZoneMarker;
@@ -267,7 +280,7 @@ namespace BullyingGame.LevelOne
                 float dist = Vector3.Distance(director.Player.transform.position, exact);
                 if (dist > bottleRevealDistance && !bottleHintShown)
                 {
-                    label = "Area Taman · Dekat Pohon Besar";
+                    label = "Cari di " + bottleSearchLocation;
                     return bottleSearchAreaMarker != null ? bottleSearchAreaMarker.position : (exact + new Vector3(3.2f, 0f, 1.8f));
                 }
                 label = "Botol Bima (di atas tumpukan peti)";
@@ -1286,12 +1299,12 @@ namespace BullyingGame.LevelOne
                 {
                     bottleHintShown = true;
                     if (distToBottle > bottleRevealDistance)
-                        director.LibraryView?.ShowCompanionGuidance("Aji", "Coba lihat di atas tumpukan peti dekat pohon besar di taman.", 4f);
+                        director.LibraryView?.ShowCompanionGuidance("Aji", $"Coba cek tumpukan peti di {bottleSearchLocation}.", 4f);
                 }
                 if (!jumpHintShown && distToBottle <= 6.5f)
                 {
                     jumpHintShown = true;
-                    director.LibraryView?.ShowCompanionGuidance("Kontrol", "Gunakan [Spasi] / [A] untuk melompat ke atas peti.", 4f);
+                    director.LibraryView?.ShowCompanionGuidance("Kontrol", "Gunakan [Spasi] / [A] untuk melompat dari satu pijakan ke pijakan berikutnya.", 4f);
                 }
             }
 
