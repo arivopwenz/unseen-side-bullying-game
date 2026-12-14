@@ -1,4 +1,5 @@
 using System.Collections;
+using BullyingGame.Dialogue;
 using UnityEngine;
 using UnityEngine.AI;
 using TMPro;
@@ -107,11 +108,11 @@ namespace BullyingGame.Events
                 {
                     yield return null;
                 }
-                if (subtitleText != null) subtitleText.text = lines[i];
                 LastLine = lines[i];
                 ShownCount++;
                 float voiceLen = VoiceLinePlayer.PlayLine(lines[i]);
-                yield return new WaitForSeconds(voiceLen > 0f ? voiceLen + 0.25f : lineDisplayTime);
+                yield return DialogueReading.PlaySubtitle(lines[i], voiceLen > 0f ? voiceLen + .25f : lineDisplayTime,
+                    page => { if (subtitleText != null) subtitleText.text = page; });
             }
 
             if (subtitleText != null) subtitleText.text = "";

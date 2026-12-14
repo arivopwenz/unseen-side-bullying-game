@@ -11,12 +11,22 @@ namespace BullyingGame.UI
         [SerializeField] private TMP_Text cue;
         private Texture2D edgeTexture;
         private float target, shown;
+        private RectTransform fillRect;
+        private Vector3 restScale;
+        private Vector2 restPosition;
+        private Color restColor;
+        private float responseStarted;
+        private bool responseActive;
         internal bool IsFull => shown >= 1f;
 
         private void Awake()
         {
             edgeTexture = CreateEdgeTexture();
             vignette.texture = edgeTexture;
+            fillRect = emotionFill.rectTransform;
+            restScale = fillRect.localScale;
+            restPosition = fillRect.anchoredPosition;
+            restColor = emotionFill.color;
             SetPressure(0f, "");
             Render();
         }
@@ -42,7 +52,13 @@ namespace BullyingGame.UI
 
         internal void SetPressure(float amount, string message)
         {
-            target = Mathf.Clamp01(amount);
+            float next = Mathf.Clamp01(amount);
+            if (next > target)
+            {
+                responseStarted = Time.unscaledTime;
+                responseActive = true;
+            }
+            target = next;
             cue.text = message;
         }
 
@@ -55,7 +71,17 @@ namespace BullyingGame.UI
         private void Render()
         {
             emotionFill.fillAmount = shown;
-            vignette.color = new Color(.64f, .018f, .045f, .84f * shown);
+            float elapsed = Time.unscaledTime - responseStarted;
+            float bump = responseActive && elapsed < .53f
+                ? Mathf.Sin(Mathf.Clamp01(elapsed / .53f) * Mathf.PI)
+                : 0f;
+            float tension = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.74f, 1f, shown));
+            float tremor = tension * Mathf.Sin(Time.unscaledTime * 24f);
+            fillRect.localScale = Vector3.Scale(restScale, new Vector3(1f, 1f + .22f * bump, 1f));
+            fillRect.anchoredPosition = restPosition + new Vector2(1.8f * tremor, .9f * bump);
+            Color gold = Color.Lerp(restColor * new Color(.84f, .83f, .77f, 1f), Color.white, bump);
+            emotionFill.color = Color.Lerp(gold, new Color(1f, .22f, .20f), tension);
+            vignette.color = new Color(.64f, .018f, .045f, .69f * shown);
         }
 
         private void OnDestroy()

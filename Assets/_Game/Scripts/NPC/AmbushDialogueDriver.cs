@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 using BullyingGame.Core;
+using BullyingGame.Dialogue;
 
 namespace BullyingGame.NPC
 {
@@ -49,8 +50,11 @@ namespace BullyingGame.NPC
         public float TotalDuration => (lines != null ? lines.Length : 0) * lineDisplayTime;
         public bool WaitForKeyAdvance => waitForKeyAdvance;
         public float LineDisplayTime => lineDisplayTime;
-        private bool advanceRequested;
-        public void RequestAdvance() => advanceRequested = true;
+        private bool advanceRequested, pageReady;
+        public void RequestAdvance()
+        {
+            if (pageReady && !DialogueReading.IsPaused) advanceRequested = true;
+        }
 
         private bool IsAdvanceKeyPressed()
         {
@@ -85,6 +89,8 @@ namespace BullyingGame.NPC
         public void StopLines()
         {
             if (lineRoutine != null) { StopCoroutine(lineRoutine); lineRoutine = null; }
+            advanceRequested = false;
+            pageReady = false;
             if (subtitleText != null) subtitleText.text = "";
         }
 
@@ -96,23 +102,25 @@ namespace BullyingGame.NPC
                 string line = lines[i];
                 while (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing)
                     yield return null;
-                if (subtitleText != null)
-                    subtitleText.text = waitForKeyAdvance ? line + System.Environment.NewLine + "Tekan [E] untuk lanjut" : line;
                 shownCount++;
                 lastLine = line;
                 float voiceLen = VoiceLinePlayer.PlayLine(line);
-                if (waitForKeyAdvance)
+                var entry = DialogueReading.ParseNamed(line);
+                var pages = DialogueReading.Pages(entry.text);
+                string prefix = string.IsNullOrEmpty(entry.speakerName) ? "" : entry.speakerName + ": ";
+                foreach (string page in pages)
                 {
-                    advanceRequested = false;
-                    while (!IsAdvanceKeyPressed() && !advanceRequested)
-                        yield return null;
-                    advanceRequested = false;
-                }
-                else
-                {
-                    yield return new WaitForSeconds(voiceLen > 0f ? voiceLen + 0.25f : lineDisplayTime);
+                    yield return DialogueReading.ReadPage(page, ready =>
+                    {
+                        advanceRequested = false;
+                        pageReady = ready;
+                        if (subtitleText != null)
+                            subtitleText.text = prefix + page + (ready ? "\nTekan [E] untuk lanjut" : "");
+                    }, waitForKeyAdvance ? () => IsAdvanceKeyPressed() || advanceRequested : null,
+                        waitForKeyAdvance ? 0f : (voiceLen > 0f ? voiceLen + .25f : lineDisplayTime) / pages.Length);
                 }
             }
+            pageReady = false;
             if (subtitleText != null) subtitleText.text = "";
             lineRoutine = null;
             Finished = true;

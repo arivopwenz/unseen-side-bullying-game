@@ -8,7 +8,6 @@ using BullyingGame.Player;
 using BullyingGame.UI.Transitions;
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 
 namespace BullyingGame.Events
@@ -26,7 +25,6 @@ namespace BullyingGame.Events
         [SerializeField] private Transform[] reportingGroup, positionsAtBK;
         [SerializeField] private Level04CorridorWalk walk;
         [SerializeField] private CinemachineCamera gameplayCamera;
-        [SerializeField] private PlayableDirector doorCutscene;
         [SerializeField] private GameObject sikka;
 
         private GameInputActions input;
@@ -145,49 +143,45 @@ namespace BullyingGame.Events
         {
             if (doorReached) return;
             doorReached = true;
-            StartCoroutine(PlayDoorCutscene());
+            StartCoroutine(OpenRoomCutscene());
         }
 
-        private IEnumerator PlayDoorCutscene()
+        private IEnumerator OpenRoomCutscene()
         {
-            SetState(GameState.Cinematic);
-            yield return transition.Close();
-            if (doorCutscene.playableAsset == null || doorCutscene.duration < .05d)
+            string destination = Level04RoomCutscene.SceneName;
+            if (!ChapterSceneFlow.CanLoad(destination))
             {
-                BeginRoomLoad();
-                yield break;
+                Debug.LogError("The Level04 BK cutscene is missing from the build.", this);
+                destination = Level04BKDirector.SceneName;
             }
-            bool finished = false;
-            void Stopped(PlayableDirector _) => finished = true;
-            doorCutscene.stopped += Stopped;
-            doorCutscene.time = 0d;
-            doorCutscene.Play();
-            yield return transition.Reveal();
-            yield return new WaitUntil(() => finished);
-            doorCutscene.stopped -= Stopped;
+            SetState(GameState.Cinematic);
+            view.SetGameplayVisible(false);
             yield return transition.Close();
-            BeginRoomLoad();
+            BeginRoomLoad(destination);
         }
 
-        private void BeginRoomLoad()
+        private void BeginRoomLoad(string destination)
         {
             // Keep the covered canvas and its coroutine alive when this scene unloads.
             transition.transform.SetParent(null, true);
             DontDestroyOnLoad(transition.gameObject);
-            transition.StartCoroutine(LoadRoomUnderCover(transition));
+            transition.StartCoroutine(LoadRoomUnderCover(transition, destination));
         }
 
-        private static IEnumerator LoadRoomUnderCover(CircularPuzzleTransitionController cover)
+        private static IEnumerator LoadRoomUnderCover(CircularPuzzleTransitionController cover, string destination)
         {
+            bool openingCutscene = destination == Level04RoomCutscene.SceneName;
             try
             {
+                Level04RoomCutscene.EntryCovered = openingCutscene;
                 yield return new WaitForSecondsRealtime(TransitionHoldSeconds);
-                yield return SceneManager.LoadSceneAsync(Level04BKDirector.SceneName);
+                yield return SceneManager.LoadSceneAsync(destination);
                 yield return null;
                 yield return cover.Reveal();
             }
             finally
             {
+                if (openingCutscene) Level04RoomCutscene.EntryCovered = false;
                 Destroy(cover.gameObject);
             }
         }

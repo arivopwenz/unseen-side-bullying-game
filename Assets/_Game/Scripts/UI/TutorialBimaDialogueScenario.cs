@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using BullyingGame.Audio;
 using BullyingGame.Core;
+using BullyingGame.Dialogue;
 using BullyingGame.Interaction;
 using BullyingGame.Player;
 using BullyingGame.Prologue;
@@ -46,6 +47,7 @@ namespace BullyingGame.UI
         [SerializeField, Min(1f)] private float talkRange = 4.0f;
         [SerializeField] private string approachHint = "Dekati Bima untuk bertanya arah ke Kelas VIII A";
         [SerializeField] private string followObjectiveHint = "Menuju pintu Kelas VIII A untuk mengikuti Bima";
+        [SerializeField] private string continueHint = "\n<size=15><i>(Tekan E / X / Enter untuk lanjut)</i></size>";
 
         [Header("Dialogue Lines (Aji & Bima — Menuju Kelas VIII A)")]
         [SerializeField] private List<TutorialDialogueLine> dialogueLines = new List<TutorialDialogueLine>();
@@ -188,21 +190,14 @@ namespace BullyingGame.UI
 
             for (int i = 0; i < dialogueLines.Count; i++)
             {
-                ShowLine(dialogueLines[i]);
+                var line = dialogueLines[i];
                 if (i == 0) PlaySfx(advanceSfx);
-
-                yield return null;
-                while (true)
+                foreach (string page in DialogueReading.Pages(line?.text))
                 {
-                    if (GameStateManager.Instance == null || GameStateManager.Instance.CurrentState == GameState.Dialogue)
-                    {
-                        if (WasAdvancePressed())
-                        {
-                            UIAudio.Confirm();
-                            break;
-                        }
-                    }
-                    yield return null;
+                    yield return DialogueReading.ReadPage(page, ready => ShowLine(line, page, ready), () =>
+                        (GameStateManager.Instance == null || GameStateManager.Instance.CurrentState == GameState.Dialogue)
+                        && WasAdvancePressed());
+                    UIAudio.Confirm();
                 }
             }
 
@@ -227,7 +222,7 @@ namespace BullyingGame.UI
             _isDialogueOpen = false;
         }
 
-        private void ShowLine(TutorialDialogueLine line)
+        private void ShowLine(TutorialDialogueLine line, string page, bool ready)
         {
             if (line == null) return;
 
@@ -240,7 +235,7 @@ namespace BullyingGame.UI
             if (dialogueText != null)
             {
                 dialogueText.supportRichText = true;
-                dialogueText.text = line.text ?? string.Empty;
+                dialogueText.text = page + (ready ? continueHint : "");
             }
         }
 

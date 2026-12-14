@@ -1,5 +1,6 @@
 using System.Collections;
 using BullyingGame.Core;
+using BullyingGame.Dialogue;
 using BullyingGame.Prologue;
 using BullyingGame.UI;
 using Unity.Cinemachine;
@@ -759,12 +760,15 @@ namespace BullyingGame.Events
         private IEnumerator Say(string speaker, string line, float minimumDuration = 0f)
         {
             bufferedAdvance = false;
-            float earliestAdvance = Time.time + minimumDuration;
             shot = speaker == "Aji" ? ClassroomDuelShots.Shot.Aji :
                 speaker == "Memet" ? ClassroomDuelShots.Shot.Memet : speaker == "Fatimah" ?
                 ClassroomDuelShots.Shot.Fatimah : ClassroomDuelShots.Shot.Raka;
-            dialogue.ShowLine(speaker, line + "\n\n[E] Lanjut");
-            yield return new WaitUntil(() => bufferedAdvance && Time.time >= earliestAdvance);
+            foreach (string page in DialogueReading.Pages(line))
+                yield return DialogueReading.ReadPage(page, ready =>
+                {
+                    bufferedAdvance = false;
+                    dialogue.ShowLine(speaker, page + (ready ? "\n\n[E] Lanjut" : ""));
+                }, () => bufferedAdvance, minimumDuration);
             dialogue.SetVisible(false);
         }
 

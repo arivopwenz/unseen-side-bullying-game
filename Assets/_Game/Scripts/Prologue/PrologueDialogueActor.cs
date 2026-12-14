@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using BullyingGame.Dialogue;
 using BullyingGame.Interaction;
 using UnityEngine;
 using UnityEngine.Events;
@@ -31,6 +33,10 @@ namespace BullyingGame.Prologue
         [SerializeField] private UnityEvent onDialogueFinished;
 
         private int lineIndex;
+        private int pageIndex, pageReadyFrame;
+        private string[] pages;
+        private Coroutine reading;
+        private bool ready;
 
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? gameObject.name : displayName;
         public string GetPromptText() => "Bicara dengan " + DisplayName;
@@ -49,6 +55,8 @@ namespace BullyingGame.Prologue
                 return false;
             }
             lineIndex = 0;
+            pageIndex = 0;
+            pages = DialogueReading.Pages(lines[lineIndex]?.text);
             if (dialogueShot != null) dialogueShot.Enter();
             SetVisible(true);
             ShowLine();
@@ -57,8 +65,16 @@ namespace BullyingGame.Prologue
 
         internal bool Advance()
         {
+            if (!ready || DialogueReading.IsPaused || pageReadyFrame == Time.frameCount) return true;
+            if (++pageIndex < pages.Length)
+            {
+                ShowPage();
+                return true;
+            }
             if (++lineIndex < lines.Length)
             {
+                pageIndex = 0;
+                pages = DialogueReading.Pages(lines[lineIndex]?.text);
                 ShowLine();
                 return true;
             }
@@ -69,6 +85,9 @@ namespace BullyingGame.Prologue
 
         private void OnDisable()
         {
+            if (reading != null) StopCoroutine(reading);
+            reading = null;
+            ready = false;
             if (dialogueAnimator != null && dialogueAnimator.isActiveAndEnabled)
                 dialogueAnimator.Play("Base Layer.Idle", 0, 0f);
             if (dialogueShot != null) dialogueShot.Exit();
@@ -93,7 +112,35 @@ namespace BullyingGame.Prologue
         {
             if (dialogueAnimator != null && lineIndex <= 1)
                 dialogueAnimator.CrossFadeInFixedTime(lineIndex == 0 ? "Base Layer.Standing Greeting" : "Base Layer.Talking", .15f, 0, 0f);
-            var line = lines[lineIndex];
+            ShowPage();
+        }
+
+        private void ShowPage()
+        {
+            ready = false;
+            if (reading != null) StopCoroutine(reading);
+            RenderPage(false);
+            reading = StartCoroutine(UnlockPage());
+        }
+
+        private IEnumerator UnlockPage()
+        {
+            yield return DialogueReading.Wait(DialogueReading.Seconds(pages[pageIndex]));
+            reading = null;
+            pageReadyFrame = Time.frameCount;
+            ready = true;
+            RenderPage(true);
+        }
+
+        private void RenderPage(bool showHint)
+        {
+            var source = lines[lineIndex];
+            var line = new Line
+            {
+                speaker = source?.speaker,
+                portrait = source?.portrait,
+                text = pages[pageIndex] + (showHint ? "\n\n[E] Lanjut" : "")
+            };
             if (dialogueCanvas != null)
             {
                 dialogueCanvas.ShowLine(this, line);

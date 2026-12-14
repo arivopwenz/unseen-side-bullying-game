@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using BullyingGame.UI;
+using BullyingGame.Dialogue;
 
 namespace BullyingGame.LevelOne
 {
@@ -85,6 +86,8 @@ namespace BullyingGame.LevelOne
         [SerializeField] RectTransform wordLayout;
         [SerializeField] GameObject advanceHint;
         Action advanceDialogue;
+        internal bool HasDialoguePages { get; private set; }
+        Coroutine readingRoutine;
         int dialogueOpenedFrame;
         bool ownsChoiceCursor, cursorWasVisible;
         CursorLockMode previousChoiceLock;
@@ -223,6 +226,12 @@ namespace BullyingGame.LevelOne
             wordCardImage.sprite = sprite;
             wordCardImage.preserveAspect = true;
             card.gameObject.SetActive(false);
+        }
+
+        internal void EnsureStoryWordCard(Sprite sprite)
+        {
+            if (wordCardArtwork == null || wordCardImage == null || wordCardImage.sprite == null)
+                UseStoryWordCard(sprite);
         }
 
         RectTransform storyQuestMinimap;
@@ -408,10 +417,10 @@ namespace BullyingGame.LevelOne
             if (tutorialDialogue != null)
             {
                 int version = ++dialogueVersion;
-                tutorialDialogue.ShowLine(speaker ?? "", message);
                 if (advanceHint != null) advanceHint.SetActive(false);
                 if (guidanceRoutine != null) StopCoroutine(guidanceRoutine);
-                guidanceRoutine = StartCoroutine(AutoHideTutorialGuidance(Mathf.Max(1f, duration), version));
+                guidanceRoutine = StartCoroutine(PlayGuidancePages(message, duration, version,
+                    page => tutorialDialogue.ShowLine(speaker ?? "", page), () => tutorialDialogue.SetVisible(false)));
                 return;
             }
 
@@ -425,10 +434,11 @@ namespace BullyingGame.LevelOne
                 guidanceText.alignment = TextAlignmentOptions.Center;
                 guidanceText.raycastTarget = false;
             }
-            guidanceText.text = string.IsNullOrEmpty(speaker) ? message : $"<b>{speaker}:</b> {message}";
             guidancePanel.gameObject.SetActive(true);
             if (guidanceRoutine != null) StopCoroutine(guidanceRoutine);
-            guidanceRoutine = StartCoroutine(AutoHideGuidance(Mathf.Max(1f, duration)));
+            guidanceRoutine = StartCoroutine(PlayGuidancePages(message, duration, ++dialogueVersion,
+                page => guidanceText.text = string.IsNullOrEmpty(speaker) ? page : $"<b>{speaker}:</b> {page}",
+                () => guidancePanel.gameObject.SetActive(false)));
         }
 
         public void HideGuidanceToast()
@@ -439,18 +449,18 @@ namespace BullyingGame.LevelOne
                 tutorialDialogue.SetVisible(false);
         }
 
-        IEnumerator AutoHideTutorialGuidance(float duration, int version)
+        private IEnumerator PlayGuidancePages(string message, float duration, int version, Action<string> display, Action hide)
         {
-            yield return new WaitForSecondsRealtime(duration);
-            if (dialogueVersion == version && tutorialDialogue != null && (modal == null || !modal.gameObject.activeSelf))
-                tutorialDialogue.SetVisible(false);
-            guidanceRoutine = null;
-        }
-
-        IEnumerator AutoHideGuidance(float duration)
-        {
-            yield return new WaitForSecondsRealtime(duration);
-            if (guidancePanel != null) guidancePanel.gameObject.SetActive(false);
+            var pages = DialogueReading.Pages(message);
+            float total = DialogueReading.TotalSeconds(pages);
+            float available = Mathf.Max(1f, duration);
+            foreach (string page in pages)
+            {
+                if (dialogueVersion != version || (modal != null && modal.gameObject.activeSelf)) break;
+                display(page);
+                yield return new WaitForSecondsRealtime(available * DialogueReading.Seconds(page) / total);
+            }
+            if (dialogueVersion == version && (modal == null || !modal.gameObject.activeSelf)) hide();
             guidanceRoutine = null;
         }
 
@@ -556,6 +566,9 @@ namespace BullyingGame.LevelOne
                 questKataUI.ClosePuzzle();
             puzzleVisible = false;
             advanceDialogue = null;
+            HasDialoguePages = false;
+            if (readingRoutine != null) StopCoroutine(readingRoutine);
+            readingRoutine = null;
             if (advanceHint != null) advanceHint.SetActive(false);
             dialogueVersion++;
             if (tutorialDialogue != null)
@@ -598,26 +611,40 @@ namespace BullyingGame.LevelOne
         }
 
         public void ShowLines(string[] lines, Action finished)
-            => ShowDialogue(lines, finished, false);
+            => PresentDialogue(lines?.Select(DialogueReading.ParseNamed).ToArray(), null, finished, skippable: false);
 
         public void ShowDialogueData(BullyingGame.Dialogue.DialogueData data, Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed, Action finished)
             => ShowDialogueLines(data != null ? data.lines : null, onLineDisplayed, finished);
 
-        public void ShowDialogueLines(BullyingGame.Dialogue.DialogueLine[] lines, Action<BullyingGame.Dialogue.DialogueLine> onLineDisplayed, Action finished)
+        public void ShowDialogueLines(DialogueLine[] lines, Action<DialogueLine> onLineDisplayed, Action finished)
+            => PresentDialogue(lines, onLineDisplayed, finished, skippable: false);
+
+        public void ShowCinematicLines(string[] lines, Action finished)
+            => PresentDialogue(lines?.Select(DialogueReading.ParseNamed).ToArray(), null, finished, skippable: true);
+
+        private void PresentDialogue(DialogueLine[] lines, Action<DialogueLine> onLineDisplayed,
+            Action finished, bool skippable, string[] correctPhrases = null)
         {
             if (lines == null || lines.Length == 0) { finished?.Invoke(); return; }
+            var pages = DialogueReading.Paginate(lines);
+            if (pages.Length == 0) { finished?.Invoke(); return; }
             HideModal();
             hud.gameObject.SetActive(false);
-            modal = StoryOverlay.Rect(canvas, "Dialog Opsional", Vector2.zero, Vector2.zero);
+            modal = StoryOverlay.Rect(canvas, "Dialog", Vector2.zero, Vector2.zero);
             modal.anchorMin = Vector2.zero;
             modal.anchorMax = Vector2.one;
             modal.sizeDelta = Vector2.zero;
-
-            int page = 0;
+            var owner = modal;
+            GameObject hint;
+            TMP_Text speaker = null, body = null, counter = null;
+            Button skipButton = null;
+            bool reading = true;
+            int index = 0;
             bool ended = false;
-            void End()
+
+            void Finish()
             {
-                if (ended) return;
+                if (ended || reading || DialogueReading.IsPaused) return;
                 ended = true;
                 HideModal();
                 finished?.Invoke();
@@ -625,134 +652,103 @@ namespace BullyingGame.LevelOne
 
             if (tutorialDialogue != null)
             {
-                void Display()
+                hint = advanceHint;
+                if (hint == null)
                 {
-                    var line = lines[page];
-                    string spk = line != null ? (line.speakerName ?? "") : "";
-                    string txt = line != null ? (line.text ?? "") : "";
-                    tutorialDialogue.ShowLine(spk, txt);
-                    if (line != null && line.voiceClip != null)
-                        BullyingGame.Audio.AudioManager.Instance?.PlaySFX(line.voiceClip);
+                    var label = Text(modal, "Lanjut dialog", "[E] Lanjut", Vector2.zero, new Vector2(220, 50), 23);
+                    label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.78f, .13f);
+                    hint = label.gameObject;
+                }
+                if (skippable)
+                {
+                    skipButton = StoryOverlay.Button(modal, "Lewati adegan", Vector2.zero, new Vector2(215, 50), Finish);
+                    AnchorDialogueButton(skipButton, -125);
+                }
+            }
+            else
+            {
+                var panel = Panel(modal, "Percakapan", Vector2.zero, Vector2.zero);
+                panel.anchorMin = new Vector2(.07f, 0);
+                panel.anchorMax = new Vector2(.93f, 0);
+                panel.pivot = new Vector2(.5f, 0);
+                panel.sizeDelta = new Vector2(0, 230);
+                panel.anchoredPosition = new Vector2(0, 24);
+                speaker = Text(panel, "Speaker", "", Vector2.zero, Vector2.zero, 31);
+                body = Text(panel, "Dialogue", "", Vector2.zero, Vector2.zero, 32);
+                StretchDialogueText(speaker, 165, 53);
+                StretchDialogueText(body, 65, 100);
+                speaker.color = new Color32(255, 212, 111, 255);
+                if (speakerFont != null) speaker.font = speakerFont;
+                if (dialogueFont != null) body.font = dialogueFont;
+                body.enableAutoSizing = true;
+                body.fontSizeMin = 22;
+                body.fontSizeMax = 32;
+                body.alignment = TextAlignmentOptions.MidlineLeft;
+                counter = Text(panel, "Page", "", Vector2.zero, new Vector2(160, 44), 22);
+                counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = Vector2.zero;
+                counter.rectTransform.anchoredPosition = new Vector2(115, 34);
+                var next = StoryOverlay.Button(panel, "[E] Lanjut", Vector2.zero, new Vector2(180, 50), AdvanceDialogue);
+                AnchorDialogueButton(next, -122);
+                hint = next.gameObject;
+                if (skippable)
+                {
+                    skipButton = StoryOverlay.Button(panel, "Lewati adegan", Vector2.zero, new Vector2(215, 50), Finish);
+                    AnchorDialogueButton(skipButton, -335);
+                }
+            }
+
+            void Display()
+            {
+                var line = pages[index];
+                string name = line.speakerName ?? "";
+                string text = line.text ?? "";
+                if (tutorialDialogue != null && index == 0 && correctPhrases != null) tutorialDialogue.ShowCorrectSentence(correctPhrases);
+                else if (tutorialDialogue != null) tutorialDialogue.ShowLine(name, text);
+                else
+                {
+                    speaker.text = name;
+                    body.text = text;
+                    counter.text = (index + 1) + " / " + pages.Length;
+                }
+                reading = true;
+                hint.SetActive(false);
+                if (skipButton != null) skipButton.gameObject.SetActive(false);
+                dialogueOpenedFrame = Time.frameCount;
+                int version = ++dialogueVersion;
+                readingRoutine = StartCoroutine(RevealDialogueAdvance(text, owner, version, () =>
+                {
+                    reading = false;
+                    hint.SetActive(true);
+                    if (skipButton != null) skipButton.gameObject.SetActive(true);
+                }));
+                if (!line.ContinuesPreviousLine)
+                {
+                    if (line.voiceClip != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(line.voiceClip);
                     onLineDisplayed?.Invoke(line);
                 }
-                Display();
-                dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () =>
-                {
-                    UIAudio.Confirm();
-                    if (++page < lines.Length) Display(); else End();
-                };
-                cancelModal = End;
-                if (advanceHint != null) advanceHint.SetActive(true);
-                else
-                {
-                    var hint = Text(modal, "Lanjut dialog", "[E] Lanjut", Vector2.zero, new Vector2(220, 50), 23);
-                    hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.78f, .13f);
-                }
-                return;
             }
 
-            string[] formatted = lines.Select(l => l == null ? "" : (string.IsNullOrWhiteSpace(l.speakerName) ? l.text : l.speakerName + ": " + l.text)).ToArray();
-            onLineDisplayed?.Invoke(lines[0]);
-            ShowDialogue(formatted, End, false);
+            advanceDialogue = () =>
+            {
+                if (reading || DialogueReading.IsPaused) return;
+                UIAudio.Confirm();
+                if (index + 1 == pages.Length) Finish();
+                else { index++; Display(); }
+            };
+            HasDialoguePages = true;
+            cancelModal = Finish;
+            Display();
         }
 
-        public void ShowCinematicLines(string[] lines, Action finished)
-            => ShowDialogue(lines, finished, true);
-
-        void ShowDialogue(string[] lines, Action finished, bool skippable, string[] correctPhrases = null)
+        private IEnumerator RevealDialogueAdvance(string text, RectTransform owner, int version, Action reveal)
         {
-            if (lines == null || lines.Length == 0) { finished?.Invoke(); return; }
-            HideModal();
-            hud.gameObject.SetActive(false);
-            modal = StoryOverlay.Rect(canvas, "Dialog", Vector2.zero, Vector2.zero);
-            modal.anchorMin = Vector2.zero;
-            modal.anchorMax = Vector2.one;
-            modal.sizeDelta = Vector2.zero;
-            if (tutorialDialogue != null)
+            yield return DialogueReading.Wait(DialogueReading.Seconds(text));
+            readingRoutine = null;
+            if (owner && modal == owner && dialogueVersion == version)
             {
-                int page = 0;
-                void Display()
-                {
-                    string line = lines[page] ?? "";
-                    if (page == 0 && correctPhrases != null)
-                    {
-                        tutorialDialogue.ShowCorrectSentence(correctPhrases);
-                        return;
-                    }
-                    int colon = line.IndexOf(':');
-                    bool named = colon > 0 && colon <= 32;
-                    tutorialDialogue.ShowLine(named ? line.Substring(0, colon) : "", named ? line.Substring(colon + 1).TrimStart() : line);
-                }
-                void End()
-                {
-                    HideModal();
-                    finished?.Invoke();
-                }
-                Display();
                 dialogueOpenedFrame = Time.frameCount;
-                advanceDialogue = () =>
-                {
-                    UIAudio.Confirm();
-                    if (++page < lines.Length) Display(); else End();
-                };
-                if (advanceHint != null) advanceHint.SetActive(true);
-                else
-                {
-                    var hint = Text(modal, "Lanjut dialog", "[E] Lanjut", Vector2.zero, new Vector2(220, 50), 23);
-                    hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.78f, .13f);
-                }
-                if (skippable) AnchorDialogueButton(StoryOverlay.Button(modal, "Lewati adegan", Vector2.zero, new Vector2(215, 50), End), -125);
-                return;
+                reveal();
             }
-            var panel = Panel(modal, "Percakapan", Vector2.zero, Vector2.zero);
-            panel.anchorMin = new Vector2(.07f, 0);
-            panel.anchorMax = new Vector2(.93f, 0);
-            panel.pivot = new Vector2(.5f, 0);
-            panel.sizeDelta = new Vector2(0, 230);
-            panel.anchoredPosition = new Vector2(0, 24);
-            var speaker = Text(panel, "Speaker", "", Vector2.zero, Vector2.zero, 31);
-            var body = Text(panel, "Dialogue", "", Vector2.zero, Vector2.zero, 32);
-            StretchDialogueText(speaker, 165, 53);
-            StretchDialogueText(body, 65, 100);
-            speaker.color = new Color32(255, 212, 111, 255);
-            if (speakerFont != null) speaker.font = speakerFont;
-            if (dialogueFont != null) body.font = dialogueFont;
-            body.enableAutoSizing = true;
-            body.fontSizeMin = 22;
-            body.fontSizeMax = 32;
-            body.alignment = TextAlignmentOptions.MidlineLeft;
-            var counter = Text(panel, "Page", "", Vector2.zero, new Vector2(160, 44), 22);
-            counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = Vector2.zero;
-            counter.rectTransform.anchoredPosition = new Vector2(115, 34);
-            int index = 0;
-            void Draw()
-            {
-                string line = lines[index] ?? "";
-                int split = line.IndexOf(':');
-                speaker.text = split > 0 && split <= 32 ? line.Substring(0, split) : "";
-                body.text = speaker.text.Length > 0 ? line.Substring(split + 1).TrimStart() : line;
-                counter.text = (index + 1) + " / " + lines.Length;
-            }
-            bool done = false;
-            void Finish()
-            {
-                if (done) return;
-                done = true;
-                finished?.Invoke();
-            }
-            Draw();
-            var nextButton = StoryOverlay.Button(panel, "Lanjut", Vector2.zero, new Vector2(180, 50), () =>
-            {
-                if (done) return;
-                if (++index == lines.Length) Finish();
-                else Draw();
-            });
-            AnchorDialogueButton(nextButton, -122);
-            if (skippable)
-                AnchorDialogueButton(StoryOverlay.Button(panel, "Lewati adegan", Vector2.zero,
-                    new Vector2(215, 50), Finish), -335);
-            Select(nextButton);
         }
         static void StretchDialogueText(TMP_Text text, float bottom, float height)
         {
@@ -986,9 +982,13 @@ namespace BullyingGame.LevelOne
         }
 
         public void ShowDialogueQuestCard(string objectiveText, Action finished)
+            => ShowDialogueQuestCard(objectiveText, finished, null);
+
+        internal void ShowDialogueQuestCard(string objectiveText, Action finished, float? holdSeconds)
         {
             if (wordCardArtwork != null && wordCardImage != null && wordCardImage.sprite != null)
-                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText, useRealTime: objectiveAtTop);
+                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText,
+                    useRealTime: objectiveAtTop, holdSeconds: holdSeconds);
             else ShowCard("Kartu Kata", objectiveText, finished);
         }
 
@@ -1006,7 +1006,8 @@ namespace BullyingGame.LevelOne
             else ShowCard("Kartu Aksi", objectiveText, finished);
         }
 
-        void ShowCardArtwork(CanvasGroup artwork, Image image, Action finished, string message = null, bool useRealTime = false)
+        void ShowCardArtwork(CanvasGroup artwork, Image image, Action finished, string message = null, bool useRealTime = false,
+            float? holdSeconds = null)
         {
             if (artwork == null || image == null || image.sprite == null)
             {
@@ -1029,14 +1030,14 @@ namespace BullyingGame.LevelOne
             }
             artwork.alpha = 0f;
             artwork.gameObject.SetActive(true);
-            cardReveal = StartCoroutine(RevealCardArtwork(finished, useRealTime));
+            cardReveal = StartCoroutine(RevealCardArtwork(finished, useRealTime, holdSeconds));
         }
 
-        IEnumerator RevealCardArtwork(Action finished, bool useRealTime)
+        IEnumerator RevealCardArtwork(Action finished, bool useRealTime, float? holdSeconds)
         {
             const float popEnd = .36f;
             const float flipEnd = 1.26f;
-            float exitStart = cardObjective != null ? 5f : 2f;
+            float exitStart = holdSeconds ?? (cardObjective != null ? 5f : 2f);
             float exitEnd = exitStart + .28f;
             float elapsed = 0f;
             double started = Time.realtimeSinceStartupAsDouble;
@@ -1165,7 +1166,7 @@ namespace BullyingGame.LevelOne
                             "Memet: Rak! Kenapa kamu kasih tahu dia?!"
                         };
                     var lines = new[] { "Aji: " + string.Join(" ", phrases) }.Concat(replies).ToArray();
-                    ShowDialogue(lines, completed, false, phrases);
+                    PresentDialogue(lines.Select(DialogueReading.ParseNamed).ToArray(), null, completed, skippable: false, correctPhrases: phrases);
                 });
         }
 

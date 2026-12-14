@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
+using BullyingGame.Dialogue;
 namespace UnseenSide.Cutscenes
 {
     [TrackColor(0.96f,0.72f,0.30f)]
@@ -36,7 +37,9 @@ namespace UnseenSide.Cutscenes
             double time = input.GetTime();
             double remaining = input.GetDuration() - time;
             float fade = Mathf.Clamp01((float)(time / 0.12)) * Mathf.Clamp01((float)(remaining / 0.18));
-            panel.Show(b.speaker,b.line,b.sequence,fade * best);
+            double duration = input.GetDuration();
+            string page = DialogueReading.TimedPage(b.pages, b.readingSeconds, duration > 0 ? (float)(time / duration) : 0f);
+            panel.Show(b.speaker, page, b.sequence, fade * best);
         }
         public override void OnGraphStop(Playable playable) { if (panel) panel.Hide(); }
         public override void OnPlayableDestroy(Playable playable) { if (panel) panel.Hide(); }

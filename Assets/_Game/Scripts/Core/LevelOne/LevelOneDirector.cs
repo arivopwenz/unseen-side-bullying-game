@@ -176,7 +176,12 @@ namespace BullyingGame.LevelOne
             cachedNearbyDoor = door;
             if (playerInteraction != null && !playerInteraction.enabled)
                 playerInteraction.ShowDoorPrompt(door, InteractPrompt);
-            if (!Ready || GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Cinematic) return;
+            if (!Ready) return;
+            if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Cinematic)
+            {
+                if (view.HasDialoguePages && input.Movement.Interact.WasPressedThisFrame()) view.AdvanceDialogue();
+                return;
+            }
             if (gameOverUI != null && gameOverUI.IsShowing) return;
             if (IsModal)
             {

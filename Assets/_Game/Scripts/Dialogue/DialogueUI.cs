@@ -125,6 +125,8 @@ namespace BullyingGame.Dialogue
         private void Update()
         {
             if (activeAction != null && !readyForAdvance && !activeAction.IsPressed()) readyForAdvance = true;
+            if (continueButton != null && subscribedManager != null && subscribedManager.IsDialogueActive)
+                continueButton.gameObject.SetActive(!isTyping && subscribedManager.CanAdvance);
         }
 
         private void OnAdvancePerformed(InputAction.CallbackContext context)
@@ -156,7 +158,7 @@ namespace BullyingGame.Dialogue
             // A submit used to select a response must not also advance its first line.
             startedFrame = Time.frameCount;
             if (speakerNameText != null) speakerNameText.text = line.speakerName;
-            if (voiceAudioSource != null)
+            if (voiceAudioSource != null && !line.ContinuesPreviousLine)
             {
                 voiceAudioSource.Stop();
                 if (line.voiceClip != null)
@@ -194,7 +196,6 @@ namespace BullyingGame.Dialogue
             }
             isTyping = false;
             typingCoroutine = null;
-            if (continueButton != null) continueButton.gameObject.SetActive(true);
         }
 
         private bool IsPaused => GameStateManager.Instance != null &&
@@ -204,13 +205,7 @@ namespace BullyingGame.Dialogue
         {
             if (subscribedManager == null || !subscribedManager.IsDialogueActive ||
                 Time.frameCount <= startedFrame || IsPaused || subscribedManager.IsAwaitingChoice) return;
-            if (isTyping)
-            {
-                StopTyping();
-                if (dialogueText != null) dialogueText.maxVisibleCharacters = int.MaxValue;
-                if (continueButton != null) continueButton.gameObject.SetActive(true);
-            }
-            else subscribedManager.NextLine();
+            if (!isTyping && subscribedManager.CanAdvance) subscribedManager.NextLine();
         }
 
         private void OnContinueClicked() => SkipOrNext();

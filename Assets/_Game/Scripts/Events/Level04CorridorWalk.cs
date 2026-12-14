@@ -80,9 +80,8 @@ namespace BullyingGame.Events
                 yield return null;
             }
             StopRaka();
-            yield return conversation;
-            yield return new WaitUntil(() => Vector3.Distance(memet.position, officeDoor.position) < 1.8f &&
-                GameStateManager.Instance?.CurrentState == GameState.Playing);
+            StopCoroutine(conversation);
+            view.HideGuidanceToast();
             arrived();
         }
 
