@@ -5,10 +5,10 @@ namespace BullyingGame.Events
 {
     internal sealed class ClassroomDuelShots
     {
-        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, Knockdown, Ending }
+        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, Knockdown, Ending, Office, Report }
 
         private readonly CinemachineCamera camera;
-        private readonly Transform aji, memet, raka, fatimah;
+        private readonly Transform aji, memet, raka, fatimah, reportStart, buRatna;
         private Vector3 duelForward;
         private bool initialized;
         private float impactTime;
@@ -19,13 +19,15 @@ namespace BullyingGame.Events
         private readonly RaycastHit[] blockers = new RaycastHit[24];
 
         internal ClassroomDuelShots(CinemachineCamera camera, Transform aji, Transform memet,
-            Transform raka, Transform fatimah, Vector3 initialForward)
+            Transform raka, Transform fatimah, Vector3 initialForward, Transform reportStart, Transform buRatna)
         {
             this.camera = camera;
             this.aji = aji;
             this.memet = memet;
             this.raka = raka;
             this.fatimah = fatimah;
+            this.reportStart = reportStart;
+            this.buRatna = buRatna;
             duelForward = initialForward;
         }
 
@@ -87,6 +89,16 @@ namespace BullyingGame.Events
                     focus = aji.position + Vector3.up * .43f;
                     position = focus + right * 1.92f - forward * .55f + Vector3.up * 1.28f;
                     fov = 48f;
+                    break;
+                case Shot.Office:
+                    focus = Vector3.Lerp(aji.position, buRatna.position, .38f) + Vector3.up * 1.04f;
+                    position = aji.position - reportStart.forward * 2.65f + Vector3.up * 2.05f;
+                    fov = 54f;
+                    break;
+                case Shot.Report:
+                    focus = (aji.position + buRatna.position) * .5f + Vector3.up * 1.28f;
+                    position = focus - reportStart.forward * 2.45f + Vector3.up * .44f;
+                    fov = 46f;
                     break;
                 case Shot.Ending:
                     Vector3 towardMemet = Flat(memet.position - aji.position).normalized;

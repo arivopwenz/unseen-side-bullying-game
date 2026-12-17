@@ -118,6 +118,18 @@ namespace BullyingGame.Campaign
             if (!string.IsNullOrWhiteSpace(text) && !data.journal.Contains(text))
                 data.journal = data.journal.Concat(new[] { text }).ToArray();
         }
+        internal static bool AcceptChapterTwo()
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            if (data.completedStepIds.Contains("L02/report") && data.unlockedChapter >= 3) return true;
+            data.unlockedChapter = Mathf.Max(3, data.unlockedChapter);
+            data.activeChapter = Mathf.Max(3, data.activeChapter);
+            data.completedStepIds = data.completedStepIds.Union(new[] { "L02/report" }).ToArray();
+            AddJournal(data, "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.");
+            return Write(data);
+        }
+
         public static bool AcceptChapterOne()
         {
             var data = Load();

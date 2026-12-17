@@ -23,7 +23,7 @@ namespace BullyingGame.Prologue
         private bool presenting;
         private Quaternion npcRotation, playerRotation;
 
-        internal void EnterLevelShot(Transform participant, CinemachineCamera camera)
+        internal void EnterLevelShot(Transform participant, CinemachineCamera camera, Transform bystander = null)
         {
             player = participant;
             dialogueCamera = camera;
@@ -33,6 +33,8 @@ namespace BullyingGame.Prologue
             {
                 var side = Vector3.Cross(Vector3.up, axis);
                 angle = Vector3.Dot(main.transform.position - (player.position + transform.position) * .5f, side) > 0 ? -83f : 83f;
+                if (bystander)
+                    angle = Vector3.Dot(bystander.position - transform.position, side) > 0 ? 83f : -83f;
             }
             Enter();
         }

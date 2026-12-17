@@ -133,6 +133,8 @@ namespace BullyingGame.Core
         public static bool IsProtectedRenderer(MeshRenderer mr)
         {
             if (mr == null) return true;
+            // Level01 stores the pickup meshes separately from their interaction points.
+            if (mr.transform.parent && mr.transform.parent.name == "QuestItems") return true;
             if (mr.GetComponentInParent<CharacterController>() != null) return true;
             if (mr.GetComponentInParent<Animator>() != null) return true;
             if (mr.GetComponentInParent<BullyingGame.Interaction.SwingDoor>() != null) return true;

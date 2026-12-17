@@ -11,11 +11,20 @@ namespace BullyingGame.UI
         [SerializeField] private TMP_FontAsset objectiveFont, speakerFont;
         [SerializeField] private Texture2D fatherPortrait, motherPortrait;
         [SerializeField] private Shader familyPortraitShader;
-        [SerializeField] private Sprite interactIcon, wordCard, worldPanel;
+        [SerializeField] private Sprite interactIcon, gamepadInteractIcon, wordCard, worldPanel;
+        [SerializeField] private Sprite actionCard;
+        [SerializeField] private Texture2D chapterTwoArtwork;
+        [SerializeField] private Sprite chapterLogo, objectiveBackground;
+
+        internal Texture2D ChapterTwoArtwork => chapterTwoArtwork;
+        internal Sprite ChapterLogo => chapterLogo;
+        internal Sprite ObjectiveBackground => objectiveBackground;
         [SerializeField] private CircularPuzzleTransitionController circularTransition;
 
         internal TMP_FontAsset ObjectiveFont => objectiveFont;
         internal Sprite WordCard => wordCard;
+        internal Sprite ActionCard => actionCard;
+        internal TMP_FontAsset SpeakerFont => speakerFont;
 
         internal static Level03PresentationAssets Load() => Resources.Load<Level03PresentationAssets>("Level03Presentation");
 
@@ -37,7 +46,8 @@ namespace BullyingGame.UI
         internal static void ConfigureScreenPrompt(LevelOneView view)
         {
             var assets = Load();
-            view.ConfigureStoryScreenPrompt(assets != null ? assets.interactIcon : null, assets != null ? assets.worldPanel : null);
+            view.ConfigureStoryScreenPrompt(assets?.interactIcon, assets?.gamepadInteractIcon,
+                assets?.objectiveFont);
         }
 
         internal static WorldStoryPrompt CreateWorldPrompt(Transform parent)

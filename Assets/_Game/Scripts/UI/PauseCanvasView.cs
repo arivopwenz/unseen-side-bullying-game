@@ -101,9 +101,10 @@ namespace BullyingGame.UI
 
         public void ShowControls()
         {
-            if (!IsOpen || referenceTutorial == null) return;
+            if (!IsOpen) return;
             SetVisible(false);
-            referenceTutorial.OpenReferenceTutorial();
+            if (referenceTutorial != null) referenceTutorial.OpenReferenceTutorial();
+            else StorySettings.Help(Restore);
         }
 
         public bool TryCloseTutorial()

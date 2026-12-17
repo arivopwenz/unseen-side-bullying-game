@@ -329,15 +329,27 @@ namespace BullyingGame.UI
             UIAudio.Confirm();
             onChapterConfirmed?.Invoke(entry);
 
-            if (LevelLoader.Instance != null)
+            if (entry.sceneName == ChapterSceneFlow.LevelOneSceneName)
+            {
+                if (ChapterSceneFlow.PlayLevelOneFromBeginning()) return;
+            }
+            else if (entry.sceneName == LevelOne.LibraryStoryScenes.OpeningScene ||
+                     entry.sceneName == LevelOne.LibraryStoryScenes.TrialScene)
+            {
+                if (LevelOne.LibraryStoryScenes.PlayFromBeginning()) return;
+            }
+            else if (LevelLoader.Instance != null)
             {
                 LevelLoader.Instance.LoadScene(entry.sceneName);
+                return;
             }
-            else if (!ChapterSceneFlow.Load(entry.sceneName))
+            else if (ChapterSceneFlow.Load(entry.sceneName))
             {
-                _isLoadingScene = false;
-                Debug.LogWarning($"[ChapterCarousel] Gagal memuat scene '{entry.sceneName}'. Input diaktifkan kembali.");
+                return;
             }
+
+            _isLoadingScene = false;
+            Debug.LogWarning($"[ChapterCarousel] Gagal memuat scene '{entry.sceneName}'. Input diaktifkan kembali.");
         }
 
         public void RefreshChapterInfo()

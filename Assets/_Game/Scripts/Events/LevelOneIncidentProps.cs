@@ -25,6 +25,8 @@ namespace BullyingGame.LevelOne
         private Quaternion lunchRotation, bottleRotation;
         private Vector3 lunchDesk, bottleDesk, lunchCenter, bottleCenter;
         private float reach;
+        private static readonly int Speed = Animator.StringToHash("Speed");
+        private Transform spine, head;
 
         public Vector3 PickupPosition => pickupSpot.position;
 
@@ -32,6 +34,11 @@ namespace BullyingGame.LevelOne
         {
             bimaRight = new Arm(bima, true);
             bimaLeft = new Arm(bima, false);
+            if (bima != null && bima.isHuman)
+            {
+                spine = bima.GetBoneTransform(HumanBodyBones.Spine);
+                head = bima.GetBoneTransform(HumanBodyBones.Head);
+            }
             memetRight = new Arm(memet, true);
             lunchHome = lunchBox.parent;
             bottleHome = bottle.parent;
@@ -52,25 +59,54 @@ namespace BullyingGame.LevelOne
         public IEnumerator PickUp()
         {
             var actor = bima.transform;
-            Vector3 facing = Vector3.ProjectOnPlane((lunchDesk + bottleDesk) * .5f - actor.position, Vector3.up);
-            if (facing.sqrMagnitude > .001f)
+            var agent = actor.GetComponent<NavMeshAgent>();
+            var start = actor.position;
+            var rotation = actor.rotation;
+            var center = (lunchDesk + bottleDesk) * .5f;
+            var forward = Vector3.Cross(lunchDesk - bottleDesk, Vector3.up).normalized;
+            if (forward.sqrMagnitude < .001f) forward = actor.forward;
+            if (Vector3.Dot(forward, center - start) < 0f) forward = -forward;
+            var stance = center - forward * .36f;
+            stance.y = start.y;
+            var facing = Quaternion.LookRotation(forward);
+            // The baked aisle ends before the desk edge. Step in and return to the agent.
+            bool syncPosition = agent != null && agent.updatePosition;
+            bool syncRotation = agent != null && agent.updateRotation;
+            if (agent != null) agent.updatePosition = agent.updateRotation = false;
+            try
             {
-                Quaternion start = actor.rotation;
-                Quaternion end = Quaternion.LookRotation(facing);
-                for (float time = 0f; time < .22f; time += Time.deltaTime)
+                float approach = Mathf.Max(.38f, Vector3.Distance(start, stance) / 1.25f);
+                for (float time = 0f; time < approach; time += Time.deltaTime)
                 {
-                    actor.rotation = Quaternion.Slerp(start, end, time / .22f);
+                    float t = Mathf.SmoothStep(0f, 1f, time / approach);
+                    bima.SetFloat(Speed, 1.25f * (1f - t), .08f, Time.deltaTime);
+                    actor.SetPositionAndRotation(Vector3.Lerp(start, stance, t), Quaternion.Slerp(rotation, facing, t));
                     yield return null;
                 }
-                actor.rotation = end;
+                actor.SetPositionAndRotation(stance, facing);
+                stage = Stage.Reaching;
+                for (float time = 0f; time < 2.1f; time += Time.deltaTime)
+                {
+                    reach = time / 2.1f;
+                    float step = Mathf.InverseLerp(.49f, .79f, reach);
+                    bima.SetFloat(Speed, Mathf.Sin(step * Mathf.PI));
+                    actor.position = Vector3.Lerp(stance, start, Smooth(.49f, .79f, reach));
+                    actor.rotation = Quaternion.Slerp(facing, rotation, Smooth(.77f, 1f, reach));
+                    yield return null;
+                }
+                Carry();
             }
-            stage = Stage.Reaching;
-            for (float time = 0f; time < .85f; time += Time.deltaTime)
+            finally
             {
-                reach = Mathf.Clamp01(time / .85f);
-                yield return null;
+                if (actor != null) actor.SetPositionAndRotation(start, rotation);
+                if (bima != null) bima.SetFloat(Speed, 0f);
+                if (agent != null)
+                {
+                    if (agent.isOnNavMesh && syncPosition) agent.nextPosition = start;
+                    agent.updatePosition = syncPosition;
+                    agent.updateRotation = syncRotation;
+                }
             }
-            Carry();
         }
 
         public void Carry()
@@ -127,19 +163,17 @@ namespace BullyingGame.LevelOne
         }
 
         public NavMeshAgent Pursuer => memetAgent;
+        internal Transform LunchBox => lunchBox;
+        private Transform playerLunchHand;
         public Transform Raka => rakaAgent.transform;
         public void PlaceLunch(Vector3 surface, Transform carryingHand = null)
         {
             stage = Stage.Desk;
+            playerLunchHand = carryingHand;
             lunchBox.gameObject.SetActive(true);
             if (carryingHand != null)
             {
                 lunchBox.SetParent(carryingHand, true);
-                lunchBox.rotation = lunchRotation;
-                var bounds = lunchBox.GetComponentInChildren<Renderer>().bounds;
-                // Align the top of the handle with the palm, preserving the prop's world scale.
-                var handle = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
-                lunchBox.position += carryingHand.position - handle;
                 return;
             }
             lunchBox.SetParent(lunchHome, true);
@@ -177,17 +211,36 @@ namespace BullyingGame.LevelOne
 
         private void LateUpdate()
         {
+            if (playerLunchHand && lunchBox.parent == playerLunchHand)
+            {
+                var actor = playerLunchHand.GetComponentInParent<Animator>().transform;
+                LevelOneBottleGrab.PoseCarryWrist(playerLunchHand, actor.forward, Vector3.down, 1f);
+                lunchBox.rotation = actor.rotation * lunchRotation;
+                var renderer = lunchBox.GetComponentInChildren<Renderer>();
+                var bounds = renderer.bounds;
+                var handle = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+                var palm = playerLunchHand.position + playerLunchHand.up * .16f + playerLunchHand.forward * .045f;
+                lunchBox.position += palm - handle;
+            }
             switch (stage)
             {
                 case Stage.Reaching:
-                    ReachFor(bimaRight, lunchBox, lunchDesk, lunchCenter, lunchRotation);
-                    ReachFor(bimaLeft, bottle, bottleDesk, bottleCenter, bottleRotation);
+                    float lean = Smooth(0f, .25f, reach) * (1f - Smooth(.74f, .98f, reach));
+                    if (spine != null && head != null)
+                    {
+                        var upright = Vector3.up + bima.transform.forward * .12f;
+                        var correction = Quaternion.FromToRotation(head.position - spine.position, upright);
+                        spine.rotation = Quaternion.Slerp(Quaternion.identity, correction, lean) * spine.rotation;
+                        var gaze = bima.transform.forward - Vector3.up * .38f;
+                        var nod = Quaternion.FromToRotation(head.forward, gaze);
+                        head.rotation = Quaternion.Slerp(Quaternion.identity, nod, lean) * head.rotation;
+                    }
+                    ReachFor(bimaRight, lunchBox, lunchDesk, lunchCenter, lunchRotation, .055f, reach);
+                    ReachFor(bimaLeft, bottle, bottleDesk, bottleCenter, bottleRotation, .035f, reach - .055f);
                     break;
                 case Stage.Carrying:
-                    bimaRight.Pose(bimaRight.HoldPosition);
-                    bimaLeft.Pose(bimaLeft.HoldPosition);
-                    PositionAtGrip(lunchBox, lunchCenter, lunchRotation, bimaRight, bimaLunchGrip);
-                    PositionAtGrip(bottle, bottleCenter, bottleRotation, bimaLeft, bimaBottleGrip);
+                    PositionAtGrip(lunchBox, lunchCenter, lunchRotation, bimaRight, bimaLunchGrip, .055f);
+                    PositionAtGrip(bottle, bottleCenter, bottleRotation, bimaLeft, bimaBottleGrip, .035f);
                     break;
                 case Stage.Timeline:
                     if (hiddenGameplayProps != null) break;
@@ -203,16 +256,13 @@ namespace BullyingGame.LevelOne
             }
         }
 
-        private static void PositionAtGrip(Transform prop, Vector3 center, Quaternion rotation, Arm arm, Transform grip)
+        private static void PositionAtGrip(Transform prop, Vector3 center, Quaternion rotation, Arm arm, Transform grip, float height)
         {
-            if (grip == null)
-            {
-                PositionAtHand(prop, center, rotation, arm, arm, 0f);
-                return;
-            }
-
-            if (prop.parent != grip) prop.SetParent(grip, true);
-            prop.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (!arm.Valid) return;
+            if (grip != null && prop.parent != grip) prop.SetParent(grip, true);
+            arm.Pose(arm.CarryPosition);
+            arm.AlignWrist(1f);
+            AlignToPalm(arm, prop, center, rotation, height);
         }
 
         private static void PositionDuringTransfer(Transform prop, Vector3 center, Quaternion rotation,
@@ -238,19 +288,29 @@ namespace BullyingGame.LevelOne
                 Quaternion.Slerp(sourceRotation, rotation, blend));
         }
 
-        private void ReachFor(Arm arm, Transform prop, Vector3 desk, Vector3 center, Quaternion rotation)
+        private static float Smooth(float start, float end, float time) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, time));
+
+        private static void AlignToPalm(Arm arm, Transform prop, Vector3 center, Quaternion rotation, float height)
+        {
+            prop.rotation = rotation;
+            prop.position = arm.Palm - Vector3.up * height - prop.TransformVector(center);
+        }
+
+        private static void ReachFor(Arm arm, Transform prop, Vector3 desk, Vector3 center, Quaternion rotation, float height, float time)
         {
             if (!arm.Valid) return;
-            float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.45f, 1f, reach));
-            var start = desk + prop.TransformVector(center);
-            var destination = Vector3.Lerp(start, arm.HoldPosition, lift);
-            arm.Pose(Vector3.Lerp(arm.Hand.position, destination,
-                Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(reach / .45f))));
-            if (lift > 0f)
-            {
-                prop.rotation = rotation;
-                prop.position = Vector3.Lerp(desk, arm.Hand.position - prop.TransformVector(center), lift);
-            }
+            var contact = desk + prop.TransformVector(center) + Vector3.up * height - arm.PalmOffset;
+            float extend = Smooth(0f, .26f, time);
+            float lift = Smooth(.29f, .43f, time);
+            float retract = Smooth(.73f, .94f, time);
+            var raised = contact + Vector3.up * (.09f * lift)
+                + Vector3.ProjectOnPlane(arm.CarryPosition - contact, Vector3.up) * lift;
+            var target = Vector3.Lerp(raised, arm.CarryPosition, retract);
+            float arc = Mathf.Sin(extend * Mathf.PI) * .11f;
+            arm.Pose(Vector3.Lerp(arm.Hand.position, target, extend) + Vector3.up * arc);
+            arm.AlignWrist(extend);
+            if (time >= .29f) AlignToPalm(arm, prop, center, rotation, height);
         }
 
         private static void PositionAtHand(Transform prop, Vector3 center, Quaternion rotation, Arm from, Arm to, float blend)
@@ -270,6 +330,15 @@ namespace BullyingGame.LevelOne
             public bool Valid => Hand != null && upper != null && lower != null;
             public Vector3 HoldPosition => !Valid ? Vector3.zero :
                 upper.position + actor.forward * .21f - Vector3.up * .24f + actor.right * (side * .07f);
+            public Vector3 CarryPosition => upper.position + actor.forward * .23f - Vector3.up * .08f + actor.right * (side * .045f);
+            public Vector3 PalmOffset => actor.forward * .085f;
+            public Vector3 Palm => Hand.position + PalmOffset;
+
+            public void AlignWrist(float weight)
+            {
+                var turn = Quaternion.FromToRotation(Hand.up, actor.forward - Vector3.up * .2f);
+                Hand.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * Hand.rotation;
+            }
 
             public Arm(Animator animator, bool right)
             {

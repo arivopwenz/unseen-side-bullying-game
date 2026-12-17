@@ -13,7 +13,8 @@ namespace BullyingGame.UI
     public enum QuestFailureType
     {
         Action,
-        Word
+        Word,
+        Response
     }
 
     public enum QuestFailureReason
@@ -279,14 +280,13 @@ namespace BullyingGame.UI
 
             var director = GetComponentInParent<LevelOneDirector>();
             if (!director) director = FindFirstObjectByType<LevelOneDirector>();
-            if (director && director.gameObject.scene == gameObject.scene && animatedPanel && raycastBlocker)
+            if (animatedPanel && raycastBlocker)
             {
-                _shot = LevelOneFailureShot.ForPlayer(director);
+                if (director && director.gameObject.scene == gameObject.scene)
+                    _shot = LevelOneFailureShot.ForPlayer(director);
                 if (_shot != null)
-                {
                     director.LibraryView?.SetGameplayVisible(false);
-                    if (!_backdrop) BuildFailureLayout();
-                }
+                if (!_backdrop) BuildFailureLayout();
             }
 
             // Render ALL visual elements fresh so no stale icon/title/text persists from previous failures
@@ -366,13 +366,29 @@ namespace BullyingGame.UI
             _music.volume = .84f;
         }
 
+        private TMP_Text responseTitle;
+
         private void ApplyVisualState(QuestFailureType type, QuestFailureReason reason, string customDescription)
         {
-            // 1. Title strictly by QuestFailureType
+            bool response = type == QuestFailureType.Response;
+            if (response && !responseTitle && animatedPanel)
+            {
+                responseTitle = StoryOverlay.Text(animatedPanel, "Pilih Respons", "PILIH RESPONS",
+                    new Vector2(0, 337), new Vector2(800, 150), 84);
+                var font = Level03PresentationAssets.Load()?.SpeakerFont;
+                if (font) responseTitle.font = font;
+                responseTitle.alignment = TextAlignmentOptions.Center;
+                responseTitle.color = new Color32(255, 212, 75, 255);
+            }
+            if (responseTitle) responseTitle.gameObject.SetActive(response);
             if (titleImage != null)
             {
-                Sprite targetTitle = type == QuestFailureType.Word ? wordFailedSprite : actionFailedSprite;
-                if (targetTitle != null) titleImage.sprite = targetTitle;
+                titleImage.enabled = !response;
+                if (!response)
+                {
+                    Sprite targetTitle = type == QuestFailureType.Word ? wordFailedSprite : actionFailedSprite;
+                    if (targetTitle != null) titleImage.sprite = targetTitle;
+                }
             }
 
             // 2. Icons strictly by QuestFailureReason (mutually exclusive, max 1 active)
@@ -397,7 +413,9 @@ namespace BullyingGame.UI
                     else if (type == QuestFailureType.Word && showTime)
                         desc = "Pasangkan ketiga keping, lalu tekan Ucapkan sebelum waktu habis.";
                     else if (type == QuestFailureType.Word && showUnhealth)
-                        desc = "Pilih kalimat yang membela Bima tanpa mengejek teman.";
+                        desc = gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName
+                            ? "Pilih kalimat yang membela Bima tanpa mengejek teman."
+                            : "Pilih dan susun kembali keping kata yang tepat.";
                 }
             }
             SetDescriptionText(desc);
@@ -405,6 +423,8 @@ namespace BullyingGame.UI
 
         public string ResolveDefaultDescription(QuestFailureType type, QuestFailureReason reason)
         {
+            if (type == QuestFailureType.Response)
+                return "Pilih kalimat yang membela Radit tanpa mengejek Memet.";
             switch (reason)
             {
                 case QuestFailureReason.TimeExpired:
@@ -447,8 +467,12 @@ namespace BullyingGame.UI
                 raycastBlocker.color = Color.clear;
                 raycastBlocker.transform.SetSiblingIndex(animatedPanel.GetSiblingIndex());
             }
-            else if (failureSfx != null)
-                BullyingGame.Audio.AudioManager.Instance?.PlaySFX(failureSfx, failureSfxVolume);
+            else
+            {
+                if (_music && _music.clip) _music.Play();
+                else if (failureSfx != null)
+                    BullyingGame.Audio.AudioManager.Instance?.PlaySFX(failureSfx, failureSfxVolume);
+            }
 
             if (_shot == null && enableAnimation)
             {

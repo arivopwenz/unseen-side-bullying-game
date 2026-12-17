@@ -207,8 +207,18 @@ namespace BullyingGame.UI
             GameStateManager.Instance?.SetState(GameState.Loading);
             EventSystem.current?.SetSelectedGameObject(null);
 
-            // 1. Fade In (0 -> 1) using unscaled time
-            yield return FadeCanvasGroup(0f, 1f, fadeInDuration);
+            string target = System.IO.Path.GetFileNameWithoutExtension(sceneName);
+            using var wipe = Transitions.SpiralPuzzleWipe.IsGameplayScene(target) ||
+                Transitions.SpiralPuzzleWipe.IsGameplayScene(SceneManager.GetActiveScene().name)
+                ? new Transitions.SpiralPuzzleWipe(transform, 10000) : null;
+
+            if (wipe != null)
+            {
+                yield return wipe.Close();
+                if (canvasGroup != null) canvasGroup.alpha = 1;
+                wipe.SetVisible(false);
+            }
+            else yield return FadeCanvasGroup(0f, 1f, fadeInDuration);
 
             // Ensure UI has rendered at full opacity before starting heavy async load
             yield return null;
@@ -287,9 +297,15 @@ namespace BullyingGame.UI
             ApplyProgressVisual(1f);
             yield return new WaitForSecondsRealtime(0.08f);
 
-            // 6. Fade Out (1 -> 0) and hide visual canvas (root remains active!)
             StopTipsCycle();
-            yield return FadeCanvasGroup(1f, 0f, fadeOutDuration);
+            if (wipe != null)
+            {
+                wipe.CoverImmediately();
+                wipe.SetVisible(true);
+                SetHiddenImmediate();
+                yield return wipe.Reveal();
+            }
+            else yield return FadeCanvasGroup(1f, 0f, fadeOutDuration);
 
             screenAnimator?.StopAnimations();
             SetHiddenImmediate();

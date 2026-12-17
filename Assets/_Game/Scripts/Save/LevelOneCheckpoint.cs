@@ -54,7 +54,8 @@ namespace BullyingGame.LevelOne
         {
 #if UNITY_EDITOR
             string test = UnityEditor.SessionState.GetString("LevelOnePRD.TestSave", "");
-            if (!string.IsNullOrEmpty(test)) return test;
+            // Keep both chapters independent during an end-to-end Play Mode test too.
+            if (!string.IsNullOrEmpty(test)) return libraryTrial ? test + ".library.json" : test;
 #endif
             if (!string.IsNullOrEmpty(OverridePath)) return OverridePath;
             return libraryTrial ? System.IO.Path.Combine(Application.persistentDataPath, "unseen-level02-trial1.json") : DefaultPath(dayTwo);
@@ -71,7 +72,7 @@ namespace BullyingGame.LevelOne
             var path = ResolvePath(true, true);
             if (File.Exists(path) || File.Exists(path + ".bak")) return Load(count, true, true);
             var legacy = Load(count, true);
-            return legacy.hasLibraryCheckpoint ? legacy : NewProgress(true);
+            return legacy.hasLibraryCheckpoint ? legacy : NewLibraryProgress();
         }
         static LevelOneSaveData Load(int count, bool dayTwo, bool libraryTrial = false)
         {
@@ -90,6 +91,7 @@ namespace BullyingGame.LevelOne
         }
         public static LevelOneSaveData NewProgress() => NewProgress(UseDayTwo);
         static LevelOneSaveData NewProgress(bool dayTwo) => new LevelOneSaveData { version = dayTwo ? 4 : 1 };
+        internal static LevelOneSaveData NewLibraryProgress() => NewProgress(true);
         public static bool HasDayTwoProgress => Load(int.MaxValue, true).step > 0;
         public static bool ResetDayTwo() => Write(NewProgress(true), true);
         public static bool Write(LevelOneSaveData data) => Write(data, UseDayTwo);

@@ -14675,8 +14675,9 @@ MonoBehaviour:
   tutorialDialogue: {fileID: 574556115}
   gameOverUI: {fileID: 3482518748377654667}
   questKataUI: {fileID: 6476086834884394001}
-  pauseCanvas: {fileID: 0}
+  pauseCanvas: {fileID: 1997539077}
   useExistingHUD: 0
+  questObjectiveBackground: {fileID: 0}
   actionCardArtwork: {fileID: 5440874}
   actionCardImage: {fileID: 41973855}
   speakerFont: {fileID: 11400000, guid: 755d087062c0ea54fab77c86937cd663, type: 2}
@@ -31451,7 +31452,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 995531191950513863, guid: d0a31876de57b3f458483a1c71811a53, type: 3}
+  m_Mesh: {fileID: 4300000, guid: e80424de03ad8a844988fa4f6ebb6906, type: 2}
   m_Bones:
   - {fileID: 1949147426}
   - {fileID: 52026961}
@@ -33178,6 +33179,7 @@ MonoBehaviour:
   questKataUI: {fileID: 6476086834884394001}
   pauseCanvas: {fileID: 0}
   useExistingHUD: 0
+  questObjectiveBackground: {fileID: 0}
   actionCardArtwork: {fileID: 5440874}
   actionCardImage: {fileID: 41973855}
   speakerFont: {fileID: 11400000, guid: 755d087062c0ea54fab77c86937cd663, type: 2}
@@ -33382,6 +33384,7 @@ MonoBehaviour:
   - {fileID: 1214062848}
   - {fileID: 1549778817}
   interviewWaitPoint: {x: 12.45, y: 0.1, z: 20.9}
+  gardenConversation: {fileID: 0}
   requireCorridorInterviews: 0
   slowDownDistance: 6
   stopDistance: 10
@@ -33396,6 +33399,7 @@ MonoBehaviour:
   - Aku tunggu di sini, ya.
   guidanceResumeLine: Nah, ayo lanjut!
   bottleSearchAreaMarker: {fileID: 432415861}
+  bottleSearchLocation: taman dekat pohon besar
   bottleGroundCheckpoint: {fileID: 999993708}
   lunchCheckpoint: {fileID: 1621534992}
   safeZoneMarker: {fileID: 1205482076}
@@ -33416,7 +33420,6 @@ MonoBehaviour:
   incidentScene: Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalCutscene.unity
   gameplayEnvironment: {fileID: 1950543449}
   timelineName: Timeline Canteen
-  cutsceneTransition: {fileID: 599901742}
   useTransitionOnReturn: 1
 --- !u!114 &567160000
 MonoBehaviour:
@@ -101076,6 +101079,114 @@ Transform:
   m_Children: []
   m_Father: {fileID: 444203101}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1997539076
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 473562071259529516, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1634435335492290714, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+      propertyPath: m_Name
+      value: CanvasPause
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+--- !u!114 &1997539077 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3244504437248249962, guid: c1179bc160cf40940b294752b74c9e8c, type: 3}
+  m_PrefabInstance: {fileID: 1997539076}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc8d838cd1fbca429ab3832f52c93ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.PauseCanvasView
 --- !u!1 &1999865585
 GameObject:
   m_ObjectHideFlags: 0
@@ -107448,3 +107559,4 @@ SceneRoots:
   - {fileID: 540273486}
   - {fileID: 40358248}
   - {fileID: 750881680}
+  - {fileID: 1997539076}

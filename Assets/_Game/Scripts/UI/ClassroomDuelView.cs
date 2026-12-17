@@ -1,3 +1,4 @@
+using BullyingGame.Events;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,8 +13,9 @@ namespace BullyingGame.UI
         private readonly TMP_Text[] answerLabels;
         private readonly Image[] answerCards;
         private readonly RectTransform responseFill, dodgeCard;
-        private readonly TMP_Text dodgeLabel;
-        private readonly DodgeTimerRing dodgeRing;
+        private readonly TMP_Text dodgeLabel, dodgeHeading, dodgeInstruction;
+        private readonly WordResultTile dodgeSuccess;
+        private readonly DodgeTimingBar timingBar;
         private readonly RectTransform escapeCard;
         private readonly TMP_Text escapeLabel;
         private readonly Image dodgeIcon, escapeIcon;
@@ -23,7 +25,7 @@ namespace BullyingGame.UI
         private readonly RectTransform impactRect;
         private readonly Color gold = new Color32(255, 214, 112, 255);
 
-        internal ClassroomDuelView(Transform parent, int maxLives)
+        internal ClassroomDuelView(Transform parent, int maxLives, Sprite heartIcon)
         {
             root = new GameObject("Chapter 2 duel HUD", typeof(Canvas), typeof(CanvasScaler));
             root.transform.SetParent(parent, false);
@@ -35,45 +37,81 @@ namespace BullyingGame.UI
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = .5f;
 
-            var status = Backdrop(root.transform, "Status", new Vector2(0, -30), new Vector2(630, 100));
+            var assets = Level03PresentationAssets.Load();
+            var status = Backdrop(root.transform, "Status", new Vector2(0, -32), new Vector2(880, 88));
             status.anchorMin = status.anchorMax = new Vector2(.5f, 1);
             status.pivot = new Vector2(.5f, 1);
-            clock = Text(status, "Waktu", Vector2.up * 23, new Vector2(180, 45), 32);
+            if (assets != null && assets.ObjectiveBackground != null)
+            {
+                var background = status.GetComponent<Image>();
+                background.sprite = assets.ObjectiveBackground;
+                background.color = Color.white;
+                Backdrop(status, "Kontras", Vector2.zero, new Vector2(870, 56));
+            }
+            clock = Text(status, "Waktu", Vector2.left * 345, new Vector2(160, 50), 32);
             clock.color = gold;
-            objective = Text(status, "Tujuan", Vector2.down * 23, new Vector2(600, 44), 23);
+            objective = Text(status, "Tujuan", Vector2.right * 70, new Vector2(670, 50), 30);
+            objective.enableAutoSizing = true;
+            objective.fontSizeMin = 20;
+            objective.fontSizeMax = 30;
+            if (assets != null && assets.SpeakerFont != null) clock.font = assets.SpeakerFont;
+            if (assets != null && assets.ObjectiveFont != null) objective.font = assets.ObjectiveFont;
 
-            var lifePanel = Backdrop(root.transform, "Nyawa Aji", new Vector2(36, -30),
-                new Vector2(134 + 30 * maxLives, 54));
+            var lifePanel = StoryOverlay.Rect(root.transform, "Nyawa Aji", new Vector2(39, -40),
+                new Vector2(64 * maxLives, 60));
             lifePanel.anchorMin = lifePanel.anchorMax = new Vector2(0, 1);
             lifePanel.pivot = new Vector2(0, 1);
-            var lifeTitle = Text(lifePanel, "Label", new Vector2(52, 0), new Vector2(100, 48), 20);
-            lifeTitle.text = "NYAWA";
-            lifeTitle.color = gold;
-            lifeTitle.rectTransform.anchorMin = lifeTitle.rectTransform.anchorMax = new Vector2(0, .5f);
             lifePips = new Image[maxLives];
             for (int i = 0; i < lifePips.Length; i++)
             {
-                var pip = Backdrop(lifePanel, "Nyawa " + (i + 1), new Vector2(109 + 30 * i, 0),
-                    new Vector2(20, 15));
-                pip.anchorMin = pip.anchorMax = new Vector2(0, .5f);
-                pip.localRotation = Quaternion.Euler(0, 0, 14f);
-                lifePips[i] = pip.GetComponent<Image>();
+                var heart = KeyIcon(lifePanel, new Vector2(32 + 64 * i, 0), new Vector2(62, 56));
+                heart.name = "HP " + (i + 1);
+                heart.sprite = heartIcon;
+                heart.rectTransform.anchorMin = heart.rectTransform.anchorMax = new Vector2(0, .5f);
+                var shadow = heart.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color32(10, 24, 55, 175);
+                shadow.effectDistance = new Vector2(1, -4);
+                lifePips[i] = heart;
             }
             SetLives(maxLives);
 
             var prompt = Backdrop(root.transform, "Petunjuk", Vector2.up * 55, new Vector2(810, 58));
             prompt.anchorMin = prompt.anchorMax = new Vector2(.5f, 0);
-            feedback = Text(prompt, "Aksi", Vector2.zero, new Vector2(780, 54), 24);
+            feedback = Text(prompt, "Aksi", Vector2.zero, new Vector2(780, 54), 28);
+            if (assets != null && assets.ObjectiveFont != null) feedback.font = assets.ObjectiveFont;
+            feedback.enableAutoSizing = true;
+            feedback.fontSizeMin = 20;
+            feedback.fontSizeMax = 28;
 
             exitLabel = Text(root.transform, "Penanda pintu", Vector2.zero, new Vector2(186, 50), 24);
             exitLabel.color = gold;
             exitLabel.gameObject.SetActive(false);
 
-            dodgeCard = StoryOverlay.Rect(root.transform, "QTE Hindar", new Vector2(0, -175), new Vector2(86, 86));
-            dodgeRing = dodgeCard.gameObject.AddComponent<DodgeTimerRing>();
-            dodgeRing.raycastTarget = false;
-            dodgeLabel = Text(dodgeCard, "Tombol hindar", Vector2.zero, new Vector2(75, 60), 19);
-            dodgeIcon = KeyIcon(dodgeCard, Vector2.zero, new Vector2(59, 49));
+            dodgeCard = StoryOverlay.Rect(root.transform, "QTE Hindar", new Vector2(0, -245), new Vector2(856, 238));
+            var paper = dodgeCard.gameObject.AddComponent<WordResultTile>();
+            paper.Style = WordResultTile.TileStyle.Paper;
+            paper.raycastTarget = false;
+            var dial = StoryOverlay.Rect(dodgeCard, "Input", new Vector2(-336, 48), new Vector2(112, 112));
+            timingBar = StoryOverlay.Rect(dodgeCard, "Waktu hindar", new Vector2(0, -51), new Vector2(768, 74))
+                .gameObject.AddComponent<DodgeTimingBar>();
+            timingBar.raycastTarget = false;
+            dodgeLabel = Text(dial, "Tombol hindar", Vector2.zero, new Vector2(94, 80), 56);
+            dodgeIcon = KeyIcon(dial, Vector2.zero, new Vector2(98, 86));
+            dodgeSuccess = StoryOverlay.Rect(dial, "Berhasil", Vector2.zero, new Vector2(90, 90))
+                .gameObject.AddComponent<WordResultTile>();
+            dodgeSuccess.Style = WordResultTile.TileStyle.Badge;
+            dodgeSuccess.raycastTarget = false;
+            dodgeHeading = Text(dodgeCard, "Aksi", new Vector2(55, 72), new Vector2(668, 58), 40);
+            dodgeInstruction = Text(dodgeCard, "Kontrol", new Vector2(55, 22), new Vector2(668, 50), 32);
+            dodgeInstruction.color = new Color32(35, 76, 133, 255);
+            if (assets != null && assets.SpeakerFont != null)
+                dodgeHeading.font = dodgeLabel.font = assets.SpeakerFont;
+            if (assets != null && assets.ObjectiveFont != null) dodgeInstruction.font = assets.ObjectiveFont;
+            dodgeHeading.enableAutoSizing = dodgeInstruction.enableAutoSizing = true;
+            dodgeHeading.fontSizeMin = 26;
+            dodgeHeading.fontSizeMax = 40;
+            dodgeInstruction.fontSizeMin = 22;
+            dodgeInstruction.fontSizeMax = 32;
             dodgeCard.gameObject.SetActive(false);
 
             impactRect = StoryOverlay.Rect(root.transform, "Benturan", Vector2.zero, new Vector2(150, 150));
@@ -116,28 +154,48 @@ namespace BullyingGame.UI
         {
             clock.text = Mathf.CeilToInt(time).ToString("00") + " dtk";
             objective.text = goal;
+            feedback.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(action));
             feedback.text = action;
             feedback.color = cue ? gold : Color.white;
         }
 
-        internal void DodgePrompt(string prompt, float fraction, bool accepted, Sprite icon = null)
+        internal void HideBattlePrompts()
         {
-            dodgeCard.gameObject.SetActive(prompt != null);
-            if (prompt == null) return;
+            clock.transform.parent.gameObject.SetActive(false);
+            feedback.transform.parent.gameObject.SetActive(false);
+            choices.gameObject.SetActive(false);
+            exitLabel.gameObject.SetActive(false);
+        }
+
+        internal void HideDodgePrompt() => dodgeCard.gameObject.SetActive(false);
+
+        internal void DodgePrompt(string key, float marker, DodgeResult result, Sprite icon, bool gamepad)
+        {
+            dodgeCard.gameObject.SetActive(true);
+            bool success = result == DodgeResult.Success;
+            bool waiting = result == DodgeResult.Waiting;
+            bool inside = marker >= DodgeTiming.Start && marker <= DodgeTiming.End;
+            bool missed = !success && (!waiting || marker > DodgeTiming.End);
             dodgeIcon.sprite = icon;
-            dodgeIcon.enabled = !accepted && icon != null;
-            dodgeLabel.enabled = !dodgeIcon.enabled;
-            dodgeLabel.text = prompt;
-            Color color = accepted ? new Color32(133, 237, 181, 255) :
-                fraction < .3f ? new Color32(255, 146, 113, 255) : gold;
-            dodgeLabel.color = color;
-            dodgeRing.Progress(fraction, color);
+            dodgeIcon.enabled = !success && icon != null;
+            dodgeSuccess.enabled = success;
+            dodgeLabel.enabled = !success && !dodgeIcon.enabled;
+            dodgeLabel.text = gamepad ? "Y" : key;
+            dodgeLabel.color = new Color32(14, 38, 78, 255);
+            dodgeHeading.text = success ? "Berhasil menghindar!" : missed ? DodgeTiming.MissReason(result) :
+                inside ? "Tekan sekarang!" : "Hindari pukulan Memet!";
+            dodgeHeading.color = success ? new Color32(14, 112, 83, 255) : missed ? new Color32(185, 51, 38, 255) :
+                inside ? new Color32(0, 102, 195, 255) : new Color32(14, 38, 78, 255);
+            string control = UnityEngine.InputSystem.Gamepad.current != null ? (key == "E" ? "Y / E" : "Y / G") : key;
+            dodgeInstruction.text = success ? "Tetap jaga jarak." :
+                $"Tekan <b>{control}</b> saat penanda di <color=#006AC8>zona biru</color>.";
+            timingBar.Show(marker, success, missed, inside);
         }
 
         internal void SetLives(int lives)
         {
             for (int i = 0; i < lifePips.Length; i++)
-                lifePips[i].color = i < lives ? gold : new Color32(91, 97, 116, 255);
+                lifePips[i].color = i < lives ? Color.white : new Color32(56, 56, 56, 255);
         }
 
         internal void EscapePrompt(string key, int presses, int required, float elapsed, Sprite icon = null)
@@ -205,7 +263,7 @@ namespace BullyingGame.UI
         {
             var panel = StoryOverlay.Rect(parent, name, position, size);
             var image = panel.gameObject.AddComponent<Image>();
-            image.color = new Color32(25, 35, 53, 226);
+            image.color = new Color32(13, 32, 65, 226);
             image.raycastTarget = false;
             return panel;
         }
@@ -218,12 +276,52 @@ namespace BullyingGame.UI
         }
     }
 
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class DodgeTimingBar : MaskableGraphic
+    {
+        private float marker;
+        private bool success, missed, inside;
+
+        internal void Show(float position, bool hit, bool miss, bool inZone)
+        {
+            marker = position;
+            success = hit;
+            missed = miss;
+            inside = inZone;
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            float length = rectTransform.rect.width - 40;
+            float left = -length * .5f;
+            float zoneWidth = length * (DodgeTiming.End - DodgeTiming.Start);
+            float zoneCenter = left + length * DodgeTiming.Start + zoneWidth * .5f;
+            float x = left + length * marker;
+            Color32 navy = new Color32(12, 34, 69, 255);
+            Color32 accent = success ? new Color32(58, 225, 152, 255) :
+                missed ? new Color32(255, 100, 76, 255) : new Color32(255, 210, 49, 255);
+            RoundMesh.Round(mesh, 0, 0, length + 40, 58, 26, navy);
+            RoundMesh.Round(mesh, 0, 0, length + 24, 42, 20, new Color32(49, 69, 98, 255));
+            for (int i = 1; i < 20; i++)
+                RoundMesh.Round(mesh, left + i * length / 20, 0, 3, i % 5 == 0 ? 25 : 12, 1, new Color32(133, 156, 180, 255));
+            RoundMesh.Round(mesh, zoneCenter, 0, zoneWidth, 46, 7, new Color32(97, 225, 255, 255));
+            RoundMesh.Round(mesh, zoneCenter, 0, zoneWidth - 8, 38, 4,
+                inside ? new Color32(0, 168, 255, 255) : new Color32(0, 111, 242, 255));
+            for (int i = -2; i <= 2; i++)
+                RoundMesh.Round(mesh, zoneCenter + i * zoneWidth / 6, 0, 4, i == 0 ? 24 : 12, 2, new Color32(174, 240, 255, 255));
+            RoundMesh.Round(mesh, x, 0, 26, 82, 12, navy);
+            RoundMesh.Round(mesh, x, 0, 18, 74, 8, new Color32(255, 255, 255, 255));
+            RoundMesh.Round(mesh, x, 0, 11, 66, 5, accent);
+        }
+    }
+
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class DodgeTimerRing : MaskableGraphic
     {
         private const int Segments = 64;
-        private float fraction = 1f;
-        private Color32 accent;
-        private float needle = -1f;
+        private float needle;
 
         internal void EscapeTime(float time)
         {
@@ -231,26 +329,11 @@ namespace BullyingGame.UI
             SetVerticesDirty();
         }
 
-        internal void Progress(float value, Color32 tint)
-        {
-            fraction = Mathf.Clamp01(value);
-            accent = tint;
-            SetVerticesDirty();
-        }
-
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
             float radius = Mathf.Min(rectTransform.rect.width, rectTransform.rect.height) * .5f - 2f;
-            if (needle >= 0f)
-            {
-                DrawEscapeDial(mesh, radius);
-                return;
-            }
-
-            DrawBand(mesh, 0f, radius - 4f, 1f, new Color32(20, 29, 46, 237));
-            DrawBand(mesh, radius - 6f, radius, 1f, new Color32(93, 104, 122, 240));
-            DrawBand(mesh, radius - 6f, radius, fraction, accent);
+            DrawEscapeDial(mesh, radius);
         }
 
         private void DrawEscapeDial(VertexHelper mesh, float radius)

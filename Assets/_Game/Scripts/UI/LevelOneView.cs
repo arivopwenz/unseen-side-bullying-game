@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using TMPro;
 using BullyingGame.UI;
 using BullyingGame.Dialogue;
+using BullyingGame.Core;
 
 namespace BullyingGame.LevelOne
 {
@@ -76,6 +77,12 @@ namespace BullyingGame.LevelOne
         Vector3 waypoint;
         RectTransform questLayer;
         RectTransform questBanner;
+        QuestBannerGlow questGlow;
+        Image questShade;
+        AudioClip questCue;
+        string announcedObjective;
+        const float QuestHold = 2.8f;
+        const float QuestTravel = .65f;
         TMP_Text questMessage, cardObjective;
         BullyingGame.Prologue.PrologueHud questMap;
         float questElapsed;
@@ -120,6 +127,8 @@ namespace BullyingGame.LevelOne
             if (Time.frameCount != dialogueOpenedFrame) advanceDialogue?.Invoke();
         }
 
+        internal Sprite RatnaPortrait => tutorialDialogue != null ? tutorialDialogue.RatnaPortrait : null;
+
         internal void UseTutorialDialogue()
         {
             if (tutorialDialogue != null) return;
@@ -140,8 +149,9 @@ namespace BullyingGame.LevelOne
             questMap.InitializeMinimap(hud, player);
         }
 
-        internal void EnableStoryQuestHud(Transform actor)
+        internal void EnableStoryQuestHud(Transform actor, Sprite background = null)
         {
+            if (background != null) questObjectiveBackground = background;
             storyQuestMinimap = CreateQuestHud(actor);
             trackerPanel.gameObject.SetActive(false);
             promptBackdrop.gameObject.SetActive(false);
@@ -177,19 +187,33 @@ namespace BullyingGame.LevelOne
 
         private Image storyInteractIcon;
 
-        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite panelArt)
+        private Sprite keyboardInteract, gamepadInteract;
+        private string lastPromptKey, lastPromptAction;
+
+        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite gamepadIcon, TMP_FontAsset font)
         {
+            keyboardInteract = keyIcon;
+            gamepadInteract = gamepadIcon;
             promptBackdrop.anchorMin = promptBackdrop.anchorMax = new Vector2(.5f, 0f);
             promptBackdrop.anchoredPosition = new Vector2(0f, 118f);
-            promptBackdrop.sizeDelta = new Vector2(620f, 70f);
-            var background = promptBackdrop.GetComponent<Image>();
-            background.sprite = panelArt;
-            background.color = panelArt != null ? new Color(1f, 1f, 1f, .88f) : new Color(.025f, .06f, .1f, .78f);
-            background.raycastTarget = false;
-            prompt.font = dialogueFont;
-            prompt.fontSize = 33f;
+            promptBackdrop.GetComponent<Image>().enabled = false;
+            var frame = StoryOverlay.Rect(promptBackdrop, "Bingkai interaksi", Vector2.zero, Vector2.zero);
+            frame.anchorMin = Vector2.zero;
+            frame.anchorMax = Vector2.one;
+            frame.sizeDelta = Vector2.zero;
+            frame.SetAsFirstSibling();
+            var tile = frame.gameObject.AddComponent<WordResultTile>();
+            tile.Style = WordResultTile.TileStyle.Paper;
+            tile.raycastTarget = false;
+            if (font != null) prompt.font = font;
+            else if (dialogueFont != null) prompt.font = dialogueFont;
+            prompt.fontSize = 36f;
+            prompt.color = new Color32(14, 38, 78, 255);
+            prompt.enableAutoSizing = true;
+            prompt.fontSizeMin = 24f;
+            prompt.fontSizeMax = 36f;
             prompt.raycastTarget = false;
-            storyInteractIcon = StoryOverlay.Rect(promptBackdrop, "Ikon E", new Vector2(-245f, 0f), new Vector2(50f, 50f))
+            storyInteractIcon = StoryOverlay.Rect(promptBackdrop, "Ikon Interaksi", Vector2.zero, Vector2.zero)
                 .gameObject.AddComponent<Image>();
             storyInteractIcon.sprite = keyIcon;
             storyInteractIcon.preserveAspect = true;
@@ -201,11 +225,24 @@ namespace BullyingGame.LevelOne
             bool visible = !string.IsNullOrEmpty(action);
             promptBackdrop.gameObject.SetActive(visible);
             if (!visible) return;
-            bool showIcon = storyInteractIcon.sprite != null && string.Equals(key, "E", StringComparison.OrdinalIgnoreCase);
-            storyInteractIcon.enabled = showIcon;
-            prompt.text = showIcon ? action : $"[{key}] {action}";
-            prompt.rectTransform.anchoredPosition = new Vector2(showIcon ? 25f : 0f, 0f);
-            prompt.rectTransform.sizeDelta = new Vector2(showIcon ? 500f : 580f, 64f);
+            if (key == lastPromptKey && action == lastPromptAction) return;
+            lastPromptKey = key;
+            lastPromptAction = action;
+            bool pad = key == "X" || key == "Tombol kiri";
+            var icon = pad ? gamepadInteract :
+                string.Equals(key, "E", StringComparison.OrdinalIgnoreCase) ? keyboardInteract : null;
+            storyInteractIcon.sprite = icon;
+            storyInteractIcon.enabled = icon != null;
+            prompt.text = icon != null || string.IsNullOrEmpty(key) ? action : $"[{key}] {action}";
+
+            float iconWidth = icon == null ? 0f : pad ? 106f : 66f;
+            float indent = iconWidth > 0 ? iconWidth + 18f : 0f;
+            float textWidth = Mathf.Clamp(Mathf.Ceil(prompt.GetPreferredValues(prompt.text).x) + 14f, 165f, 540f);
+            promptBackdrop.sizeDelta = new Vector2(textWidth + indent + 64f, 98f);
+            storyInteractIcon.rectTransform.sizeDelta = new Vector2(iconWidth, pad ? 74f : 66f);
+            storyInteractIcon.rectTransform.anchoredPosition = new Vector2(-(textWidth + 18f) * .5f, 4f);
+            prompt.rectTransform.anchoredPosition = new Vector2(indent * .5f, 4f);
+            prompt.rectTransform.sizeDelta = new Vector2(textWidth, 74f);
         }
 
         internal void SetTopStoryObjective(string text)
@@ -248,9 +285,20 @@ namespace BullyingGame.LevelOne
             {
                 if (questCenter != null) questCenter.gameObject.SetActive(false);
                 if (questDock != null) questDock.gameObject.SetActive(false);
+                questCue = Resources.Load<AudioClip>("SFX/QuestReveal");
+                var shade = StoryOverlay.Rect(questLayer, "Redup", Vector2.zero, Vector2.zero);
+                shade.anchorMin = Vector2.zero;
+                shade.anchorMax = Vector2.one;
+                questShade = shade.gameObject.AddComponent<Image>();
+                questShade.raycastTarget = false;
+                questShade.enabled = false;
                 questBanner = StoryOverlay.Rect(questLayer, "Tujuan Quest", new Vector2(0, -32), new Vector2(880, 88));
                 questBanner.anchorMin = questBanner.anchorMax = new Vector2(.5f, 1f);
-                questBanner.pivot = new Vector2(.5f, 1f);
+                var glow = StoryOverlay.Rect(questBanner, "Sorotan", Vector2.zero, Vector2.zero);
+                glow.anchorMin = Vector2.zero;
+                glow.anchorMax = Vector2.one;
+                questGlow = glow.gameObject.AddComponent<QuestBannerGlow>();
+                questGlow.raycastTarget = false;
                 var backing = StoryOverlay.Rect(questBanner, "Kontras teks", Vector2.zero, Vector2.zero);
                 backing.anchorMin = new Vector2(.005f, .18f);
                 backing.anchorMax = new Vector2(.995f, .82f);
@@ -305,6 +353,7 @@ namespace BullyingGame.LevelOne
         void Announce(string message)
         {
             questMessage.text = message;
+            if (questBanner != null) return;
             questElapsed = 0;
             PositionQuest();
         }
@@ -315,18 +364,56 @@ namespace BullyingGame.LevelOne
             bool visible = hud.gameObject.activeSelf || puzzleVisible;
             questLayer.gameObject.SetActive(visible);
             if (!visible) return;
+            if (questBanner != null)
+            {
+                UpdateQuestBanner();
+                return;
+            }
             questElapsed += Time.unscaledDeltaTime;
             PositionQuest();
         }
 
-        void PositionQuest()
+        void UpdateQuestBanner()
         {
-            if (questBanner != null)
+            string message = questMessage.text;
+            bool show = !puzzleVisible && !string.IsNullOrWhiteSpace(message) &&
+                !Campaign.ChapterClosingTransition.IsOpening && Time.timeScale > 0 &&
+                (LoadingScreenController.Instance == null || !LoadingScreenController.Instance.IsLoading) &&
+                (GameStateManager.Instance == null || GameStateManager.Instance.CurrentState == GameState.Playing);
+            questBanner.gameObject.SetActive(show);
+            if (!show)
             {
-                questBanner.gameObject.SetActive(!string.IsNullOrWhiteSpace(questMessage.text));
-                questBanner.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(880f, canvas.rect.width * .55f));
+                questShade.enabled = false;
                 return;
             }
+
+            // Only count time and play the cue when the instruction actually reaches the player.
+            if (announcedObjective != message)
+            {
+                announcedObjective = message;
+                questElapsed = 0;
+                BullyingGame.Audio.AudioManager.Instance?.PlaySFX(questCue, .72f);
+            }
+            else questElapsed += Time.unscaledDeltaTime;
+
+            float travel = Mathf.SmoothStep(0, 1, (questElapsed - QuestHold) / QuestTravel);
+            float focus = 1 - travel;
+            float entrance = Mathf.SmoothStep(0, 1, questElapsed / .22f);
+            float pulse = .5f + .5f * Mathf.Sin(questElapsed * 5f);
+            float width = Mathf.Min(880f, canvas.rect.width * .55f);
+            questBanner.sizeDelta = new Vector2(width, 88);
+            questBanner.anchoredPosition = new Vector2(0, Mathf.Lerp(-questLayer.rect.height * .5f, -76, travel));
+            questBanner.localScale = Vector3.one * (1 + focus * Mathf.Lerp(-.12f, .32f, entrance));
+            questMessage.color = Color.Lerp(Color.white, new Color32(255, 222, 108, 255), focus);
+            questMessage.fontStyle = focus > .05f ? FontStyles.Bold : FontStyles.Normal;
+            questShade.enabled = questGlow.enabled = focus > 0;
+            if (focus <= 0) return;
+            questShade.color = new Color(.025f, .06f, .16f, .33f * focus * entrance);
+            questGlow.canvasRenderer.SetAlpha(focus * (.62f + .38f * pulse));
+        }
+
+        void PositionQuest()
+        {
             var rect = questMessage.rectTransform;
             if (objectiveAtTop)
             {
@@ -501,15 +588,18 @@ namespace BullyingGame.LevelOne
                 var wp = director.Nearest.GetComponent<BullyingGame.Interaction.HoverInteraction>();
                 worldPromptActive = wp != null && wp.isActiveAndEnabled && wp.IsPromptVisible;
             }
-            prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
-            promptBackdrop.gameObject.SetActive(canAsk || (director.Nearest != null && !worldPromptActive));
             if (flow != null && flow.HasLibraryRoute)
             {
+                if (storyInteractIcon == null) Level03PresentationAssets.ConfigureScreenPrompt(this);
                 string action = flow.LibraryActive ? flow.LibraryPrompt :
-                    Vector3.Distance(director.Player.transform.position, flow.LibraryGuide.position) <= 2.5f ? "Bicara dengan Radit" : "";
-                prompt.text = string.IsNullOrEmpty(action) ? "" : FormatControl(director.InteractPrompt, action);
-                promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(action));
+                    director.Step?.id == "greet" && Vector3.Distance(director.Player.transform.position, flow.LibraryGuide.position) <= 2.5f ? "Bicara dengan Radit" : "";
+                SetStoryScreenPrompt(director.InteractPrompt, action);
                 navigation.gameObject.SetActive(false);
+            }
+            else
+            {
+                prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
+                promptBackdrop.gameObject.SetActive(canAsk || (director.Nearest != null && !worldPromptActive));
             }
             cardText.text = cards.Length == 0 ? "Dekati penanda tujuan untuk melihat aksi." : string.Join("    ", cards.Select((s, i) => (i == active ? "<color=#FFD46B>" : "<color=#C2D6DF>") + (i + 1) + "  " + s + "</color>"));
             saveText.text = director.SaveFailed ? "Simpan gagal. Coba simpan lagi dari menu jeda." :
@@ -887,7 +977,7 @@ namespace BullyingGame.LevelOne
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             clock.gameObject.SetActive(duration > 0f);
-            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : duration > 0f ? $"Geser mouse  •  [E] Konfirmasi  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
+            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : duration > 0f ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
@@ -897,7 +987,7 @@ namespace BullyingGame.LevelOne
                 choiceTimerFull, choiceTimerEmpty, seconds, duration, confirmOnly, finished);
         }
 
-        void StartDirectionalInput(RectTransform panel, Image[] cards, TMP_Text[] labels, Image bar,
+        void StartDirectionalInput(RectTransform panel, Graphic[] cards, TMP_Text[] labels, Graphic bar,
             Color highlightText, Color active, Color timerFull, Color timerEmpty,
             float seconds, float duration, bool confirmOnly, Action<int, float> finished)
         {
@@ -911,14 +1001,36 @@ namespace BullyingGame.LevelOne
                 timerFull, timerEmpty, seconds, duration, confirmOnly, finished));
         }
 
-        IEnumerator TrackDirectionalChoice(RectTransform root, RectTransform panel, Image[] cards,
-            TMP_Text[] labels, Image bar, Color highlightText, Color active, Color timerFull, Color timerEmpty,
+        // The answer array is ordered up, left, right, down.
+        static int QuickResponseDirection(ref bool stickReady)
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.upArrowKey.wasPressedThisFrame) return 0;
+                if (keyboard.leftArrowKey.wasPressedThisFrame) return 1;
+                if (keyboard.rightArrowKey.wasPressedThisFrame) return 2;
+                if (keyboard.downArrowKey.wasPressedThisFrame) return 3;
+            }
+
+            var stick = UnityEngine.InputSystem.Gamepad.current?.rightStick.ReadValue() ?? Vector2.zero;
+            if (stick.sqrMagnitude < .25f * .25f) stickReady = true;
+            if (!stickReady || stick.sqrMagnitude < .62f * .62f) return -1;
+            float x = Mathf.Abs(stick.x), y = Mathf.Abs(stick.y);
+            if (Mathf.Abs(x - y) < .12f) return -1;
+            stickReady = false;
+            return x > y ? (stick.x < 0 ? 1 : 2) : (stick.y > 0 ? 0 : 3);
+        }
+
+        IEnumerator TrackDirectionalChoice(RectTransform root, RectTransform panel, Graphic[] cards,
+            TMP_Text[] labels, Graphic bar, Color highlightText, Color active, Color timerFull, Color timerEmpty,
             float remaining, float duration, bool confirmOnly,
             Action<int, float> finished)
         {
             int selected = -1;
             bool confirmed = false;
             bool timed = duration > 0f;
+            bool stickReady = false;
             Vector2 gesture = Vector2.zero;
             var idleColors = cards.Select(card => card.color).ToArray();
             var textColors = labels.Select(label => label.color).ToArray();
@@ -941,13 +1053,45 @@ namespace BullyingGame.LevelOne
             while (root != null && root.gameObject.activeInHierarchy)
             {
                 float fraction = timed ? Mathf.Clamp01(remaining / duration) : 1f;
-                bar.rectTransform.localScale = new Vector3(fraction, 1f, 1f);
-                bar.color = Color.Lerp(timerEmpty, timerFull, fraction);
+                if (bar is ResponseArt ring)
+                    authoredDirectionalLayout.UpdateClock(ring, fraction, remaining);
+                else
+                {
+                    bar.rectTransform.localScale = new Vector3(fraction, 1f, 1f);
+                    bar.color = Color.Lerp(timerEmpty, timerFull, fraction);
+                }
                 if (panel != null)
                     panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 1190f, root.rect.height / 420f);
                 if ((timed && remaining <= 0f) || confirmed) break;
-                var mouse = UnityEngine.InputSystem.Mouse.current;
-                if (!confirmOnly && mouse != null)
+                if (timed)
+                {
+                    if (DialogueReading.IsPaused || Time.frameCount == dialogueOpenedFrame)
+                    {
+                        stickReady = false;
+                        yield return null;
+                        continue;
+                    }
+                    int response = QuickResponseDirection(ref stickReady);
+                    if (response >= 0 && cards[response].gameObject.activeInHierarchy)
+                    {
+                        selected = response;
+                        cards[selected].color = active;
+                        labels[selected].color = highlightText;
+                        UIAudio.Confirm();
+                        confirmed = true;
+                        var tile = cards[selected].rectTransform;
+                        var scale = tile.localScale;
+                        for (float t = 0; t < 1 && root && root.gameObject.activeInHierarchy;
+                             t += Time.unscaledDeltaTime / .22f)
+                        {
+                            tile.localScale = scale * (1f + .07f * Mathf.Sin(t * Mathf.PI));
+                            yield return null;
+                        }
+                        if (tile) tile.localScale = scale;
+                        break;
+                    }
+                }
+                else if (!confirmOnly && UnityEngine.InputSystem.Mouse.current is { } mouse)
                 {
                     gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + mouse.delta.ReadValue();
                     if (gesture.sqrMagnitude >= 14f * 14f)
@@ -994,16 +1138,25 @@ namespace BullyingGame.LevelOne
 
         public void ShowActionCard(string objectiveText, Action finished)
         {
-            if (questLayer != null)
-                ShowCardArtwork(actionCardArtwork, actionCardImage, () => { questMessage.text = ""; finished(); }, objectiveText);
-            else ShowCardArtwork(actionCardArtwork, actionCardImage, () => ShowCard("Kartu Aksi", objectiveText, finished));
+            ShowActionCardArtwork(objectiveText, finished);
         }
 
         public void ShowActionCardArtwork(string objectiveText, Action finished)
         {
-            if (actionCardArtwork != null && actionCardImage != null && actionCardImage.sprite != null)
-                ShowCardArtwork(actionCardArtwork, actionCardImage, finished, objectiveText, useRealTime: true);
-            else ShowCard("Kartu Aksi", objectiveText, finished);
+            var shared = Level03PresentationAssets.Load();
+            var sprite = actionCardImage != null && actionCardImage.sprite != null
+                ? actionCardImage.sprite : shared?.ActionCard;
+            if (sprite == null)
+            {
+                ShowCard("Kartu Aksi", objectiveText, finished);
+                return;
+            }
+
+            ShowQuestIntro(sprite, objectiveText, () =>
+            {
+                if (questMessage != null) questMessage.text = "";
+                finished?.Invoke();
+            }, actionCard: true);
         }
 
         void ShowCardArtwork(CanvasGroup artwork, Image image, Action finished, string message = null, bool useRealTime = false,
@@ -1121,20 +1274,29 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
+            string objectiveText = gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName
+                ? "Susun nasihat untuk Memet agar ia mengembalikan barang Bima."
+                : string.IsNullOrWhiteSpace(data.Title) ? "Susun rangkaian kata yang tepat." : data.Title;
+            ShowQuestIntro(wordCardImage.sprite, objectiveText, () => BeginWordPuzzleAttempt(data, completed));
+        }
+
+        internal void ShowQuestIntro(Sprite sprite, string objectiveText, Action finished, bool actionCard = false, bool chooseResponse = false)
+        {
             HideModal();
             SetGameplayVisible(false);
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
-            wordIntro = new WordPuzzleIntro(transform, wordCardImage.sprite, speakerFont, dialogueFont,
-                "Susun nasihat untuk Memet agar ia mengembalikan barang Bima.");
-            cardReveal = StartCoroutine(RevealWordPuzzle(data, completed));
+            var assets = Level03PresentationAssets.Load();
+            wordIntro = new WordPuzzleIntro(transform, sprite, speakerFont != null ? speakerFont : assets?.SpeakerFont,
+                dialogueFont != null ? dialogueFont : assets?.ObjectiveFont, objectiveText, actionCard, chooseResponse);
+            cardReveal = StartCoroutine(RevealQuestIntro(finished));
         }
 
-        IEnumerator RevealWordPuzzle(WordCardData data, Action completed)
+        IEnumerator RevealQuestIntro(Action finished)
         {
             yield return wordIntro.Play();
             cardReveal = null;
             HideCardArtwork();
-            BeginWordPuzzleAttempt(data, completed);
+            finished?.Invoke();
         }
 
         void ShowWordResult(WordCardData data, Action completed)
@@ -1158,13 +1320,13 @@ namespace BullyingGame.LevelOne
                 {
                     string[] replies = !string.IsNullOrWhiteSpace(data.Response)
                         ? data.Response.Split('\n').Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
-                        : new[]
+                        : gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName ? new[]
                         {
                             "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
                             "Memet: Terserah!",
                             "Raka: Ji, botolnya ada di atas tumpukan peti. Bekalnya ada di meja kelas 8B.",
                             "Memet: Rak! Kenapa kamu kasih tahu dia?!"
-                        };
+                        } : Array.Empty<string>();
                     var lines = new[] { "Aji: " + string.Join(" ", phrases) }.Concat(replies).ToArray();
                     PresentDialogue(lines.Select(DialogueReading.ParseNamed).ToArray(), null, completed, skippable: false, correctPhrases: phrases);
                 });
@@ -1249,22 +1411,6 @@ namespace BullyingGame.LevelOne
             if (tutorialDialogue != null) { HideModal(); tutorialDialogue.ShowLine(speaker, line); return; }
             var panel = BottomPanel(125);
             Text(panel, "Dialog", speaker + "  •  " + line, Vector2.zero, new Vector2(1160, 110), 31);
-        }
-
-        internal void ChaseCall() => StartCoroutine(ShowChaseCall());
-        IEnumerator ShowChaseCall()
-        {
-            if (tutorialDialogue != null)
-            {
-                int version = ++dialogueVersion;
-                tutorialDialogue.ShowLine("Memet", "Ji, tunggu dulu!");
-                yield return new WaitForSecondsRealtime(1.4f);
-                if (dialogueVersion == version) tutorialDialogue.SetVisible(false);
-                yield break;
-            }
-            var call = Text(hud, "Memet", "Memet: Ji, tunggu dulu!", new Vector2(0,-200), new Vector2(800,60), 32);
-            yield return new WaitForSecondsRealtime(1.4f);
-            if (call != null) Destroy(call.gameObject);
         }
 
         IEnumerator WordAttempt(WordCardData data, Action completed)
@@ -1551,10 +1697,10 @@ namespace BullyingGame.LevelOne
                 StoryOverlay.Button(p, "Ulang Level 1", new Vector2(380, -345), new Vector2(260, 65), restart);
             }
         }
-        public void ConfirmRestart(Action yes, Action no)
+        public void ConfirmRestart(Action yes, Action no, string message = "Progres pada bagian ini akan dimulai ulang.")
         {
             var p = Modal("ULANG BAGIAN INI?");
-            Text(p, "Warning", "Progres pada bagian ini akan dimulai ulang.", Vector2.zero, new Vector2(1100, 200), 30);
+            Text(p, "Warning", message, Vector2.zero, new Vector2(1100, 200), 30);
             cancelModal = no;
             Select(StoryOverlay.Button(p, "Batal", new Vector2(-220, -345), new Vector2(260, 65), no));
             StoryOverlay.Button(p, "Ulang", new Vector2(220, -345), new Vector2(260, 65), yes);

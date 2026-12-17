@@ -97,7 +97,7 @@ namespace BullyingGame.UI
                 save.SetStoryFlag(Prologue.PrologueCinematics.InProgressFlag);
                 save.SaveGame();
             }
-            if (ChapterSceneFlow.CanLoad(scene)) yield return SceneManager.LoadSceneAsync(scene);
+            if (ChapterSceneFlow.CanLoad(scene) && ChapterSceneFlow.Load(scene)) yield break;
             else
             {
                 loading = false;

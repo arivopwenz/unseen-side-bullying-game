@@ -27,6 +27,7 @@ namespace BullyingGame.Prologue
         [Header("Aji dari Canvas yang sudah dibuat")]
         [SerializeField] private Sprite ajiSprite;
         internal Sprite AjiPortrait => ajiSprite;
+        internal Sprite RatnaPortrait => FindPortrait(null, "Bu Ratna");
 
         [Header("Sprite semua karakter")]
         [SerializeField] private CharacterPortrait[] characters = Array.Empty<CharacterPortrait>();

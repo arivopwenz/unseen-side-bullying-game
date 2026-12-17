@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using BullyingGame.LevelOne;
+using BullyingGame.UI.Transitions;
 
 namespace BullyingGame.Campaign
 {
@@ -18,6 +19,9 @@ namespace BullyingGame.Campaign
                 finished(false);
                 yield break;
             }
+            using var wipe = new SpiralPuzzleWipe(transform);
+            yield return wipe.Close();
+            yield return null;
             var hub = gameObject.scene;
             var roots = hub.GetRootGameObjects();
             var renderers = roots.SelectMany(root => root.GetComponentsInChildren<Renderer>())
@@ -44,11 +48,15 @@ namespace BullyingGame.Campaign
                     if (graphics != null) graphics.ApplyGraphicsMode();
                 timeline.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
                 timeline.extrapolationMode = DirectorWrapMode.Hold;
+                timeline.time = 0;
                 timeline.Play();
-                yield return new WaitForSecondsRealtime(.3f);
+                yield return null;
+                yield return wipe.Reveal();
                 bool done = false;
                 view.ShowCinematicLines(lines, () => done = true);
                 while (!done) yield return null;
+                yield return wipe.Close();
+                yield return null;
                 timeline.Stop();
             }
             if (hub.IsValid() && hub.isLoaded) SceneManager.SetActiveScene(hub);
@@ -57,6 +65,8 @@ namespace BullyingGame.Campaign
             foreach (var behaviour in behaviours) if (behaviour != null) behaviour.enabled = true;
             foreach (var graphics in roots.Select(root => root.GetComponent<AreaSekolahGraphicsController>()))
                 if (graphics != null && graphics.isActiveAndEnabled) graphics.ApplyGraphicsMode();
+            yield return null;
+            yield return wipe.Reveal();
             finished(success);
         }
     }

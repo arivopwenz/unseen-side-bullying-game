@@ -11,6 +11,8 @@ namespace BullyingGame.UI
         readonly RectTransform backdrop, deck, message, progress;
         readonly WordPuzzleSpiral spiral;
         readonly CanvasGroup content;
+        readonly CanvasGroup canvasGroup;
+        readonly bool fadeBackdrop;
         static readonly Color32 Navy = new Color32(16, 39, 79, 255);
         static readonly Color32 Gold = new Color32(255, 211, 74, 255);
 
@@ -35,16 +37,42 @@ namespace BullyingGame.UI
             if (clip != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(clip, volume);
         }
 
-        internal WordPuzzleIntro(Transform parent, Sprite sprite, TMP_FontAsset heading, TMP_FontAsset body, string goal)
+        internal WordPuzzleIntro(Transform parent, Sprite sprite, TMP_FontAsset heading, TMP_FontAsset body, string goal,
+            bool actionCard = false, bool chooseResponse = false)
         {
-            root = CreateCanvas(parent, "Pembuka Rangkai Kata");
+            fadeBackdrop = actionCard || chooseResponse;
+            root = CreateCanvas(parent, chooseResponse ? "Pembuka Pilih Respons" :
+                actionCard ? "Pembuka Quest Aksi" : "Pembuka Rangkai Kata");
+            canvasGroup = root.AddComponent<CanvasGroup>();
             backdrop = WordPuzzleBackdrop.Create(root.transform);
             content = StoryOverlay.Rect(backdrop, "Misi", Vector2.zero, Vector2.zero).gameObject.AddComponent<CanvasGroup>();
             deck = StoryOverlay.Rect(content.transform, "Kartu", Vector2.zero, Vector2.zero);
             void Card(float x, float y, float tilt, Color tint)
             {
-                var card = StoryOverlay.Rect(deck, "Kartu Kata", new Vector2(x, y), new Vector2(448, 600));
+                var card = StoryOverlay.Rect(deck, "Kartu", new Vector2(x, y), new Vector2(448, 600));
                 card.localRotation = Quaternion.Euler(0, 0, tilt);
+                if (chooseResponse)
+                {
+                    ResponseArt.DrawCard(card, tint);
+                    if (tint == Color.white)
+                    {
+                        var logo = Level03PresentationAssets.Load()?.ChapterLogo;
+                        if (logo)
+                        {
+                            var brand = StoryOverlay.Rect(card, "Unseen Side", new Vector2(117, 207),
+                                new Vector2(105, 76)).gameObject.AddComponent<Image>();
+                            brand.sprite = logo;
+                            brand.preserveAspect = true;
+                            brand.raycastTarget = false;
+                        }
+                        var caption = StoryOverlay.Text(card, "Jenis misi", "PILIH\n<color=#FFD34A>RESPONS</color>",
+                            new Vector2(0, -113), new Vector2(375, 193), 69);
+                        if (heading) caption.font = heading;
+                        caption.alignment = TextAlignmentOptions.Center;
+                        caption.lineSpacing = -12;
+                    }
+                    return;
+                }
                 var image = card.gameObject.AddComponent<Image>();
                 image.sprite = sprite;
                 image.preserveAspect = true;
@@ -66,10 +94,15 @@ namespace BullyingGame.UI
                 label.fontSizeMax = size;
                 label.fontSizeMin = size * .72f;
             }
-            Label("Bayangan", "RANGKAI KATA!", 112, 106, heading, Navy);
-            Label("Judul", "RANGKAI <color=#FFD34A>KATA!</color>", 123, 106, heading, Color.white);
-            Label("Nasihat", goal, -46, 50, body, Color.white);
-            var track = StoryOverlay.Rect(message, "Durasi", new Vector2(0, -204), new Vector2(240, 9));
+            string verb = chooseResponse ? "PILIH" : actionCard ? "QUEST" : "RANGKAI";
+            string noun = chooseResponse ? "RESPONS!" : actionCard ? "AKSI!" : "KATA!";
+            float size = chooseResponse ? 92 : 106;
+            Label("Bayangan", $"{verb} {noun}", 126, size, heading, Navy);
+            Label("Judul", $"{verb} <color=#FFD34A>{noun}</color>", 137, size, heading, Color.white);
+            Label("Instruksi", goal, chooseResponse ? -12 : -54, actionCard ? 45 : 50, body, Color.white);
+            if (chooseResponse)
+                Label("Kontrol", "Tekan tombol panah atau arahkan analog kanan.", -130, 35, body, Gold);
+            var track = StoryOverlay.Rect(message, "Durasi", new Vector2(0, -214), new Vector2(240, 9));
             track.gameObject.AddComponent<Image>().color = Navy;
             progress = StoryOverlay.Rect(track, "Isi", Vector2.zero, Vector2.zero);
             progress.anchorMin = Vector2.zero;
@@ -112,7 +145,7 @@ namespace BullyingGame.UI
                     PlayCue("CardFan", .92f);
                 }
                 // The sweep lands on the board as the card finishes fading out.
-                if (!boardPlayed && time >= exitStart)
+                if (!fadeBackdrop && !boardPlayed && time >= exitStart)
                 {
                     boardPlayed = true;
                     PlayCue("BoardReveal", .92f);
@@ -120,7 +153,8 @@ namespace BullyingGame.UI
                 if (time >= exitStart + exitDuration) break;
                 float enter = Mathf.SmoothStep(0, 1, time / .65f);
                 float exit = Mathf.SmoothStep(0, 1, (time - exitStart) / exitDuration);
-                content.alpha = 1 - exit;
+                if (fadeBackdrop) canvasGroup.alpha = 1 - exit;
+                else content.alpha = 1 - exit;
                 deck.anchoredPosition = new Vector2(-495 - 185 * (1 - enter) - 100 * exit, 9 * Mathf.Sin(time * 3));
                 deck.localScale = Vector3.one * (.8f + .2f * enter + .13f * Mathf.Sin(enter * Mathf.PI) - .15f * exit);
                 message.anchoredPosition = new Vector2(340 + 125 * (1 - enter) + 100 * exit, 0);

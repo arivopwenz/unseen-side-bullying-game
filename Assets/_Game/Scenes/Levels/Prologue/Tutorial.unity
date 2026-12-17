@@ -22886,7 +22886,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 82d1d565d0e377d4b94c3615c4bd1c2f, type: 3}
+  m_Resource: {fileID: 8300000, guid: 3e72559b662215f499576a7feabd2e1e, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -25919,10 +25919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e3a3d4bee3da5049b1dbf72b205746e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Audio.PlayerFootstepAudio
-  footstepClip: {fileID: 8300000, guid: 98686784930a4ba4489aa12895f6059b, type: 3}
   volume: 0.65
-  startOffset: 0.24
-  referenceRunSpeed: 6
 --- !u!43 &576690320
 Mesh:
   m_ObjectHideFlags: 0
@@ -48311,6 +48308,9 @@ MonoBehaviour:
   talkRange: 4
   approachHint: Dekati Bima untuk bertanya arah ke Kelas VIII A
   followObjectiveHint: Menuju pintu Kelas VIII A untuk mengikuti Bima
+  continueHint: '
+
+    <size=15><i>(Tekan E / X / Enter untuk lanjut)</i></size>'
   dialogueLines:
   - portrait: {fileID: 21300000, guid: 22f39cfebabeec343b4c54ed6032178a, type: 3}
     text: Permisi, boleh tanya? Aku Aji, murid baru di sini. Kelas VIII A sebelah mana ya?

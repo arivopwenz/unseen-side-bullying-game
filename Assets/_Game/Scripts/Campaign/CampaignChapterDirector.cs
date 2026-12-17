@@ -142,9 +142,16 @@ namespace BullyingGame.Campaign
         }
         void Update()
         {
-            if (!Ready || loading || ChapterClosingTransition.IsOpening) return;
+            if (!Ready || loading || ChapterClosingTransition.IsOpening ||
+                StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
             if (modal)
             {
+                if (view.IsQuestKataOpen && input.Movement.Pause.WasPressedThisFrame())
+                {
+                    if (GameStateManager.Instance.CurrentState == GameState.Paused) view.CancelModal();
+                    else PauseWordPuzzle();
+                    return;
+                }
                 if (input.Movement.Interact.WasPressedThisFrame()) view.AdvanceDialogue();
                 if (back.WasPressedThisFrame() || input.Movement.Pause.WasPressedThisFrame()) view.CancelModal();
                 view.ScrollJournal(scroll.ReadValue<float>() * Time.unscaledDeltaTime);
@@ -637,6 +644,7 @@ namespace BullyingGame.Campaign
             markedPoint = null;
             GroundMarker.ClearTarget(); Minimap.ClearMissionTarget();
             GameStateManager.Instance.SetState(state);
+            if (state == GameState.Paused) Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
         void CloseModal()
@@ -644,6 +652,7 @@ namespace BullyingGame.Campaign
             view.HideModal();
             modal = false;
             dismissedFrame = Time.frameCount;
+            if (GameStateManager.Instance.CurrentState == GameState.Paused) Time.timeScale = 1f;
             GameStateManager.Instance.SetState(GameState.Playing);
             if (controlStates != null)
                 for (int i = 0; i < modalControls.Length; i++)
@@ -653,19 +662,44 @@ namespace BullyingGame.Campaign
         void Pause()
         {
             SetModal(GameState.Paused);
-            view.ShowOptions("Jeda", content.title, new[] { "Lanjut", "Simpan", "Jurnal", "Menu utama" }, option =>
+            void LeaveFor(string scene)
             {
-                if (option == 0) CloseModal();
-                if (option == 1) { if (Save()) CloseModal(); else SaveError(Pause); }
-                if (option == 2) Journal();
-                if (option == 3) { if (Save()) ChapterSceneFlow.Load("01_MainMenu"); else SaveError(Pause); }
-            }, CloseModal);
+                if (!Save()) { SaveError(Pause); return; }
+                if (ChapterSceneFlow.Load(scene)) { loading = true; return; }
+                Pause();
+            }
+            view.ShowPause(CloseModal, () => { if (Save()) CloseModal(); else SaveError(Pause); },
+                () => view.ConfirmRestart(() => LeaveFor(gameObject.scene.name), Pause,
+                    "Bagian ini akan dimuat kembali dari checkpoint."),
+                () => LeaveFor("01_MainMenu"));
         }
         void Journal()
         {
             SetModal(GameState.Paused);
             string current = Step == null ? content.reflection : "Tujuan sekarang\n" + Step.objective;
             view.ShowJournal(current + "\n\n" + string.Join("\n\n", data.journal.Reverse()), CloseModal);
+        }
+        void PauseWordPuzzle()
+        {
+            var states = GameStateManager.Instance;
+            GameState previous = states.CurrentState;
+            float previousTimeScale = Time.timeScale;
+            states.SetState(GameState.Paused);
+            Time.timeScale = 0f;
+            view.SetQuestKataPaused(true);
+            void Resume()
+            {
+                view.HideModalPreserveQuestKata();
+                Time.timeScale = previousTimeScale;
+                states.SetState(previous);
+                view.SetQuestKataPaused(false);
+            }
+            void LeaveFor(string scene)
+            {
+                if (Save() && ChapterSceneFlow.Load(scene)) loading = true;
+            }
+            view.ShowPauseOverQuestKata(Resume, () => { if (Save()) Resume(); },
+                () => LeaveFor(gameObject.scene.name), () => LeaveFor("01_MainMenu"));
         }
         void SaveError(Action retry) => view.ShowOptions("Progres belum tersimpan", CampaignCheckpoint.LastError ??
             "Coba simpan kembali.", new[] { "Coba lagi" }, _ => retry());

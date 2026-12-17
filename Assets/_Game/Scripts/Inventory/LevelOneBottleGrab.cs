@@ -19,6 +19,7 @@ namespace BullyingGame.LevelOne
 
         Quaternion bottleRotation;
         bool busy, received, settlingGrip;
+        internal bool PickingUp => busy && !handingOver;
         Vector3 gripOffset;
         float reachWeight;
         Vector3 reach;
@@ -112,9 +113,33 @@ namespace BullyingGame.LevelOne
                 Vector3 hold = bimaArm.position + bima.forward * .24f - Vector3.up * .22f;
                 PoseArm(bimaArm, bimaForearm, bimaHand, bima.right, hold, received ? .85f : 0f, busy ? reachWeight : 0f);
             }
-            if (settlingGrip) bottle.localPosition = gripOffset * reachWeight;
-            if (carry) bottle.rotation = player.rotation * bottleRotation;
-            else if (bottle.parent == bimaGrip) bottle.localRotation = Quaternion.identity;
+            if (carry)
+            {
+                Vector3 pickupPosition = ajiGrip.TransformPoint(gripOffset);
+                PoseCarryWrist(ajiHand, player.forward, -player.right, 1f - (settlingGrip ? reachWeight : 0f));
+                bottle.rotation = player.rotation * bottleRotation;
+                Vector3 center = ajiHand.position + ajiHand.up * .20f + ajiHand.forward * .075f;
+                var mesh = bottle.GetComponentInChildren<Renderer>();
+                if (mesh) center -= mesh.bounds.center - bottle.position;
+                bottle.position = settlingGrip ? Vector3.Lerp(center, pickupPosition, reachWeight) : center;
+            }
+            else if (settlingGrip) bottle.localPosition = gripOffset * reachWeight;
+            if (bottle.parent == bimaGrip) bottle.localRotation = Quaternion.identity;
+        }
+
+        internal static void PoseCarryWrist(Transform hand, Vector3 fingers, Vector3 palm, float weight)
+        {
+            hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(palm, fingers), weight);
+            var joint = hand.childCount > 0 ? hand.GetChild(0) : null;
+            for (int segment = 0; segment < 3 && joint && joint.childCount > 0 && joint.name.Contains("HandIndex"); segment++)
+            {
+                var next = joint.GetChild(0);
+                float bend = segment == 0 ? 25f : segment == 1 ? 70f : 115f;
+                var direction = Quaternion.AngleAxis(bend, hand.right) * hand.up;
+                var correction = Quaternion.FromToRotation(next.position - joint.position, direction);
+                joint.rotation = Quaternion.Slerp(Quaternion.identity, correction, weight) * joint.rotation;
+                joint = next;
+            }
         }
 
         void PoseArm(Transform upper, Transform lower, Transform hand, Vector3 right, Vector3 hold, float holdWeight, float interactionWeight)

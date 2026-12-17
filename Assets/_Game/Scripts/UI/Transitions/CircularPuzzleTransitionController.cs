@@ -86,6 +86,7 @@ namespace BullyingGame.UI.Transitions
         [SerializeField] private List<RingLayerSpec> ringLayers = new List<RingLayerSpec>();
 
         public TransitionState State { get; private set; } = TransitionState.Idle;
+        private SpiralPuzzleWipe spiral;
         public bool IsBusy => State == TransitionState.Closing || State == TransitionState.Revealing;
         public bool IsCovered => State == TransitionState.Covered;
         public bool IsTransitionEnabled => enableTransition;
@@ -407,6 +408,8 @@ namespace BullyingGame.UI.Transitions
         /// </summary>
         public void ResetVisuals()
         {
+            spiral?.Dispose();
+            spiral = null;
             CacheOrBindRuntimeHierarchy();
 
             State = TransitionState.Idle;
@@ -533,7 +536,7 @@ namespace BullyingGame.UI.Transitions
                 yield break;
             }
 
-            _activeRoutine = StartCoroutine(CloseRoutine());
+            _activeRoutine = StartCoroutine(CloseSpiral());
             yield return _activeRoutine;
         }
 
@@ -559,8 +562,32 @@ namespace BullyingGame.UI.Transitions
                 yield break;
             }
 
-            _activeRoutine = StartCoroutine(RevealRoutine());
+            if (State != TransitionState.Covered) yield break;
+            _activeRoutine = StartCoroutine(RevealSpiral());
             yield return _activeRoutine;
+        }
+
+        private IEnumerator CloseSpiral()
+        {
+            State = TransitionState.Closing;
+            spiral = new SpiralPuzzleWipe(transform, sortingOrder);
+            if (playSfx && sfxSource != null && zoomWhooshSfx != null)
+                sfxSource.PlayOneShot(zoomWhooshSfx);
+            yield return spiral.Close();
+            State = TransitionState.Covered;
+            if (playSfx && sfxSource != null && lockSnapSfx != null)
+                sfxSource.PlayOneShot(lockSnapSfx);
+            _activeRoutine = null;
+            OnCovered?.Invoke();
+        }
+
+        private IEnumerator RevealSpiral()
+        {
+            State = TransitionState.Revealing;
+            yield return spiral.Reveal();
+            ResetVisuals();
+            _activeRoutine = null;
+            OnRevealed?.Invoke();
         }
 
         private void PrepareForCloseStart()

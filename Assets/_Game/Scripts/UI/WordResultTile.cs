@@ -3,10 +3,34 @@ using UnityEngine.UI;
 
 namespace BullyingGame.UI
 {
+    internal static class RoundMesh
+    {
+        internal static void Round(VertexHelper mesh, float x, float y, float w, float h, float r, Color32 tint)
+        {
+            int start = mesh.currentVertCount;
+            mesh.AddVert(new Vector2(x,y), tint, Vector2.zero);
+            for (int i = 0; i < 4; i++)
+            {
+                float cx = x + (i == 0 || i == 3 ? 1 : -1) * (w / 2 - r);
+                float cy = y + (i < 2 ? 1 : -1) * (h / 2 - r);
+                for (int j = 0; j <= 10; j++)
+                {
+                    float angle = (i + j / 10f) * Mathf.PI / 2;
+                    var p = new Vector2(cx + r * Mathf.Cos(angle), cy + r * Mathf.Sin(angle));
+                    int index = mesh.currentVertCount;
+                    mesh.AddVert(p, tint, Vector2.zero);
+                    if (index > start + 1) mesh.AddTriangle(start, index, index - 1);
+                }
+            }
+            mesh.AddTriangle(start, start + 1, mesh.currentVertCount - 1);
+        }
+    }
+
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class WordResultTile : MaskableGraphic
     {
-        internal bool IsContinue { get; set; }
+        internal enum TileStyle { CheckedPaper, Continue, Paper, Badge }
+        internal TileStyle Style { get; set; }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
@@ -16,34 +40,19 @@ namespace BullyingGame.UI
             Color32 gold = new Color32(255, 211, 74, 255);
             Color32 paper = new Color32(255, 249, 232, 255);
 
-            // A rounded face, a coloured lip and a solid outline, in one UI mesh.
             void Round(float x, float y, float w, float h, float r, Color32 tint)
+                => RoundMesh.Round(mesh, x, y, w, h, r, tint);
+
+            if (Style != TileStyle.Badge)
             {
-                int start = mesh.currentVertCount;
-                mesh.AddVert(new Vector2(x,y), tint, Vector2.zero);
-                for (int i = 0; i < 4; i++)
-                {
-                    float cx = x + (i == 0 || i == 3 ? 1 : -1) * (w / 2 - r);
-                    float cy = y + (i < 2 ? 1 : -1) * (h / 2 - r);
-                    for (int j = 0; j <= 10; j++)
-                    {
-                        float angle = (i + j / 10f) * Mathf.PI / 2;
-                        var p = new Vector2(cx + r * Mathf.Cos(angle), cy + r * Mathf.Sin(angle));
-                        int index = mesh.currentVertCount;
-                        mesh.AddVert(p, tint, Vector2.zero);
-                        if (index > start + 1) mesh.AddTriangle(start, index, index - 1);
-                    }
-                }
-                mesh.AddTriangle(start, start + 1, mesh.currentVertCount - 1);
+                float w = rect.width, h = rect.height;
+                Round(0, -6, w, h + 12, 39, navy);
+                Round(0, -4, w - 14, h - 6, 32, new Color32(230, 161, 35, 255));
+                Round(0, 4, w - 14, h - 16, 32, Style == TileStyle.Continue ? gold : paper);
+                if (Style != TileStyle.CheckedPaper) return;
             }
 
-            float w = rect.width, h = rect.height;
-            Round(0, -6, w, h + 12, 39, navy);
-            Round(0, -4, w - 14, h - 6, 32, new Color32(230, 161, 35, 255));
-            Round(0, 4, w - 14, h - 16, 32, IsContinue ? gold : paper);
-            if (IsContinue) return;
-
-            float badgeX = -w / 2 + 87;
+            float badgeX = Style == TileStyle.Badge ? 0 : -rect.width / 2 + 87;
             Round(badgeX, 4, 82, 82, 41, gold);
             void Stroke(Vector2 a, Vector2 b)
             {

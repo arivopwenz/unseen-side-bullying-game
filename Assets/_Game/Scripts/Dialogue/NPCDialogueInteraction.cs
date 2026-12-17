@@ -66,6 +66,15 @@ namespace BullyingGame.Dialogue
 
         private DialogueLine[] ResolveActiveLines()
         {
+            if (levelOneDirector && levelOneDirector.DayTwoFlow &&
+                levelOneDirector.DayTwoFlow.IsWaitingWithBima(transform))
+                return new[]
+                {
+                    new DialogueLine { speakerName = "Aji", text = "Sik, makasih udah nemenin Bima." },
+                    new DialogueLine { speakerName = NpcName, text = "Iya, Ji. Aku di sini sama Bima. Kamu mau ke mana?" },
+                    new DialogueLine { speakerName = "Aji", text = "Aku mau cari bekalnya. Kalau ada apa-apa, panggil Bu Ratna, ya." },
+                    new DialogueLine { speakerName = NpcName, text = "Siap. Kamu juga hati-hati, ya." }
+                };
             if (dialogueLines != null && dialogueLines.Count > 0) return dialogueLines.ToArray();
             if (dialogueData != null && dialogueData.lines != null && dialogueData.lines.Length > 0) return dialogueData.lines;
             return null;
@@ -192,6 +201,8 @@ namespace BullyingGame.Dialogue
                     SetTalkingAnimation(false);
                     return false;
                 }
+                var flow = levelOneDirector.DayTwoFlow;
+                if (flow && !flow.HasLibraryRoute) flow.BeginShot(transform);
                 hasInteractedOnce = true;
                 return true;
             }

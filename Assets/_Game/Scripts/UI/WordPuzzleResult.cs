@@ -61,7 +61,7 @@ namespace BullyingGame.UI
 
             var button = StoryOverlay.Rect(stage, "Lanjut", new Vector2(0, -401), new Vector2(332, 102));
             var face = button.gameObject.AddComponent<WordResultTile>();
-            face.IsContinue = true;
+            face.Style = WordResultTile.TileStyle.Continue;
             next = button.gameObject.AddComponent<Button>();
             next.targetGraphic = face;
             button.gameObject.AddComponent<UICornerSelectIndicator>();

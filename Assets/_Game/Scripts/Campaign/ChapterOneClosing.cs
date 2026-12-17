@@ -40,7 +40,7 @@ namespace BullyingGame.Campaign
         {
             if (finished) return;
             finished = true;
-            if (ChapterSceneFlow.CanLoad("Level02") && CampaignCheckpoint.AcceptChapterOne())
+            if (ChapterSceneFlow.CanLoad(BullyingGame.LevelOne.LibraryStoryScenes.TrialScene) && CampaignCheckpoint.AcceptChapterOne())
             {
                 ChapterClosingTransition.Play();
                 return;

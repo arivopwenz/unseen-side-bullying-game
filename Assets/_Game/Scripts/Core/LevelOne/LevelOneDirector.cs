@@ -104,9 +104,12 @@ namespace BullyingGame.LevelOne
         {
             RefreshPrompts();
             LevelOneCheckpoint.UseDayTwo = IsDayTwo;
-            Progress = dayTwo != null && dayTwo.HasLibraryRoute
-                ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
-                : LevelOneCheckpoint.Load(content.Steps.Length);
+            if (ChapterSceneFlow.ConsumeFreshLevelOneStart(gameObject.scene))
+                Progress = LevelOneCheckpoint.NewProgress();
+            else
+                Progress = dayTwo != null && dayTwo.HasLibraryRoute
+                    ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
+                    : LevelOneCheckpoint.Load(content.Steps.Length);
             if (IsDayTwo && !Progress.gardenRoute)
             {
                 if (Progress.step >= 3 && Progress.step <= 5)
@@ -167,8 +170,18 @@ namespace BullyingGame.LevelOne
             if (IsDayTwo && Step?.id == "clue")
                 BeginComfortAndActionCard();
             if (dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" &&
-                !Progress.libraryOpeningSeen && LibraryStoryScenes.TryLoad(Progress, opening: true))
-                OpenLibraryModal();
+                !Progress.libraryOpeningSeen && gameObject.scene.name == LibraryStoryScenes.TrialScene)
+                StartCoroutine(StartLibraryOpening());
+        }
+
+        System.Collections.IEnumerator StartLibraryOpening()
+        {
+            OpenLibraryModal();
+            view.SetGameplayVisible(false);
+            while (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading)
+                yield return null;
+            if (!LibraryStoryScenes.TryLoad(Progress, opening: true))
+                CloseLibraryModal();
         }
         System.Collections.IEnumerator PlayRecess()
         {
@@ -196,6 +209,7 @@ namespace BullyingGame.LevelOne
         void Update()
         {
             if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
+            if (Ready && Complete && !IsModal && gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName) return;
             if (playerInteraction == null && player != null)
                 playerInteraction = player.GetComponent<PlayerInteraction>();
             var door = Ready && !IsModal && dismissedFrame != Time.frameCount &&
@@ -271,7 +285,7 @@ namespace BullyingGame.LevelOne
             if (!Ready || IsModal || dismissedFrame == Time.frameCount) return false;
             if (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading) return false;
             if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing) return false;
-            if (dayTwo != null && dayTwo.IsChaseActive) return false;
+            if (dayTwo != null && dayTwo.IsChaseActive && !dayTwo.IsInSafeZone) return false;
             return true;
         }
 
@@ -377,7 +391,7 @@ namespace BullyingGame.LevelOne
                     return;
                 }
                 var returnStep = Step;
-                SetModal(GameState.Dialogue);
+                BeginIncident();
                 Action finishHandover = () =>
                 {
                     dayTwo?.ReturnLunch();
@@ -390,12 +404,18 @@ namespace BullyingGame.LevelOne
                         "Bima: Iya, aku mau."
                     }, () => Resolve(returnStep));
                 };
-                if (bottleGrab != null)
+                StartCoroutine(dayTwo.PlayReturnScene(completed =>
                 {
-                    view.SetGameplayVisible(false);
-                    bottleGrab.HandOver(finishHandover);
-                }
-                else finishHandover();
+                    if (completed)
+                    {
+                        dayTwo.ReturnLunch();
+                        Resolve(returnStep);
+                        return;
+                    }
+                    GameStateManager.Instance.SetState(GameState.Dialogue);
+                    if (bottleGrab != null) bottleGrab.HandOver(finishHandover);
+                    else finishHandover();
+                }));
                 return;
             }
             if (IsDayTwo && Step.puzzle != null)

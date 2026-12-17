@@ -6,8 +6,42 @@ namespace BullyingGame.Core
 {
     public static class ChapterSceneFlow
     {
+        internal const string LevelOneSceneName = "Level01";
         private static AsyncOperation pending;
         private static string destination;
+        private static Scene freshLevelOneScene;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearLevelOneStart()
+        {
+            SceneManager.sceneLoaded -= MarkFreshLevelOneScene;
+            freshLevelOneScene = default;
+        }
+
+        internal static bool PlayLevelOneFromBeginning()
+        {
+            if (!Load(LevelOneSceneName)) return false;
+
+            SceneManager.sceneLoaded -= MarkFreshLevelOneScene;
+            SceneManager.sceneLoaded += MarkFreshLevelOneScene;
+            return true;
+        }
+
+        private static void MarkFreshLevelOneScene(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single) return;
+
+            SceneManager.sceneLoaded -= MarkFreshLevelOneScene;
+            freshLevelOneScene = scene.name == LevelOneSceneName ? scene : default;
+        }
+
+        internal static bool ConsumeFreshLevelOneStart(Scene scene)
+        {
+            if (!freshLevelOneScene.IsValid() || scene != freshLevelOneScene) return false;
+
+            freshLevelOneScene = default;
+            return true;
+        }
 
         public static bool CanLoad(string sceneName) => !string.IsNullOrWhiteSpace(sceneName) &&
             Application.CanStreamedLevelBeLoaded(sceneName);

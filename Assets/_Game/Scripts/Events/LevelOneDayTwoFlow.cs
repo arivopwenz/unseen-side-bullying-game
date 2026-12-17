@@ -6,6 +6,7 @@ using UnityEngine.AI;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using BullyingGame.UI;
+using BullyingGame.UI.Transitions;
 using BullyingGame.Interaction;
 
 namespace BullyingGame.LevelOne
@@ -57,7 +58,7 @@ namespace BullyingGame.LevelOne
         Transform libraryPickupTarget, classroomReturnTarget, classroomMemet;
         LibraryGlassesGrip glassesGrip;
         int libraryReturnWaypoint;
-        bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete;
+        bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete, triedClassroomIntro;
         int checkedSites;
         int inspectedLibrarySites, foundGlassesIndex = -1;
         bool libraryEncounterSeen;
@@ -75,7 +76,7 @@ namespace BullyingGame.LevelOne
                 float range = permissionGranted && !holdingGlasses && !libraryDone ? 1.05f : 2f;
                 if ((LibraryTarget.position - director.Player.transform.position).sqrMagnitude > range * range) return "";
                 if (libraryDone) return libraryClassArrived ? "Bicara dengan Memet" : "";
-                return holdingGlasses ? "Kembalikan kacamata" : permissionGranted ? "Ambil kacamata" : "Periksa titik";
+                return holdingGlasses ? "Kembalikan kacamata" : permissionGranted ? "Ambil kacamata" : "Periksa rak buku";
             }
         }
         internal Transform LibraryGuide => bima.transform;
@@ -119,7 +120,8 @@ namespace BullyingGame.LevelOne
             }
             currentShot = actor.GetComponent<BullyingGame.Prologue.PrologueDialogueShot>();
             if (currentShot == null) currentShot = actor.gameObject.AddComponent<BullyingGame.Prologue.PrologueDialogueShot>();
-            currentShot.EnterLevelShot(other != null ? other : director.Player.transform, conversationCamera);
+            currentShot.EnterLevelShot(other != null ? other : director.Player.transform, conversationCamera,
+                IsWaitingWithBima(actor) ? bima.transform : null);
         }
 
         internal void BeginStoryShot()
@@ -215,7 +217,6 @@ namespace BullyingGame.LevelOne
         [SerializeField] private string incidentScene;
         [SerializeField] private AreaSekolahGraphicsController gameplayEnvironment;
         [SerializeField] private string timelineName = "Timeline Canteen";
-        [SerializeField] private BullyingGame.UI.Transitions.CircularPuzzleTransitionController cutsceneTransition;
         [SerializeField] private bool useTransitionOnReturn = true;
         bool playing, incidentZoneOccupied, propsInitialized, pickingUp;
         bool waitingForGuidance, bottleHintShown, jumpHintShown, shelterHintShown, memetRetreating;
@@ -225,7 +226,10 @@ namespace BullyingGame.LevelOne
         readonly System.Collections.Generic.HashSet<LevelOneSafeZone> activeSafeZones = new System.Collections.Generic.HashSet<LevelOneSafeZone>();
         Animator bimaAnimator;
         static readonly int Speed = Animator.StringToHash("Speed");
-        string lastStep, placedStep;
+        string lastStep;
+        [SerializeField] private Transform waitingStudent;
+        bool walkingToStudent, reachedStudent;
+        float previousStopDistance;
 
         public void SetPlayerInSafeZone(LevelOneSafeZone zone, bool inside)
         {
@@ -367,6 +371,10 @@ namespace BullyingGame.LevelOne
             if (animator != null && animator.parameters.Any(parameter =>
                     parameter.nameHash == Speed && parameter.type == AnimatorControllerParameterType.Float))
                 bimaAnimator = animator;
+            if (HasLibraryRoute && librarySeating != null && animator != null &&
+                animator.runtimeAnimatorController != null)
+                librarySeating.SetWalkingAnimation(animator.runtimeAnimatorController.animationClips
+                    .FirstOrDefault(clip => clip.name.IndexOf("walk", System.StringComparison.OrdinalIgnoreCase) >= 0));
         }
 
         public void RestoreBima(LevelOneSaveData progress)
@@ -420,6 +428,8 @@ namespace BullyingGame.LevelOne
                     director.OpenLibraryModal();
                     StartCoroutine(StandAjiFromSeat());
                 }
+                else if (!libraryDone && !permissionGranted && inspectedLibrarySites == 0 && progress.hasPosition)
+                    librarySeating.RestoreSearchStart(director.Player.transform, progress.position);
             }
             for (int i = 0; i < searchPoints.Length; i++)
                 if ((inspectedLibrarySites & (1 << i)) != 0)
@@ -529,6 +539,8 @@ namespace BullyingGame.LevelOne
             }
             if (!bima.isOnNavMesh) return;
             bool paused = director.IsModal;
+            if (!libraryStarted)
+                librarySeating?.WalkToLibrary(LibraryNavMesh, libraryRoute[^1], paused);
             if (paused)
             {
                 GroundMarker.ClearTarget();
@@ -583,9 +595,10 @@ namespace BullyingGame.LevelOne
                     libraryDestination.SetParent(transform);
                     libraryDestination.position = libraryRoute[^1];
                 }
-                LibraryTarget = libraryDestination;
+                LibraryTarget = libraryWaypoint < libraryRoute.Length ? bima.transform : libraryDestination;
                 if (!paused && libraryWaypoint == libraryRoute.Length &&
-                    Vector3.Distance(director.Player.transform.position, libraryDestination.position) <= 3f)
+                    Vector3.Distance(director.Player.transform.position, libraryDestination.position) <= 3f &&
+                    (librarySeating == null || !librarySeating.WaitForClassmates(Time.deltaTime)))
                     StartCoroutine(BeginLibrarySearch());
             }
             else if (!paused && !permissionGranted && checkedSites < 4 && LibraryTarget == null)
@@ -794,17 +807,9 @@ namespace BullyingGame.LevelOne
             director.Save();
             BeginLibraryQuizShot();
             view.ShowLines(new[] { "Memet: Tunggu, Ji. Radit belum selesai ngerjain rangkumanku." }, () =>
-                StartCoroutine(BeginLibraryWordQuest()));
-        }
-
-        IEnumerator BeginLibraryWordQuest()
-        {
-            var loadingScreen = LoadingScreenController.EnsureInstance();
-            if (loadingScreen != null && loadingScreen.isActiveAndEnabled)
-                yield return loadingScreen.PlayInterstitial();
-
-            director.LibraryView.ShowDialogueQuestCard("Pilih respons Aji untuk membantu Radit.",
-                () => LibraryQuestion(0, 3, LibraryChoiceSeconds));
+                director.LibraryView.ShowQuestIntro(null,
+                    "Bantu Aji membela Radit tanpa mengejek Memet.",
+                    () => LibraryQuestion(0, 3, LibraryChoiceSeconds), chooseResponse: true));
         }
 
         IEnumerator PrepareMemetEncounter(bool playArrival)
@@ -910,7 +915,7 @@ namespace BullyingGame.LevelOne
                 {
                     if (choice < 0)
                     {
-                        StartCoroutine(LibraryRetry("Waktu habis sebelum Aji menyelesaikan percakapan.", QuestFailureReason.TimeExpired));
+                        StartCoroutine(LibraryRetry("Pilih dua respons dalam 40 detik untuk membantu Radit.", QuestFailureReason.TimeExpired));
                         return;
                     }
                     if (choice == (round == 0 ? 1 : 0))
@@ -1007,6 +1012,22 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
+            if (triedClassroomIntro && LoadingScreenController.Instance != null &&
+                LoadingScreenController.Instance.IsLoading) return;
+
+            var playerPosition = director.Player.transform.position;
+            if (!paused && !libraryChapterComplete && !triedClassroomIntro &&
+                (classroomReturnTarget.position - playerPosition).sqrMagnitude <= 2f * 2f)
+            {
+                triedClassroomIntro = true;
+                director.Save();
+                if (LibraryStoryScenes.TryPlayClassroomArrival(director.Progress, libraryPartTwoScene))
+                {
+                    director.LibraryView.SetGameplayVisible(false);
+                    return;
+                }
+            }
+
             if (!bima.isOnNavMesh) return;
             if (bima.isOnOffMeshLink)
             {
@@ -1014,7 +1035,6 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
-            var playerPosition = director.Player.transform.position;
             bool waiting = (bima.transform.position - playerPosition).sqrMagnitude > 100f;
             bima.isStopped = paused || waiting || libraryClassArrived;
             if (!bima.isStopped)
@@ -1129,6 +1149,7 @@ namespace BullyingGame.LevelOne
             yield return new WaitUntil(() => !director.IsModal);
             director.OpenLibraryModal();
             director.LibraryView.SetGameplayVisible(false);
+            if (LibraryStoryScenes.TryPlayClassroomArrival(director.Progress, libraryPartTwoScene)) yield break;
             string sceneName = System.IO.Path.GetFileNameWithoutExtension(libraryPartTwoScene);
             if (!BullyingGame.Core.ChapterSceneFlow.Load(sceneName))
                 director.CloseLibraryModal();
@@ -1143,11 +1164,11 @@ namespace BullyingGame.LevelOne
             if (gameOver != null)
             {
                 bool shown = gameOver.TryShow(
-                    QuestFailureType.Word,
+                    QuestFailureType.Response,
                     failReason,
                     () =>
                     {
-                        BeginShot(libraryMemet);
+                        BeginLibraryQuizShot();
                         LibraryQuestion(0, 3, LibraryChoiceSeconds);
                         return true;
                     },
@@ -1155,7 +1176,7 @@ namespace BullyingGame.LevelOne
                     () => EndShot());
                 if (shown) yield break;
             }
-            director.LibraryView.ShowLines(new[] { "Quest Kata gagal. " + reason }, () =>
+            director.LibraryView.ShowLines(new[] { "Pilih Respons belum berhasil. " + reason }, () =>
             {
                 BeginLibraryQuizShot();
                 LibraryQuestion(0, 3, LibraryChoiceSeconds);
@@ -1282,7 +1303,7 @@ namespace BullyingGame.LevelOne
                 if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, 0);
                 GroundMarker.ClearTarget();
                 Minimap.ClearMissionTarget();
-                if (director.IsModal) director.LibraryView?.HideGuidanceToast();
+                if (director.IsModal && !showingChaseIntro) director.LibraryView?.HideGuidanceToast();
                 return;
             }
 
@@ -1350,24 +1371,70 @@ namespace BullyingGame.LevelOne
             }
             else if (step == "report")
             {
+                if (walkingToStudent) FinishWalkToStudent();
                 bima.speed = escortSpeed;
                 bima.isStopped = false;
                 Vector3 playerPosition = director.Player.transform.position;
                 WalkTo(playerPosition);
                 OpenNearbyDoor(reportClassroomDoor);
             }
+            else if (step == "words" || step == "bottle" || step == "return" ||
+                     (step == "clue" && director.Progress.comfortShown))
+            {
+                WaitWithStudent();
+            }
             else
             {
                 bima.isStopped = true;
                 if (step == "greet") Face(bima.transform, director.Player.transform.position);
-                if (placedStep != "pillar" && (step == "clue" || step == "words" || step == "bottle" || step == "return"))
-                {
-                    if (NavMesh.SamplePosition(director.Point("Bench").transform.position + Vector3.right * 1.4f, out var position, 2, NavMesh.AllAreas) &&
-                        bima.Warp(position.position))
-                        placedStep = "pillar";
-                }
             }
-            if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, bima.velocity.magnitude, .15f, Time.deltaTime);
+            if (bimaAnimator != null && !pickingUp) bimaAnimator.SetFloat(Speed, bima.velocity.magnitude, .15f, Time.deltaTime);
+        }
+
+        internal bool IsWaitingWithBima(Transform student) =>
+            reachedStudent && student == waitingStudent && !director.Progress.returned &&
+            (student.position - bima.transform.position).sqrMagnitude < 4f;
+
+        void WaitWithStudent()
+        {
+            if (!bima.isOnNavMesh) return;
+            var bench = director.Point("Bench").transform.position;
+            bool hasFriend = waitingStudent && waitingStudent.gameObject.activeInHierarchy;
+            var destination = hasFriend
+                ? Vector3.MoveTowards(waitingStudent.position, bench, 1.3f)
+                : bench;
+            if (!reachedStudent)
+            {
+                if (!walkingToStudent)
+                {
+                    previousStopDistance = bima.stoppingDistance;
+                    walkingToStudent = true;
+                    bima.stoppingDistance = .12f;
+                    bima.speed = Mathf.Min(escortSpeed, 2.25f);
+                    bima.ResetPath();
+                }
+                bima.isStopped = false;
+                if (bima.pathPending) return;
+                if (Vector3.ProjectOnPlane(destination - bima.transform.position, Vector3.up).sqrMagnitude > .35f * .35f)
+                {
+                    if (!bima.hasPath) WalkTo(destination);
+                    return;
+                }
+                FinishWalkToStudent();
+            }
+            if (!hasFriend) return;
+            Face(bima.transform, waitingStudent.position);
+            Face(waitingStudent, bima.transform.position);
+        }
+
+        void FinishWalkToStudent()
+        {
+            bima.isStopped = true;
+            bima.ResetPath();
+            bima.stoppingDistance = previousStopDistance;
+            bima.speed = escortSpeed;
+            walkingToStudent = false;
+            reachedStudent = true;
         }
 
         private void UpdateCompanionGuidance(LevelOnePoint canteenTarget)
@@ -1511,43 +1578,104 @@ namespace BullyingGame.LevelOne
         }
 
         private bool chaseFirstStep;
+        private bool showingChaseIntro;
 
         internal IEnumerator ChaseIntro(LevelOneView view, System.Action resume)
         {
-            view.Caption("Raka", "Met, udahlah. Jangan bikin masalah lagi.");
-            yield return new WaitForSecondsRealtime(1.6f);
             var pursuer = incidentProps.Pursuer;
-            BeginShot(pursuer.transform, incidentProps.Raka);
-            view.Caption("Memet", "Ji, tunggu dulu!");
-            yield return new WaitForSecondsRealtime(1.5f);
-            // Let the audience see Memet turn towards Aji before cutting back.
-            chaseFirstStep = true;
-            pursuer.speed = chaseSpeedBeforeLunch;
-            pursuer.isStopped = false;
-            pursuer.SetDestination(director.Player.transform.position);
-            yield return new WaitForSecondsRealtime(.35f);
-            chaseFirstStep = false;
             EndShot();
+            var memet = pursuer.transform;
+            var raka = incidentProps.Raka;
+            var player = director.Player.transform;
+            // GardenDialogueBlends cuts across campus. Only the local camera moves.
+            var rig = new GameObject("Level01 - Seruan Memet");
+            rig.transform.SetParent(transform, false);
+            var shot = rig.AddComponent<CinemachineCamera>();
+            var lens = shot.Lens;
+            lens.FieldOfView = 42f;
+            shot.Lens = lens;
+            var pair = (memet.position + raka.position) * .5f;
+            var side = Vector3.Cross(Vector3.up, memet.position - raka.position).normalized;
+            if (Vector3.Dot(side, player.position - pair) < 0f) side = -side;
+            var start = pair + side * 2.85f + Vector3.up * 1.35f;
+            var end = memet.position + side * 2.18f + Vector3.up * 1.24f;
+            var facing = memet.rotation;
+            var callDirection = Vector3.ProjectOnPlane(player.position - memet.position, Vector3.up);
+            var callRotation = Quaternion.LookRotation(callDirection);
+            var focus = pair + Vector3.up * 1.04f;
+            var close = memet.position + Vector3.up * 1.21f;
+            rig.transform.SetPositionAndRotation(start, Quaternion.LookRotation(focus - start));
+            shot.Priority = 1100;
+            showingChaseIntro = true;
+            try
+            {
+                view.HideGuidanceToast();
+                view.SetGameplayVisible(false);
+                view.Caption("Raka", "Met, udahlah. Jangan bikin masalah lagi.");
+                bool called = false;
+                for (float t = 0; t < 3.9f; t += Time.unscaledDeltaTime)
+                {
+                    float push = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.15f, 3.25f, t));
+                    var position = Vector3.Lerp(start, end, push);
+                    var aim = Vector3.Lerp(focus, close, push);
+                    rig.transform.SetPositionAndRotation(position, Quaternion.LookRotation(aim - position));
+                    if (t < 3.55f)
+                        memet.rotation = Quaternion.Slerp(facing, callRotation,
+                            Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.45f, 2.15f, t)));
+                    if (!called && t >= 1.95f)
+                    {
+                        called = true;
+                        view.Caption("Memet", "Ji, tunggu dulu!");
+                    }
+                    if (!chaseFirstStep && t >= 3.55f && pursuer.isActiveAndEnabled && pursuer.isOnNavMesh)
+                    {
+                        chaseFirstStep = true;
+                        pursuer.speed = chaseSpeedBeforeLunch;
+                        pursuer.isStopped = false;
+                        pursuer.SetDestination(player.position);
+                    }
+                    yield return null;
+                }
+            }
+            finally
+            {
+                showingChaseIntro = false;
+                chaseFirstStep = false;
+                if (shot) shot.Priority = -1000;
+                if (rig) Destroy(rig);
+            }
             StartChaseGrace();
             resume();
-            view.ChaseCall();
         }
 
         void ApproachLunch()
         {
             if (pickingUp) return;
             var delta = Vector3.ProjectOnPlane(incidentProps.PickupPosition - bima.transform.position, Vector3.up);
-            float reach = Mathf.Max(bima.stoppingDistance + .1f, .28f);
-            if (delta.sqrMagnitude > reach * reach)
+            if (delta.sqrMagnitude > .35f * .35f)
             {
+                if (!approachingDesk)
+                {
+                    originalStoppingDistance = bima.stoppingDistance;
+                    approachingDesk = true;
+                    bima.stoppingDistance = .08f;
+                }
                 bima.isStopped = false;
                 WalkTo(incidentProps.PickupPosition);
                 return;
             }
             bima.isStopped = true;
             bima.ResetPath();
+            if (approachingDesk)
+            {
+                bima.stoppingDistance = originalStoppingDistance;
+                approachingDesk = false;
+            }
             StartCoroutine(PackLunch());
         }
+
+        private bool approachingDesk;
+        private float originalStoppingDistance;
 
         IEnumerator PackLunch()
         {
@@ -1583,32 +1711,28 @@ namespace BullyingGame.LevelOne
             StartCoroutine(PlayIncident());
         }
 
-        IEnumerator PlayIncident()
+        const string ReturnScene = "Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalKembali.unity";
+
+        internal IEnumerator PlayReturnScene(System.Action<bool> finished) =>
+            PlaySchoolCutscene(ReturnScene, "Cutscene Botol Bima", false, finished);
+
+        IEnumerator PlayIncident() => PlaySchoolCutscene(incidentScene, timelineName, true, Finish);
+
+        IEnumerator PlaySchoolCutscene(string scenePath, string directorName, bool theft, System.Action<bool> finished)
         {
-            if (!Application.CanStreamedLevelBeLoaded(incidentScene))
+            if (!Application.CanStreamedLevelBeLoaded(scenePath))
             {
-                Debug.LogError("L01-C01 is missing from the build scene list: " + incidentScene);
-                cutsceneTransition?.ResetVisuals();
-                Finish(false);
+                Debug.LogError("Cutscene is missing from the build scene list: " + scenePath);
+                finished(false);
                 yield break;
             }
             if (bima.isOnNavMesh) bima.isStopped = true;
 
-            // 1. Play Circular Puzzle Close WHILE gameplay & gameplayCamera are still 100% visible
-            if (cutsceneTransition != null)
-            {
-                yield return cutsceneTransition.Close();
-                if (cutsceneTransition.IsTransitionEnabled && !cutsceneTransition.IsCovered)
-                {
-                    Debug.LogError("[LevelOneDayTwoFlow] CircularPuzzleTransition gagal mencapai state Covered; membatalkan transisi.");
-                    cutsceneTransition.ResetVisuals();
-                    Finish(false);
-                    yield break;
-                }
-                yield return null;
-            }
+            using var wipe = new SpiralPuzzleWipe(transform);
+            yield return wipe.Close();
+            yield return null;
 
-            // 2. Now behind the opaque cover: hide overlapping campus & gameplay camera, then load BekalCutscene additively
+            // Swap environments and cameras while covered.
             var hub = gameObject.scene;
             var school = gameplayEnvironment != null ? gameplayEnvironment.gameObject : null;
             var schoolRenderers = school != null ? school.GetComponentsInChildren<Renderer>()
@@ -1628,8 +1752,11 @@ namespace BullyingGame.LevelOne
             foreach (var probe in schoolProbes) probe.enabled = false;
             foreach (var collider in schoolColliders) collider.enabled = false;
 
-            var renderers = cinematicStandIns.SelectMany(actor => actor.GetComponentsInChildren<Renderer>())
-                .Where(renderer => renderer.enabled).ToArray();
+            var renderers = cinematicStandIns.Where(actor => actor)
+                .Concat(theft ? System.Array.Empty<GameObject>() : hub.GetRootGameObjects()
+                    .Where(root => root.name == "[03] CHARACTERS" || root.name == "[02] PLAYER"))
+                .SelectMany(actor => actor.GetComponentsInChildren<Renderer>())
+                .Where(renderer => renderer.enabled).Distinct().ToArray();
             foreach (var renderer in renderers) renderer.enabled = false;
 
             var gameplayCamera = UnityEngine.Camera.main;
@@ -1642,15 +1769,16 @@ namespace BullyingGame.LevelOne
             if (listenerWasEnabled) gameplayListener.enabled = false;
 
             AsyncOperation load = null;
-            try { load = SceneManager.LoadSceneAsync(incidentScene, LoadSceneMode.Additive); }
+            try { load = SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive); }
             catch (System.Exception exception) { Debug.LogException(exception); }
             if (load != null) yield return load;
-            var scene = SceneManager.GetSceneByPath(incidentScene);
+            var scene = SceneManager.GetSceneByPath(scenePath);
             var timeline = scene.IsValid() && scene.isLoaded
                 ? scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<PlayableDirector>())
-                    .FirstOrDefault(candidate => candidate.name == timelineName)
+                    .FirstOrDefault(candidate => candidate.name == directorName)
                 : null;
             bool completed = false;
+            bool revealed = false;
             if (scene.IsValid() && scene.isLoaded && SceneManager.SetActiveScene(scene))
             {
                 var cutsceneEnvironment = scene.GetRootGameObjects()
@@ -1667,50 +1795,63 @@ namespace BullyingGame.LevelOne
                 timeline.duration > 0 && !double.IsInfinity(timeline.duration))
             {
                 timeline.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
-                timeline.extrapolationMode = DirectorWrapMode.None;
+                timeline.extrapolationMode = DirectorWrapMode.Hold;
                 double duration = timeline.duration;
-                bool stopped = false;
-                void OnStopped(PlayableDirector source) => stopped = source == timeline;
-                timeline.stopped += OnStopped;
-                incidentProps?.PlayTimeline(timeline);
+                if (theft) incidentProps?.PlayTimeline(timeline);
 
-                // Prepare pose at time 0 while still covered, wait 1 frame for cutsceneCamera to render, then Reveal BEFORE Play()!
-                timeline.time = 0;
+                // Keep the gameplay scene's virtual cameras out of the cutscene brain's camera queue.
+                brain.ChannelMask = OutputChannels.Channel08;
+                foreach (var camera in scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<CinemachineVirtualCameraBase>(true)))
+                {
+                    camera.OutputChannel = OutputChannels.Channel08;
+                    camera.PreviousStateIsValid = false;
+                }
+
+                // Evaluate the opening Timeline shot and resolve the Cinemachine blend before uncovering.
+                var cameraUpdate = brain.UpdateMethod;
+                brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
+                timeline.Play();
+                timeline.Pause();
+                const double firstSample = 1.0 / 120.0;
+                timeline.time = System.Math.Min(firstSample, duration * .5);
                 timeline.Evaluate();
+                brain.ManualUpdate(Time.frameCount, 0f);
+                brain.UpdateMethod = cameraUpdate;
                 yield return null;
 
-                if (cutsceneTransition != null && cutsceneTransition.IsCovered)
+                if (brain.ActiveVirtualCamera != null)
                 {
-                    yield return cutsceneTransition.Reveal();
-                }
+                    timeline.Resume();
+                    double deadline = Time.unscaledTimeAsDouble + duration + 5;
+                    yield return wipe.Reveal();
+                    revealed = true;
 
-                timeline.Play();
-                double start = Time.unscaledTimeAsDouble;
-                double deadline = start + duration + 5;
-                double observedTime = 0;
-                while (!stopped && Time.unscaledTimeAsDouble < deadline)
-                {
-                    observedTime = System.Math.Max(observedTime, timeline.time);
-                    yield return null;
+                    double end = duration - .04;
+                    bool coverReturn = !theft || useTransitionOnReturn;
+                    double coverAt = coverReturn ? end - WordPuzzleSpiral.LockTime : end;
+                    while (timeline.state == PlayState.Playing && timeline.time < coverAt &&
+                        Time.unscaledTimeAsDouble < deadline)
+                        yield return null;
+
+                    if (coverReturn)
+                    {
+                        yield return wipe.Close();
+                        revealed = false;
+                    }
+                    while (timeline.state == PlayState.Playing && timeline.time < end &&
+                        Time.unscaledTimeAsDouble < deadline)
+                        yield return null;
+                    completed = timeline.time >= end;
                 }
-                completed = stopped && (observedTime >= duration - .35 ||
-                    Time.unscaledTimeAsDouble - start >= duration - .35);
-                timeline.stopped -= OnStopped;
                 timeline.Stop();
-
-                // Close transition before unloading cutscene & switching back to gameplay camera so no frame is ever without a camera
-                if (cutsceneTransition != null && useTransitionOnReturn)
-                {
-                    yield return cutsceneTransition.Close();
-                    yield return null;
-                }
             }
-            if (incidentProps != null)
+            if (theft && incidentProps != null)
             {
                 if (completed) incidentProps.AfterIncident(director.Progress.bottleTaken);
                 else incidentProps.Carry();
             }
-            if (!completed) Debug.LogError("L01-C01 did not complete its authored Timeline.");
+            if (!completed) Debug.LogWarning("Timeline did not complete: " + scenePath);
             if (hub.IsValid() && hub.isLoaded) SceneManager.SetActiveScene(hub);
             if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
             foreach (var renderer in schoolRenderers) if (renderer != null) renderer.forceRenderingOff = false;
@@ -1724,18 +1865,11 @@ namespace BullyingGame.LevelOne
             if (listenerWasEnabled && gameplayListener != null) gameplayListener.enabled = true;
             foreach (var renderer in renderers) if (renderer != null) renderer.enabled = true;
 
-            // Allow one frame for gameplayCamera to render restored campus before revealing
+            // Allow one frame for Cinemachine to restore the gameplay camera.
             yield return null;
-            if (cutsceneTransition != null && cutsceneTransition.IsCovered)
-            {
-                yield return cutsceneTransition.Reveal();
-            }
-            else
-            {
-                cutsceneTransition?.ResetVisuals();
-            }
+            if (!revealed) yield return wipe.Reveal();
 
-            Finish(completed);
+            finished(completed);
         }
 
         void Finish(bool completed)
