@@ -27,6 +27,8 @@ namespace BullyingGame.LevelOne
         [SerializeField] private LevelOneDayTwoFlow dayTwo;
         [SerializeField] private LevelOneBottleGrab bottleGrab;
         [SerializeField] private GameOverUIController gameOverUI;
+        [SerializeField] private UnityEngine.Playables.PlayableDirector recessOpening;
+        [SerializeField] private SwingDoor classroomExit;
         public bool IsDayTwo => dayTwo != null;
         public bool UsesExistingFlow => useExistingFlow;
         public event Action ProgressChanged;
@@ -159,12 +161,38 @@ namespace BullyingGame.LevelOne
             staging?.Apply(this);
             if (useExistingFlow) ConsumeExternalSteps();
             Save();
+            if (recessOpening != null && recessOpening.playableAsset != null &&
+                IsDayTwo && !dayTwo.HasLibraryRoute && Step?.id == "greet" && !Progress.recessSeen)
+                StartCoroutine(PlayRecess());
             if (IsDayTwo && Step?.id == "clue")
                 BeginComfortAndActionCard();
             if (dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" &&
                 !Progress.libraryOpeningSeen && LibraryStoryScenes.TryLoad(Progress, opening: true))
                 OpenLibraryModal();
         }
+        System.Collections.IEnumerator PlayRecess()
+        {
+            SetModal(GameState.Cinematic);
+            view.SetGameplayVisible(false);
+            while (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading)
+                yield return null;
+
+            recessOpening.Play();
+            bool opened = false;
+            while (recessOpening.state == UnityEngine.Playables.PlayState.Playing)
+            {
+                if (!opened && recessOpening.time >= 7.5)
+                {
+                    classroomExit?.Open();
+                    opened = true;
+                }
+                yield return null;
+            }
+            Progress.recessSeen = true;
+            CloseModal();
+            Save();
+        }
+
         void Update()
         {
             if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;

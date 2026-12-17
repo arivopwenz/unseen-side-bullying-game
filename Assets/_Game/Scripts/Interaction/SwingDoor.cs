@@ -31,7 +31,41 @@ namespace BullyingGame.Interaction
         public bool IsOpeningOrOpen => targetAngle != 0f;
         private Vector3 closedNormal;
 
+        [SerializeField] private bool startsOpen;
+        [SerializeField, HideInInspector] private Vector3 initialClosedPosition;
+        [SerializeField, HideInInspector] private Quaternion initialClosedRotation;
+
         private void Awake()
+        {
+            if (startsOpen)
+            {
+                transform.SetLocalPositionAndRotation(initialClosedPosition, initialClosedRotation);
+                Physics.SyncTransforms();
+            }
+            InitializeHinge();
+            if (startsOpen) OpenInstantly();
+        }
+
+#if UNITY_EDITOR
+        public void AuthorOpenPosition()
+        {
+            if (startsOpen) return;
+            InitializeHinge();
+            initialClosedPosition = closedPosition;
+            initialClosedRotation = closedRotation;
+            startsOpen = true;
+            OpenInstantly();
+        }
+#endif
+
+        private void OpenInstantly()
+        {
+            Open();
+            angle = targetAngle;
+            ApplySwing();
+        }
+
+        private void InitializeHinge()
         {
             openSound = Resources.Load<AudioClip>("SFX/Doors/Open");
             swingSound = Resources.Load<AudioClip>("SFX/Doors/Swing");
@@ -110,15 +144,20 @@ namespace BullyingGame.Interaction
             doorAudio.Play();
         }
 
+        private void ApplySwing()
+        {
+            var swing = Quaternion.AngleAxis(angle, hingeAxis);
+            transform.localPosition = hinge + swing * (closedPosition - hinge);
+            transform.localRotation = swing * closedRotation;
+        }
+
         private void Update()
         {
             if (angle == targetAngle || Time.deltaTime <= 0f) return;
 
             float previousAngle = angle;
             angle = Mathf.MoveTowards(angle, targetAngle, degreesPerSecond * Time.deltaTime);
-            var swing = Quaternion.AngleAxis(angle, hingeAxis);
-            transform.localPosition = hinge + swing * (closedPosition - hinge);
-            transform.localRotation = swing * closedRotation;
+            ApplySwing();
 
             // Follow actual motion so player and NPC requests share the same cues.
             bool opening = targetAngle != 0f;

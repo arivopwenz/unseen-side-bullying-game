@@ -12,6 +12,7 @@ namespace UnseenSide.Cutscenes
             if (boundDirector) boundDirector.stopped += OnDirectorStopped;
         }
         private void OnDirectorStopped(UnityEngine.Playables.PlayableDirector director) { Hide(); }
+        public BullyingGame.Prologue.PrologueDialogueCanvas sceneDialogue;
         public CanvasGroup visibility;
         public TMP_Text speakerLabel;
         public TMP_Text dialogueLabel;
@@ -19,6 +20,12 @@ namespace UnseenSide.Cutscenes
         public UnityEngine.UI.Image speakerAccent;
         public void Show(string speaker, string line, string sequence, float alpha)
         {
+            if (sceneDialogue && sceneDialogue.IsConfigured)
+            {
+                sceneDialogue.ShowLine(speaker, line);
+                if (visibility) visibility.alpha = alpha;
+                return;
+            }
             if (!visibility) return;
             visibility.alpha = alpha;
             visibility.interactable = false;
@@ -30,7 +37,15 @@ namespace UnseenSide.Cutscenes
             if (speakerAccent) speakerAccent.color = color;
             if (speakerLabel) speakerLabel.color = color;
         }
-        public void Hide() { if (visibility) visibility.alpha = 0; }
+        public void Hide()
+        {
+            if (sceneDialogue)
+            {
+                sceneDialogue.SetVisible(false);
+                if (visibility) visibility.alpha = 1;
+            }
+            else if (visibility) visibility.alpha = 0;
+        }
         private void OnDisable() { Hide(); if (boundDirector) boundDirector.stopped -= OnDirectorStopped; }
     }
 }

@@ -17,6 +17,7 @@ namespace BullyingGame.LevelOne
         public Vector3 position;
         public bool hasPosition;
         public bool actionCardShown, wordCardShown, hasBimaPosition;
+        public bool recessSeen;
         public bool bimaPackedLunch;
         public int corridorInterviews;
         public bool waitingForInterviews, gardenRoute;
