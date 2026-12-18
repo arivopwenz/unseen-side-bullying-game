@@ -19,16 +19,18 @@ namespace BullyingGame.Player
         [SerializeField] private float gravity = -20f;
 
         private CharacterController characterController;
+        private readonly Collider[] nearbyColliders = new Collider[16];
         private Vector2 moveInput;
         private bool isSprinting;
         internal bool IsSprinting => isSprinting;
-                [Header("Animation")]
+
+        [Header("Animation")]
         [SerializeField] private string speedParameterName = "Speed";
         [SerializeField] private float animationDampTime = 0.12f;
         [SerializeField] private bool animateActualMovement;
 
         private Animator animator;
-private float verticalVelocity;
+        private float verticalVelocity;
 
         [Header("Jump")]
         [SerializeField] private float jumpForce = 8f;
@@ -109,11 +111,17 @@ private float verticalVelocity;
 
         private void Update()
         {
+            Move(Time.deltaTime);
+        }
+
+        private void Move(float deltaTime)
+        {
             Vector3 movement = CalculateCameraRelativeDirection(moveInput);
-
             float speed = isSprinting ? sprintSpeed : moveSpeed;
-
-            bool isGrounded = characterController != null && characterController.enabled && characterController.isGrounded;
+            Vector3 horizontalStep = movement * (speed * deltaTime);
+            bool canMove = characterController != null && characterController.enabled;
+            bool overCharacter = canMove && KeepOffCharacters(ref horizontalStep, deltaTime);
+            bool isGrounded = canMove && !overCharacter && characterController.isGrounded;
 
             HandleJump(isGrounded);
 
@@ -122,22 +130,62 @@ private float verticalVelocity;
                 verticalVelocity = -2f;
             }
 
-            verticalVelocity += gravity * Time.deltaTime;
+            verticalVelocity += gravity * deltaTime;
 
-            Vector3 velocity = movement * speed + Vector3.up * verticalVelocity;
-
-            if (characterController != null && characterController.enabled)
+            if (canMove)
             {
-                characterController.Move(velocity * Time.deltaTime);
+                characterController.Move(horizontalStep + Vector3.up * (verticalVelocity * deltaTime));
             }
 
-            if (animator != null && characterController != null && hasGroundedParam)
+            if (animator != null && hasGroundedParam)
             {
-                animator.SetBool(groundedBoolName, characterController.isGrounded);
+                animator.SetBool(groundedBoolName, canMove && !overCharacter && characterController.isGrounded);
             }
 
-            UpdateAnimation(animateActualMovement && characterController.enabled ? characterController.velocity : velocity);
+            UpdateAnimation(animateActualMovement && canMove ? characterController.velocity : movement * speed);
             RotateTowardsMovement(movement);
+        }
+
+        // Keep the sides of character capsules vertical at head height. Otherwise
+        // the controller can step up the rounded cap and treat it as ground.
+        private bool KeepOffCharacters(ref Vector3 step, float deltaTime)
+        {
+            Bounds body = characterController.bounds;
+            Vector3 feet = body.center - Vector3.up * body.extents.y;
+            float radius = body.extents.x + characterController.skinWidth + Physics.defaultContactOffset;
+            float reach = characterController.stepOffset + radius;
+            // Controller shapes can be smaller in overlap queries than in Move.
+            // Gather a wider set, then use the full bounds for separation.
+            int count = Physics.OverlapCapsuleNonAlloc(feet, feet - Vector3.up * reach,
+                2f * radius + step.magnitude, nearbyColliders, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+
+            bool overCharacter = false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = nearbyColliders[i];
+                if (other == characterController || other is not (CharacterController or CapsuleCollider)) continue;
+                if (other.transform.IsChildOf(transform)) continue;
+
+                Bounds obstacle = other.bounds;
+                if (feet.y + body.extents.x < obstacle.center.y || feet.y > obstacle.max.y + reach) continue;
+                // Scenery such as tree trunks also uses capsule colliders.
+                if (other is CapsuleCollider && other.GetComponentInChildren<Animator>(true) == null) continue;
+
+                Vector3 offset = feet - obstacle.center;
+                offset.y = 0f;
+                float distance = offset.magnitude;
+                float otherSkin = other is CharacterController controller ? controller.skinWidth : 0f;
+                float separation = radius + obstacle.extents.x + otherSkin - distance;
+                Vector3 outward = distance > 0.001f ? offset / distance : -transform.forward;
+
+                // Preserve tangential movement. If a moving NPC gets underneath
+                // the player, slide off even with no input or input toward the NPC.
+                float minStep = Mathf.Min(separation, moveSpeed * deltaTime);
+                step += outward * Mathf.Max(0f, minStep - Vector3.Dot(step, outward));
+                overCharacter |= separation > 0.001f;
+            }
+
+            return overCharacter;
         }
 
         private void UpdateAnimation(Vector3 velocity)

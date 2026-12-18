@@ -20,11 +20,11 @@ namespace BullyingGame.Campaign
             view.SetGameplayVisible(false);
             ChapterClosingTransition.PlaySummary(view.RatnaPortrait, restart =>
             {
-                var destination = restart ? ChapterSceneFlow.LevelOneSceneName : LibraryStoryScenes.TrialScene;
+                var destination = restart ? ChapterSceneFlow.LevelOneSceneName : LibraryStoryScenes.OpeningScene;
                 if (!ChapterSceneFlow.CanLoad(destination)) return false;
                 chapter.Save();
                 if (chapter.SaveFailed || !CampaignCheckpoint.AcceptChapterOne()) return false;
-                return restart ? ChapterSceneFlow.PlayLevelOneFromBeginning() : LibraryStoryScenes.EnterChapterTwo();
+                return restart ? ChapterSceneFlow.PlayLevelOneFromBeginning() : LibraryStoryScenes.PlayFromBeginning();
             }, dayTwo: chapter.IsDayTwo);
         }
     }

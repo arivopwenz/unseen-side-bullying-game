@@ -24,8 +24,6 @@ namespace BullyingGame.LevelOne
 
         private const string TrialPath = "Assets/_Game/Scenes/Levels/Level_02/" + TrialScene + ".unity";
 
-        internal static bool EnterChapterTwo() => ChapterSceneFlow.Load(TrialScene);
-
         internal static bool PlayFromBeginning() =>
             LoadTimeline(LevelOneCheckpoint.NewLibraryProgress(), Sequence.Opening, restartChapter: true);
 
@@ -88,8 +86,14 @@ namespace BullyingGame.LevelOne
                 SceneManager.sceneLoaded -= OnLoaded;
                 if (scene.path != scenePath) return;
 
-                if (restartChapter && !LevelOneCheckpoint.WriteLibraryTrial(progress))
-                    Debug.LogError("Checkpoint Chapter 2 gagal direset saat pembuka dimuat.");
+                if (restartChapter)
+                {
+                    duelWithClassroomIntro = classroomFallback = duelFallback = default;
+                    if (!LevelOneCheckpoint.WriteLibraryTrial(progress))
+                        Debug.LogError("Checkpoint Chapter 2 gagal direset saat pembuka dimuat.");
+                    if (!Campaign.CampaignCheckpoint.ResetChapterTwoQuests())
+                        Debug.LogError("Progres misi Chapter 2 gagal direset: " + Campaign.CampaignCheckpoint.LastError);
+                }
 
                 foreach (var root in scene.GetRootGameObjects())
                 {

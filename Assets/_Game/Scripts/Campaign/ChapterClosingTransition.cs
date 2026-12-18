@@ -54,7 +54,7 @@ namespace BullyingGame.Campaign
             transition.StartCoroutine(transition.Open());
         }
 
-        internal static void Play() => Play("Chapter 01 selesai", LevelOne.LibraryStoryScenes.EnterChapterTwo);
+        internal static void Play() => Play("Chapter 01 selesai", LevelOne.LibraryStoryScenes.PlayFromBeginning);
 
         internal static void Play(string heading, Func<bool> loadNext, Action onFailed = null, string description = null)
         {

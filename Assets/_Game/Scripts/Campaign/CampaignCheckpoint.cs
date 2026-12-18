@@ -118,6 +118,20 @@ namespace BullyingGame.Campaign
             if (!string.IsNullOrWhiteSpace(text) && !data.journal.Contains(text))
                 data.journal = data.journal.Concat(new[] { text }).ToArray();
         }
+        const string ChapterTwoReport = "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.";
+
+        internal static bool ResetChapterTwoQuests()
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            // Replay clears the chapter's quest history while retaining chapter unlocks.
+            data.chapters = data.chapters.Where(p => p.chapter != 2).ToArray();
+            data.completedStepIds = data.completedStepIds
+                .Where(id => id == null || !id.StartsWith("L02/", StringComparison.Ordinal)).ToArray();
+            data.journal = data.journal.Where(entry => entry != ChapterTwoReport).ToArray();
+            return Write(data);
+        }
+
         internal static bool AcceptChapterTwo()
         {
             var data = Load();
@@ -126,7 +140,7 @@ namespace BullyingGame.Campaign
             data.unlockedChapter = Mathf.Max(3, data.unlockedChapter);
             data.activeChapter = Mathf.Max(3, data.activeChapter);
             data.completedStepIds = data.completedStepIds.Union(new[] { "L02/report" }).ToArray();
-            AddJournal(data, "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.");
+            AddJournal(data, ChapterTwoReport);
             return Write(data);
         }
 
