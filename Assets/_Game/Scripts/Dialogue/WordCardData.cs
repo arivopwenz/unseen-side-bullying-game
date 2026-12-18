@@ -14,6 +14,7 @@ namespace BullyingGame.LevelOne
     public class WordCardSlotGroup
     {
         public string correctId;
+        public string label;
         public string[] optionIds;
     }
 

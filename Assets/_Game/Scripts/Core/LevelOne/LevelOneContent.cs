@@ -22,6 +22,8 @@ namespace BullyingGame.LevelOne
         [Header("PRD Level 1 — Langkah Pertama")]
         [SerializeField] private QuestData[] quests;
         [SerializeField] private LevelOneStep[] steps;
+        [SerializeField] private AudioClip searchMusic;
+        public AudioClip SearchMusic => searchMusic;
         [SerializeField, TextArea] private string reflection;
         public QuestData[] Quests => quests;
         public LevelOneStep[] Steps => steps;

@@ -174,7 +174,7 @@ namespace BullyingGame.Campaign
                         .OrderBy(actor => Vector3.Distance(actor.position, player.transform.position)).FirstOrDefault();
                     view.RefreshCampaign(content.title, "Epilog • Jelajahi sekolah. Menu jeda untuk kembali ke menu utama.",
                         friend != null ? "[" + interactLabel + "] Sapa " + friend.name : "",
-                        "[" + pauseLabel + "] Jeda", false);
+                        "", false);
                     if (friend != null && input.Movement.Interact.WasPressedThisFrame())
                     {
                         SetModal(GameState.Dialogue);
@@ -193,8 +193,8 @@ namespace BullyingGame.Campaign
             bool escort = Step.kind == CampaignTaskKind.LibraryEscort;
             view.RefreshCampaign(chapterHeading, objective,
                 near && !escort && !(evade != null && evade.Running) ? "[" + interactLabel + "] " + Step.title : "",
-                saveFailed ? "Progres belum tersimpan. Buka menu jeda untuk mencoba lagi." :
-                "[" + journalLabel + "] Jurnal     [" + pauseLabel + "] Jeda", false, player.transform, Target);
+                saveFailed ? "Progres belum tersimpan. Buka menu jeda untuk mencoba lagi." : "",
+                false, player.transform, Target);
             if (Target != null && Target != markedPoint)
             {
                 markedPoint = Target;

@@ -65,7 +65,7 @@ namespace BullyingGame.Prologue
             if (tanyaSikka != null && tanyaSikka.playableAsset != null)
                 yield return Play(tanyaSikka);
             yield return Play(istirahat);
-            if (ChapterSceneFlow.Load("Level01"))
+            if (ChapterSceneFlow.PlayLevelOneFromBeginning())
             {
                 var save = Save.SaveManager.Instance;
                 if (save != null)

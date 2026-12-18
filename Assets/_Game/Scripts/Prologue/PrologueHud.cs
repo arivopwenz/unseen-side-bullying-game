@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BullyingGame.UI;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AI;
 
 namespace BullyingGame.Prologue
 {
@@ -18,11 +19,14 @@ namespace BullyingGame.Prologue
         private PrologueFlow flow;
         private PrologueFlow.Territory[] territories;
         private Transform player, target;
-        private Vector3? routeHint;
-        private Text lesson, objective, prompt, badge, distance, mapHint, mapBadge;
-        private Image miniPlayer, miniTarget, direction;
+        private Text lesson, objective, prompt, badge, mapHint, mapBadge;
         private Image mapPlayer;
-        private readonly List<(RectTransform rect, Vector2 world)> miniBuildings = new List<(RectTransform, Vector2)>();
+        private Transform pursuer;
+        private RectTransform plan, arrow;
+        private MapMarkers markers;
+        private Vector2 schoolOffset;
+        private NavMeshPath path;
+        private float nextRouteUpdate;
         private GameObject map;
         private Button[] buttons;
         private Button closeButton;
@@ -49,15 +53,13 @@ namespace BullyingGame.Prologue
             Vector2 top = new Vector2(.5f, 1);
 
             bool onRight = gameObject.scene.name == "Tutorial";
-            BuildMinimap(root, circle, triangle, onRight);
-            mapHint = AddText(root, "", onRight ? topRight : topLeft, new Vector2(onRight ? -102 : 119, -197), new Vector2(230, 30), 20);
+            BuildMinimap(root, circle, onRight);
+            mapHint = AddText(root, "", onRight ? topRight : topLeft, new Vector2(onRight ? -132 : 132, -260), new Vector2(230, 30), 20);
             lesson = AddText(root, "", onRight ? topLeft : topRight, new Vector2(onRight ? 198 : -198, -115), new Vector2(340, 180), 27, TextAnchor.MiddleLeft);
             objective = AddText(root, "", onRight ? topLeft : topRight, new Vector2(onRight ? 258 : -258, -48), new Vector2(466, 53), 24, onRight ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             prompt = AddText(root, "", new Vector2(.5f, 0), new Vector2(0, 88), new Vector2(630, 56), 27);
             badge = AddText(root, "", top, new Vector2(0, -37), new Vector2(520, 62), 25);
             badge.color = Gold;
-            direction = AddImage(root, "Panah GPS", top, new Vector2(0, -100), new Vector2(40, 40), Gold, triangle);
-            distance = AddText(root, "", top, new Vector2(0, -140), new Vector2(115, 35), 24);
             BuildMap(root, circle, triangle);
         }
 
@@ -65,29 +67,86 @@ namespace BullyingGame.Prologue
         {
             player = actor;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(96)),
-                MakeSprite(Minimap.MakeTriangleTexture(64)), true);
+            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(192)), true);
         }
 
         internal void SetMinimapTarget(Transform destination)
         {
+            if (target != destination) nextRouteUpdate = 0;
             target = destination;
-            miniTarget.gameObject.SetActive(target != null);
         }
 
         internal void SetMinimapActor(Transform actor) => player = actor;
 
-        private RectTransform BuildMinimap(RectTransform root, Sprite circle, Sprite triangle, bool onRight)
+        private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
+
+        private RectTransform BuildMinimap(RectTransform root, Sprite circle, bool onRight)
         {
-            var mini = AddImage(root, "Minimap", onRight ? Vector2.one : new Vector2(0, 1), new Vector2(onRight ? -102 : 102, -102), new Vector2(156, 156), PanelColor, circle);
-            var miniArea = AddImage(mini.transform, "Area", Vector2.one * .5f, Vector2.zero, new Vector2(146, 146),
-                new Color32(54, 75, 67, 255), circle);
-            miniArea.gameObject.AddComponent<Mask>();
-            BuildCampus(miniArea.transform, true);
-            AddText(mini.transform, "N", new Vector2(.5f, 1), new Vector2(0, -13), new Vector2(22, 22), 15);
-            miniTarget = AddImage(mini.transform, "Objective dot", Vector2.one * .5f, Vector2.zero, new Vector2(15, 15), Gold, circle);
-            miniPlayer = AddImage(mini.transform, "Player", Vector2.one * .5f, Vector2.zero, new Vector2(19, 19), Color.white, triangle);
+            var center = Vector2.one * .5f;
+            var mini = AddImage(root, "Minimap", onRight ? Vector2.one : Vector2.up,
+                new Vector2(onRight ? -132 : 132, -132), Vector2.one * 218, new Color32(20,36,55,255), circle);
+            AddImage(mini.transform, "Rim", center, Vector2.zero, Vector2.one * 208, new Color32(254,227,157,255), circle);
+            var area = AddImage(mini.transform, "Area", center, Vector2.zero, Vector2.one * 202,
+                new Color32(91,148,131,255), circle);
+            area.gameObject.AddComponent<Mask>();
+            var paving = GameObject.Find("TanahPaving");
+            if (paving != null)
+            {
+                schoolOffset = Flat(paving.transform.position) - new Vector2(-4.39f, -5.35f);
+                plan = AddRect(area.transform, "School plan", center, Vector2.zero, Vector2.one * 1000);
+                plan.gameObject.AddComponent<SchoolMapGraphic>().raycastTarget = false;
+            }
+            markers = AddRect(area.transform, "Route and markers", center, Vector2.zero, Vector2.one * 202)
+                .gameObject.AddComponent<MapMarkers>();
+            markers.raycastTarget = false;
+            var north = AddImage(mini.transform, "North", new Vector2(.5f,1),
+                new Vector2(0,-7), Vector2.one*28, new Color32(20,36,55,255), circle);
+            AddText(north.transform, "N", center, Vector2.zero, Vector2.one*26, 17);
+            arrow = AddImage(root, "Foot direction", center, Vector2.zero, Vector2.one * 72,
+                Color.white, MakeSprite(FootArrow.CreateTexture())).rectTransform;
+            arrow.gameObject.SetActive(false);
             return mini.rectTransform;
+        }
+
+        internal void SetPursuer(Transform actor) => pursuer = actor;
+
+        private void UpdateRoute(Vector3 from, Vector3 to)
+        {
+            nextRouteUpdate = Time.unscaledTime + .3f;
+            path ??= new NavMeshPath();
+            markers.count = 0;
+            if (NavMesh.SamplePosition(from, out var start, 2, NavMesh.AllAreas) &&
+                NavMesh.SamplePosition(to, out var end, 3, NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) &&
+                path.status == NavMeshPathStatus.PathComplete)
+                markers.count = path.GetCornersNonAlloc(markers.corners);
+        }
+
+        private void PositionArrow(Vector2 heading)
+        {
+            if (heading.sqrMagnitude < .01f)
+            {
+                arrow.gameObject.SetActive(false);
+                return;
+            }
+            var cam = UnityEngine.Camera.main;
+            bool visible = cam != null;
+            if (visible)
+            {
+                var screen = cam.WorldToScreenPoint(player.position + Vector3.up * .12f);
+                visible = screen.z > 0;
+                var parent = (RectTransform)arrow.parent;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, null, out var feet);
+                Vector2 forward = Flat(cam.transform.forward).normalized;
+                if (forward.sqrMagnitude < .01f) forward = Flat(cam.transform.up).normalized;
+                float angle = Vector2.SignedAngle(forward, heading);
+                Vector2 radial = Quaternion.Euler(0, 0, angle) * Vector3.up;
+                // Keep the rear arc visible when the camera crops the player's shoes.
+                feet.y = Mathf.Max(feet.y, parent.rect.yMin + 84);
+                arrow.anchoredPosition = feet + Vector2.Scale(radial, new Vector2(108,48));
+                arrow.localRotation = Quaternion.Euler(0, 0, angle);
+            }
+            arrow.gameObject.SetActive(visible);
         }
 
         internal void SetTutorial(bool moved, bool jumped, bool sprinted, bool hide)
@@ -109,17 +168,18 @@ namespace BullyingGame.Prologue
         private static string Control(string label, bool done) => done ? "<color=#aedab6>" + label + "</color>" : label;
 
         internal void SetMapAvailable(bool available) => mapHint.gameObject.SetActive(available);
-        internal void SetRouteHint(Vector3 waypoint) => routeHint = waypoint;
+        internal void SetRoute(NavMeshPath route)
+        {
+            markers.count = route == null ? 0 : route.GetCornersNonAlloc(markers.corners);
+            markers.SetVerticesDirty();
+        }
 
         internal void SetObjective(string text, Transform destination, bool gps)
         {
             objective.text = text;
             objective.rectTransform.anchoredPosition = new Vector2(gameObject.scene.name == "Tutorial" ? 258 : -258, text == "Bicara dengan Bima" ? -224 : -48);
-            target = destination;
-            routeHint = null;
-            miniTarget.gameObject.SetActive(destination != null);
-            direction.gameObject.SetActive(gps);
-            distance.gameObject.SetActive(gps);
+            SetMinimapTarget(destination);
+            SetRoute(null);
             if (destination == null) lesson.gameObject.SetActive(false);
         }
 
@@ -156,31 +216,42 @@ namespace BullyingGame.Prologue
 
         private void LateUpdate()
         {
-            if (player == null) return;
+            if (player == null || markers == null) return;
             if (badge != null) badge.gameObject.SetActive(Time.unscaledTime < badgeUntil);
-            float yaw = player.eulerAngles.y;
-            miniPlayer.rectTransform.localRotation = Quaternion.Euler(0, 0, -yaw);
-            Vector3 position = player.position;
-            Vector2 playerXZ = new Vector2(position.x, position.z);
-            foreach (var building in miniBuildings)
-                building.rect.anchoredPosition = (building.world - playerXZ) * 2.9f;
+            Vector2 origin = Flat(player.position);
+            if (plan != null) plan.anchoredPosition = (schoolOffset - origin) * SchoolMapGraphic.Scale;
+            float yaw = player.eulerAngles.y * Mathf.Deg2Rad;
+            Vector2? enemy = pursuer != null ? Flat(pursuer.position) - origin : null;
+            Vector2? goal = target != null ? Flat(target.position) - origin : null;
+            bool changed = markers.origin != origin || markers.yaw != yaw || markers.enemy != enemy || markers.goal != goal;
+            markers.origin = origin;
+            markers.yaw = yaw;
+            markers.enemy = enemy;
+            markers.goal = goal;
+            Vector2 heading = Vector2.zero;
             if (target != null)
             {
-                Vector3 delta = target.position - player.position;
-                Vector2 planar = new Vector2(delta.x, delta.z);
-                miniTarget.rectTransform.anchoredPosition = Vector2.ClampMagnitude(planar * 2.9f, 60f);
-                if (direction == null) return;
-                var camera = UnityEngine.Camera.main;
-                Vector3 forward = camera != null ? camera.transform.forward : player.forward;
-                Vector3 heading = Vector3.ProjectOnPlane((routeHint ?? target.position) - position, Vector3.up);
-                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(forward, Vector3.up), heading, Vector3.up);
-                direction.rectTransform.localRotation = Quaternion.Euler(0, 0, -angle);
-                distance.text = Mathf.RoundToInt(planar.magnitude) + " m";
+                if (flow == null && Time.unscaledTime >= nextRouteUpdate)
+                {
+                    UpdateRoute(player.position, target.position);
+                    changed = true;
+                }
+                heading = goal.Value;
+                for (int i = 1; i < markers.count; i++)
+                {
+                    Vector2 delta = Flat(markers.corners[i]) - origin;
+                    if (delta.sqrMagnitude <= 1.44f) continue;
+                    heading = delta;
+                    break;
+                }
+                if (heading.sqrMagnitude < 2.25f && markers.goal.Value.sqrMagnitude < 2.25f) heading = Vector2.zero;
             }
+            PositionArrow(heading);
+            if (changed) markers.SetVerticesDirty();
             if (map != null && map.activeSelf)
             {
                 mapPlayer.rectTransform.anchoredPosition = MapPosition(player.position);
-                mapPlayer.rectTransform.localRotation = miniPlayer.rectTransform.localRotation;
+                mapPlayer.rectTransform.localRotation = Quaternion.Euler(0, 0, -player.eulerAngles.y);
             }
         }
 
@@ -198,7 +269,11 @@ namespace BullyingGame.Prologue
             closeButton = AddButton(panel.transform, "Tutup", new Vector2(372, 201), new Vector2(154, 45), () => flow.CloseMap());
             var layout = AddImage(panel.transform, "Lokasi", center, new Vector2(-212, -32), new Vector2(440, 350),
                 new Color32(41, 64, 59, 255));
-            BuildCampus(layout.transform, false);
+            mapMin = schoolOffset + new Vector2(-83, -52);
+            mapMax = schoolOffset + new Vector2(72, 48);
+            var overview = AddRect(layout.transform, "School plan", center, MapPosition(new Vector3(schoolOffset.x, 0, schoolOffset.y)), Vector2.one * 1000);
+            overview.localScale = new Vector3(370f / (mapMax.x - mapMin.x), 280f / (mapMax.y - mapMin.y), 1) / SchoolMapGraphic.Scale;
+            overview.gameObject.AddComponent<SchoolMapGraphic>().raycastTarget = false;
             AddText(layout.transform, "N", new Vector2(.5f, 1), new Vector2(0, -17), new Vector2(30, 22), 18);
             buttons = new Button[territories.Length];
             buttonLabels = new Text[territories.Length];
@@ -220,29 +295,6 @@ namespace BullyingGame.Prologue
             map.SetActive(false);
         }
 
-        private void BuildCampus(Transform layout, bool minimap)
-        {
-            Color paving = new Color32(96, 111, 101, 255);
-            Color buildings = new Color32(118, 130, 121, 255);
-            Color field = new Color32(60, 103, 77, 255);
-            AddFootprint("Koridor", new Vector2(-24, 6), new Vector2(101, 12), paving);
-            AddFootprint("Lapangan", new Vector2(-27, -10), new Vector2(56, 24), field);
-            AddFootprint("Jalan masuk", new Vector2(-17, -36), new Vector2(12, 28), paving);
-            AddFootprint("Ruang kelas", new Vector2(-10, 21), new Vector2(80, 15), buildings);
-            AddFootprint("Bangunan timur", new Vector2(42, -14), new Vector2(12, 50), buildings);
-            AddFootprint("Bangunan barat", new Vector2(-75, -9), new Vector2(19, 23), buildings);
-
-            void AddFootprint(string label, Vector2 center, Vector2 size, Color color)
-            {
-                Vector2 position;
-                if (minimap) position = Vector2.zero;
-                else position = MapPosition(new Vector3(center.x, 0, center.y));
-                Vector2 scale = minimap ? Vector2.one * 2.9f :
-                    new Vector2(370f / (mapMax.x - mapMin.x), 280f / (mapMax.y - mapMin.y));
-                var image = AddImage(layout, label, Vector2.one * .5f, position, Vector2.Scale(size, scale), color);
-                if (minimap) miniBuildings.Add((image.rectTransform, center));
-            }
-        }
 
         private Vector2 MapPosition(Vector3 point) => new Vector2(
             Mathf.Lerp(-185, 185, Mathf.InverseLerp(mapMin.x, mapMax.x, point.x)),

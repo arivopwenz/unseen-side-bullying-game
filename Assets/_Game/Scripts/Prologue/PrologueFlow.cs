@@ -312,14 +312,10 @@ namespace BullyingGame.Prologue
                 NavMesh.CalculatePath(start.position, end.position, filter, gpsPath) &&
                 gpsPath.status == NavMeshPathStatus.PathComplete)
             {
-                foreach (var corner in gpsPath.corners)
-                {
-                    if (FlatDistance(playerPosition, corner) < 1.5f) continue;
-                    hud.SetRouteHint(corner);
-                    return;
-                }
+                hud.SetRoute(gpsPath);
+                return;
             }
-            hud.SetRouteHint(destination);
+            hud.SetRoute(null);
         }
 
         private void UpdateGuide()

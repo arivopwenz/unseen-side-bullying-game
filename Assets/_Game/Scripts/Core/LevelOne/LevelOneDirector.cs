@@ -206,8 +206,51 @@ namespace BullyingGame.LevelOne
             Save();
         }
 
+        private AudioSource searchMusic;
+        private bool searchMusicPaused;
+
+        private void UpdateSearchMusic()
+        {
+            if (!IsDayTwo || content == null || content.SearchMusic == null) return;
+            // The objective changes to "return" while Memet is still chasing Aji.
+            bool active = Ready && !Complete && !Progress.safeZoneReached && !Progress.returned &&
+                (Step?.id == "bottle" || dayTwo.IsChaseActive);
+            if (!active && searchMusic == null) return;
+            if (searchMusic == null)
+            {
+                searchMusic = gameObject.AddComponent<AudioSource>();
+                searchMusic.playOnAwake = false;
+                searchMusic.loop = true;
+                searchMusic.spatialBlend = 0f;
+                searchMusic.clip = content.SearchMusic;
+                searchMusic.volume = 0f;
+                searchMusic.Play();
+            }
+
+            bool paused = active && Time.timeScale == 0f;
+            if (paused != searchMusicPaused)
+            {
+                if (paused) searchMusic.Pause();
+                else searchMusic.UnPause();
+                searchMusicPaused = paused;
+            }
+            float target = !active ? 0f : IsModal || StoryOverlay.Current != null ? .085f : .22f;
+            searchMusic.volume = Mathf.MoveTowards(searchMusic.volume, target, Time.unscaledDeltaTime * .32f);
+            if (!active && searchMusic.volume <= 0f) StopSearchMusic();
+        }
+
+        private void StopSearchMusic()
+        {
+            if (searchMusic == null) return;
+            searchMusic.Stop();
+            Destroy(searchMusic);
+            searchMusic = null;
+            searchMusicPaused = false;
+        }
+
         void Update()
         {
+            UpdateSearchMusic();
             if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
             if (Ready && Complete && !IsModal && gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName) return;
             if (playerInteraction == null && player != null)
@@ -867,6 +910,7 @@ namespace BullyingGame.LevelOne
         }
         void OnDisable()
         {
+            StopSearchMusic();
             dayTwo?.EndShot();
             if (promptDevice != null)
             {

@@ -103,6 +103,8 @@ namespace BullyingGame.LevelOne
         private CinemachineCamera conversationCamera;
         [SerializeField] private LevelOneGardenConversation gardenConversation;
         private BullyingGame.Prologue.PrologueDialogueShot currentShot;
+        private Transform reportTeacher;
+        private bool previousBimaRotationControl;
 
         internal void BeginShot(Transform actor, Transform other = null)
         {
@@ -138,10 +140,34 @@ namespace BullyingGame.LevelOne
                 return;
             }
             BeginShot(teacher != null ? teacher.transform : bima.transform);
+            if (teacher != null && bima != null)
+            {
+                reportTeacher = teacher.transform;
+                previousBimaRotationControl = bima.updateRotation;
+                bima.updateRotation = false;
+                if (bima.isOnNavMesh) bima.isStopped = true;
+                FaceReportTeacher();
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (reportTeacher != null && bima != null) FaceReportTeacher();
+        }
+
+        private void FaceReportTeacher()
+        {
+            var heading = Vector3.ProjectOnPlane(reportTeacher.position - bima.transform.position, Vector3.up);
+            if (heading.sqrMagnitude > .001f) bima.transform.rotation = Quaternion.LookRotation(heading);
         }
 
         internal void EndShot()
         {
+            if (!ReferenceEquals(reportTeacher, null))
+            {
+                if (bima != null) bima.updateRotation = previousBimaRotationControl;
+                reportTeacher = null;
+            }
             if (gardenConversation != null) gardenConversation.EndDialogue();
             if (libraryQuizCameraActive)
             {
@@ -193,6 +219,8 @@ namespace BullyingGame.LevelOne
         public Transform PlayerTransform => director != null && director.Player != null ? director.Player.transform : null;
         public bool IsGuidingBackToBima => waitingForGuidance;
         public bool IsInSafeZone => activeSafeZones.Count > 0;
+        internal Transform ActivePursuer => IsChaseActive && incidentProps != null && incidentProps.Pursuer != null
+            ? incidentProps.Pursuer.transform : null;
         public bool IsChaseActive => director != null && director.Ready && director.Progress != null &&
             director.Progress.bottleTaken && !director.Progress.safeZoneReached && !director.Progress.returned;
         public bool EscapeActive => director != null && director.Ready && director.Progress != null &&

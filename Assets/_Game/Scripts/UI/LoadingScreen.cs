@@ -129,25 +129,29 @@ namespace BullyingGame.UI
         private IEnumerator LoadRoutine(string sceneName)
         {
             isLoading = true;
+            if (progressFill != null) progressFill.fillAmount = 0f;
+            if (percentText != null) percentText.text = "0%";
             if (canvasGroup != null) yield return Fade(1f);
             if (loadingText != null) dotsRoutine = StartCoroutine(AnimateDots());
             float start = Time.realtimeSinceStartup;
             AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
             if (op != null)
             {
-                while (!op.isDone)
+                float displayed = 0f;
+                int previous = 0;
+                while (displayed < 1f)
                 {
-                    float p = Mathf.Clamp01(op.progress / 0.9f);
-                    if (progressFill != null) progressFill.fillAmount = p;
-                    if (percentText != null) percentText.text = (p * 100f).ToString("0") + "%";
+                    float elapsed = Time.realtimeSinceStartup - start;
+                    displayed = LoadingScreenController.NextProgress(displayed, op.progress, elapsed,
+                        op.isDone && elapsed >= minDisplayTime, 6f, Time.unscaledDeltaTime);
+                    if (progressFill != null) progressFill.fillAmount = displayed;
+                    int percentage = Mathf.FloorToInt(displayed * 100f);
+                    if (percentText != null && percentage != previous) percentText.text = percentage + "%";
+                    previous = percentage;
                     yield return null;
                 }
-                if (progressFill != null) progressFill.fillAmount = 1f;
-                if (percentText != null) percentText.text = "100%";
             }
             else SceneManager.LoadScene(sceneName);
-            float elapsed = Time.realtimeSinceStartup - start;
-            if (elapsed < minDisplayTime) yield return new WaitForSecondsRealtime(minDisplayTime - elapsed);
             if (dotsRoutine != null) StopCoroutine(dotsRoutine);
             if (canvasGroup != null) yield return Fade(0f);
             isLoading = false;

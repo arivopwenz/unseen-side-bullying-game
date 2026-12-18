@@ -42,7 +42,7 @@ namespace BullyingGame.LevelOne
             finally { preserveQuestKataOnModal = false; }
         }
         RectTransform canvas, modal, hud;
-        TMP_Text title, objective, prompt, cardText, navigation, saveText;
+        TMP_Text title, objective, prompt, cardText, saveText;
         RectTransform promptBackdrop, actionPanel;
         RectTransform guidancePanel;
         TMP_Text guidanceText;
@@ -71,10 +71,6 @@ namespace BullyingGame.LevelOne
         int[] failures;
         Action solved, save;
         string puzzleFeedback = "Klik keping berurutan untuk mengisi tiga slot. Klik slot untuk melepas keping.";
-        UnityEngine.AI.NavMeshPath campaignPath;
-        Transform lastDestination;
-        float nextRouteUpdate;
-        Vector3 waypoint;
         RectTransform questLayer;
         RectTransform questBanner;
         QuestBannerGlow questGlow;
@@ -156,7 +152,6 @@ namespace BullyingGame.LevelOne
             trackerPanel.gameObject.SetActive(false);
             promptBackdrop.gameObject.SetActive(false);
             actionPanel.gameObject.SetActive(false);
-            navigation.gameObject.SetActive(false);
         }
 
         internal void ShowStoryObjective(string text, Transform target)
@@ -180,7 +175,6 @@ namespace BullyingGame.LevelOne
             StyleQuest(questMessage);
             trackerPanel.gameObject.SetActive(false);
             actionPanel.gameObject.SetActive(false);
-            navigation.gameObject.SetActive(false);
             saveText.gameObject.SetActive(false);
             promptBackdrop.gameObject.SetActive(false);
         }
@@ -319,10 +313,6 @@ namespace BullyingGame.LevelOne
                 questMessage.enableAutoSizing = true;
                 questMessage.fontSizeMin = 20;
                 questMessage.fontSizeMax = 30;
-                var direction = navigation.rectTransform;
-                direction.anchorMin = direction.anchorMax = new Vector2(.5f, 1f);
-                direction.anchoredPosition = new Vector2(0, -151);
-                direction.sizeDelta = new Vector2(660, 52);
                 questBanner.gameObject.SetActive(false);
                 return minimap;
             }
@@ -491,7 +481,6 @@ namespace BullyingGame.LevelOne
             var cards = actionPanel = Panel(hud, "Kartu Aksi", new Vector2(620, -410), new Vector2(610, 160));
             Text(cards, "Label", "KARTU AKSI", new Vector2(0, 48), new Vector2(570, 35), 23);
             cardText = Text(cards, "Cards", "", new Vector2(0, -15), new Vector2(570, 85), 25);
-            navigation = Text(hud, "Destination", "", new Vector2(0, 430), new Vector2(660, 90), 24); navigation.alignment = TextAlignmentOptions.Center;
             saveText = Text(hud, "Save and controls", "", new Vector2(-560, -480), new Vector2(720, 65), 21);
             var director = GetComponent<LevelOneDirector>();
             if (director != null && director.IsDayTwo) CreateQuestHud(director.Player.transform);
@@ -562,6 +551,7 @@ namespace BullyingGame.LevelOne
             if (director.IsDayTwo)
             {
                 if (questMessage.text != director.Objective) Announce(director.Objective);
+                questMap.SetPursuer(flow.ActivePursuer);
                 var student = flow.InterviewStudent;
                 if (flow.LibraryActive) questMap.SetMinimapTarget(flow.LibraryTarget);
                 else if (flow.HasLibraryRoute) questMap.SetMinimapTarget(flow.LibraryGuide);
@@ -580,7 +570,6 @@ namespace BullyingGame.LevelOne
                 }
                 else questMap.SetMinimapTarget(null);
             }
-            navigation.gameObject.SetActive(!useExistingHUD);
             bool canAsk = flow != null && flow.CanAsk;
             bool worldPromptActive = false;
             if (director.Nearest != null)
@@ -594,7 +583,6 @@ namespace BullyingGame.LevelOne
                 string action = flow.LibraryActive ? flow.LibraryPrompt :
                     director.Step?.id == "greet" && Vector3.Distance(director.Player.transform.position, flow.LibraryGuide.position) <= 2.5f ? "Bicara dengan Radit" : "";
                 SetStoryScreenPrompt(director.InteractPrompt, action);
-                navigation.gameObject.SetActive(false);
             }
             else
             {
@@ -602,33 +590,7 @@ namespace BullyingGame.LevelOne
                 promptBackdrop.gameObject.SetActive(canAsk || (director.Nearest != null && !worldPromptActive));
             }
             cardText.text = cards.Length == 0 ? "Dekati penanda tujuan untuk melihat aksi." : string.Join("    ", cards.Select((s, i) => (i == active ? "<color=#FFD46B>" : "<color=#C2D6DF>") + (i + 1) + "  " + s + "</color>"));
-            saveText.text = director.SaveFailed ? "Simpan gagal. Coba simpan lagi dari menu jeda." :
-                FormatControl(director.JournalPrompt, "Jurnal") + "     " + FormatControl(director.PausePrompt, "Jeda");
-            if (target == null) navigation.text = "";
-            else
-            {
-                Vector3 destPos;
-                string label;
-                if (flow != null && flow.InterviewStudent != null)
-                {
-                    destPos = flow.InterviewStudent.transform.position;
-                    label = flow.StudentName;
-                }
-                else if (flow != null && director.IsDayTwo)
-                {
-                    destPos = flow.GetActiveNavigationPosition(target, out label);
-                }
-                else
-                {
-                    destPos = target.transform.position;
-                    label = target.Label;
-                }
-                float distance = Vector3.Distance(director.Player.transform.position, destPos);
-                Vector3 delta = destPos - director.Player.transform.position;
-                var camera = UnityEngine.Camera.main;
-                float angle = camera != null ? Vector3.SignedAngle(Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up), Vector3.ProjectOnPlane(delta, Vector3.up), Vector3.up) : 0;
-                navigation.text = (angle < -30 ? "← " : angle > 30 ? "→ " : "↑ ") + label + "  •  " + Mathf.RoundToInt(distance) + " m" + (director.HintActive && !director.IsDayTwo ? "\nPetunjuk: rak troli (P3) dan bangku pojok (P5)." : "");
-            }
+            saveText.text = director.SaveFailed ? "Simpan gagal. Coba simpan lagi dari menu jeda." : "";
         }
         static TMP_Text Text(Transform p, string name, string text, Vector2 position, Vector2 size, float font) => StoryOverlay.Text(p, name, text, position, size, font);
         static RectTransform Panel(Transform p, string name, Vector2 position, Vector2 size)
@@ -855,36 +817,18 @@ namespace BullyingGame.LevelOne
             rect.anchoredPosition = new Vector2(offset, 34);
         }
         public void SetGameplayVisible(bool visible) => hud.gameObject.SetActive(visible);
-        public void RefreshCampaign(string questTitle, string currentObjective, string interaction, string controls, bool modalOpen,
+        public void RefreshCampaign(string questTitle, string currentObjective, string interaction, string saveWarning, bool modalOpen,
             Transform player = null, Transform destination = null)
         {
             hud.gameObject.SetActive(!modalOpen);
             if (questMap != null) questMap.SetMinimapTarget(destination);
             actionPanel.gameObject.SetActive(false);
             trackerPanel.gameObject.SetActive(true);
-            bool guide = destination != null && player != null && string.IsNullOrEmpty(interaction);
-            navigation.gameObject.SetActive(guide);
-            if (guide)
-            {
-                if (lastDestination != destination || Time.unscaledTime >= nextRouteUpdate)
-                {
-                    campaignPath ??= new UnityEngine.AI.NavMeshPath();
-                    waypoint = MissionNavigationHint.NextWaypoint(player.position, destination.position, campaignPath);
-                    lastDestination = destination;
-                    nextRouteUpdate = Time.unscaledTime + .3f;
-                }
-                var camera = UnityEngine.Camera.main;
-                var facing = camera != null ? camera.transform.forward : player.forward;
-                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(facing, Vector3.up),
-                    Vector3.ProjectOnPlane(waypoint - player.position, Vector3.up), Vector3.up);
-                string arrow = Mathf.Abs(angle) > 145 ? "↓" : angle < -35 ? "←" : angle > 35 ? "→" : "↑";
-                navigation.text = arrow + "   " + Mathf.RoundToInt(Vector3.Distance(player.position, destination.position)) + " m";
-            }
             title.text = questTitle;
             objective.text = currentObjective;
             prompt.text = interaction;
             promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(interaction));
-            saveText.text = controls;
+            saveText.text = saveWarning;
         }
 
         public void ShowOptions(string heading, string body, string[] options, Action<int> picked, Action back = null)
@@ -1274,8 +1218,8 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
-            string objectiveText = gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName
-                ? "Susun nasihat untuk Memet agar ia mengembalikan barang Bima."
+            string objectiveText = gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName && !string.IsNullOrWhiteSpace(data.Context)
+                ? data.Context
                 : string.IsNullOrWhiteSpace(data.Title) ? "Susun rangkaian kata yang tepat." : data.Title;
             ShowQuestIntro(wordCardImage.sprite, objectiveText, () => BeginWordPuzzleAttempt(data, completed));
         }

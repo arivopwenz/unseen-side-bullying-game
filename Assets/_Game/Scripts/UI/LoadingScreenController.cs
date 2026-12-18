@@ -59,7 +59,7 @@ namespace BullyingGame.UI
 
         private bool _isLoading;
         private int _lastTipIndex = -1;
-        private float _displayedProgress;
+        private int _lastPercentage = -1;
         private Coroutine _loadCoroutine;
         private Coroutine _tipsCoroutine;
 
@@ -184,8 +184,14 @@ namespace BullyingGame.UI
             {
                 PrepareForShow();
                 yield return FadeCanvasGroup(0f, 1f, fadeInDuration);
+                float elapsed = 0f;
+                while (elapsed < minimumDisplayDuration)
+                {
+                    elapsed += Mathf.Min(Time.unscaledDeltaTime, .04f);
+                    ApplyProgressVisual(Mathf.SmoothStep(0f, 1f, elapsed / minimumDisplayDuration));
+                    yield return null;
+                }
                 ApplyProgressVisual(1f);
-                yield return new WaitForSecondsRealtime(minimumDisplayDuration);
                 yield return FadeCanvasGroup(1f, 0f, fadeOutDuration);
             }
             finally
@@ -247,13 +253,24 @@ namespace BullyingGame.UI
             operation.allowSceneActivation = false;
             bool loggedSlowWarning = false;
 
-            // 3. Track actual loading progress (0.0 -> 0.9 mapped smoothly to 0% -> 90%)
-            while (operation.progress < 0.9f)
+            float displayed = 0f;
+            bool preparing = false;
+            while (!operation.isDone)
             {
-                float normalizedProgress = Mathf.Clamp01(operation.progress / 0.9f);
-                float targetDisplay = normalizedProgress * 0.9f;
-                _displayedProgress = Mathf.MoveTowards(_displayedProgress, targetDisplay, Time.unscaledDeltaTime * progressSmoothingSpeed);
-                ApplyProgressVisual(_displayedProgress);
+                float elapsed = Time.realtimeSinceStartup - showStartRealtime;
+                if (!preparing && operation.progress >= .9f)
+                {
+                    preparing = true;
+                    SetStatusMessage(preparingMessage);
+                }
+                if (preparing && !operation.allowSceneActivation && elapsed >= minimumDisplayDuration)
+                {
+                    Time.timeScale = 1f;
+                    operation.allowSceneActivation = true;
+                }
+
+                displayed = NextProgress(displayed, operation.progress, elapsed, false, progressSmoothingSpeed, Time.unscaledDeltaTime);
+                ApplyProgressVisual(displayed);
 
                 if (!loggedSlowWarning && (Time.realtimeSinceStartup - showStartRealtime) > 10f)
                 {
@@ -264,37 +281,14 @@ namespace BullyingGame.UI
                 yield return null;
             }
 
-            Debug.Log("[LoadingScreen] Scene ready for activation");
-            SetStatusMessage(preparingMessage);
-
-            // Smoothly reach 90% and satisfy minimum display duration before activation
-            while (_displayedProgress < 0.9f || (Time.realtimeSinceStartup - showStartRealtime) < minimumDisplayDuration)
-            {
-                _displayedProgress = Mathf.MoveTowards(_displayedProgress, 0.92f, Time.unscaledDeltaTime * progressSmoothingSpeed);
-                ApplyProgressVisual(Mathf.Min(0.92f, _displayedProgress));
-                yield return null;
-            }
-
-            // 4. Activate scene (always set allowSceneActivation = true BEFORE waiting for isDone!)
-            Time.timeScale = 1f;
-            operation.allowSceneActivation = true;
-
-            while (!operation.isDone)
-            {
-                _displayedProgress = Mathf.MoveTowards(_displayedProgress, 0.98f, Time.unscaledDeltaTime * progressSmoothingSpeed);
-                ApplyProgressVisual(_displayedProgress);
-                yield return null;
-            }
-
-            Debug.Log("[LoadingScreen] Scene activated");
-
-            // Allow one frame for new scene Awake/Start initialization
+            // Let Start run before displaying the final stretch.
             yield return null;
-            Debug.Log("[LoadingScreen] Scene initialization completed");
-
-            // 5. Complete progress bar cleanly to 100%
-            _displayedProgress = 1f;
-            ApplyProgressVisual(1f);
+            while (displayed < 1f)
+            {
+                displayed = NextProgress(displayed, 1f, 0f, true, progressSmoothingSpeed, Time.unscaledDeltaTime);
+                ApplyProgressVisual(displayed);
+                yield return null;
+            }
             yield return new WaitForSecondsRealtime(0.08f);
 
             StopTipsCycle();
@@ -317,7 +311,7 @@ namespace BullyingGame.UI
 
         private void PrepareForShow()
         {
-            _displayedProgress = 0f;
+            _lastPercentage = -1;
 
             if (loadingCanvas != null)
             {
@@ -358,6 +352,17 @@ namespace BullyingGame.UI
             }
         }
 
+        // Unity reports loading in bursts and stops at .9 until activation.
+        // Reserve space for initialization and cap jumps after a slow frame.
+        internal static float NextProgress(float current, float raw, float elapsed, bool initialized, float speed, float delta)
+        {
+            float target = initialized ? 1f :
+                .12f + .55f * Mathf.Clamp01(raw / .9f) + .31f * elapsed / (elapsed + 3f);
+            float remaining = Mathf.Max(0f, target - current);
+            float rate = Mathf.Min(1.1f, remaining * Mathf.Max(1f, speed) + (initialized ? .35f : 0f));
+            return Mathf.MoveTowards(current, Mathf.Max(current, target), Mathf.Min(.035f, rate * delta));
+        }
+
         private void ApplyProgressVisual(float progress01)
         {
             float clamped = Mathf.Clamp01(progress01);
@@ -368,7 +373,9 @@ namespace BullyingGame.UI
 
             if (percentageText != null)
             {
-                int pct = Mathf.RoundToInt(clamped * 100f);
+                int pct = Mathf.FloorToInt(clamped * 100f);
+                if (pct == _lastPercentage) return;
+                _lastPercentage = pct;
                 percentageText.text = pct + "%";
             }
         }

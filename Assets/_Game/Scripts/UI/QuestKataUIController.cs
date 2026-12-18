@@ -121,6 +121,7 @@ namespace BullyingGame.UI
         private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
         private string CurrentInstruction => _untimed && !string.IsNullOrEmpty(_currentData?.Hint)
             ? _currentData.Hint
+            : _currentData?.Id == "WRD_L01_01" ? $"{_currentData.Title} Pilih satu keping dari tiap kolom, lalu tekan Ucapkan."
             : _onCaptionEdited == null ? defaultInstruction :
                 _captionTimerStarted && _remainingTime <= 0f ? CaptionTimeUp : CaptionInstruction;
 
@@ -273,7 +274,7 @@ namespace BullyingGame.UI
                     col.slotIndicator = EnsureCornerIndicator(col.slotButton, col.slotIndicator);
                 }
 
-                // Keep SlotText blank because the physical puzzle piece itself snaps onto the Slot
+                // OpenPuzzle sets the optional heading for each column.
                 if (col.slotLegacyText != null) col.slotLegacyText.text = "";
                 if (col.slotTmpText != null) col.slotTmpText.text = "";
 
@@ -429,6 +430,7 @@ namespace BullyingGame.UI
             {
                 _placedOptionIds[c] = null;
                 _placedOptionIndices[c] = -1;
+                ConfigureSlotLabel(c);
                 RenderSlotSocketVisual(c);
                 for (int o = 0; o < 3; o++)
                 {
@@ -535,6 +537,48 @@ namespace BullyingGame.UI
             {
                 panelRoot.SetActive(false);
             }
+        }
+
+        private string SlotLabel(int index)
+        {
+            var groups = _currentData?.SlotGroups;
+            return groups != null && index >= 0 && index < groups.Length ? groups[index]?.label : null;
+        }
+
+        private string SlotName(int index)
+        {
+            string label = SlotLabel(index);
+            return string.IsNullOrWhiteSpace(label) ? $"Slot {index + 1}" : label;
+        }
+
+        private void ConfigureSlotLabel(int index)
+        {
+            // Reuse the socket text. The moving piece carries its own phrase.
+            var column = columns[index];
+            Graphic heading = column?.slotTmpText != null ? (Graphic)column.slotTmpText : column?.slotLegacyText;
+            if (heading == null) return;
+            string label = SlotLabel(index);
+            if (heading is Text legacy) legacy.text = label ?? "";
+            else if (heading is TMP_Text tmp) tmp.text = label ?? "";
+            if (string.IsNullOrWhiteSpace(label)) return;
+
+            var rect = heading.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.sizeDelta = new Vector2(0f, 36f);
+            rect.anchoredPosition = new Vector2(0f, 5f);
+            heading.raycastTarget = false;
+            heading.color = Color.white;
+            if (heading is Text text)
+            {
+                text.alignment = TextAnchor.MiddleCenter;
+                text.fontSize = 25;
+                text.fontStyle = FontStyle.Bold;
+            }
+            var shadow = heading.GetComponent<Shadow>() ?? heading.gameObject.AddComponent<Shadow>();
+            shadow.effectDistance = new Vector2(1f, -2f);
+            shadow.effectColor = new Color(0.06f, 0.12f, 0.22f, 0.85f);
         }
 
         private void BuildColumnOptions(WordCardData data)
@@ -771,7 +815,7 @@ namespace BullyingGame.UI
 
             for (int c = 0; c < 3; c++) RenderSlotSocketVisual(c);
 
-            SetInstruction($"Keping dipilih. Pasangkan ke Slot {slotIndex + 1} dengan menekan [A / Enter] atau klik, atau [B] untuk batal.");
+            SetInstruction($"Pasang di {SlotName(slotIndex)} dengan [A / Enter] atau klik. Tekan [B] untuk batal.");
             RefreshActionButtons();
             FocusTargetForColumn(slotIndex);
             SyncIndicatorOverrides();
@@ -826,7 +870,7 @@ namespace BullyingGame.UI
                 // If player is holding a piece from a DIFFERENT column -> guide to the right column
                 if (HasSelectedOption && _selectedCol != slotIndex)
                 {
-                    SetInstruction($"Keping tersebut untuk Slot {_selectedCol + 1}. Pasangkan pada Slot {_selectedCol + 1}.");
+                    SetInstruction($"Keping ini hanya bisa dipasang di {SlotName(_selectedCol)}.");
                     FocusTargetForColumn(_selectedCol);
                     SyncIndicatorOverrides();
                     return;
@@ -864,7 +908,7 @@ namespace BullyingGame.UI
                 }
                 else
                 {
-                    SetInstruction($"Keping tersebut untuk Slot {_selectedCol + 1}. Pasangkan pada Slot {_selectedCol + 1}.");
+                    SetInstruction($"Keping ini hanya bisa dipasang di {SlotName(_selectedCol)}.");
                     FocusTargetForColumn(_selectedCol);
                     SyncIndicatorOverrides();
                 }
@@ -894,7 +938,7 @@ namespace BullyingGame.UI
                     if (_optionIds[slotIndex, o] == optionId) { optIdx = o; break; }
                 }
             }
-            if (optIdx < 0 || optIdx >= 3) return false;
+            if (optIdx < 0 || optIdx >= 3 || _optionIds[slotIndex, optIdx] != optionId) return false;
 
             if (_selectedCol == slotIndex)
             {
@@ -1119,8 +1163,6 @@ namespace BullyingGame.UI
                 col.slotImage.sprite = _cachedEmptySlotSprites[slotIndex];
                 col.slotImage.color = emptyAndTargeted ? targetSlotReadyColor : _cachedEmptySlotColors[slotIndex];
             }
-            if (col.slotLegacyText != null) col.slotLegacyText.text = "";
-            if (col.slotTmpText != null) col.slotTmpText.text = "";
         }
 
         private void RenderOptionVisual(int slotIndex, int optIndex)
