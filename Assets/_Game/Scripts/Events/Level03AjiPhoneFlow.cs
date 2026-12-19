@@ -77,12 +77,27 @@ namespace BullyingGame.Events
         {
             var loading = LoadingScreenController.Instance;
             while (loading != null && loading.IsLoading) yield return null;
+            var inbox = (RectTransform)lockScreen.transform;
+            var title = inbox.Find("HP Aji").GetComponent<TMP_Text>();
+            var detail = inbox.Find("Tanggal").GetComponent<TMP_Text>();
+            title.text = "16:32";
+            title.fontSize = 76;
+            detail.text = "Grup kelas";
+            detail.color = new Color32(147, 219, 216, 255);
+            var notice = StoryOverlay.Rect(inbox, "Pesan masuk", new Vector2(0, -105), new Vector2(446, 144));
+            notice.gameObject.AddComponent<Image>().color = new Color32(35, 69, 82, 255);
+            var from = HandsetView.Label(notice, "Memet", 28, 32, new Color32(155, 237, 209, 255));
+            var count = HandsetView.Label(notice, $"{posts.Length} foto baru", -24, 38, Color.white);
+            from.raycastTarget = count.raycastTarget = false;
+            notice.gameObject.SetActive(false);
             yield return Level03PhoneExchange.Fade(curtain, 0f, .72f);
             yield return new WaitForSecondsRealtime(.58f);
             phase = Phase.Notification;
             view.SetGameplayVisible(true);
             view.SetTopStoryObjective("Buka pesan baru di grup kelas.");
-            ShowNotification("Memet  •  Grup kelas", $"{posts.Length} foto baru", messageChime);
+            notificationAudio.PlayOneShot(messageChime);
+            closeup.Notify();
+            StartCoroutine(Level03PhoneEffects.Reveal(notice.gameObject));
             openChat.gameObject.SetActive(true);
             Focus(openChat);
         }
@@ -199,6 +214,7 @@ namespace BullyingGame.Events
             notificationTitle.text = title;
             notificationBody.text = body;
             notification.SetActive(true);
+            closeup.Notify();
             notificationAudio.PlayOneShot(clip);
         }
 

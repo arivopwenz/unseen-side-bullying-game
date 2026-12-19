@@ -13,10 +13,11 @@ namespace BullyingGame.UI
         [SerializeField] private Shader familyPortraitShader;
         [SerializeField] private Sprite interactIcon, gamepadInteractIcon, wordCard, worldPanel;
         [SerializeField] private Sprite actionCard;
-        [SerializeField] private Texture2D chapterTwoArtwork;
+        [SerializeField] private Texture2D chapterTwoArtwork, chapterThreeArtwork;
         [SerializeField] private Sprite chapterLogo, objectiveBackground;
 
         internal Texture2D ChapterTwoArtwork => chapterTwoArtwork;
+        internal Texture2D ChapterThreeArtwork => chapterThreeArtwork;
         internal Sprite ChapterLogo => chapterLogo;
         internal Sprite ObjectiveBackground => objectiveBackground;
         [SerializeField] private CircularPuzzleTransitionController circularTransition;
@@ -37,7 +38,7 @@ namespace BullyingGame.UI
             view.UseTutorialDialogue();
             if (assets != null)
                 view.SetFamilyPortraits(assets.fatherPortrait, assets.motherPortrait, assets.familyPortraitShader, assets.speakerFont);
-            view.UseTopStoryHud(assets != null ? assets.objectiveFont : null);
+            view.UseTopStoryHud(assets?.objectiveFont, assets?.objectiveBackground);
             view.UseStoryWordCard(assets != null ? assets.wordCard : null);
             view.SetGameplayVisible(false);
             return view;

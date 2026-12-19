@@ -117,7 +117,7 @@ namespace BullyingGame.UI
         private bool _untimed;
         private bool _guidedResponse;
         private const string GuidedTitle = "KATAKAN SEJUJURNYA";
-        private const string CaptionInstruction = "Seret keping ke kotak untuk menyusun caption.";
+        private const string CaptionInstruction = "Isi tiap kotak dengan satu keping, lalu tekan Tinjau caption.";
         private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
         private string CurrentInstruction => _untimed && !string.IsNullOrEmpty(_currentData?.Hint)
             ? _currentData.Hint
@@ -213,10 +213,10 @@ namespace BullyingGame.UI
             btn.colors = cb;
         }
 
-        internal void UseCaptionReviewFrame(Button send)
+        internal void UseCaptionFrames(params Button[] actions)
         {
             ApplyCaptionFrame(submitButton);
-            ApplyCaptionFrame(send);
+            foreach (var action in actions) ApplyCaptionFrame(action);
         }
 
         private void ApplyCaptionFrame(Button button)

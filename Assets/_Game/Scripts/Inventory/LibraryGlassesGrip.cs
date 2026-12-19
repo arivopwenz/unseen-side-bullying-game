@@ -10,11 +10,12 @@ namespace BullyingGame.LevelOne
         private Transform aji, radit, prop;
         private CharacterController controller;
         private Arm ajiArm, raditArm;
-        private Transform ajiGrip, raditGrip;
+        private Transform ajiGrip, raditGrip, worn;
+        private Animator recipientAnimator;
         private static readonly Vector3 AjiCarriedScale = new Vector3(25.1221676f, 25.1221752f, 25.1221657f);
         private Vector3 meshCenter, target;
         private Quaternion gripRotation;
-        private float reachWeight;
+        private float reachWeight, fittingWeight;
         private bool carrying, handingOver;
 
         internal bool Bind(Transform player, Transform recipient, Transform glasses, LevelOneBottleGrab bottleRig,
@@ -35,6 +36,8 @@ namespace BullyingGame.LevelOne
 
             raditArm = Arm.Find(radit, exposeHumanoid: true);
             if (raditArm.Valid) raditGrip = CreatePalmGrip(raditArm.Hand, "Grip Kacamata Radit");
+            recipientAnimator = radit.GetComponentsInChildren<Animator>().FirstOrDefault(a => a.isHuman);
+            worn = recipientAnimator != null ? recipientAnimator.GetBoneTransform(HumanBodyBones.Head)?.Find("Kacamata Radit") : null;
 
             var mesh = prop.GetComponentInChildren<MeshFilter>();
             if (mesh != null && mesh.sharedMesh != null)
@@ -43,10 +46,25 @@ namespace BullyingGame.LevelOne
             return true;
         }
 
-        internal bool IsReceived => raditGrip != null && prop.parent == raditGrip;
+        internal bool IsReceived => (worn != null && prop.parent == worn.parent) ||
+                                    (raditGrip != null && prop.parent == raditGrip);
 
         internal bool RestoreReceived()
         {
+            carrying = false;
+            if (worn != null)
+            {
+                // Keep the prefab frame as a hidden socket. The shelf prop is the visible pair.
+                worn.gameObject.SetActive(false);
+                prop.SetParent(worn.parent, false);
+                prop.SetLocalPositionAndRotation(worn.localPosition, worn.localRotation);
+                prop.localScale = worn.localScale;
+                prop.gameObject.SetActive(true);
+                // The downcast idle only applies during the search.
+                if (recipientAnimator.runtimeAnimatorController is AnimatorOverrideController search)
+                    recipientAnimator.runtimeAnimatorController = search.runtimeAnimatorController;
+                return true;
+            }
             if (raditGrip == null) return false;
             prop.SetParent(ajiGrip, false);
             prop.localScale = AjiCarriedScale;
@@ -97,6 +115,33 @@ namespace BullyingGame.LevelOne
             if (raditGrip != null) yield return Settle(raditGrip);
             else yield return BlendReach(1f, 0f, .24f);
             handingOver = false;
+            if (worn != null && raditArm.Valid) yield return PutOnGlasses();
+        }
+
+        private IEnumerator PutOnGlasses()
+        {
+            var head = worn.parent;
+            prop.SetParent(head, true);
+            var start = prop.localPosition;
+            var rotation = prop.localRotation;
+            var scale = prop.localScale;
+            for (float elapsed = 0f; elapsed < .95f; elapsed += Time.deltaTime)
+            {
+                float t = Ease(elapsed / .95f);
+                fittingWeight = Ease(elapsed / .24f);
+                var arc = Vector3.forward * (.17f * Mathf.Sin(Mathf.PI * t));
+                prop.localPosition = Vector3.Lerp(start, worn.localPosition, t) + arc;
+                prop.localRotation = Quaternion.Slerp(rotation, worn.localRotation, Ease(t * 1.5f));
+                prop.localScale = Vector3.Lerp(scale, worn.localScale, t);
+                yield return null;
+            }
+            RestoreReceived();
+            for (float elapsed = 0f; elapsed < .45f; elapsed += Time.deltaTime)
+            {
+                fittingWeight = 1f - Ease(elapsed / .45f);
+                yield return null;
+            }
+            fittingWeight = 0f;
         }
 
         private IEnumerator Approach(Vector3 point, float distance)
@@ -174,6 +219,11 @@ namespace BullyingGame.LevelOne
                 Vector3 hold = raditArm.Upper.position + radit.forward * .2f - Vector3.up * .32f;
                 raditArm.Reach(radit, Vector3.Lerp(IsReceived ? hold : raditArm.Hand.position, target, reachWeight));
             }
+            if (fittingWeight > 0f && raditArm.Valid)
+            {
+                var temple = prop.position + worn.parent.right * .18f + worn.parent.forward * .08f;
+                raditArm.Touch(radit, temple, fittingWeight);
+            }
         }
 
         private static Transform CreatePalmGrip(Transform hand, string gripName)
@@ -186,7 +236,7 @@ namespace BullyingGame.LevelOne
 
         private static float Ease(float value) => Mathf.SmoothStep(0f, 1f, value);
 
-        private readonly struct Arm
+        internal readonly struct Arm
         {
             internal readonly Transform Upper, Forearm, Hand;
             internal bool Valid => Upper != null && Forearm != null && Hand != null;
@@ -224,6 +274,17 @@ namespace BullyingGame.LevelOne
 
             internal void Reach(Transform actor, Vector3 point) =>
                 LevelOneBottleGrab.ReachArm(Upper, Forearm, Hand, actor.right, point);
+
+            internal void Touch(Transform actor, Vector3 point, float weight)
+            {
+                // Aim the knuckles at the frame instead of placing the wrist inside it.
+                Vector3 wrist = point + actor.right * .055f - Vector3.up * .095f;
+                Reach(actor, Vector3.Lerp(Hand.position, wrist, weight));
+                Vector3 direction = point - Hand.position;
+                if (direction.sqrMagnitude > .0001f)
+                    Hand.rotation = Quaternion.Slerp(Quaternion.identity,
+                        Quaternion.FromToRotation(Hand.up, direction), weight) * Hand.rotation;
+            }
         }
     }
 }

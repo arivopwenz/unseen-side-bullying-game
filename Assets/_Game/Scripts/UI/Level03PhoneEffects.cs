@@ -13,6 +13,21 @@ namespace BullyingGame.UI
         private float shown;
         private float pulseTime;
 
+        internal static GameObject CreateQuestBackdrop(Transform canvas)
+        {
+            // Keep the left side transparent for the live device and its draft.
+            var window = StoryOverlay.Rect(canvas, "Area quest HP", Vector2.zero, Vector2.zero);
+            window.SetAsFirstSibling();
+            window.anchorMin = new Vector2(.5f, 0f);
+            window.anchorMax = Vector2.one;
+            window.offsetMin = new Vector2(-235f, 0f);
+            window.offsetMax = Vector2.zero;
+            window.gameObject.AddComponent<RectMask2D>();
+            WordPuzzleBackdrop.Create(window).GetComponent<WordPuzzleBackdrop>().raycastTarget = false;
+            window.gameObject.SetActive(false);
+            return window.gameObject;
+        }
+
         internal static Level03PhoneEffects Attach(Transform owner)
         {
             var canvasObject = new GameObject("HP - vignette", typeof(RectTransform), typeof(Canvas));

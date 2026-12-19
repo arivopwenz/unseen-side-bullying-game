@@ -175,6 +175,20 @@ namespace BullyingGame.Events
             view.ShowCompanionGuidance("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
             yield return new WaitForSecondsRealtime(6f);
             view.ShowCompanionGuidance("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Beni secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
+            yield return new WaitForSecondsRealtime(8f);
+            view.HideGuidanceToast();
+            PlayEnding();
+        }
+
+        private void PlayEnding()
+        {
+            if (ChapterSceneFlow.Load(Level04RoomCutscene.EndingSceneName)) return;
+            view.ShowOptions("Perpindahan tertunda", "Penutup ruang BK belum bisa dibuka.",
+                new[] { "Coba lagi", "Menu utama" }, choice =>
+                {
+                    if (choice == 0) PlayEnding();
+                    else ChapterSceneFlow.Load("01_MainMenu");
+                });
         }
 
         private void Talk(Transform partner, DialogueLine[] lines, System.Action finished, bool holdShoulder = false)

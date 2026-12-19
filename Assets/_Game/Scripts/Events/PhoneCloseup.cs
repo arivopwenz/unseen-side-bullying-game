@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
+using BullyingGame.UI;
+using Unity.Cinemachine;
 
 namespace BullyingGame.Events
 {
@@ -49,6 +51,8 @@ namespace BullyingGame.Events
         private Vector3 fullHeadScale;
         private float revealTime;
         private bool revealing;
+        private float motionTime;
+        private float notificationAge = 1f;
 
         private void Awake()
         {
@@ -61,8 +65,9 @@ namespace BullyingGame.Events
 
             actor.applyRootMotion = false;
             actor.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            left = new Arm(actor, true, LeftFingers);
-            right = new Arm(actor, false, RightFingers);
+            if (!actor.hasTransformHierarchy) AnimatorUtility.DeoptimizeTransformHierarchy(actor.gameObject);
+            left = new Arm(actor, true);
+            right = new Arm(actor, false);
             head = actor.GetBoneTransform(HumanBodyBones.Head);
             hips = actor.GetBoneTransform(HumanBodyBones.Hips);
             if (!left.Ready || !right.Ready || head == null || hips == null)
@@ -70,7 +75,17 @@ namespace BullyingGame.Events
                 Debug.LogError("The phone actor's Avatar is missing arm, head, hip or finger bones.", this);
                 enabled = false;
             }
-            else fullHeadScale = head.localScale;
+            else
+            {
+                fullHeadScale = head.localScale;
+                HandsetView.FitChat(phone, preserveHead);
+                if (shot.TryGetComponent<CinemachineCamera>(out var camera))
+                {
+                    var lens = camera.Lens;
+                    lens.FieldOfView = preserveHead ? 64f : 58f;
+                    camera.Lens = lens;
+                }
+            }
         }
 
         internal void SetComposing(bool value) => composing = value;
@@ -83,6 +98,7 @@ namespace BullyingGame.Events
 
         internal void Tap(float lane) => BeginTap(new Vector2(Mathf.Lerp(.012f, .054f, lane), -.066f));
         internal void TapSend() => BeginTap(new Vector2(.061f, -.113f));
+        internal void Notify() => notificationAge = 0f;
 
         private void BeginTap(Vector2 target)
         {
@@ -102,7 +118,9 @@ namespace BullyingGame.Events
                 if (!preserveHead) head.localScale = Vector3.one * .001f;
             }
 
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.timeScale > 0 ? Time.unscaledDeltaTime : 0f;
+            motionTime += dt;
+            notificationAge += dt;
             composeOffset = Mathf.Lerp(composeOffset, composing ? 1f : 0f, 1f - Mathf.Exp(-10f * dt));
             emphasis = Mathf.MoveTowards(emphasis, emphasisTarget, dt * 2f);
             float previousTime = tapTime;
@@ -116,14 +134,22 @@ namespace BullyingGame.Events
                 * (1f - Mathf.SmoothStep(0f, 1f, (tapTime - ContactTime - .026f) / ReleaseTime));
             float sinceContact = Mathf.Max(0f, tapTime - ContactTime);
             float vibration = Mathf.Sin(sinceContact * 140f) * Mathf.Exp(-sinceContact * 34f);
+            if (notificationAge < .5f)
+                vibration += Mathf.Sin(notificationAge * 64f) * Mathf.Exp(-notificationAge * 7f);
 
             Transform body = actor.transform;
             Vector3 shoulders = (left.UpperArm.position + right.UpperArm.position) * .5f;
             Vector3 atRest = shoulders + body.forward * .278f + body.up * .016f;
-            Vector3 eye = shoulders + body.up * (.295f - .024f * emphasis) + body.forward * (.089f + .014f * emphasis);
+            Vector3 eye = shoulders + body.up * (.295f - .013f * emphasis) + body.forward * (.089f + .007f * emphasis);
             Quaternion view = Quaternion.LookRotation(atRest - eye, body.up);
-            phone.SetPositionAndRotation(atRest + view * new Vector3(0f, -.00155f * vibration, 0f),
-                view * Quaternion.Euler(-8f + .55f * vibration, 0f, -4f + 2f * composeOffset));
+            float lift = 1f - Mathf.SmoothStep(0f, 1f, motionTime / .78f);
+            float breath = Mathf.Sin(motionTime * 1.85f);
+            float lower = revealing ? Mathf.SmoothStep(0, 1, revealTime / .75f) : 0f;
+            var offset = new Vector3(.0016f * Mathf.Sin(motionTime * 1.3f),
+                -.014f + .002f * breath - .065f * lift - .0016f * vibration - .055f * lower, .015f * lift + .002f * press);
+            phone.SetPositionAndRotation(atRest + view * offset,
+                view * Quaternion.Euler(-5f - lift * 15f + .65f * vibration, 3f * composeOffset,
+                    -2.4f + 1.2f * composeOffset + .48f * breath - 5f * lift));
             PoseHands(body);
             if (revealing)
             {
@@ -133,7 +159,7 @@ namespace BullyingGame.Events
             else
             {
                 Vector3 eyeClearance = preserveHead ? view * Vector3.forward * .036f : Vector3.zero;
-                shot.SetPositionAndRotation(eye + eyeClearance + view * Vector3.right * (.168f * composeOffset), view);
+                shot.SetPositionAndRotation(eye + eyeClearance + view * Vector3.right * (.177f * composeOffset), view);
             }
         }
 
@@ -157,10 +183,10 @@ namespace BullyingGame.Events
                 phone.rotation * Quaternion.Euler(17f, -10f, -20f), leftElbow);
             float resting = 1f - press;
             Vector3 target = preserveHead
-                ? new Vector3(.25f + .12f * resting, -.34f - .09f * resting, .04f)
+                ? new Vector3(.24f + .13f * resting, -.35f - .17f * resting, .025f)
                 : new Vector3(.265f - .074f * press + .115f * resting, -.357f + .035f * press - .077f * resting, -.026f);
             Vector3 roll = preserveHead
-                ? new Vector3(-20f, 13f, 18f - 8f * press)
+                ? new Vector3(-5f, 22f, -9f + 17f * press)
                 : new Vector3(-30f, 20f, 31f - 10f * press);
             right.Reach(phone.TransformPoint(target), phone.rotation * Quaternion.Euler(roll), rightElbow);
 
@@ -180,7 +206,7 @@ namespace BullyingGame.Events
             }
         }
 
-        private sealed class Arm
+        internal sealed class Arm
         {
             public Transform UpperArm { get; }
             public Thumb Thumb { get; }
@@ -191,8 +217,9 @@ namespace BullyingGame.Events
             private readonly Transform[][] fingers = new Transform[4][];
             private readonly Quaternion[][] fingerRest = new Quaternion[4][];
 
-            public Arm(Animator animator, bool left, HumanBodyBones[] fingerBones)
+            public Arm(Animator animator, bool left)
             {
+                var fingerBones = left ? LeftFingers : RightFingers;
                 UpperArm = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
                 forearm = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
                 wrist = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -251,7 +278,7 @@ namespace BullyingGame.Events
             }
         }
 
-        private sealed class Thumb
+        internal sealed class Thumb
         {
             public bool Ready => joints[0] != null && joints[1] != null && joints[2] != null;
 

@@ -132,6 +132,38 @@ namespace BullyingGame.Campaign
             return Write(data);
         }
 
+        internal const string ChapterThreePartOne = "L03/part1";
+
+        internal static bool AcceptChapterThreePartOne()
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            if (data.activeChapter > 3) return true;
+            data.activeChapter = 3;
+            data.unlockedChapter = Mathf.Max(3, data.unlockedChapter);
+            data.completedStepIds = data.completedStepIds.Union(new[] { ChapterThreePartOne }).ToArray();
+            return Write(data);
+        }
+
+        internal static bool AcceptChapterFour()
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            if (data.activeChapter >= 5) return true;
+            data.activeChapter = data.unlockedChapter = 5;
+            return Write(data);
+        }
+
+        internal static bool AcceptChapterThree()
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            if (data.activeChapter >= 4) return true;
+            data.activeChapter = 4;
+            data.unlockedChapter = Mathf.Max(4, data.unlockedChapter);
+            return Write(data);
+        }
+
         internal static bool AcceptChapterTwo()
         {
             var data = Load();

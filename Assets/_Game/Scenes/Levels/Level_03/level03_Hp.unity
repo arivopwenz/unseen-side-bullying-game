@@ -375,8 +375,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 384, y: 24}
-  m_SizeDelta: {x: 1048, y: 680}
+  m_AnchoredPosition: {x: 360, y: 0}
+  m_SizeDelta: {x: 1048, y: 880}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &62386796
 MonoBehaviour:
@@ -391,7 +391,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.067, g: 0.105, b: 0.14, a: 0.97}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2060,6 +2060,7 @@ GameObject:
   - component: {fileID: 356873692}
   - component: {fileID: 356873691}
   - component: {fileID: 356873693}
+  - component: {fileID: 356873694}
   m_Layer: 0
   m_Name: Ubah caption
   m_TagString: Untagged
@@ -2100,7 +2101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.1, g: 0.25, b: 0.28, a: 1}
+  m_Color: {r: 0.90588236, g: 0.94509804, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2169,6 +2170,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &356873694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 356873689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &383907103
 GameObject:
   m_ObjectHideFlags: 0
@@ -4321,6 +4348,8 @@ GameObject:
   - component: {fileID: 504586484}
   - component: {fileID: 504586483}
   - component: {fileID: 504586485}
+  - component: {fileID: 504586487}
+  - component: {fileID: 504586486}
   m_Layer: 0
   m_Name: Foto 2
   m_TagString: Untagged
@@ -4347,7 +4376,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -10}
+  m_AnchoredPosition: {x: 0, y: -32}
   m_SizeDelta: {x: 296, y: 330}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &504586483
@@ -4363,7 +4392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.28, b: 0.34, a: 1}
+  m_Color: {r: 1, g: 0.972549, b: 0.91764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4410,10 +4439,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.79, g: 0.94, b: 0.93, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.73, g: 1, b: 0.92, a: 1}
-    m_DisabledColor: {r: 0.48, g: 0.52, b: 0.55, a: 0.75}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4432,6 +4461,47 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &504586486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504586481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
+--- !u!114 &504586487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504586481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
+  m_EffectDistance: {x: 0, y: -8}
+  m_UseGraphicAlpha: 1
 --- !u!1 &517124305
 GameObject:
   m_ObjectHideFlags: 0
@@ -4657,7 +4727,7 @@ GameObject:
   - component: {fileID: 556024838}
   - component: {fileID: 556024839}
   m_Layer: 0
-  m_Name: Pilih satu foto untuk dilampirkan.
+  m_Name: Instruksi foto
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4679,8 +4749,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 198}
-  m_SizeDelta: {x: 932, y: 62}
+  m_AnchoredPosition: {x: 0, y: 200}
+  m_SizeDelta: {x: 985, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &556024838
 CanvasRenderer:
@@ -4710,7 +4780,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pilih satu foto untuk dilampirkan.
+  m_text: Pilih satu foto untuk dikirim ke grup kelas.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
   m_sharedMaterial: {fileID: 9191546744391840657, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
@@ -4720,7 +4790,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292925892
-  m_fontColor: {r: 0.77, g: 0.85, b: 0.88, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4737,15 +4807,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 39
+  m_fontSizeBase: 39
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
+  m_fontSizeMax: 39
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -4754,7 +4824,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -5069,7 +5139,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32, g: 0.83, b: 0.74, a: 1}
+  m_Color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5907,8 +5977,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 31
-  m_fontSizeBase: 31
+  m_fontSize: 33
+  m_fontSizeBase: 33
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -7307,7 +7377,7 @@ GameObject:
   - component: {fileID: 916115566}
   - component: {fileID: 916115567}
   m_Layer: 0
-  m_Name: Foto 1 dari 3
+  m_Name: Putaran
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7329,8 +7399,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 287, y: 257}
-  m_SizeDelta: {x: 362, y: 56}
+  m_AnchoredPosition: {x: 0, y: 396}
+  m_SizeDelta: {x: 985, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &916115566
 CanvasRenderer:
@@ -7360,7 +7430,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Foto 1 dari 3
+  m_text: Putaran 1 dari 3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
   m_sharedMaterial: {fileID: 9191546744391840657, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
@@ -7370,7 +7440,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4291613862
-  m_fontColor: {r: 0.65, g: 0.83, b: 0.8, a: 1}
+  m_fontColor: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7387,15 +7457,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 26
+  m_fontSizeMax: 32
   m_fontStyle: 0
-  m_HorizontalAlignment: 4
-  m_VerticalAlignment: 4096
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -7521,7 +7591,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8109985108879125092, guid: a2223d44abebc964399dba85c7846660, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.51
+      value: 5.5091047
       objectReference: {fileID: 0}
     - target: {fileID: 8109985108879125092, guid: a2223d44abebc964399dba85c7846660, type: 3}
       propertyPath: m_LocalPosition.y
@@ -7529,7 +7599,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8109985108879125092, guid: a2223d44abebc964399dba85c7846660, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.23
+      value: -0.94789124
       objectReference: {fileID: 0}
     - target: {fileID: 8109985108879125092, guid: a2223d44abebc964399dba85c7846660, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7806,7 +7876,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32, g: 0.83, b: 0.74, a: 1}
+  m_Color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8450,8 +8520,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 31
-  m_fontSizeBase: 31
+  m_fontSize: 38
+  m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9462,6 +9532,7 @@ GameObject:
   - component: {fileID: 1172358555}
   - component: {fileID: 1172358554}
   - component: {fileID: 1172358556}
+  - component: {fileID: 1172358557}
   m_Layer: 0
   m_Name: Lanjut
   m_TagString: Untagged
@@ -9571,6 +9642,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1172358557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172358552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &1223289734
 GameObject:
   m_ObjectHideFlags: 0
@@ -10318,7 +10415,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10577,7 +10674,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294637549
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10594,8 +10691,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 31
-  m_fontSizeBase: 31
+  m_fontSize: 34
+  m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -11071,6 +11168,8 @@ GameObject:
   - component: {fileID: 1416797896}
   - component: {fileID: 1416797895}
   - component: {fileID: 1416797897}
+  - component: {fileID: 1416797899}
+  - component: {fileID: 1416797898}
   m_Layer: 0
   m_Name: Foto 1
   m_TagString: Untagged
@@ -11097,7 +11196,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -315, y: -10}
+  m_AnchoredPosition: {x: -334, y: -32}
   m_SizeDelta: {x: 296, y: 330}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1416797895
@@ -11113,7 +11212,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.28, b: 0.34, a: 1}
+  m_Color: {r: 1, g: 0.972549, b: 0.91764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -11160,10 +11259,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.79, g: 0.94, b: 0.93, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.73, g: 1, b: 0.92, a: 1}
-    m_DisabledColor: {r: 0.48, g: 0.52, b: 0.55, a: 0.75}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -11182,6 +11281,47 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1416797898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416797893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
+--- !u!114 &1416797899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416797893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
+  m_EffectDistance: {x: 0, y: -8}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1483117888
 GameObject:
   m_ObjectHideFlags: 0
@@ -11632,7 +11772,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lanjut
+  m_text: Kirim
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
   m_sharedMaterial: {fileID: 9191546744391840657, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
@@ -12549,6 +12689,7 @@ GameObject:
   - component: {fileID: 1620997143}
   - component: {fileID: 1620997142}
   - component: {fileID: 1620997144}
+  - component: {fileID: 1620997145}
   m_Layer: 0
   m_Name: Pakai foto
   m_TagString: Untagged
@@ -12573,8 +12714,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -248}
-  m_SizeDelta: {x: 304, y: 70}
+  m_AnchoredPosition: {x: 0, y: -303}
+  m_SizeDelta: {x: 372, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1620997142
 MonoBehaviour:
@@ -12658,6 +12799,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1620997145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1620997140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &1660426310
 GameObject:
   m_ObjectHideFlags: 0
@@ -12716,7 +12883,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32, g: 0.83, b: 0.74, a: 1}
+  m_Color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12989,7 +13156,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294637549
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13006,8 +13173,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 31
-  m_fontSizeBase: 31
+  m_fontSize: 34
+  m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -13190,7 +13357,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294637549
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13207,8 +13374,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 31
-  m_fontSizeBase: 31
+  m_fontSize: 34
+  m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -14014,7 +14181,7 @@ GameObject:
   - component: {fileID: 2087983673}
   - component: {fileID: 2087983674}
   m_Layer: 0
-  m_Name: Pilih foto Bima
+  m_Name: Judul foto
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14036,8 +14203,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -126, y: 260}
-  m_SizeDelta: {x: 680, y: 75}
+  m_AnchoredPosition: {x: 0, y: 300}
+  m_SizeDelta: {x: 985, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2087983673
 CanvasRenderer:
@@ -14067,17 +14234,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pilih foto Bima
+  m_text: FOTO <color=#FFD34A>BIMA</color>
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
-  m_sharedMaterial: {fileID: 9191546744391840657, guid: 51ba2efd9d7bc5949906c189a7de0b85, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 755d087062c0ea54fab77c86937cd663, type: 2}
+  m_sharedMaterial: {fileID: 5739656248468100249, guid: 755d087062c0ea54fab77c86937cd663, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294637549
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14094,15 +14261,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
-  m_fontSizeBase: 50
+  m_fontSize: 90
+  m_fontSizeBase: 90
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 64
+  m_fontSizeMax: 90
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -14593,6 +14760,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1294317836}
     m_Modifications:
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Text
+      value: Isi tiap kotak dengan satu keping, lalu tekan Tinjau caption.
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_BestFit
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_MaxSize
+      value: 41
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_MinSize
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 41
+      objectReference: {fileID: 0}
     - target: {fileID: 864443801408901776, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_FontData.m_BestFit
       value: 1
@@ -14952,6 +15139,8 @@ GameObject:
   - component: {fileID: 2133913388}
   - component: {fileID: 2133913387}
   - component: {fileID: 2133913389}
+  - component: {fileID: 2133913391}
+  - component: {fileID: 2133913390}
   m_Layer: 0
   m_Name: Foto 3
   m_TagString: Untagged
@@ -14978,7 +15167,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 315, y: -10}
+  m_AnchoredPosition: {x: 334, y: -32}
   m_SizeDelta: {x: 296, y: 330}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2133913387
@@ -14994,7 +15183,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.28, b: 0.34, a: 1}
+  m_Color: {r: 1, g: 0.972549, b: 0.91764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15041,10 +15230,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.79, g: 0.94, b: 0.93, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.73, g: 1, b: 0.92, a: 1}
-    m_DisabledColor: {r: 0.48, g: 0.52, b: 0.55, a: 0.75}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -15063,6 +15252,47 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2133913390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133913385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
+--- !u!114 &2133913391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133913385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.0627451, g: 0.15294118, b: 0.30980393, a: 1}
+  m_EffectDistance: {x: 0, y: -8}
+  m_UseGraphicAlpha: 1
 --- !u!1 &2140014706
 GameObject:
   m_ObjectHideFlags: 0
@@ -15075,6 +15305,7 @@ GameObject:
   - component: {fileID: 2140014709}
   - component: {fileID: 2140014708}
   - component: {fileID: 2140014710}
+  - component: {fileID: 2140014711}
   m_Layer: 0
   m_Name: Pilih target berikutnya
   m_TagString: Untagged
@@ -15100,7 +15331,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -466}
-  m_SizeDelta: {x: 332, y: 66}
+  m_SizeDelta: {x: 405, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2140014708
 MonoBehaviour:
@@ -15184,6 +15415,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2140014711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140014706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

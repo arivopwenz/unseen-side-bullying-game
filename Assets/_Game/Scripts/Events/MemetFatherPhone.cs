@@ -1,111 +1,128 @@
+using BullyingGame.UI;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace BullyingGame.Events
 {
+    [DefaultExecutionOrder(-80)]
     internal sealed class MemetFatherPhone : MonoBehaviour
     {
-        private Transform actor, hand, finger;
-        private Material caseMaterial;
+        private const float Scale = .000228f;
+        private Transform actor, wrist, head;
+        private Vector3 headScale;
+        private bool closeup;
+        private PhoneCloseup.Arm arm;
+        private BettingResultGraphic reels;
+        private TMP_Text result, balance, heading;
+        private float motion, insertWeight, lowered;
+        private bool inserting, dismissed;
 
         internal static MemetFatherPhone Create(Animator father)
         {
             if (!father || !father.isHuman) return null;
             if (!father.hasTransformHierarchy)
                 AnimatorUtility.DeoptimizeTransformHierarchy(father.gameObject);
-            var wrist = father.GetBoneTransform(HumanBodyBones.LeftHand);
-            if (!wrist) return null;
-
+            var left = new PhoneCloseup.Arm(father, true);
+            if (!left.Ready) return null;
+            father.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var prop = new GameObject("HP Ayah - hasil taruhan");
             prop.transform.SetParent(father.transform, false);
             prop.transform.localScale = Vector3.one / Mathf.Max(.001f, father.transform.lossyScale.x);
             var phone = prop.AddComponent<MemetFatherPhone>();
             phone.actor = father.transform;
-            phone.hand = wrist;
-            phone.finger = father.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+            phone.arm = left;
+            phone.wrist = father.GetBoneTransform(HumanBodyBones.LeftHand);
+            phone.head = father.GetBoneTransform(HumanBodyBones.Head);
             phone.Build();
-            phone.UpdatePose();
             return phone;
         }
 
         private void Build()
         {
-            var shell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shell.name = "Bodi HP";
-            shell.transform.SetParent(transform, false);
-            shell.transform.localScale = new Vector3(.11f, .20f, .014f);
-            shell.GetComponent<Collider>().enabled = false;
-            var renderer = shell.GetComponent<Renderer>();
-            var shader = renderer.sharedMaterial != null ? renderer.sharedMaterial.shader : null;
-            if (shader)
-            {
-                caseMaterial = new Material(shader) { color = new Color(.055f, .064f, .078f) };
-                renderer.sharedMaterial = caseMaterial;
-            }
-
             var screen = new GameObject("Layar hasil taruhan", typeof(RectTransform), typeof(Canvas));
             screen.transform.SetParent(transform, false);
-            // World-space UI faces along its local -Z axis.
-            screen.transform.localPosition = Vector3.back * .0075f;
-            screen.transform.localScale = Vector3.one * .0004f;
-            var canvas = screen.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
+            screen.transform.localScale = Vector3.one * Scale;
+            screen.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var area = screen.GetComponent<RectTransform>();
-            area.sizeDelta = new Vector2(245, 460);
-            Panel(area, "Latar", new Vector2(245, 460), 0, new Color32(16, 21, 32, 255));
-            Panel(area, "Status", new Vector2(219, 112), 38, new Color32(100, 32, 46, 255));
-
-            Label(area, "HASIL TARUHAN", 170, 22, new Color32(212, 221, 234, 255));
-            Label(area, "RONDE SELESAI", 117, 17, new Color32(161, 178, 196, 255));
-            Label(area, "KALAH", 38, 46, new Color32(255, 180, 177, 255));
-            Label(area, "Saldo tersisa\nRp 0", -100, 29, Color.white);
-            Panel(area, "Indikator", new Vector2(66, 5), -204, new Color32(124, 139, 154, 255));
+            area.sizeDelta = HandsetView.DisplaySize;
+            var display = StoryOverlay.Rect(area, "Ronde", Vector2.zero, area.sizeDelta);
+            reels = display.gameObject.AddComponent<BettingResultGraphic>();
+            reels.raycastTarget = false;
+            HandsetView.Fit(transform, area, Scale, "16:12");
+            HandsetView.Label(area, "JUDI ONLINE", 357, 43, new Color32(255,218,139,255));
+            heading = HandsetView.Label(area, "HASIL TARUHAN", 264, 25, Color.white);
+            result = HandsetView.Label(area, "KALAH", -91, 72, Color.white);
+            HandsetView.Label(area, "Saldo tersisa", -260, 31, new Color32(202,191,213,255));
+            balance = HandsetView.Label(area, "Rp 0", -332, 62, Color.white);
+            Sample(0);
         }
 
-        private static void Panel(RectTransform parent, string name, Vector2 size, float y, Color color)
+        internal void BeginInsert() => inserting = true;
+        internal void Dismiss() => dismissed = true;
+
+        internal void EnterCloseup()
         {
-            var item = new GameObject(name, typeof(RectTransform), typeof(Image));
-            item.transform.SetParent(parent, false);
-            var rect = item.GetComponent<RectTransform>();
-            rect.sizeDelta = size;
-            rect.anchoredPosition = Vector2.up * y;
-            var image = item.GetComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
+            if (!head || closeup) return;
+            // The POV sits inside the oversized head during the forward part of the idle clip.
+            headScale = head.localScale;
+            closeup = true;
+            head.localScale = headScale * .01f;
         }
 
-        private static void Label(RectTransform parent, string value, float y, float size, Color color)
+        private void RestoreHead()
         {
-            var item = new GameObject(value, typeof(RectTransform), typeof(TextMeshProUGUI));
-            item.transform.SetParent(parent, false);
-            var rect = item.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(224, 100);
-            rect.anchoredPosition = Vector2.up * y;
-            var text = item.GetComponent<TextMeshProUGUI>();
-            text.text = value;
-            text.fontSize = size;
-            text.fontStyle = FontStyles.Bold;
-            text.alignment = TextAlignmentOptions.Center;
-            text.color = color;
-            text.raycastTarget = false;
+            if (head && closeup) head.localScale = headScale;
+            closeup = false;
         }
 
-        internal void UpdatePose()
+        private void OnDisable() => RestoreHead();
+
+        internal void EndInsert()
         {
-            Vector3 normal = (Vector3.up * 1.4f - actor.forward).normalized;
-            Vector3 palm = finger ? Vector3.Lerp(hand.position, finger.position, .70f)
-                : hand.position + Vector3.down * .045f;
-            Vector3 longAxis = Vector3.ProjectOnPlane(Vector3.up, normal).normalized;
-            transform.SetPositionAndRotation(palm + normal * .026f + longAxis * .043f,
-                Quaternion.LookRotation(-normal, longAxis));
+            RestoreHead();
+            inserting = false;
+            Sample(4);
         }
 
-        private void LateUpdate() => UpdatePose();
-
-        private void OnDestroy()
+        internal void Sample(float seconds)
         {
-            if (caseMaterial) Destroy(caseMaterial);
+            reels.Sample(seconds);
+            float t = Mathf.SmoothStep(0, 1, (seconds - 1.62f) / .24f);
+            result.alpha = t;
+            result.rectTransform.localScale = Vector3.one * (.78f + .22f * t + .11f * Mathf.Sin(t * Mathf.PI));
+            bool resolved = seconds >= 1.56f;
+            heading.text = resolved ? "RONDE SELESAI" : "HASIL TARUHAN";
+            balance.text = resolved ? "Rp 0" : "—";
+            balance.color = resolved ? new Color32(255,144,150,255) : Color.white;
+        }
+
+        private void LateUpdate()
+        {
+            float dt = Time.deltaTime;
+            if (head && closeup) head.localScale = headScale * .01f;
+            motion += dt;
+            insertWeight = Mathf.MoveTowards(insertWeight, inserting ? 1 : 0, dt * 2.3f);
+            lowered = Mathf.MoveTowards(lowered, dismissed ? 1 : 0, dt * 1.5f);
+            var up = actor.up;
+            var forward = actor.forward;
+            var side = actor.right;
+            float lift = Mathf.SmoothStep(0, 1, insertWeight);
+            float drop = Mathf.SmoothStep(0, 1, lowered);
+            float sway = Mathf.Sin(motion * 1.9f);
+            var shoulder = arm.UpperArm.position;
+            var centre = shoulder + forward * (.35f + .044f * lift - .11f * drop)
+                - up * (.096f - .067f * lift + .16f * drop - .006f * sway) + side * .09f;
+            var rotation = Quaternion.LookRotation(forward - up * (.86f + .3f * drop) - side * .13f, up)
+                * Quaternion.Euler(sway * 1.7f, 0, -6f + lift * 4f);
+            // Wrist axes on Ayah's avatar: fingers along +Y, palm toward +Z.
+            var grip = rotation * Quaternion.Euler(0, 0, 14f) * Quaternion.LookRotation(Vector3.back, Vector3.right);
+            var target = centre + rotation * new Vector3(-.132f, -.092f, .082f);
+            arm.Reach(target, grip, shoulder - up * .36f - side * .22f);
+            // If an animation pushes the shoulder out of reach, keep the prop in the hand.
+            centre += wrist.position - target;
+            transform.SetPositionAndRotation(centre, rotation);
+            if (arm.Thumb.Ready)
+                arm.Thumb.Reach(centre + rotation * new Vector3(-.092f, -.045f, -.014f));
         }
     }
 }

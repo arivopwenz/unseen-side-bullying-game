@@ -1,7 +1,9 @@
 using System.Collections;
 using BullyingGame.Core;
 using BullyingGame.Dialogue;
+using BullyingGame.Interaction;
 using BullyingGame.LevelOne;
+using BullyingGame.Player;
 using BullyingGame.Prologue;
 using BullyingGame.UI;
 using Unity.Cinemachine;
@@ -67,7 +69,10 @@ namespace BullyingGame.Events
         [Header("Penutup Chapter 2")]
         [SerializeField] private Transform ajiEnding, memetEnding, rakaEnding;
         [SerializeField] private Transform reportStart, buRatna;
-        [SerializeField] private string endingScene = "Level03 MemetHouse";
+        [SerializeField] private SwingDoor classroomDoor, officeDoor;
+        [SerializeField] private Transform classroomExit, officeEntrance;
+        [SerializeField] private CinemachineOrbitalFollow schoolCamera;
+        [SerializeField] private string endingScene = ChapterSceneFlow.LevelThreeOpening;
         [SerializeField] private CinemachineCamera duelCamera;
         [SerializeField] private PrologueDialogueCanvas dialogue;
         [SerializeField] private AnimationClip rakaMove;
@@ -115,6 +120,9 @@ namespace BullyingGame.Events
         private int lives, escapePresses;
         private bool grabAttempted, frustrationPlayed;
         private LevelOneView reportView;
+        private PlayerMovement reportMovement;
+        private PlayerInputHandler reportInput;
+        private Transform reportTarget;
         private RuntimeAnimatorController walkController;
         [SerializeField] private UnityEngine.UI.Text advanceHint;
         private float memetApproachSpeed;
@@ -790,51 +798,73 @@ namespace BullyingGame.Events
             shots.Cut();
             yield return Say("Aji", "Iya, Rak. Aku mau ke ruang guru dulu. Bu Ratna perlu tahu apa yang terjadi.");
 
-            var wipe = Level03PresentationAssets.CreateTransition(transform);
-            yield return wipe.Close();
-            PlaceAji(reportStart);
+            BeginReportWalk();
+            var from = aji.transform.rotation;
+            var towardDoor = Quaternion.LookRotation(Flat(classroomExit.position - aji.transform.position));
+            for (float t = 0f; t < .42f && phase == Phase.Report; t += Time.deltaTime)
+            {
+                if (input.Movement.Move.ReadValue<Vector2>().sqrMagnitude > .01f) yield break;
+                aji.transform.rotation = Quaternion.Slerp(from, towardDoor, Mathf.SmoothStep(0f, 1f, t / .4f));
+                yield return null;
+            }
+        }
+
+        private void BeginReportWalk()
+        {
             buRatna.gameObject.SetActive(true);
-            FaceAji();
-            shot = ClassroomDuelShots.Shot.Office;
-            shots.Cut();
+            reportMovement = aji.GetComponent<PlayerMovement>();
+            reportInput = aji.GetComponent<PlayerInputHandler>();
+            reportMovement.enabled = reportInput.enabled = true;
+            var heading = Flat(classroomExit.position - aji.transform.position);
+            schoolCamera.HorizontalAxis.Value = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg;
+            schoolCamera.VerticalAxis.Value = schoolCamera.VerticalAxis.Center;
+            schoolCamera.GetComponent<CinemachineCamera>().PreviousStateIsValid = false;
+            duelCamera.enabled = false;
             reportView = gameObject.AddComponent<LevelOneView>();
             reportView.EnableStoryQuestHud(aji.transform, Level03PresentationAssets.Load()?.ObjectiveBackground);
-            reportView.SetGameplayVisible(false);
             Level03PresentationAssets.ConfigureScreenPrompt(reportView);
-            yield return null;
-            yield return wipe.Reveal();
-            Destroy(wipe.gameObject);
-
             phase = Phase.Report;
             SetState(GameState.Playing);
             reportView.SetGameplayVisible(true);
-            reportView.ShowStoryObjective("Dekati Bu Ratna dan laporkan kejadian tadi.", buRatna);
+            GuideReport(classroomExit, "Keluar kelas untuk menemui Bu Ratna.");
         }
 
-        private void FaceAji()
+        private void GuideReport(Transform target, string objective)
         {
-            buRatna.rotation = Quaternion.LookRotation(Flat(aji.transform.position - buRatna.position));
+            if (reportTarget == target) return;
+            reportTarget = target;
+            reportView.ShowStoryObjective(objective, target);
+        }
+
+        // Markers sit on the approach side of each doorway, on the walkable surface.
+        // Use the closed doorway centre so swinging the door never advances the quest.
+        private static bool CrossedDoor(Vector3 position, SwingDoor door, Transform approach, bool crossed)
+        {
+            var centre = door.DoorwayPosition;
+            var delta = Flat(position - centre);
+            if (delta.sqrMagnitude > 3f * 3f) return crossed;
+            door.Open();
+            var distance = Vector3.Dot(delta, Flat(centre - approach.position).normalized);
+            return crossed ? distance > -.35f : distance > .35f;
         }
 
         private void UpdateReport()
         {
-            // Keep the short playable approach in the aisle between the teachers' desks.
-            var actor = aji.transform;
-            float dt = Time.deltaTime;
-            if (dt <= 0f) return;
-            Vector2 axis = Vector2.ClampMagnitude(input.Movement.Move.ReadValue<Vector2>(), 1f);
-            Vector3 before = actor.position;
-            Vector3 local = reportStart.InverseTransformPoint(before);
-            local.x = Mathf.Clamp(local.x + axis.x * ajiWalkSpeed * dt, -.52f, .52f);
-            local.z = Mathf.Clamp(local.z + axis.y * ajiWalkSpeed * dt, 0f,
-                reportStart.InverseTransformPoint(buRatna.position).z);
-            aji.Move(Flat(reportStart.TransformPoint(local) - before) + Vector3.down * (3f * dt));
-            Vector3 step = Flat(actor.position - before);
-            bool near = HorizontalDistance(actor.position, buRatna.position) <= 1.85f;
-            Vector3 facing = step.sqrMagnitude > .000001f ? step : near ? Flat(buRatna.position - actor.position) : reportStart.forward;
-            actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(facing), 540f * dt);
-            ajiAnimator.SetFloat(Speed, step.magnitude / dt, .1f, dt);
-            FaceAji();
+            if (Time.timeScale <= 0f) return;
+            var position = aji.transform.position;
+            bool outsideClass = CrossedDoor(position, classroomDoor, classroomExit, reportTarget != classroomExit);
+            bool inOffice = CrossedDoor(position, officeDoor, officeEntrance, reportTarget == buRatna);
+            if (inOffice) GuideReport(buRatna, "Dekati Bu Ratna dan laporkan kejadian tadi.");
+            else if (outsideClass) GuideReport(officeEntrance, "Pergi ke ruang guru untuk menemui Bu Ratna.");
+            else GuideReport(classroomExit, "Keluar kelas untuk menemui Bu Ratna.");
+
+            Vector3 toTeacher = Flat(buRatna.position - position);
+            if (inOffice && toTeacher.sqrMagnitude > .001f)
+                buRatna.rotation = Quaternion.RotateTowards(buRatna.rotation, Quaternion.LookRotation(-toTeacher), 200f * Time.deltaTime);
+            bool near = inOffice && toTeacher.sqrMagnitude <= 1.85f * 1.85f &&
+                (!Physics.Linecast(position + Vector3.up * 1.3f, buRatna.position + Vector3.up * 1.3f,
+                    out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                    hit.transform.IsChildOf(buRatna));
             reportView.SetStoryScreenPrompt(UsesGamepad ? "X" : "E", near ? "Lapor ke Bu Ratna" : null);
             if (near && input.Movement.Interact.WasPressedThisFrame())
                 StartCoroutine(ReportToTeacher());
@@ -843,11 +873,26 @@ namespace BullyingGame.Events
         private IEnumerator ReportToTeacher()
         {
             phase = Phase.Reporting;
+            reportInput.enabled = reportMovement.enabled = false;
             SetState(GameState.Cinematic);
             reportView.SetGameplayVisible(false);
             ajiAnimator.SetFloat(Speed, 0f);
-            aji.transform.rotation = Quaternion.LookRotation(Flat(buRatna.position - aji.transform.position));
+            shot = ClassroomDuelShots.Shot.Report;
             shots.Cut();
+            duelCamera.enabled = true;
+            var heading = Flat(buRatna.position - aji.transform.position);
+            if (heading.sqrMagnitude < .001f) heading = reportStart.forward;
+            var from = aji.transform.rotation;
+            var teacherFrom = buRatna.rotation;
+            for (float t = 0; t < .4f; t += Time.deltaTime)
+            {
+                float turn = Mathf.SmoothStep(0, 1, t / .4f);
+                aji.transform.rotation = Quaternion.Slerp(from, Quaternion.LookRotation(heading), turn);
+                buRatna.rotation = Quaternion.Slerp(teacherFrom, Quaternion.LookRotation(-heading), turn);
+                yield return null;
+            }
+            aji.transform.rotation = Quaternion.LookRotation(heading);
+            buRatna.rotation = Quaternion.LookRotation(-heading);
             yield return Say("Aji", "Bu, tadi Memet mengambil kacamata Radit dan memaksa Radit mengerjakan tugasnya.");
             yield return Say("Aji", "Kacamatanya sudah saya kembalikan. Tapi di kelas saya dan Memet bertengkar.");
             yield return Say("Bu Ratna", "Terima kasih sudah cerita, Ji. Kamu dan Radit aman sekarang?");
@@ -858,11 +903,16 @@ namespace BullyingGame.Events
             phase = Phase.Complete;
             SetState(GameState.Result);
             bool saved = Campaign.CampaignCheckpoint.AcceptChapterTwo();
-            Campaign.ChapterClosingTransition.PlaySummary(dialogue.RatnaPortrait, restart =>
+            Campaign.ChapterClosingTransition.PlaySummary(dialogue.RatnaPortrait, choice =>
             {
                 if (!saved && !Campaign.CampaignCheckpoint.AcceptChapterTwo()) return false;
                 saved = true;
-                return restart ? LibraryStoryScenes.PlayFromBeginning() : ChapterSceneFlow.Load(endingScene);
+                return choice switch
+                {
+                    ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
+                    ChapterChoice.Replay => LibraryStoryScenes.PlayFromBeginning(),
+                    _ => ChapterSceneFlow.Load(endingScene)
+                };
             }, radit: true);
         }
 
@@ -964,7 +1014,7 @@ namespace BullyingGame.Events
 
         private void LateUpdate()
         {
-            if (paused) return;
+            if (paused || phase == Phase.Report) return;
             float impact = hitTime / HitDuration;
             if (impact > 0f && lives > 0 && ajiChest != null)
             {

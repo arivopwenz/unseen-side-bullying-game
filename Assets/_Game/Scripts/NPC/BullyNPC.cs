@@ -137,7 +137,7 @@ namespace BullyingGame.NPC
             if (hasGroundedParam) animator.SetBool(groundedParameterName, true);
             if (!hasSpeedParam) return;
             float speed = 0f;
-            if (Agent != null && Agent.enabled && !Agent.isStopped)
+            if (Agent != null && IsOnNavMesh && !Agent.isStopped)
             {
                 speed = Agent.velocity.magnitude;
             }

@@ -222,6 +222,11 @@ namespace BullyingGame.LevelOne
             MovePlayer(player, standing, ajiSearchStart != null ? ajiSearchStart.rotation : facing);
         }
 
+        internal void ReturnToSearchStart(Transform player)
+        {
+            if (ajiSearchStart != null) MovePlayer(player, ajiSearchStart.position, ajiSearchStart.rotation);
+        }
+
         internal void RestoreSearchStart(Transform player, Vector3 savedPosition)
         {
             if (previousAjiSearchStart == null || ajiSearchStart == null) return;

@@ -24,7 +24,6 @@ namespace BullyingGame.Campaign
         [SerializeField] Behaviour[] playerControls;
         [SerializeField] Transform library;
         [SerializeField] RuntimeAnimatorController raditWalking;
-        [SerializeField] TMP_FontAsset questFont;
         [SerializeField] string arrivalScene;
         [SerializeField] PlayableDirector arrivalDirector;
         CinemachineCamera shotCamera;
@@ -32,7 +31,6 @@ namespace BullyingGame.Campaign
         RectTransform hud;
         PrologueHud map;
         TMP_Text objective;
-        float announced;
         PrologueDialogueCanvas dialogue;
         TMP_Text prompt;
         bool[] previouslyEnabled;
@@ -58,11 +56,7 @@ namespace BullyingGame.Campaign
             hud.sizeDelta = Vector2.zero;
             map = hud.gameObject.AddComponent<PrologueHud>();
             map.InitializeMinimap(hud, player);
-            objective = StoryOverlay.Text(hud, "Objective", "", Vector2.zero, new Vector2(900, 130), 46);
-            objective.font = questFont;
-            objective.color = new Color32(255, 220, 124, 255);
-            objective.alignment = TextAlignmentOptions.Center;
-            objective.raycastTarget = false;
+            objective = LevelOne.LevelOneView.CreateTopObjective(hud, Level03PresentationAssets.Load()?.ObjectiveBackground);
             var marker = new GameObject("Penanda objective Level02");
             marker.transform.SetParent(transform, false);
             marker.AddComponent<GroundMarker>();
@@ -83,6 +77,7 @@ namespace BullyingGame.Campaign
             shot.Exit();
             dialogue.SetVisible(false);
             UnlockControls();
+            GameStateManager.Instance?.SetState(GameState.Playing);
             Announce("Ajak Radit ke perpustakaan.", radit);
             while (true)
             {
@@ -142,22 +137,8 @@ namespace BullyingGame.Campaign
         {
             hud.gameObject.SetActive(true);
             objective.text = message;
-            announced = Time.time;
             map.SetMinimapTarget(destination);
             GroundMarker.SetTarget(destination.position);
-            LateUpdate();
-        }
-
-        void LateUpdate()
-        {
-            if (hud == null || !hud.gameObject.activeSelf || objective == null) return;
-            float t = Mathf.SmoothStep(0, 1, (Time.time - announced - 10f) / .55f);
-            var rect = objective.rectTransform;
-            rect.anchorMin = rect.anchorMax = Vector2.Lerp(new Vector2(.5f, .53f), Vector2.one, t);
-            rect.pivot = Vector2.Lerp(Vector2.one * .5f, Vector2.one, t);
-            rect.anchoredPosition = Vector2.Lerp(Vector2.zero, new Vector2(-24, -194), t);
-            rect.sizeDelta = new Vector2(Mathf.Lerp(Mathf.Min(1080, hud.rect.width * .88f), 370, t), 130);
-            objective.fontSize = Mathf.Lerp(46, 30, t);
         }
 
         IEnumerator Escort(Animator animator)

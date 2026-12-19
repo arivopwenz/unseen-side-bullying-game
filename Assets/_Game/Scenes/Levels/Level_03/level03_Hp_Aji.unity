@@ -672,6 +672,7 @@ GameObject:
   - component: {fileID: 78074990}
   - component: {fileID: 78074989}
   - component: {fileID: 78074991}
+  - component: {fileID: 78074992}
   m_Layer: 0
   m_Name: Buka chat
   m_TagString: Untagged
@@ -712,15 +713,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16, g: 0.32, b: 0.35, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 1b4798c9539131342ba2a76796aca299, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -759,9 +760,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -781,6 +782,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &78074992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 78074987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &101636382
 GameObject:
   m_ObjectHideFlags: 0
@@ -930,6 +957,7 @@ GameObject:
   - component: {fileID: 102807250}
   - component: {fileID: 102807249}
   - component: {fileID: 102807251}
+  - component: {fileID: 102807252}
   m_Layer: 0
   m_Name: Foto berikutnya
   m_TagString: Untagged
@@ -970,15 +998,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16, g: 0.32, b: 0.35, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 1b4798c9539131342ba2a76796aca299, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1017,9 +1045,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1039,6 +1067,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &102807252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102807247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &108520262
 GameObject:
   m_ObjectHideFlags: 0
@@ -5359,7 +5413,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 288, y: 59}
+  m_SizeDelta: {x: 248, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &517788197
 MonoBehaviour:
@@ -5391,7 +5445,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.09803922, g: 0.18431373, b: 0.31764707, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5411,9 +5465,9 @@ MonoBehaviour:
   m_fontSize: 28
   m_fontSizeBase: 28
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -5425,7 +5479,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -8104,7 +8158,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 305, y: 75}
+  m_SizeDelta: {x: 248, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &776764351
 MonoBehaviour:
@@ -8136,7 +8190,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9411765, g: 0.9647059, b: 0.96862745, a: 1}
+  m_fontColor: {r: 0.09803922, g: 0.18431373, b: 0.31764707, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8156,9 +8210,9 @@ MonoBehaviour:
   m_fontSize: 34
   m_fontSizeBase: 34
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -8170,7 +8224,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -8345,6 +8399,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1343879838}
     m_Modifications:
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Text
+      value: Susun balasan untuk Fatimah, lalu tekan Kirim balasan.
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_BestFit
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_MaxSize
+      value: 41
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_MinSize
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 600203683959184201, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 41
+      objectReference: {fileID: 0}
     - target: {fileID: 874497334225378700, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Name
       value: "Quest Kata \u2014 Balasan Fatimah"
@@ -8443,27 +8517,51 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2434982042510340854, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Type
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2434982042510340854, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+      objectReference: {fileID: 21300000, guid: 1b4798c9539131342ba2a76796aca299, type: 3}
     - target: {fileID: 2434982042510340854, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Color.b
-      value: 0.30588236
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2434982042510340854, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Color.g
-      value: 0.32156864
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2434982042510340854, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: m_Color.r
-      value: 0.14901961
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414250631903733186, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.r
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8179698023085082675, guid: 9738f130224fd3a409b29f4a3630bcad, type: 3}
       propertyPath: defaultInstruction
-      value: Pindahkan tiga keping yang pas ke slot di atasnya, lalu tekan Kirim balasan.
+      value: Susun balasan untuk Fatimah, lalu tekan Kirim balasan.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11031,7 +11129,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 288, y: 59}
+  m_SizeDelta: {x: 248, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &941271469
 CanvasRenderer:
@@ -11071,7 +11169,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.09803922, g: 0.18431373, b: 0.31764707, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11091,9 +11189,9 @@ MonoBehaviour:
   m_fontSize: 28
   m_fontSizeBase: 28
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -11105,7 +11203,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -15699,6 +15797,7 @@ GameObject:
   - component: {fileID: 1337082938}
   - component: {fileID: 1337082937}
   - component: {fileID: 1337082939}
+  - component: {fileID: 1337082940}
   m_Layer: 0
   m_Name: Foto sebelumnya
   m_TagString: Untagged
@@ -15739,15 +15838,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16, g: 0.32, b: 0.35, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 1b4798c9539131342ba2a76796aca299, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -15786,9 +15885,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.55, g: 0.9, b: 0.8, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -15808,6 +15907,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1337082940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337082935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ad668c1f2243d45979985ae7e31271, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.UICornerSelectIndicator
+  autoTrackSelection: 1
+  showOnPointerHover: 1
+  enablePulse: 1
+  pulseDistance: 3.2
+  pulseSpeed: 6.5
+  focusScale: 1.03
+  cornerLength: 20
+  cornerThickness: 4.5
+  outlineThickness: 1.8
+  cornerOffset: {x: 6, y: 5}
+  focusedColor: {r: 1, g: 0.8784314, b: 0.50980395, a: 1}
+  selectedColor: {r: 1, g: 0.59607846, b: 0, a: 1}
+  targetColor: {r: 0.5019608, g: 0.87058824, b: 0.91764706, a: 1}
+  outlineColor: {r: 0.09411765, g: 0.14509805, b: 0.2627451, a: 0.88235295}
 --- !u!1 &1343879834
 GameObject:
   m_ObjectHideFlags: 0
@@ -21900,7 +22025,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 288, y: 59}
+  m_SizeDelta: {x: 248, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1981172030
 MonoBehaviour:
@@ -21932,7 +22057,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.93, g: 0.97, b: 0.98, a: 1}
+  m_fontColor: {r: 0.09803922, g: 0.18431373, b: 0.31764707, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21952,9 +22077,9 @@ MonoBehaviour:
   m_fontSize: 28
   m_fontSizeBase: 28
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -21966,7 +22091,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}

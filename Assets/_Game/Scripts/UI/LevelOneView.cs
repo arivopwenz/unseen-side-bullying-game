@@ -11,7 +11,7 @@ using BullyingGame.Core;
 
 namespace BullyingGame.LevelOne
 {
-    public class LevelOneView : MonoBehaviour
+    public partial class LevelOneView : MonoBehaviour
     {
         [SerializeField] private BullyingGame.Prologue.PrologueDialogueCanvas tutorialDialogue;
         [SerializeField] private GameOverUIController gameOverUI;
@@ -139,10 +139,11 @@ namespace BullyingGame.LevelOne
                 tutorialDialogue.SetFamilyPortraits(father, mother, shader, font);
         }
 
-        internal void EnableCampaignMap(Transform player)
+        internal void EnableQuestDirection(Transform player, float radius, bool includeMap = false)
         {
             questMap = hud.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
-            questMap.InitializeMinimap(hud, player);
+            if (includeMap) questMap.InitializeMinimap(hud, player);
+            else questMap.InitializeDirection(hud, player, radius);
         }
 
         internal void EnableStoryQuestHud(Transform actor, Sprite background = null)
@@ -163,16 +164,26 @@ namespace BullyingGame.LevelOne
         internal void SetStoryQuestActor(Transform actor) => questMap.SetMinimapActor(actor);
 
         private bool objectiveAtTop;
+        private RectTransform storyObjectiveBar;
 
-        internal void UseTopStoryHud(TMP_FontAsset font)
+        internal void UseTopStoryHud(TMP_FontAsset font, Sprite background)
         {
             dialogueFont = font != null ? font : TMP_Settings.defaultFontAsset;
             objectiveAtTop = true;
             questLayer = StoryOverlay.Rect(canvas, "Quest HUD", Vector2.zero, Vector2.zero);
             questLayer.anchorMin = Vector2.zero;
             questLayer.anchorMax = Vector2.one;
-            questMessage = Text(questLayer, "Quest Tengah", "", Vector2.zero, Vector2.zero, 46);
-            StyleQuest(questMessage);
+            if (background)
+            {
+                questMessage = CreateTopObjective(questLayer, background);
+                storyObjectiveBar = (RectTransform)questMessage.transform.parent;
+                storyObjectiveBar.gameObject.SetActive(false);
+            }
+            else
+            {
+                questMessage = Text(questLayer, "Quest Tengah", "", Vector2.zero, Vector2.zero, 46);
+                StyleQuest(questMessage);
+            }
             trackerPanel.gameObject.SetActive(false);
             actionPanel.gameObject.SetActive(false);
             saveText.gameObject.SetActive(false);
@@ -275,10 +286,20 @@ namespace BullyingGame.LevelOne
             questLayer.sizeDelta = Vector2.zero;
             questMap = questLayer.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
             var minimap = questMap.InitializeMinimap(questLayer, actor);
-            if (questObjectiveBackground != null)
+            var background = questObjectiveBackground ? questObjectiveBackground : Level03PresentationAssets.Load()?.ObjectiveBackground;
+            if (background)
             {
-                if (questCenter != null) questCenter.gameObject.SetActive(false);
-                if (questDock != null) questDock.gameObject.SetActive(false);
+                if (questCenter) questCenter.gameObject.SetActive(false);
+                if (questDock) questDock.gameObject.SetActive(false);
+                if (!questObjectiveBackground)
+                {
+                    questMessage = CreateTopObjective(questLayer, background);
+                    storyObjectiveBar = (RectTransform)questMessage.transform.parent;
+                    storyObjectiveBar.gameObject.SetActive(false);
+                    return minimap;
+                }
+
+                // Preserve the existing reveal cue and motion on the school HUD.
                 questCue = Resources.Load<AudioClip>("SFX/QuestReveal");
                 var shade = StoryOverlay.Rect(questLayer, "Redup", Vector2.zero, Vector2.zero);
                 shade.anchorMin = Vector2.zero;
@@ -293,26 +314,7 @@ namespace BullyingGame.LevelOne
                 glow.anchorMax = Vector2.one;
                 questGlow = glow.gameObject.AddComponent<QuestBannerGlow>();
                 questGlow.raycastTarget = false;
-                var backing = StoryOverlay.Rect(questBanner, "Kontras teks", Vector2.zero, Vector2.zero);
-                backing.anchorMin = new Vector2(.005f, .18f);
-                backing.anchorMax = new Vector2(.995f, .82f);
-                var backingImage = backing.gameObject.AddComponent<Image>();
-                backingImage.color = new Color32(13, 27, 52, 219);
-                backingImage.raycastTarget = false;
-                var art = StoryOverlay.Rect(questBanner, "Gradasi", Vector2.zero, Vector2.zero);
-                art.anchorMin = Vector2.zero;
-                art.anchorMax = Vector2.one;
-                var background = art.gameObject.AddComponent<Image>();
-                background.sprite = questObjectiveBackground;
-                background.raycastTarget = false;
-                questMessage = Text(questBanner, "Instruksi", "", Vector2.zero, Vector2.zero, 30);
-                questMessage.rectTransform.anchorMin = new Vector2(.035f, .19f);
-                questMessage.rectTransform.anchorMax = new Vector2(.965f, .81f);
-                questMessage.alignment = TextAlignmentOptions.Center;
-                questMessage.color = Color.white;
-                questMessage.enableAutoSizing = true;
-                questMessage.fontSizeMin = 20;
-                questMessage.fontSizeMax = 30;
+                questMessage = CreateObjectiveLabel(questBanner, questObjectiveBackground);
                 questBanner.gameObject.SetActive(false);
                 return minimap;
             }
@@ -330,6 +332,42 @@ namespace BullyingGame.LevelOne
             return minimap;
         }
 
+        internal static TMP_Text CreateTopObjective(RectTransform parent, Sprite sprite)
+        {
+            var bar = StoryOverlay.Rect(parent, "Tujuan Quest", new Vector2(0, -75), new Vector2(880, 88));
+            bar.anchorMin = bar.anchorMax = new Vector2(.5f, 1f);
+            return CreateObjectiveLabel(bar, sprite);
+        }
+
+        static TMP_Text CreateObjectiveLabel(RectTransform bar, Sprite sprite)
+        {
+            var backing = StoryOverlay.Rect(bar, "Kontras teks", Vector2.zero, Vector2.zero);
+            backing.anchorMin = new Vector2(.005f, .18f);
+            backing.anchorMax = new Vector2(.995f, .82f);
+            var backingImage = backing.gameObject.AddComponent<Image>();
+            backingImage.color = new Color32(13, 27, 52, 219);
+            backingImage.raycastTarget = false;
+            var art = StoryOverlay.Rect(bar, "Gradasi", Vector2.zero, Vector2.zero);
+            art.anchorMin = Vector2.zero;
+            art.anchorMax = Vector2.one;
+            var background = art.gameObject.AddComponent<Image>();
+            background.sprite = sprite;
+            background.enabled = sprite != null;
+            background.raycastTarget = false;
+            var label = Text(bar, "Instruksi", "", Vector2.zero, Vector2.zero, 30);
+            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
+            if (font) label.font = font;
+            label.raycastTarget = false;
+            label.rectTransform.anchorMin = new Vector2(.035f, .19f);
+            label.rectTransform.anchorMax = new Vector2(.965f, .81f);
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 20;
+            label.fontSizeMax = 30;
+            return label;
+        }
+
         void StyleQuest(TMP_Text text)
         {
             text.font = dialogueFont;
@@ -343,6 +381,11 @@ namespace BullyingGame.LevelOne
         void Announce(string message)
         {
             questMessage.text = message;
+            if (storyObjectiveBar != null)
+            {
+                storyObjectiveBar.gameObject.SetActive(!string.IsNullOrEmpty(message));
+                return;
+            }
             if (questBanner != null) return;
             questElapsed = 0;
             PositionQuest();
@@ -353,7 +396,7 @@ namespace BullyingGame.LevelOne
             if (questLayer == null) return;
             bool visible = hud.gameObject.activeSelf || puzzleVisible;
             questLayer.gameObject.SetActive(visible);
-            if (!visible) return;
+            if (!visible || storyObjectiveBar != null) return;
             if (questBanner != null)
             {
                 UpdateQuestBanner();
@@ -392,7 +435,7 @@ namespace BullyingGame.LevelOne
             float pulse = .5f + .5f * Mathf.Sin(questElapsed * 5f);
             float width = Mathf.Min(880f, canvas.rect.width * .55f);
             questBanner.sizeDelta = new Vector2(width, 88);
-            questBanner.anchoredPosition = new Vector2(0, Mathf.Lerp(-questLayer.rect.height * .5f, -76, travel));
+            questBanner.anchoredPosition = new Vector2(0, Mathf.Lerp(-questLayer.rect.height * .5f, -75, travel));
             questBanner.localScale = Vector3.one * (1 + focus * Mathf.Lerp(-.12f, .32f, entrance));
             questMessage.color = Color.Lerp(Color.white, new Color32(255, 222, 108, 255), focus);
             questMessage.fontStyle = focus > .05f ? FontStyles.Bold : FontStyles.Normal;
@@ -551,7 +594,8 @@ namespace BullyingGame.LevelOne
             if (director.IsDayTwo)
             {
                 if (questMessage.text != director.Objective) Announce(director.Objective);
-                questMap.SetPursuer(flow.ActivePursuer);
+                questMap.SetPursuer(flow.ActivePursuer, flow.Patrolling);
+                if (flow.HasLibraryRoute) UpdateSearchHud(flow, director.IsModal);
                 var student = flow.InterviewStudent;
                 if (flow.LibraryActive) questMap.SetMinimapTarget(flow.LibraryTarget);
                 else if (flow.HasLibraryRoute) questMap.SetMinimapTarget(flow.LibraryGuide);
@@ -566,7 +610,7 @@ namespace BullyingGame.LevelOne
                         dynamicMinimapAnchor = go.transform;
                     }
                     dynamicMinimapAnchor.position = navPos;
-                    questMap.SetMinimapTarget(dynamicMinimapAnchor);
+                    questMap.SetMinimapTarget(dynamicMinimapAnchor, target.transform);
                 }
                 else questMap.SetMinimapTarget(null);
             }
@@ -821,11 +865,15 @@ namespace BullyingGame.LevelOne
             Transform player = null, Transform destination = null)
         {
             hud.gameObject.SetActive(!modalOpen);
+            if (questMessage == null)
+            {
+                var assets = Level03PresentationAssets.Load();
+                questMessage = CreateTopObjective(hud, assets?.ObjectiveBackground);
+            }
             if (questMap != null) questMap.SetMinimapTarget(destination);
             actionPanel.gameObject.SetActive(false);
-            trackerPanel.gameObject.SetActive(true);
-            title.text = questTitle;
-            objective.text = currentObjective;
+            trackerPanel.gameObject.SetActive(false);
+            questMessage.text = currentObjective;
             prompt.text = interaction;
             promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(interaction));
             saveText.text = saveWarning;
@@ -921,7 +969,8 @@ namespace BullyingGame.LevelOne
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             clock.gameObject.SetActive(duration > 0f);
-            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : duration > 0f ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
+            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : lives < 0 ? "Tombol panah atau analog kanan" :
+                duration > 0f ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
@@ -1071,6 +1120,13 @@ namespace BullyingGame.LevelOne
 
         public void ShowDialogueQuestCard(string objectiveText, Action finished)
             => ShowDialogueQuestCard(objectiveText, finished, null);
+
+        internal void ShowWordQuestIntro(string objective, Action finished)
+        {
+            var sprite = wordCardImage && wordCardImage.sprite ? wordCardImage.sprite : Level03PresentationAssets.Load()?.WordCard;
+            if (sprite) ShowQuestIntro(sprite, objective, finished);
+            else ShowDialogueQuestCard(objective, finished);
+        }
 
         internal void ShowDialogueQuestCard(string objectiveText, Action finished, float? holdSeconds)
         {

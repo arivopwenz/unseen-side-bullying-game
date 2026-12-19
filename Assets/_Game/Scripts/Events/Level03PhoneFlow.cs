@@ -54,6 +54,8 @@ namespace BullyingGame.Events
         private readonly List<Level03PhonePost> sent = new List<Level03PhonePost>(3);
 
         private Level03PhoneEffects effects;
+        private GameObject questBackdrop;
+        private TMP_Text titleShadow;
         private LevelOneView view;
 
         private MemeRound Round => rounds[roundIndex];
@@ -68,6 +70,12 @@ namespace BullyingGame.Events
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            // Keep the physical phone visible beside the same blue quest artwork as the intro.
+            questBackdrop = Level03PhoneEffects.CreateQuestBackdrop(gallery.transform.parent);
+            titleShadow = Instantiate(galleryTitle, galleryTitle.transform.parent);
+            titleShadow.transform.SetAsFirstSibling();
+            titleShadow.rectTransform.anchoredPosition += Vector2.down * 9f;
+            titleShadow.color = new Color32(16, 39, 79, 255);
             for (int i = 0; i < photoButtons.Length; i++)
             {
                 int choice = i;
@@ -77,7 +85,7 @@ namespace BullyingGame.Events
             nextPhoto.onClick.AddListener(NextRound);
             editButton.onClick.AddListener(EditCaption);
             continueButton.onClick.AddListener(ConfirmReview);
-            puzzle.UseCaptionReviewFrame(continueButton);
+            puzzle.UseCaptionFrames(confirmPhoto, continueButton, nextPhoto);
             if (sentStatus.GetComponent<CanvasGroup>() == null)
                 sentStatus.gameObject.AddComponent<CanvasGroup>();
             phase = Phase.Introduction;
@@ -96,7 +104,7 @@ namespace BullyingGame.Events
         {
             var loading = LoadingScreenController.Instance;
             while (loading != null && loading.IsLoading) yield return null;
-            view.ShowDialogueQuestCard("Pilih foto, lalu susun caption untuk dikirim ke grup kelas.", ShowGallery);
+            view.ShowWordQuestIntro("Pilih foto, lalu susun caption untuk dikirim ke grup kelas.", ShowGallery);
         }
 
         private void ShowGallery()
@@ -105,12 +113,13 @@ namespace BullyingGame.Events
             selectedPhoto = -1;
             closeup.SetComposing(true);
             SetState(GameState.Quest);
-            view.SetGameplayVisible(true);
-            view.SetTopStoryObjective("Pilih foto " + Round.Character + " untuk grup kelas.");
+            view.SetGameplayVisible(false);
 
-            galleryTitle.text = "Pilih foto " + Round.Character;
+            string name = Round.Character.ToUpperInvariant();
+            titleShadow.text = $"FOTO {name}";
+            galleryTitle.text = $"FOTO <color=#FFD34A>{name}</color>";
             galleryProgress.text = $"Putaran {roundIndex + 1} dari {rounds.Length}";
-            galleryHint.text = "Pilih satu foto untuk dilampirkan.";
+            galleryHint.text = "Pilih satu foto untuk dikirim ke grup kelas.";
             for (int i = 0; i < photoButtons.Length; i++)
             {
                 photoThumbnails[i].sprite = Round.Photos[i];
@@ -127,6 +136,7 @@ namespace BullyingGame.Events
             captionLabel.text = "";
             draftStatus.text = "Draf " + Round.Character;
             attachmentCount.text = "";
+            questBackdrop.SetActive(true);
             gallery.SetActive(true);
             Focus(photoButtons[0]);
         }
@@ -135,9 +145,14 @@ namespace BullyingGame.Events
         {
             if (phase != Phase.Gallery) return;
             selectedPhoto = index;
+            memePhoto.sprite = Round.Photos[index];
+            memePhoto.enabled = true;
+            photoHint.gameObject.SetActive(false);
+            attachmentCount.text = "1 foto";
+            closeup.Tap(index / 2f);
             for (int i = 0; i < photoHighlights.Length; i++)
                 photoHighlights[i].enabled = i == index;
-            galleryHint.text = $"Foto {index + 1} dipilih.";
+            galleryHint.text = "Tekan <color=#FFD34A>Pakai foto</color> untuk menyusun caption.";
             confirmPhoto.interactable = true;
             Focus(confirmPhoto);
         }
@@ -146,16 +161,11 @@ namespace BullyingGame.Events
         {
             if (phase != Phase.Gallery || selectedPhoto < 0) return;
             phase = Phase.Introduction;
-            memePhoto.sprite = Round.Photos[selectedPhoto];
-            memePhoto.enabled = true;
-            photoHint.gameObject.SetActive(false);
-            attachmentCount.text = "1 foto";
             gallery.SetActive(false);
             closeup.Tap(.75f);
             closeup.SetEmphasis(.42f);
             effects.SetPressure(new Color(.19f, .025f, .08f), .30f);
             effects.Pulse();
-            view.SetTopStoryObjective("Susun caption untuk foto " + Round.Character + ".");
             if (puzzle.OpenCaption(Round.Caption, UpdateDraft, ShowReview))
             {
                 phase = Phase.Compose;
@@ -174,9 +184,11 @@ namespace BullyingGame.Events
         {
             if (phase != Phase.Compose) return;
             phase = Phase.Review;
+            questBackdrop.SetActive(false);
             closeup.SetComposing(false);
             draftStatus.text = "Draf  •  Grup kelas";
-            view.SetTopStoryObjective("Tinjau caption dan kirim ke grup kelas.");
+            view.SetGameplayVisible(true);
+            view.SetTopStoryObjective("Periksa foto dan caption sebelum mengirim.");
             sentStatus.text = "Kirim";
             sentStatus.alignment = TextAlignmentOptions.MidlineRight;
             sentStatus.gameObject.SetActive(true);
@@ -188,8 +200,9 @@ namespace BullyingGame.Events
         {
             if (phase != Phase.Review) return;
             phase = Phase.Compose;
+            questBackdrop.SetActive(true);
             reviewControls.SetActive(false);
-            view.SetTopStoryObjective("Susun caption untuk foto " + Round.Character + ".");
+            view.SetGameplayVisible(false);
             closeup.SetComposing(true);
             draftStatus.text = "Draf " + Round.Character;
             sentStatus.gameObject.SetActive(false);
@@ -233,8 +246,7 @@ namespace BullyingGame.Events
 
             if (!last)
             {
-                view.SetGameplayVisible(true);
-                view.SetTopStoryObjective("Lanjutkan ke foto berikutnya.");
+                view.SetGameplayVisible(false);
                 nextLabel.text = "Lanjut ke " + rounds[roundIndex + 1].Character;
                 nextPhoto.gameObject.SetActive(true);
                 Focus(nextPhoto);

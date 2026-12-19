@@ -12,6 +12,7 @@ namespace BullyingGame.UI
     {
         private static GroundMarker instance;
         private UnityEngine.Light glowLight;
+        private bool guideVisible = true;
 
         [Header("Denyut cahaya (bisa diedit manual di Inspector)")]
         public float baseIntensity = 2.5f;
@@ -116,6 +117,19 @@ namespace BullyingGame.UI
             instance.gameObject.SetActive(false);
         }
 
+        // Keep the destination registered while its visual hint is between pulses.
+        internal static void SyncGuide(Transform arrow)
+        {
+            if (!instance || instance.lockToSceneTransform || !arrow ||
+                instance.gameObject.scene != arrow.gameObject.scene) return;
+            bool visible = arrow.gameObject.activeInHierarchy;
+            if (instance.guideVisible == visible) return;
+            instance.guideVisible = visible;
+            foreach (Transform child in instance.transform)
+                if (child.name == "MarkerDisc" || child.name == "GlowLight")
+                    child.gameObject.SetActive(visible);
+        }
+
         private static Vector3 ProjectGround(Vector3 pos)
         {
             float ground = pos.y;
@@ -134,6 +148,7 @@ namespace BullyingGame.UI
 
         private void Update()
         {
+            if (!guideVisible) return;
             float pulse = Mathf.Sin(Time.time * 4f);
             if (!lockToSceneTransform)
             {

@@ -57,7 +57,8 @@ namespace BullyingGame.UI
             }, () =>
             {
                 if (endPanel != null) endPanel.SetActive(true);
-            }, chapter.ClosingMessage);
+            }, chapter.ClosingMessage, () => sequence != null &&
+                sequence.TryGetComponent<SceneCheckpoint>(out var checkpoint) && checkpoint.CaptureNow(), last: last);
             if (endTitle != null) endTitle.text = last ? "Dukungan berlanjut" : "Chapter selesai";
             if (endMessage != null) endMessage.text = chapter.ClosingMessage;
             if (nextLabel != null) nextLabel.text = last ? "Menu utama" : "Lanjut ke chapter berikutnya";

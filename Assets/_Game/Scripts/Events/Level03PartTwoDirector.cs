@@ -267,7 +267,7 @@ namespace BullyingGame.Events
         private void Persuade(WordCardData data, string speaker, Action completed)
         {
             SetModal(GameState.Quest);
-            view.ShowDialogueQuestCard(data.Title, () =>
+            view.ShowWordQuestIntro(data.Title, () =>
             {
                 bool opened = questKata.OpenPuzzle(data, () =>
                     Dialogue(new[] { speaker + ": " + string.Join(" ", Array.ConvertAll(data.Answer, data.TextFor)) }, completed),
@@ -275,7 +275,7 @@ namespace BullyingGame.Events
                     {
                         SetStage(stage);
                         view.ShowCompanionGuidance(speaker, "Coba lagi. Mulai dengan mendengarkan, lalu tawarkan cara untuk membantu.");
-                    });
+                    }, showBackdrop: true);
                 if (!opened) SetStage(stage);
             });
         }
@@ -288,7 +288,8 @@ namespace BullyingGame.Events
 
         private void PlayCutscene(PlayableDirector director, Action finished)
         {
-            if (director == null || director.playableAsset == null || director.duration < .01)
+            if (director == null || !director.isActiveAndEnabled || director.playableAsset == null ||
+                !(director.duration > .01) || double.IsInfinity(director.duration))
             {
                 if (director == rakaBackstory)
                     Dialogue(new[]
@@ -306,18 +307,14 @@ namespace BullyingGame.Events
         private IEnumerator TransitionCutscene(PlayableDirector director, Action finished)
         {
             yield return cutsceneTransition.Close();
-            bool ended = false;
-            void OnStopped(PlayableDirector played)
-            {
-                played.stopped -= OnStopped;
-                ended = true;
-            }
-            director.stopped += OnStopped;
+            director.extrapolationMode = DirectorWrapMode.Hold;
             director.time = 0d;
             director.Play();
             yield return cutsceneTransition.Reveal();
-            yield return new WaitUntil(() => ended);
+            while (director && director.playableGraph.IsValid() && director.time < director.duration - .001)
+                yield return null;
             yield return cutsceneTransition.Close();
+            if (director) director.Stop();
             finished();
             yield return cutsceneTransition.Reveal();
         }
@@ -367,9 +364,12 @@ namespace BullyingGame.Events
             SetModal(GameState.Result);
             aji.SetCursorLock(false);
             Campaign.ChapterClosingTransition.Play("Chapter 3 • Bagian 2 selesai",
-                () => ChapterSceneFlow.Load(Level04SchoolDirector.SceneName),
+                () => ChapterSceneFlow.CanLoad(Level04SchoolDirector.SceneName) &&
+                      Campaign.CampaignCheckpoint.AcceptChapterThree() &&
+                      ChapterSceneFlow.Load(Level04SchoolDirector.SceneName),
                 () => view.ShowCard("Perpindahan tertunda", "Chapter 4 belum bisa dibuka.", Finish),
-                "Aji, Raka, Bima, Radit, dan Fatimah siap menemui Bu Ratna.");
+                "Aji, Raka, Bima, Radit, dan Fatimah siap menemui Bu Ratna.",
+                Campaign.CampaignCheckpoint.AcceptChapterThree);
         }
     }
 }

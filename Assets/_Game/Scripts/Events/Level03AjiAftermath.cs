@@ -36,6 +36,7 @@ namespace BullyingGame.Events
         private Level03PhoneEffects effects;
         private LevelOneView view;
         private bool replyCardShown;
+        private GameObject questBackdrop;
 
         internal void BindView(LevelOneView presentation) => view = presentation;
 
@@ -100,7 +101,7 @@ namespace BullyingGame.Events
                 replyCardShown = true;
                 stage = Stage.QuestIntro;
                 action.gameObject.SetActive(false);
-                view.ShowDialogueQuestCard("Susun balasan untuk Fatimah.", OpenPuzzle);
+                view.ShowWordQuestIntro("Susun balasan untuk Fatimah.", OpenPuzzle);
                 return;
             }
             if (!quest.OpenPuzzle(replyPuzzle, SendThanks, _ => RetryThanks()))
@@ -110,9 +111,10 @@ namespace BullyingGame.Events
                 SetAction("Susun ulang balasan");
                 return;
             }
-            view?.SetGameplayVisible(true);
-            view?.SetTopStoryObjective("Susun balasan untuk Fatimah.");
+            view?.SetGameplayVisible(false);
             stage = Stage.Puzzle;
+            if (!questBackdrop) questBackdrop = Level03PhoneEffects.CreateQuestBackdrop(quest.transform.parent);
+            questBackdrop.SetActive(true);
             effects.SetPressure(new Color(.65f, .024f, .066f), 0f);
             GameStateManager.Instance?.SetState(GameState.Quest);
             closeup.Tap(.9f);
@@ -144,6 +146,8 @@ namespace BullyingGame.Events
 
         private void RestorePhone()
         {
+            if (questBackdrop) questBackdrop.SetActive(false);
+            view?.SetGameplayVisible(true);
             closeup.SetComposing(false);
             effects.SetPressure(new Color(.65f, .024f, .066f), 0f);
             GameStateManager.Instance?.SetState(GameState.Cinematic);
@@ -200,7 +204,7 @@ namespace BullyingGame.Events
                 {
                     stage = Stage.Anonymous;
                     SetAction("Coba pindah lagi");
-                });
+                }, saveForMenu: CampaignCheckpoint.AcceptChapterThreePartOne);
         }
 
         private IEnumerator ReceiveThread(string name, Sprite avatar, string message, string followup = null, string next = null)

@@ -7,6 +7,8 @@ namespace BullyingGame.Core
     public static class ChapterSceneFlow
     {
         internal const string LevelOneSceneName = "Level01";
+        internal const string LevelThreeOpening = "Cutscene Pulang sekolah";
+        internal const string MemetHouse = "Level03 MemetHouse";
         private static AsyncOperation pending;
         private static string destination;
         private static Scene freshLevelOneScene;
@@ -43,11 +45,21 @@ namespace BullyingGame.Core
             return true;
         }
 
+        // Older campaign saves and chapter assets still refer to the logical chapter name.
+        private static string Resolve(string sceneName) => sceneName switch
+        {
+            "Level02" => LevelOne.LibraryStoryScenes.TrialScene,
+            "Level03" => LevelThreeOpening,
+            "Level04" => Events.Level04SchoolDirector.SceneName,
+            _ => sceneName
+        };
+
         public static bool CanLoad(string sceneName) => !string.IsNullOrWhiteSpace(sceneName) &&
-            Application.CanStreamedLevelBeLoaded(sceneName);
+            Application.CanStreamedLevelBeLoaded(Resolve(sceneName));
 
         public static bool Load(string sceneName)
         {
+            sceneName = Resolve(sceneName);
             if (!CanLoad(sceneName))
             {
                 Debug.LogError("Chapter scene is missing from Build Settings: " + sceneName);

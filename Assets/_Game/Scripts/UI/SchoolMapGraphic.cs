@@ -150,6 +150,7 @@ namespace BullyingGame.UI
         internal int count;
         internal Vector2 origin;
         internal Vector2? goal, enemy;
+        internal Vector2 enemyFacing;
         internal float yaw;
 
         static Vector2 Pin(Vector2 offset)
@@ -177,6 +178,14 @@ namespace BullyingGame.UI
                 var pin = Pin(enemy.Value);
                 if (goal.HasValue && (pin - Pin(goal.Value)).sqrMagnitude < 30*30)
                     pin = pin.normalized * (Pin(goal.Value).magnitude > 53 ? 30 : 72);
+                if (enemyFacing != Vector2.zero)
+                {
+                    var side = Vector2.Perpendicular(enemyFacing);
+                    var tip = pin + enemyFacing * 25;
+                    Quad(tip, pin + enemyFacing * 10 + side * 9, pin, pin + enemyFacing * 10 - side * 9, Ink);
+                    Quad(tip - enemyFacing * 3, pin + enemyFacing * 11 + side * 6,
+                        pin + enemyFacing * 6, pin + enemyFacing * 11 - side * 6, Gold);
+                }
                 Disc(pin, 14, Ink);
                 Disc(pin, 11.5f, new Color32(221,48,65,255));
                 // Angry eyes distinguish the pursuer even without colour.

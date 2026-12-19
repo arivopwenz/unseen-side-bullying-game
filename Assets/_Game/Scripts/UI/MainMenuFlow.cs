@@ -91,7 +91,9 @@ namespace BullyingGame.UI
             string scene = opening ? "Tutorial" : chapters[index].SceneName;
             var finalCampaign = CampaignCheckpoint.Load();
             if (!opening && finalCampaign.unlockedChapter > 1)
-                scene = "Level" + finalCampaign.activeChapter.ToString("00");
+                scene = finalCampaign.activeChapter == 3 &&
+                    System.Array.IndexOf(finalCampaign.completedStepIds, CampaignCheckpoint.ChapterThreePartOne) >= 0
+                    ? Events.Level03PartTwoDirector.SceneName : "Level" + finalCampaign.activeChapter.ToString("00");
             if (startPrologue && ChapterSceneFlow.CanLoad(scene))
             {
                 save.SetStoryFlag(Prologue.PrologueCinematics.InProgressFlag);

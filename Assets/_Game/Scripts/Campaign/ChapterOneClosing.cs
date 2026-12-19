@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
 
 namespace BullyingGame.Campaign
 {
@@ -22,6 +23,13 @@ namespace BullyingGame.Campaign
 
         void Start()
         {
+            // In Level01 the handover is an additive scene. Its owner resumes the
+            // quest so Bima and Aji can still report the incident to Bu Ratna.
+            if (SceneManager.GetSceneByName(ChapterSceneFlow.LevelOneSceneName).isLoaded)
+            {
+                enabled = false;
+                return;
+            }
             GameStateManager.Instance?.SetState(GameState.Cinematic);
             view.SetGameplayVisible(false);
             timeline.stopped += OnStopped;

@@ -11,7 +11,7 @@ using BullyingGame.Interaction;
 
 namespace BullyingGame.LevelOne
 {
-    public class LevelOneDayTwoFlow : MonoBehaviour
+    public partial class LevelOneDayTwoFlow : MonoBehaviour
     {
         [Header("Day two route")]
         [SerializeField] private LevelOneDirector director;
@@ -59,7 +59,6 @@ namespace BullyingGame.LevelOne
         LibraryGlassesGrip glassesGrip;
         int libraryReturnWaypoint;
         bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete, triedClassroomIntro;
-        int checkedSites;
         int inspectedLibrarySites, foundGlassesIndex = -1;
         bool libraryEncounterSeen;
         Vector3 libraryMemetEndPosition;
@@ -73,6 +72,7 @@ namespace BullyingGame.LevelOne
             get
             {
                 if (!libraryStarted || awaitingLibraryEncounter || libraryChapterComplete || LibraryTarget == null) return "";
+                if (Patrolling) return InSearchRange() ? "Tahan 2 detik untuk periksa rak" : "";
                 float range = permissionGranted && !holdingGlasses && !libraryDone ? 1.05f : 2f;
                 if ((LibraryTarget.position - director.Player.transform.position).sqrMagnitude > range * range) return "";
                 if (libraryDone) return libraryClassArrived ? "Bicara dengan Memet" : "";
@@ -84,8 +84,8 @@ namespace BullyingGame.LevelOne
             libraryClassArrived ? "Bicara dengan Memet di kelas." :
             libraryDone ? "Ikuti Radit kembali ke kelas." :
             holdingGlasses ? "Kembalikan kacamata ke Radit." : permissionGranted ? "Ambil kacamata Radit." :
-            awaitingLibraryEncounter ? "Dekati titik pertemuan di perpustakaan." :
-            libraryStarted ? $"Cari kacamata Radit ({checkedSites}/4)." : "Ikuti Radit menuju perpustakaan.";
+            awaitingLibraryEncounter ? "Temui Memet di ujung lorong rak." :
+            libraryStarted ? "Cari kacamata Radit. Hindari pandangan Memet." : "Ikuti Radit menuju perpustakaan.";
         [SerializeField] private Animator[] corridorStudents = new Animator[0];
         static readonly string[] Questions = {
             "Sahrul, kapan ejekan termasuk perundungan?",
@@ -152,6 +152,7 @@ namespace BullyingGame.LevelOne
 
         void LateUpdate()
         {
+            if (inspecting) ReachForShelf();
             if (reportTeacher != null && bima != null) FaceReportTeacher();
         }
 
@@ -163,6 +164,7 @@ namespace BullyingGame.LevelOne
 
         internal void EndShot()
         {
+            HideShelfCamera();
             if (!ReferenceEquals(reportTeacher, null))
             {
                 if (bima != null) bima.updateRotation = previousBimaRotationControl;
@@ -219,7 +221,8 @@ namespace BullyingGame.LevelOne
         public Transform PlayerTransform => director != null && director.Player != null ? director.Player.transform : null;
         public bool IsGuidingBackToBima => waitingForGuidance;
         public bool IsInSafeZone => activeSafeZones.Count > 0;
-        internal Transform ActivePursuer => IsChaseActive && incidentProps != null && incidentProps.Pursuer != null
+        internal Transform ActivePursuer => Patrolling ? libraryMemet :
+            IsChaseActive && incidentProps != null && incidentProps.Pursuer != null
             ? incidentProps.Pursuer.transform : null;
         public bool IsChaseActive => director != null && director.Ready && director.Progress != null &&
             director.Progress.bottleTaken && !director.Progress.safeZoneReached && !director.Progress.returned;
@@ -368,7 +371,11 @@ namespace BullyingGame.LevelOne
             if (HasLibraryRoute)
             {
                 bima.autoTraverseOffMeshLink = false;
-                if (libraryShelfGlasses != null) glasses = libraryShelfGlasses.gameObject;
+                if (libraryShelfGlasses != null)
+                {
+                    glasses = libraryShelfGlasses.gameObject;
+                    glasses.SetActive(false);
+                }
                 if (libraryLaura != null)
                 {
                     libraryLaura.enabled = true;
@@ -448,6 +455,7 @@ namespace BullyingGame.LevelOne
             inspectedLibrarySites = progress.libraryInspectedMask & 15;
             foundGlassesIndex = progress.libraryGlassesIndex;
             BuildLibrarySearchPoints(libraryRoute[^1]);
+            SetupLibrarySearch(progress);
             if (librarySeating != null)
             {
                 librarySeating.SeatGroup(bima, seatRadit: !libraryDone);
@@ -462,7 +470,6 @@ namespace BullyingGame.LevelOne
             for (int i = 0; i < searchPoints.Length; i++)
                 if ((inspectedLibrarySites & (1 << i)) != 0)
                 {
-                    checkedSites++;
                     if (i == foundGlassesIndex) glassesLocation = searchPoints[i];
                     searchPoints[i] = null;
                 }
@@ -477,7 +484,11 @@ namespace BullyingGame.LevelOne
                 if (libraryClassArrived) ShowMemetInClass();
                 return;
             }
-            if (glassesLocation == null) return;
+            if (glassesLocation == null)
+            {
+                StartLibraryPatrol();
+                return;
+            }
             if (holdingGlasses && BindGlassesGrip())
                 glassesGrip.RestoreCarry();
             else if (holdingGlasses)
@@ -522,6 +533,10 @@ namespace BullyingGame.LevelOne
             progress.librarySearchStarted = libraryStarted;
             progress.libraryInspectedMask = inspectedLibrarySites;
             progress.libraryGlassesIndex = foundGlassesIndex;
+            progress.libraryHideSlot = hidingSlot;
+            progress.librarySuspicion = suspicion;
+            progress.libraryStops = stops;
+            progress.libraryReply = lastReply;
             progress.libraryEncounterSeen = libraryEncounterSeen;
             progress.libraryPermission = permissionGranted;
             progress.libraryHolding = holdingGlasses;
@@ -560,6 +575,11 @@ namespace BullyingGame.LevelOne
 
         void GuideToLibrary()
         {
+            if (Patrolling)
+            {
+                TickLibrarySearch();
+                return;
+            }
             if (libraryDone)
             {
                 GuideBackToClass();
@@ -629,8 +649,6 @@ namespace BullyingGame.LevelOne
                     (librarySeating == null || !librarySeating.WaitForClassmates(Time.deltaTime)))
                     StartCoroutine(BeginLibrarySearch());
             }
-            else if (!paused && !permissionGranted && checkedSites < 4 && LibraryTarget == null)
-                LibraryTarget = searchPoints.FirstOrDefault(point => point != null);
             else if (!paused && awaitingLibraryEncounter && LibraryTarget != null &&
                      (director.Player.transform.position - LibraryTarget.position).sqrMagnitude <= 1.2f * 1.2f)
             {
@@ -682,6 +700,8 @@ namespace BullyingGame.LevelOne
 
             libraryStarted = true;
             BuildLibrarySearchPoints(libraryRoute[^1]);
+            SetupLibrarySearch(director.Progress);
+            StartLibraryPatrol();
             director.Save();
             yield return PlayLibraryTimeline(libraryArrival);
             director.LibraryView.ShowLines(new[] { "Radit: Memet mengambil kacamataku, Ji. Terakhir kulihat dia ke arah rak buku.",
@@ -759,7 +779,11 @@ namespace BullyingGame.LevelOne
         internal void InspectLibrary()
         {
             if (!libraryStarted || string.IsNullOrEmpty(LibraryPrompt)) return;
-            var view = director.LibraryView;
+            if (Patrolling)
+            {
+                inspecting = true;
+                return;
+            }
             director.OpenLibraryModal();
             if (libraryDone)
             {
@@ -781,27 +805,7 @@ namespace BullyingGame.LevelOne
                 }
                 return;
             }
-            int site = System.Array.IndexOf(searchPoints, LibraryTarget);
-            inspectedLibrarySites |= 1 << site;
-            searchPoints[site] = null;
-            if (++checkedSites < 4)
-            {
-                LibraryTarget = null;
-                director.Save();
-                view.ShowLines(new[] { "Aji: Kacamatanya tidak ada di sini. Coba tempat lain." }, director.CloseLibraryModal);
-                return;
-            }
-            glassesLocation = LibraryTarget;
-            foundGlassesIndex = site;
-            director.Save();
-            if (libraryEncounterPoint == null)
-            {
-                StartCoroutine(BeginLibraryEncounter());
-                return;
-            }
-            awaitingLibraryEncounter = true;
-            LibraryTarget = libraryEncounterPoint;
-            view.ShowLines(new[] { "Aji: Itu kacamatanya! Aku dekati dari sisi rak." }, director.CloseLibraryModal);
+            director.CloseLibraryModal();
         }
 
         IEnumerator BeginLibraryEncounter()
@@ -878,6 +882,16 @@ namespace BullyingGame.LevelOne
         IEnumerator TurnToLibraryCamera()
         {
             const float turnDuration = .75f;
+            var aji = director.Player.transform;
+            var start = aji.rotation;
+            // Finish the last step on the mark before Memet enters the shot.
+            var origin = aji.position;
+            var step = libraryEncounterPoint ? Vector3.ProjectOnPlane(libraryEncounterPoint.position - origin, Vector3.up) : Vector3.zero;
+            var controller = aji.GetComponent<CharacterController>();
+            var animator = aji.GetComponentInChildren<Animator>();
+            var forward = Vector3.ProjectOnPlane(libraryQuizCamera.transform.forward, Vector3.up);
+            var facing = Quaternion.LookRotation(libraryEncounterPoint ? Vector3.right : forward);
+            var walking = step.sqrMagnitude > .04f ? Quaternion.LookRotation(step) : facing;
             var previousOverride = CinemachineCore.GetBlendOverride;
             CinemachineBlendDefinition DirectedBlend(ICinemachineCamera from, ICinemachineCamera to,
                 CinemachineBlendDefinition fallback, Object owner) => to == libraryQuizCamera
@@ -888,11 +902,25 @@ namespace BullyingGame.LevelOne
             try
             {
                 BeginLibraryQuizShot();
-                yield return null;
-                yield return new WaitForSecondsRealtime(turnDuration);
+                for (float t = 0; t < turnDuration; t += Time.deltaTime)
+                {
+                    float phase = t / turnDuration;
+                    float fraction = Mathf.SmoothStep(0f, 1f, phase);
+                    if (controller && controller.enabled)
+                    {
+                        Vector3 delta = Vector3.ProjectOnPlane(origin + step * fraction - aji.position, Vector3.up);
+                        controller.Move(delta);
+                        if (animator) animator.SetFloat(Speed, step.magnitude * 6f * phase * (1f - phase) / turnDuration);
+                    }
+                    var turn = Quaternion.Slerp(start, walking, Mathf.SmoothStep(0,1,phase * 3));
+                    aji.rotation = Quaternion.Slerp(turn, facing, Mathf.SmoothStep(0,1,(phase - .52f) / .48f));
+                    yield return null;
+                }
+                aji.rotation = facing;
             }
             finally
             {
+                if (animator) animator.SetFloat(Speed, 0f);
                 if (CinemachineCore.GetBlendOverride == scopedOverride)
                     CinemachineCore.GetBlendOverride = previousOverride;
             }
@@ -975,6 +1003,7 @@ namespace BullyingGame.LevelOne
         IEnumerator TakeGlasses()
         {
             director.LibraryView.SetGameplayVisible(false);
+            FrameShelf(glassesLocation);
             yield return glassesGrip.PickUp();
             holdingGlasses = true;
             LibraryTarget = bima.transform;

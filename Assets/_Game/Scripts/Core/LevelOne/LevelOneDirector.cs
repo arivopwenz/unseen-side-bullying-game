@@ -57,6 +57,7 @@ namespace BullyingGame.LevelOne
         ActiveInputDeviceTracker promptDevice;
         PlayerInteraction playerInteraction;
         public string InteractPrompt { get; private set; }
+        internal bool HoldingInteract => input.Movement.Interact.IsPressed();
         public string PausePrompt { get; private set; }
         public string JournalPrompt { get; private set; }
 
@@ -211,10 +212,12 @@ namespace BullyingGame.LevelOne
 
         private void UpdateSearchMusic()
         {
-            if (!IsDayTwo || content == null || content.SearchMusic == null) return;
+            if (!IsDayTwo || content == null) return;
+            var music = dayTwo.HasLibraryRoute ? dayTwo.LibraryMusic : content.SearchMusic;
             // The objective changes to "return" while Memet is still chasing Aji.
-            bool active = Ready && !Complete && !Progress.safeZoneReached && !Progress.returned &&
-                (Step?.id == "bottle" || dayTwo.IsChaseActive);
+            bool active = Ready && !Complete && music != null && (dayTwo.HasLibraryRoute
+                ? dayTwo.Patrolling
+                : !Progress.safeZoneReached && !Progress.returned && (Step?.id == "bottle" || dayTwo.IsChaseActive));
             if (!active && searchMusic == null) return;
             if (searchMusic == null)
             {
@@ -222,7 +225,7 @@ namespace BullyingGame.LevelOne
                 searchMusic.playOnAwake = false;
                 searchMusic.loop = true;
                 searchMusic.spatialBlend = 0f;
-                searchMusic.clip = content.SearchMusic;
+                searchMusic.clip = music;
                 searchMusic.volume = 0f;
                 searchMusic.Play();
             }

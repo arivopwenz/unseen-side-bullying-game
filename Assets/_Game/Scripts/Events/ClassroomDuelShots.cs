@@ -5,7 +5,7 @@ namespace BullyingGame.Events
 {
     internal sealed class ClassroomDuelShots
     {
-        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, Knockdown, Ending, Office, Report }
+        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, Knockdown, Ending, Report }
 
         private readonly CinemachineCamera camera;
         private readonly Transform aji, memet, raka, fatimah, reportStart, buRatna;
@@ -90,14 +90,13 @@ namespace BullyingGame.Events
                     position = focus + right * 1.92f - forward * .55f + Vector3.up * 1.28f;
                     fov = 48f;
                     break;
-                case Shot.Office:
-                    focus = Vector3.Lerp(aji.position, buRatna.position, .38f) + Vector3.up * 1.04f;
-                    position = aji.position - reportStart.forward * 2.65f + Vector3.up * 2.05f;
-                    fov = 54f;
-                    break;
                 case Shot.Report:
                     focus = (aji.position + buRatna.position) * .5f + Vector3.up * 1.28f;
-                    position = focus - reportStart.forward * 2.45f + Vector3.up * .44f;
+                    var axis = Flat(buRatna.position - aji.position).normalized;
+                    var angle = -reportStart.forward;
+                    if (Mathf.Abs(Vector3.Dot(axis, angle)) > .9f)
+                        angle = (angle + Vector3.Cross(Vector3.up, axis)).normalized;
+                    position = focus + angle * 2.45f + Vector3.up * .44f;
                     fov = 46f;
                     break;
                 case Shot.Ending:
@@ -141,6 +140,7 @@ namespace BullyingGame.Events
             {
                 var hit = blockers[i];
                 if (hit.distance > .3f && !hit.transform.IsChildOf(aji) &&
+                    (buRatna == null || !hit.transform.IsChildOf(buRatna)) &&
                     !hit.transform.IsChildOf(memet) && !hit.transform.IsChildOf(raka) &&
                     (fatimah == null || !hit.transform.IsChildOf(fatimah)))
                     distance = Mathf.Min(distance, Mathf.Max(.45f, hit.distance - .18f));

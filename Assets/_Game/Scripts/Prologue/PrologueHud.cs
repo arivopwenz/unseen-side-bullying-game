@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BullyingGame.Core;
 using BullyingGame.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,7 +23,14 @@ namespace BullyingGame.Prologue
         private Text lesson, objective, prompt, badge, mapHint, mapBadge;
         private Image mapPlayer;
         private Transform pursuer;
-        private RectTransform plan, arrow;
+        private RectTransform plan;
+        private Image arrow;
+        private const float ArrowPeriod = 7f, ArrowDuration = 2f, ArrowFade = .2f;
+        private float arrowStart = -1f;
+        private float arrivalRadius = 1.5f;
+        private Transform targetIdentity;
+        private Vector3[] routeCorners;
+        private int routeCount;
         private MapMarkers markers;
         private Vector2 schoolOffset;
         private NavMeshPath path;
@@ -70,13 +78,25 @@ namespace BullyingGame.Prologue
             return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(192)), true);
         }
 
-        internal void SetMinimapTarget(Transform destination)
+        internal void SetMinimapTarget(Transform destination, Transform identity = null)
         {
-            if (target != destination) nextRouteUpdate = 0;
+            // Level 01 moves a shared navigation anchor between different objectives.
+            if (!identity) identity = destination;
+            if (target != destination || targetIdentity != identity)
+            {
+                nextRouteUpdate = 0;
+                arrowStart = -1f;
+            }
             target = destination;
+            targetIdentity = identity;
         }
 
-        internal void SetMinimapActor(Transform actor) => player = actor;
+        internal void SetMinimapActor(Transform actor)
+        {
+            player = actor;
+            nextRouteUpdate = 0;
+            arrowStart = -1f;
+        }
 
         private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
 
@@ -102,24 +122,65 @@ namespace BullyingGame.Prologue
             var north = AddImage(mini.transform, "North", new Vector2(.5f,1),
                 new Vector2(0,-7), Vector2.one*28, new Color32(20,36,55,255), circle);
             AddText(north.transform, "N", center, Vector2.zero, Vector2.one*26, 17);
-            arrow = AddImage(root, "Foot direction", center, Vector2.zero, Vector2.one * 72,
-                Color.white, MakeSprite(FootArrow.CreateTexture())).rectTransform;
-            arrow.gameObject.SetActive(false);
+            InitializeDirection(root, player);
             return mini.rectTransform;
         }
 
-        internal void SetPursuer(Transform actor) => pursuer = actor;
+        internal void InitializeDirection(RectTransform root, Transform actor, float radius = 1.5f)
+        {
+            SetMinimapActor(actor);
+            arrivalRadius = radius;
+            routeCorners = markers != null ? markers.corners : new Vector3[48];
+            arrow = AddImage(root, "Foot direction", Vector2.one * .5f, Vector2.zero, Vector2.one * 72,
+                Color.white, MakeSprite(FootArrow.CreateTexture()));
+            arrow.gameObject.SetActive(false);
+        }
+
+        internal void SetPursuer(Transform actor, bool showFacing = false)
+        {
+            pursuer = actor;
+            if (!markers) return;
+            Vector2 facing = showFacing && actor ? Flat(actor.forward).normalized : Vector2.zero;
+            if (markers.enemyFacing == facing) return;
+            markers.enemyFacing = facing;
+            markers.SetVerticesDirty();
+        }
 
         private void UpdateRoute(Vector3 from, Vector3 to)
         {
             nextRouteUpdate = Time.unscaledTime + .3f;
             path ??= new NavMeshPath();
-            markers.count = 0;
+            routeCount = 0;
             if (NavMesh.SamplePosition(from, out var start, 2, NavMesh.AllAreas) &&
                 NavMesh.SamplePosition(to, out var end, 3, NavMesh.AllAreas) &&
                 NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) &&
                 path.status == NavMeshPathStatus.PathComplete)
-                markers.count = path.GetCornersNonAlloc(markers.corners);
+                routeCount = path.GetCornersNonAlloc(routeCorners);
+            if (markers != null) markers.count = routeCount;
+        }
+
+        private bool ArrowDue()
+        {
+            if (!arrow) return false;
+            var state = GameStateManager.Instance;
+            if (!player || !target || Time.timeScale <= 0 || (map && map.activeSelf) ||
+                (state && state.CurrentState != GameState.Playing) ||
+                (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading) ||
+                BullyingGame.Campaign.ChapterClosingTransition.IsOpening)
+            {
+                arrow.gameObject.SetActive(false);
+                return false;
+            }
+            if (arrowStart < 0f) arrowStart = Time.time;
+            float elapsed = (Time.time - arrowStart) % ArrowPeriod;
+            if (elapsed >= ArrowDuration || Flat(target.position - player.position).sqrMagnitude <= arrivalRadius * arrivalRadius)
+            {
+                arrow.gameObject.SetActive(false);
+                return false;
+            }
+            float fade = Mathf.Min(elapsed, ArrowDuration - elapsed) / ArrowFade;
+            arrow.canvasRenderer.SetAlpha(Mathf.SmoothStep(0f, 1f, fade));
+            return true;
         }
 
         private void PositionArrow(Vector2 heading)
@@ -135,7 +196,7 @@ namespace BullyingGame.Prologue
             {
                 var screen = cam.WorldToScreenPoint(player.position + Vector3.up * .12f);
                 visible = screen.z > 0;
-                var parent = (RectTransform)arrow.parent;
+                var parent = (RectTransform)arrow.transform.parent;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, null, out var feet);
                 Vector2 forward = Flat(cam.transform.forward).normalized;
                 if (forward.sqrMagnitude < .01f) forward = Flat(cam.transform.up).normalized;
@@ -143,8 +204,8 @@ namespace BullyingGame.Prologue
                 Vector2 radial = Quaternion.Euler(0, 0, angle) * Vector3.up;
                 // Keep the rear arc visible when the camera crops the player's shoes.
                 feet.y = Mathf.Max(feet.y, parent.rect.yMin + 84);
-                arrow.anchoredPosition = feet + Vector2.Scale(radial, new Vector2(108,48));
-                arrow.localRotation = Quaternion.Euler(0, 0, angle);
+                arrow.rectTransform.anchoredPosition = feet + Vector2.Scale(radial, new Vector2(108,48));
+                arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
             }
             arrow.gameObject.SetActive(visible);
         }
@@ -170,7 +231,7 @@ namespace BullyingGame.Prologue
         internal void SetMapAvailable(bool available) => mapHint.gameObject.SetActive(available);
         internal void SetRoute(NavMeshPath route)
         {
-            markers.count = route == null ? 0 : route.GetCornersNonAlloc(markers.corners);
+            markers.count = routeCount = route == null ? 0 : route.GetCornersNonAlloc(routeCorners);
             markers.SetVerticesDirty();
         }
 
@@ -216,18 +277,24 @@ namespace BullyingGame.Prologue
 
         private void LateUpdate()
         {
-            if (player == null || markers == null) return;
+            bool showArrow = ArrowDue();
+            if (!showArrow && arrow) GroundMarker.SyncGuide(arrow.transform);
+            if (!player || (!markers && !showArrow)) return;
             if (badge != null) badge.gameObject.SetActive(Time.unscaledTime < badgeUntil);
             Vector2 origin = Flat(player.position);
             if (plan != null) plan.anchoredPosition = (schoolOffset - origin) * SchoolMapGraphic.Scale;
             float yaw = player.eulerAngles.y * Mathf.Deg2Rad;
             Vector2? enemy = pursuer != null ? Flat(pursuer.position) - origin : null;
             Vector2? goal = target != null ? Flat(target.position) - origin : null;
-            bool changed = markers.origin != origin || markers.yaw != yaw || markers.enemy != enemy || markers.goal != goal;
-            markers.origin = origin;
-            markers.yaw = yaw;
-            markers.enemy = enemy;
-            markers.goal = goal;
+            bool changed = false;
+            if (markers)
+            {
+                changed = markers.origin != origin || markers.yaw != yaw || markers.enemy != enemy || markers.goal != goal;
+                markers.origin = origin;
+                markers.yaw = yaw;
+                markers.enemy = enemy;
+                markers.goal = goal;
+            }
             Vector2 heading = Vector2.zero;
             if (target != null)
             {
@@ -237,17 +304,22 @@ namespace BullyingGame.Prologue
                     changed = true;
                 }
                 heading = goal.Value;
-                for (int i = 1; i < markers.count; i++)
+                // Indoor routes have short turns at doorways that the school map can skip.
+                float cornerRadiusSquared = markers ? 1.44f : .09f;
+                for (int i = 1; showArrow && i < routeCount; i++)
                 {
-                    Vector2 delta = Flat(markers.corners[i]) - origin;
-                    if (delta.sqrMagnitude <= 1.44f) continue;
+                    Vector2 delta = Flat(routeCorners[i]) - origin;
+                    if (delta.sqrMagnitude <= cornerRadiusSquared) continue;
                     heading = delta;
                     break;
                 }
-                if (heading.sqrMagnitude < 2.25f && markers.goal.Value.sqrMagnitude < 2.25f) heading = Vector2.zero;
             }
-            PositionArrow(heading);
-            if (changed) markers.SetVerticesDirty();
+            if (showArrow)
+            {
+                PositionArrow(heading);
+                GroundMarker.SyncGuide(arrow.transform);
+            }
+            if (changed && markers) markers.SetVerticesDirty();
             if (map != null && map.activeSelf)
             {
                 mapPlayer.rectTransform.anchoredPosition = MapPosition(player.position);
@@ -306,6 +378,13 @@ namespace BullyingGame.Prologue
             runtimeAssets.Add(sprite);
             runtimeAssets.Add(texture);
             return sprite;
+        }
+
+        private void OnDisable()
+        {
+            if (!arrow) return;
+            arrow.gameObject.SetActive(false);
+            GroundMarker.SyncGuide(arrow.transform);
         }
 
         private void OnDestroy()

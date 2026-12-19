@@ -109,89 +109,121 @@ namespace BullyingGame.UI
                 return amount / frameTime;
             };
         }
-        public static void Show(Action onClose=null)
+        [Serializable]
+        private class Adjustment
         {
-            bool switchingToHelp = false;
-            var panel = StoryOverlay.Show("Pengaturan", "", new[] { "Bantuan kontrol", "Selesai" }, index =>
+            [SerializeField] private Slider slider;
+            [SerializeField] private Button decrease, increase;
+            [SerializeField] private TMP_Text valueText;
+
+            internal void Bind(int initial, int maximum, int step, Func<int, string> format, Action<int> save)
             {
-                if (index == 0)
+                slider.maxValue = maximum;
+                slider.SetValueWithoutNotify(initial);
+                valueText.text = format(initial);
+                slider.onValueChanged.AddListener(value =>
                 {
-                    switchingToHelp = true;
-                    Help(() => Show(onClose));
-                    switchingToHelp = false;
+                    int index = Mathf.RoundToInt(value);
+                    valueText.text = format(index);
+                    save(index);
+                });
+                decrease.onClick.AddListener(() => slider.value -= step);
+                increase.onClick.AddListener(() => slider.value += step);
+            }
+
+            internal void Focus() => slider.Select();
+        }
+
+        [Serializable]
+        private class SwitchRow
+        {
+            [SerializeField] private Button button;
+            [SerializeField] private RectTransform knob;
+            [SerializeField] private TMP_Text valueText;
+
+            internal void Bind(string key)
+            {
+                bool enabled = PlayerPrefs.GetInt(key, 0) == 1;
+                void Draw()
+                {
+                    knob.anchoredPosition = new Vector2(enabled ? 46 : -46, 0);
+                    button.image.color = enabled ? new Color32(255, 210, 75, 255) : new Color32(117, 150, 188, 255);
+                    valueText.text = enabled ? "Ya" : "Tidak";
                 }
-                else StoryOverlay.Current?.Dismiss();
-            }, () =>
+                Draw();
+                button.onClick.AddListener(() =>
+                {
+                    enabled = !enabled;
+                    PlayerPrefs.SetInt(key, enabled ? 1 : 0);
+                    SaveAndApply();
+                    Draw();
+                });
+            }
+        }
+
+        [Header("Pengaturan")]
+        [SerializeField] private Adjustment volume, textSize, sensitivity;
+        [SerializeField] private SwitchRow invertY, instantText;
+        [SerializeField] private Button tutorialButton, doneButton;
+        private static readonly float[] textScales = { 1f, 1.15f, 1.3f };
+
+        private static void SaveAndApply()
+        {
+            PlayerPrefs.Save();
+            Apply();
+        }
+
+        public static void Show(Action onClose = null)
+        {
+            var prefab = Resources.Load<StoryOverlay>("CanvasPengaturan");
+            if (prefab == null)
+            {
+                Debug.LogError("CanvasPengaturan tidak ditemukan.");
+                onClose?.Invoke();
+                return;
+            }
+
+            bool openingTutorial = false;
+            var panel = StoryOverlay.ShowPrefab(prefab, () =>
             {
                 PlayerPrefs.Save();
-                if (!switchingToHelp) onClose?.Invoke();
+                if (!openingTutorial) onClose?.Invoke();
             });
-            panel.Body.gameObject.SetActive(false);
-            Action refresh=()=>{PlayerPrefs.Save();Apply();};
-            var volume = CreateVolumeSlider(panel.Content);
-            var text=StoryOverlay.Button(panel.Content,"",new Vector2(0,-150),new Vector2(990,70),null);
-            Action textLabel=()=>text.GetComponentInChildren<TMP_Text>().text="Ukuran teks: "+Mathf.RoundToInt(PlayerPrefs.GetFloat("Story.TextScale",1)*100)+"%";
-            text.onClick.AddListener(()=>{float s=PlayerPrefs.GetFloat("Story.TextScale",1);PlayerPrefs.SetFloat("Story.TextScale",s<1.05f?1.15f:s<1.2f?1.3f:1);refresh();textLabel();});textLabel();
-            var sensitivity=StoryOverlay.Button(panel.Content,"",new Vector2(0,-240),new Vector2(990,70),null);
-            void ShowSensitivity()
+            var settings = panel.GetComponent<StorySettings>();
+            settings.Bind();
+            settings.doneButton.onClick.AddListener(panel.Dismiss);
+            settings.tutorialButton.onClick.AddListener(() =>
             {
-                float option = sensitivityOptions[SensitivityIndex];
-                string label = option.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("id-ID"));
-                sensitivity.GetComponentInChildren<TMP_Text>().text = $"Sensitivitas kamera  {label}x";
-            }
-            sensitivity.onClick.AddListener(() =>
-            {
-                int next = (SensitivityIndex + 1) % sensitivityOptions.Length;
-                PlayerPrefs.SetFloat(SensitivityKey, sensitivityOptions[next]);
-                refresh();
-                ShowSensitivity();
+                openingTutorial = true;
+                Help(() => Show(onClose));
+                openingTutorial = false;
             });
-            ShowSensitivity();
-            var invert=StoryOverlay.Button(panel.Content,"",new Vector2(0,-330),new Vector2(990,70),null);
-            Action invertLabel=()=>invert.GetComponentInChildren<TMP_Text>().text="Balik sumbu vertikal: "+(PlayerPrefs.GetInt("Story.InvertY",0)==1?"Ya":"Tidak");
-            invert.onClick.AddListener(()=>{PlayerPrefs.SetInt("Story.InvertY",1-PlayerPrefs.GetInt("Story.InvertY",0));refresh();invertLabel();});invertLabel();
-            var instant=StoryOverlay.Button(panel.Content,"",new Vector2(0,-420),new Vector2(990,70),null);
-            Action instantLabel=()=>instant.GetComponentInChildren<TMP_Text>().text="Teks langsung lengkap: "+(PlayerPrefs.GetInt("Story.InstantText",0)==1?"Ya":"Tidak");
-            instant.onClick.AddListener(()=>{PlayerPrefs.SetInt("Story.InstantText",1-PlayerPrefs.GetInt("Story.InstantText",0));refresh();instantLabel();});instantLabel();
-            foreach(var r in panel.Content.GetComponentsInChildren<RectTransform>()) if(r.parent==panel.Content){r.anchorMin=r.anchorMax=new Vector2(.5f,1);}
-            EventSystem.current?.SetSelectedGameObject(volume.gameObject);
         }
 
-        private static Slider CreateVolumeSlider(RectTransform parent)
+        private void Bind()
         {
-            var row = StoryOverlay.Rect(parent, "Volume Utama", new Vector2(0, -60), new Vector2(990, 70));
-            var background = row.gameObject.AddComponent<Image>();
-            background.color = new Color(.10f, .25f, .28f);
-            background.raycastTarget = false;
+            volume.Bind(Mathf.RoundToInt(MasterVolume.Value * 100), 100, 5,
+                v => $"{v}%", v => MasterVolume.Set(v / 100f));
 
-            var label = StoryOverlay.Text(row, "Label", "Volume Utama", new Vector2(-333, 0), new Vector2(250, 42), 22);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            var percentage = StoryOverlay.Text(row, "Persentase", "", new Vector2(411, 0), new Vector2(90, 42), 22);
-            percentage.alignment = TextAlignmentOptions.Center;
-
-            var slider = DefaultControls.CreateSlider(new DefaultControls.Resources()).GetComponent<Slider>();
-            slider.name = "Slider Volume Utama";
-            var rect = (RectTransform)slider.transform;
-            rect.SetParent(row, false);
-            rect.anchoredPosition = new Vector2(60, 0);
-            rect.sizeDelta = new Vector2(540, 42);
-            slider.gameObject.AddComponent<UICornerSelectIndicator>();
-            slider.transform.Find("Background").GetComponent<Image>().color = new Color(.035f, .07f, .09f);
-            slider.fillRect.GetComponent<Image>().color = new Color(.32f, .67f, .59f);
-            var colors = slider.colors;
-            colors.highlightedColor = colors.selectedColor = new Color(.55f, .9f, .8f);
-            slider.colors = colors;
-            slider.maxValue = 100;
-            slider.wholeNumbers = true;
-            slider.SetValueWithoutNotify(Mathf.RoundToInt(MasterVolume.Value * 100));
-            percentage.text = $"{slider.value:0}%";
-            slider.onValueChanged.AddListener(value =>
-            {
-                MasterVolume.Set(value / 100);
-                percentage.text = $"{value:0}%";
-            });
-            return slider;
+            float scale = PlayerPrefs.GetFloat("Story.TextScale", 1f);
+            textSize.Bind(scale < 1.075f ? 0 : scale < 1.225f ? 1 : 2, textScales.Length - 1, 1,
+                i => $"{Mathf.RoundToInt(textScales[i] * 100)}%", i =>
+                {
+                    PlayerPrefs.SetFloat("Story.TextScale", textScales[i]);
+                    SaveAndApply();
+                });
+            var culture = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
+            sensitivity.Bind(SensitivityIndex, sensitivityOptions.Length - 1, 1,
+                i => sensitivityOptions[i].ToString("0.#", culture) + "x", i =>
+                {
+                    PlayerPrefs.SetFloat(SensitivityKey, sensitivityOptions[i]);
+                    SaveAndApply();
+                });
+            invertY.Bind("Story.InvertY");
+            instantText.Bind("Story.InstantText");
+            volume.Focus();
         }
+
         public static void Help(Action onClose = null)
         {
             var prefab = Resources.Load<GameObject>(ControlHelpResource);

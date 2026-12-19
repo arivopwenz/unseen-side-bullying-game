@@ -40,6 +40,7 @@ namespace BullyingGame.UI.Transitions
         {
             "Tutorial" or "Perkenalan" or "Level01" or "Level02" or "Level02_bagian1" or "Level02_bagian2" or
             "Level02_Cutscene Pembukaan" or "Level02_Cutscene Perpustakaan" or
+            Core.ChapterSceneFlow.LevelThreeOpening or Core.ChapterSceneFlow.MemetHouse or
             "Level03" or "Level03 Trial1" or "level03_Hp" or "level03_Hp_Aji" or "level03_Bagian02" or
             "Level04" or "Level04_PanggilanBK" or "Level04_RuangBK" or "Level05" => true,
             _ => false

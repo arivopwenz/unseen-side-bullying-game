@@ -4211,8 +4211,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8863785789544879469, guid: f90c31126b0b3f740b3013bb7dd4e189, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8863785789544879469, guid: f90c31126b0b3f740b3013bb7dd4e189, type: 3}
       propertyPath: m_WarningMessage
-      value: "\nBinding warning: Some generic clip(s) animate transforms that are already bound by a Humanoid avatar. These transforms can only be changed by Humanoid clips.\n\tFrom animation clip 'Jump'\n\tFrom animation clip 'Warrior Idle_new'\n\tFrom animation clip 'Walking'\n\tFrom animation clip 'Standard Run'"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 8863785789544879469, guid: f90c31126b0b3f740b3013bb7dd4e189, type: 3}
       propertyPath: m_ApplyRootMotion
@@ -4269,7 +4273,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 108089396}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8c70a7a8774bb1418e1af386c04a449, type: 3}
   m_Name: 
@@ -4284,7 +4288,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 108089396}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 3.5
@@ -26260,50 +26264,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1616699796}
     m_Modifications:
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.899
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.008
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.66
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.71720695
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.69686025
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: -88.351
-      objectReference: {fileID: 0}
-    - target: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1840570350690756089, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_Name
-      value: Radit
-      objectReference: {fileID: 0}
     - target: {fileID: 4643460811567934965, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.0011997223
@@ -26332,34 +26292,82 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.011044387
       objectReference: {fileID: 0}
-    - target: {fileID: 4909196837216609593, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+    - target: {fileID: 1473275045446895321, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 2d6cb9805255018438a676884ff81a07, type: 2}
-    - target: {fileID: 4909196837216609593, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
-      propertyPath: m_WarningMessage
-      value: "\nBinding warning: Some generic clip(s) animate transforms that are already bound by a Humanoid avatar. These transforms can only be changed by Humanoid clips.\n\tFrom animation clip 'Standing W_Briefcase Idle'\n\tFrom animation clip 'Walking'\n\tFrom animation clip 'Running'\n\tFrom animation clip 'Jump'"
+    - target: {fileID: 1473275045446895321, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4909196837216609593, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+    - target: {fileID: 1473275045446895321, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1473275045446895321, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
       propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2667265472386727536, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_Name
+      value: Radit
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.899
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.008
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.71720695
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.69686025
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -88.351
+      objectReference: {fileID: 0}
+    - target: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1840570350690756089, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 2667265472386727536, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
       insertIndex: -1
       addedObject: {fileID: 655173697}
-  m_SourcePrefab: {fileID: 100100000, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
 --- !u!95 &655173695 stripped
 Animator:
-  m_CorrespondingSourceObject: {fileID: 4909196837216609593, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+  m_CorrespondingSourceObject: {fileID: 1473275045446895321, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
   m_PrefabInstance: {fileID: 655173694}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &655173696 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 1840570350690756089, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2667265472386727536, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
   m_PrefabInstance: {fileID: 655173694}
   m_PrefabAsset: {fileID: 0}
 --- !u!195 &655173697
@@ -26369,7 +26377,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 655173696}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.28
   m_Speed: 2.54
@@ -26386,7 +26394,7 @@ NavMeshAgent:
   m_ObstacleAvoidanceType: 4
 --- !u!4 &655173699 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1351313362293210947, guid: 89901855035d98049b32a03e33a63cf6, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3478827008577613991, guid: 55f0c6a66953aae428899ae26f0dd150, type: 3}
   m_PrefabInstance: {fileID: 655173694}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &655697500
@@ -29556,6 +29564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8334655929608346be62f80836e67ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialoguePanel
+  sceneDialogue: {fileID: 0}
   visibility: {fileID: 1028783751}
   speakerLabel: {fileID: 2091727166}
   dialogueLabel: {fileID: 732357147}
@@ -56194,8 +56203,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5960615851624239905, guid: 023a0cfbf0a9b494e95cdbdba4aaaa26, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960615851624239905, guid: 023a0cfbf0a9b494e95cdbdba4aaaa26, type: 3}
       propertyPath: m_WarningMessage
-      value: "\nBinding warning: Some generic clip(s) animate transforms that are already bound by a Humanoid avatar. These transforms can only be changed by Humanoid clips.\n\tFrom animation clip 'Unarmed Idle 01'\n\tFrom animation clip 'Strut Walking'\n\tFrom animation clip 'Running'\n\tFrom animation clip 'Jump'"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5960615851624239905, guid: 023a0cfbf0a9b494e95cdbdba4aaaa26, type: 3}
       propertyPath: m_ApplyRootMotion
@@ -56283,7 +56296,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1647848186}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 3.5
@@ -71556,7 +71569,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 0.1
-  m_NavMeshData: {fileID: 23800000, guid: ba42f44ef5124bb4f8c4c92db6d04557, type: 2}
+  m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 1
 --- !u!1 &1956360740
 GameObject:

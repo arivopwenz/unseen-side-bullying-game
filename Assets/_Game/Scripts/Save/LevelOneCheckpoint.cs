@@ -27,6 +27,8 @@ namespace BullyingGame.LevelOne
         public Vector3 bimaPosition;
         public bool hasLibraryCheckpoint;
         public int libraryWaypoint, libraryInspectedMask, libraryGlassesIndex;
+        // One-based hiding slot. Zero means the library hasn't been set up in this save.
+        public int libraryHideSlot, librarySuspicion, libraryStops, libraryReply;
         public bool libraryOpeningSeen, librarySeatIntroPending;
         public bool librarySearchStarted, libraryEncounterSeen, libraryPermission, libraryHolding, libraryDone;
         public int libraryReturnWaypoint;

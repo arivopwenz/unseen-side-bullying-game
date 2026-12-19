@@ -41,13 +41,13 @@ namespace BullyingGame.LevelOne
             var content = layout;
             for (int i = 0; i < hearts.Length; i++)
             {
-                hearts[i].gameObject.SetActive(timed);
+                hearts[i].gameObject.SetActive(timed && lives >= 0);
                 hearts[i].color = i < lives ? Color.white : new Color32(56, 56, 56, 255);
             }
 
             content.Find("Petunjuk").GetComponent<TMP_Text>().text =
                 confirmOnly ? "[E] Konfirmasi" :
-                timed && hearts.Length > 0 ? "Tombol panah atau analog kanan" :
+                timed && (hearts.Length > 0 || lives < 0) ? "Tombol panah atau analog kanan" :
                 timed ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi";
             var directions = new[] { "Atas", "Kiri", "Kanan", "Bawah" };
             var arrows = new[] { "↑", "←", "→", "↓" };

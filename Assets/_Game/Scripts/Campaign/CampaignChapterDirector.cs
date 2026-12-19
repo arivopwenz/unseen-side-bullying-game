@@ -65,7 +65,7 @@ namespace BullyingGame.Campaign
         void Awake()
         {
             view = GetComponent<LevelOneView>();
-            if (content != null && content.chapter == 2) view.UseTutorialDialogue();
+            if (content != null && (content.chapter == 2 || content.chapter == 5)) view.UseTutorialDialogue();
             challenges = GetComponent<CampaignChallenges>();
             BootstrapLauncher.EnsurePersistentSystems();
             if (QuestManager.Instance == null) new GameObject("QuestManager").AddComponent<QuestManager>();
@@ -120,8 +120,8 @@ namespace BullyingGame.Campaign
                         grip.SetParent(animator.GetBoneTransform(HumanBodyBones.Head), false);
                     previousRadit.gameObject.SetActive(false);
                 }
-                view.EnableCampaignMap(player.transform);
             }
+            view.EnableQuestDirection(player.transform, 1.5f, includeMap: classroomRadit != null);
             data.activeChapter = content.chapter;
             data.unlockedChapter = Mathf.Max(data.unlockedChapter, content.chapter);
             var spawn = content.spawn;
@@ -524,20 +524,24 @@ namespace BullyingGame.Campaign
             world?.RevealGlasses(searchTarget.position + Vector3.up * .12f);
         }
 
-        static void PlaceActor(Transform actor, Transform target)
+        void PlaceActor(Transform actor, Transform target)
         {
-                Vector3 stand = target.position;
-                for (int i = 0; i < 8; i++)
-                {
-                    var offset = Quaternion.Euler(0, i * 45, 0) * Vector3.right * 1.3f;
-                    if (!NavMesh.SamplePosition(target.position + offset, out var hit, .8f, NavMesh.AllAreas) ||
-                        NavMesh.Raycast(target.position, hit.position, out _, NavMesh.AllAreas)) continue;
-                    stand = hit.position;
-                    break;
-                }
-                actor.position = stand;
-                Vector3 facing = Vector3.ProjectOnPlane(target.position - stand, Vector3.up);
-                if (facing.sqrMagnitude > .01f) actor.rotation = Quaternion.LookRotation(facing);
+            Vector3 stand = target.position;
+            for (int i = 0; i < 8; i++)
+            {
+                var offset = Quaternion.Euler(0, i * 45, 0) * Vector3.right * 1.3f;
+                if (!NavMesh.SamplePosition(target.position + offset, out var hit, .8f, NavMesh.AllAreas) ||
+                    NavMesh.Raycast(target.position, hit.position, out _, NavMesh.AllAreas)) continue;
+                // Several epilogue conversations share the same classroom doorway.
+                if (content.chapter == 5 && actor.parent != null && actor.parent.Cast<Transform>().Any(other =>
+                    other != actor && other.gameObject.activeInHierarchy &&
+                    (other.position - hit.position).sqrMagnitude < .85f * .85f)) continue;
+                stand = hit.position;
+                break;
+            }
+            actor.position = stand;
+            Vector3 facing = Vector3.ProjectOnPlane(target.position - stand, Vector3.up);
+            if (facing.sqrMagnitude > .01f) actor.rotation = Quaternion.LookRotation(facing);
         }
 
         System.Collections.IEnumerator EscortRadit()
@@ -713,14 +717,17 @@ namespace BullyingGame.Campaign
             int next = Mathf.Min(5, content.chapter + 1);
             string destination = end ? "01_MainMenu" : content.nextScene;
             bool saveFailed = false;
-            ChapterClosingTransition.Play(end ? "UNSEEN SIDE — TAMAT" : content.title + " selesai", () =>
+            bool SaveResult()
             {
-                if (!ChapterSceneFlow.CanLoad(destination)) return false;
                 data.activeChapter = next;
                 data.unlockedChapter = Mathf.Max(data.unlockedChapter, next);
                 data.complete = end;
                 saveFailed = !Save();
-                if (saveFailed) return false;
+                return !saveFailed;
+            }
+            ChapterClosingTransition.Play(end ? "UNSEEN SIDE — TAMAT" : content.title + " selesai", () =>
+            {
+                if (!ChapterSceneFlow.CanLoad(destination) || !SaveResult()) return false;
                 loading = ChapterSceneFlow.Load(destination);
                 if (loading) view.HideModal();
                 return loading;
@@ -730,7 +737,7 @@ namespace BullyingGame.Campaign
                 if (saveFailed) SaveError(ChapterResult);
                 else view.ShowOptions("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
                     new[] { "Coba lagi" }, _ => ChapterResult());
-            }, content.reflection);
+            }, content.reflection, SaveResult, last: end);
         }
         void RefreshPrompts()
         {

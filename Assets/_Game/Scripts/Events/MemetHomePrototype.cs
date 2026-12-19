@@ -25,7 +25,7 @@ namespace BullyingGame.Events
         private bool fatherHasStartedSitting;
         private static readonly int FatherDismiss = Animator.StringToHash("Dismiss");
         [SerializeField] private Transform spawn, bagPoint, fatherPoint, motherPoint, phonePoint;
-        [SerializeField] private GameObject carriedBag, placedBag;
+        [SerializeField] private GameObject wornBag, carriedBag, placedBag;
 
         private enum Stage { Bag, PlacingBag, Parents, Bedroom, Phone, Complete }
         private Stage stage;
@@ -50,6 +50,8 @@ namespace BullyingGame.Events
         private GameInputActions input;
         [SerializeField] private Transform gameplayCamera;
         private const float WalkSpeed = 2.1f;
+        private const float InteractionRadius = 1.15f;
+        private Transform parentGuide;
         private static readonly int LocomotionSpeed = Animator.StringToHash("Speed");
 
         private void Awake()
@@ -68,12 +70,14 @@ namespace BullyingGame.Events
             memet.enabled = true;
             animator.applyRootMotion = false;
             view = Level03PresentationAssets.CreateView(transform);
+            view.EnableQuestDirection(memet.transform, InteractionRadius);
             Level03PresentationAssets.ConfigureScreenPrompt(view);
             view.SetGameplayVisible(true);
             if (carriedBag == null)
                 carriedBag = memet.transform.Find("Bag")?.gameObject;
             if (placedBag != null && placedBag != carriedBag) placedBag.SetActive(false);
-            if (carriedBag != null) carriedBag.SetActive(true);
+            if (wornBag != null) wornBag.SetActive(true);
+            if (carriedBag != null) carriedBag.SetActive(wornBag == null);
         }
 
         private void OnEnable()
@@ -158,6 +162,7 @@ namespace BullyingGame.Events
 
         private void LateUpdate()
         {
+            if (phoneInsert && fatherPhone && brain) FrameFatherPhone();
             if (stage == Stage.Bag && bagTorso != null && carriedBag.activeInHierarchy)
                 FollowBagTorso(Time.deltaTime);
         }
@@ -195,17 +200,17 @@ namespace BullyingGame.Events
             switch (stage)
             {
                 case Stage.Bag:
-                    view.SetTopStoryObjective("Taruh tas di atas kasur.");
+                    view.ShowStoryObjective("Taruh tas di atas kasur.", bagPoint);
                     if (Near(bagPoint)) { target = bagPoint; action = "Taruh tas"; }
                     break;
                 case Stage.Parents:
-                    view.SetTopStoryObjective(spokeToFather ? "Bicara dengan Ibu." : spokeToMother
-                        ? "Bicara dengan Ayah." : "Bicara dengan Ayah atau Ibu.");
+                    view.ShowStoryObjective(spokeToFather ? "Bicara dengan Ibu." : spokeToMother
+                        ? "Bicara dengan Ayah." : "Bicara dengan Ayah atau Ibu.", ParentDestination());
                     if (!spokeToFather && Near(fatherPoint)) { target = fatherPoint; action = "Bicara dengan Ayah"; }
                     else if (!spokeToMother && Near(motherPoint)) { target = motherPoint; action = "Bicara dengan Ibu"; }
                     break;
                 case Stage.Bedroom:
-                    view.SetTopStoryObjective("Masuk kamar Memet dan buka HP.");
+                    view.ShowStoryObjective("Masuk kamar Memet dan buka HP.", phonePoint);
                     if (Near(phonePoint)) { target = phonePoint; action = "Buka HP"; }
                     break;
             }
@@ -251,6 +256,8 @@ namespace BullyingGame.Events
             stage = Stage.PlacingBag;
             worldPrompt.Hide();
             Move(Vector2.zero);
+            // Only the rigid prop can leave the skeleton and settle on the bed.
+            if (wornBag != null) wornBag.SetActive(false);
             if (placedBag != null && placedBag != carriedBag)
             {
                 if (carriedBag != null) carriedBag.SetActive(false);
@@ -258,6 +265,8 @@ namespace BullyingGame.Events
             }
             else if (carriedBag != null)
             {
+                if (bagTorso != null && wornBag != null) FollowBagTorso(0f);
+                carriedBag.SetActive(true);
                 var bag = carriedBag.transform;
                 Vector3 start = bag.position;
                 Quaternion startRotation = bag.rotation;
@@ -386,11 +395,26 @@ namespace BullyingGame.Events
         }
 
 
-        private bool Near(Transform target)
+        private Transform ParentDestination()
+        {
+            if (spokeToFather) return motherPoint;
+            if (spokeToMother) return fatherPoint;
+            // Avoid repeatedly restarting the arrow when Memet is between both parents.
+            float father = HorizontalDistanceSquared(fatherPoint);
+            float mother = HorizontalDistanceSquared(motherPoint);
+            if (!parentGuide || Mathf.Abs(father - mother) > 2f)
+                parentGuide = father < mother ? fatherPoint : motherPoint;
+            return parentGuide;
+        }
+
+        private bool Near(Transform target) =>
+            HorizontalDistanceSquared(target) <= InteractionRadius * InteractionRadius;
+
+        private float HorizontalDistanceSquared(Transform target)
         {
             Vector3 delta = target.position - memet.transform.position;
             delta.y = 0f;
-            return delta.sqrMagnitude <= 1.15f * 1.15f;
+            return delta.sqrMagnitude;
         }
 
         private void Move(Vector2 inputAxis)
@@ -469,47 +493,49 @@ namespace BullyingGame.Events
             return shot;
         }
 
+        private float insertTime;
+
         private IEnumerator ShowFatherPhone()
         {
             showingFatherPhone = true;
-            // Let the first exchange settle before showing the result on the physical screen.
-            yield return new WaitForSecondsRealtime(.6f);
-            if (!talking || !fatherPhone || !brain)
+            fatherPhone.BeginInsert();
+            yield return new WaitForSeconds(.75f);
+            if (talking && fatherPhone && brain)
             {
-                CloseFatherPhoneInsert();
-                yield break;
-            }
-            phoneInsert = CreateCamera("CM - Layar HP Ayah", 38f);
-            phoneInsert.Priority = -100;
-            float end = Time.realtimeSinceStartup + 2.1f;
-            while (talking && fatherPhone && brain && Time.realtimeSinceStartup < end)
-            {
-                fatherPhone.UpdatePose();
-                Transform screen = fatherPhone.transform;
-                Vector3 normal = -screen.forward;
-                Vector3 eye = screen.position + normal * .43f + screen.up * .055f;
-                if (Physics.Linecast(screen.position + normal * .02f, eye, out var hit,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                    !hit.transform.IsChildOf(fatherAnimator.transform))
+                phoneInsert = CreateCamera("CM - Layar HP Ayah", 38f);
+                phoneInsert.Priority = -100;
+                fatherPhone.EnterCloseup();
+                insertTime = 0f;
+                while (talking && fatherPhone && brain && insertTime < 3.55f)
                 {
-                    float clearance = hit.distance - .04f;
-                    if (clearance < .26f) break;
-                    eye = screen.position + (eye - screen.position).normalized * clearance;
+                    fatherPhone.Sample(insertTime);
+                    yield return null;
+                    insertTime += Time.deltaTime;
                 }
-                phoneInsert.transform.SetPositionAndRotation(eye,
-                    Quaternion.LookRotation(screen.position - eye, screen.up));
-                var lens = phoneInsert.Lens;
-                lens.FieldOfView = 2f * Mathf.Atan2(.137f, Vector3.Distance(eye, screen.position)) * Mathf.Rad2Deg;
-                phoneInsert.Lens = lens;
-                phoneCameraOverride = brain.SetCameraOverride(phoneCameraOverride, 100,
-                    null, phoneInsert, 1f, Time.unscaledDeltaTime);
-                yield return null;
             }
             CloseFatherPhoneInsert();
         }
 
+        private void FrameFatherPhone()
+        {
+            // Sample after the arm IK, not a frame behind the standing animation.
+            var screen = fatherPhone.transform;
+            float t = Mathf.SmoothStep(0, 1, insertTime / 3.55f);
+            var aim = screen.position - screen.up * .029f;
+            var eye = screen.position - screen.forward * Mathf.Lerp(.218f, .196f, t)
+                + screen.right * Mathf.Lerp(.023f, .006f, t) - screen.up * .011f;
+            phoneInsert.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(aim - eye, screen.up));
+            var lens = phoneInsert.Lens;
+            lens.NearClipPlane = .125f;
+            lens.FieldOfView = 77f;
+            phoneInsert.Lens = lens;
+            phoneCameraOverride = brain.SetCameraOverride(phoneCameraOverride, 100,
+                null, phoneInsert, 1f, Time.unscaledDeltaTime);
+        }
+
         private void CloseFatherPhoneInsert()
         {
+            if (showingFatherPhone && fatherPhone) fatherPhone.EndInsert();
             if (brain && phoneCameraOverride >= 0) brain.ReleaseCameraOverride(phoneCameraOverride);
             phoneCameraOverride = -1;
             if (phoneInsert) Destroy(phoneInsert.gameObject);
@@ -575,6 +601,7 @@ namespace BullyingGame.Events
             if (motherAnimator != null) motherAnimator.SetBool(MotherArguing, line.speakerName == "Ibu");
             if (fatherAnimator == null || line.speakerName != "Ayah") return;
             fatherAnimator.SetTrigger(FatherDismiss);
+            if (fatherPhone) fatherPhone.Dismiss();
             fatherDismissed = true;
             fatherDismissedAt = Time.time;
         }
