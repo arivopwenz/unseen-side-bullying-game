@@ -1,7 +1,9 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.Timeline;
 using BullyingGame.Core;
+using BullyingGame.UI;
 
 namespace BullyingGame.Cinematics
 {
@@ -42,9 +44,33 @@ namespace BullyingGame.Cinematics
             }
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
             GameStateManager.Instance?.SetState(GameState.Cinematic);
+            if (!director || director.playOnAwake || !(director.playableAsset is TimelineAsset timeline))
+                yield break;
+
+            // Hold the opening shot while the loading screen covers the scene.
+            director.time = 0;
+            director.Evaluate();
+            foreach (var track in timeline.GetOutputTracks())
+            {
+                if (!(track is AudioTrack) || track.mutedInHierarchy) continue;
+                foreach (var clip in track.GetClips())
+                {
+                    if (!(clip.asset is AudioPlayableAsset audio) || !audio.clip) continue;
+                    if (audio.clip.loadState == AudioDataLoadState.Unloaded)
+                        audio.clip.LoadAudioData();
+                    while (audio.clip.loadState == AudioDataLoadState.Loading)
+                        yield return null;
+                    if (audio.clip.loadState == AudioDataLoadState.Failed)
+                        Debug.LogError($"Audio gagal dimuat: {audio.clip.name}", director);
+                }
+            }
+
+            while (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading)
+                yield return null;
+            director.Play();
         }
 
         private void OnDirectorStopped(PlayableDirector stoppedDirector)

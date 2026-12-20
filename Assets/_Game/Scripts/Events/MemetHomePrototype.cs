@@ -30,6 +30,7 @@ namespace BullyingGame.Events
         private enum Stage { Bag, PlacingBag, Parents, Bedroom, Phone, Complete }
         private Stage stage;
         private MemetHomeOpening opening;
+        private AudioSource parentVoice;
         private CinemachineBrain brain;
         private CinemachineInputAxisController lockedOrbit;
         private Level03DialoguePresentation familyCamera;
@@ -87,6 +88,7 @@ namespace BullyingGame.Events
 
         private void OnDisable()
         {
+            if (parentVoice) parentVoice.Stop();
             if (opening != null) FinishOpening();
             if (familyCamera != null) familyCamera.End();
             CloseFatherPhoneInsert();
@@ -98,6 +100,9 @@ namespace BullyingGame.Events
 
         private void Start()
         {
+            parentVoice = gameObject.AddComponent<AudioSource>();
+            parentVoice.playOnAwake = false;
+            parentVoice.spatialBlend = 0f;
             AttachCarriedBag();
             var camera = UnityEngine.Camera.main;
             if (gameplayCamera == null && camera != null) gameplayCamera = camera.transform;
@@ -118,14 +123,32 @@ namespace BullyingGame.Events
                 view.SetGameplayVisible(false);
                 SetState(GameState.Cinematic);
                 opening = new MemetHomeOpening(brain, transform, memet.transform,
-                    motherAnimator.transform, fatherAnimator.transform);
+                    motherAnimator.transform, fatherAnimator.transform, ShowOpeningLine);
                 return;
             }
             SetState(GameState.Playing);
         }
 
+        private void PlayParentVoice(string speaker, int number)
+        {
+            parentVoice.Stop();
+            if (speaker != "Ayah" && speaker != "Ibu") return;
+            parentVoice.clip = Resources.Load<AudioClip>($"Voice/MemetHome/{number:00}-{speaker}");
+            if (parentVoice.clip) parentVoice.Play();
+        }
+
+        private void ShowOpeningLine(string speaker, string text, int number = 0)
+        {
+            PlayParentVoice(speaker, number);
+            if (motherAnimator) motherAnimator.SetBool(MotherArguing, speaker == "Ibu");
+            if (!view) return;
+            if (text == null) view.HideGuidanceToast();
+            else view.Caption(speaker, text);
+        }
+
         private void FinishOpening()
         {
+            ShowOpeningLine(null, null);
             opening.Close();
             opening = null;
             if (view != null) view.SetGameplayVisible(true);
@@ -136,8 +159,9 @@ namespace BullyingGame.Events
         {
             if (opening != null)
             {
-                if (!Campaign.ChapterClosingTransition.IsOpening && !opening.Advance(Time.deltaTime))
-                    FinishOpening();
+                if (Campaign.ChapterClosingTransition.IsOpening ||
+                    (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading)) return;
+                if (!opening.Advance(Time.deltaTime)) FinishOpening();
                 return;
             }
             Tick(input.Movement.Interact.WasPressedThisFrame(), input.Movement.Move.ReadValue<Vector2>());
@@ -454,12 +478,18 @@ namespace BullyingGame.Events
                 int split = line.IndexOf('\n');
                 return new DialogueLine { speakerName = line[..split], text = line[(split + 1)..] };
             });
+            // Clips 01–05 belong to the opening. Each conversation can start independently.
+            int nextVoice = marker == fatherPoint ? 6 : 7;
             view.ShowDialogueLines(dialogue, line =>
             {
+                if (line.speakerName == "Ayah" || line.speakerName == "Ibu")
+                    PlayParentVoice(line.speakerName, nextVoice++);
+                else parentVoice.Stop();
                 familyCamera?.Speak(line.speakerName);
                 AnimateSpeaker(line);
             }, () =>
             {
+                if (parentVoice) parentVoice.Stop();
                 talking = false;
                 familyCamera?.End();
                 UnlockOrbit();

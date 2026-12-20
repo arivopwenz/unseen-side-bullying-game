@@ -41,13 +41,16 @@ namespace BullyingGame.LevelOne
             float t = (float)director.time;
             if (library)
             {
-                float recall = Ramp(t, 32.3f, 33.2f) - Ramp(t, 34.7f, 35.8f);
+                float recall = Ramp(t, 17.969f, 18.869f) - Ramp(t, 20.369f, 21.469f);
                 head.localRotation *= Quaternion.Euler(9f * recall, 0f, -5f * recall);
                 TouchTemple(recall);
                 return;
             }
 
-            float turn = Ramp(t, 55.6f, 57f) - Ramp(t, 82f, 82.55f);
+            // The reach and hand contact keep their original spacing after the new dialogue.
+            float turn = Ramp(t, 34.739f, 35.415f);
+            t += 33.839f;
+            turn -= Ramp(t, 82f, 82.55f);
             float flinch = Ramp(t, 82.05f, 82.36f) - Ramp(t, 82.36f, 83.3f);
             float lower = Ramp(t, 82.65f, 84f);
             head.localRotation *= Quaternion.Euler(13f * lower - 12f * flinch, -15f * turn, -8f * flinch);

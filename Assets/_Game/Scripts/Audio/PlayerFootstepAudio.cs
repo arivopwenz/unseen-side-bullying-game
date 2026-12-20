@@ -10,16 +10,21 @@ namespace BullyingGame.Audio
     {
         [Header("Movement SFX")]
         [SerializeField, Range(0f, 1f)] private float volume = 0.65f;
-        private const float WalkStride = 1.68f;
-        private const float RunStride = 1.86f;
+        // The shoe impact in PlayerSteps follows the start of the recording.
+        private const float ImpactDelay = .045f;
+        private const float HumanoidContact = .31f;
+        private const float PrototypeContact = .25f;
         private static AudioClip[] steps;
 
         private PlayerMovement movement;
         private CharacterController controller;
         private AudioSource source;
         private PlayerInputHandler input;
-        private bool stepping;
-        private float distanceToStep;
+        private int lastState;
+        private int lastStep;
+        private bool tracking;
+        private float fallbackDistance;
+        private float bufferTime;
         private int nextClip;
         internal bool HandlesGameplay => isActiveAndEnabled && (input == null || input.isActiveAndEnabled);
 
@@ -32,44 +37,81 @@ namespace BullyingGame.Audio
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
+            AudioSettings.GetDSPBufferSize(out int samples, out _);
+            bufferTime = samples / (float)AudioSettings.outputSampleRate;
         }
 
         private void LateUpdate()
         {
             bool playing = GameStateManager.Instance == null ||
                 GameStateManager.Instance.CurrentState == GameState.Playing;
-            float speed = controller.enabled
-                ? Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude
-                : 0f;
-
-            if (!playing || Time.deltaTime <= 0f || !movement.isActiveAndEnabled || !HandlesGameplay)
+            if (!playing || Time.deltaTime <= 0f || !movement.isActiveAndEnabled ||
+                !HandlesGameplay || !controller.enabled)
             {
-                source.Stop();
-                stepping = false;
+                if (source.isPlaying) source.Stop();
+                ResetCadence();
                 return;
             }
+
+            float speed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
             if (!controller.isGrounded || speed < 0.15f || steps.Length == 0)
             {
-                stepping = false;
+                ResetCadence();
                 return;
             }
 
-            distanceToStep -= speed * Time.deltaTime;
-            if (!stepping || distanceToStep <= 0f)
+            bool running = movement.IsSprinting;
+            float pitch = (running ? 1.03f : .94f) + (nextClip % 2 == 0 ? -.025f : .025f);
+            if (!StepDue(movement.MovementAnimator, speed, pitch)) return;
+
+            source.pitch = pitch;
+            source.PlayOneShot(steps[nextClip], volume * (running ? 1f : .87f));
+            nextClip = (nextClip + 1) % steps.Length;
+        }
+
+        private bool StepDue(Animator animator, float speed, float pitch)
+        {
+            if (!animator || !animator.isActiveAndEnabled || !animator.runtimeAnimatorController ||
+                !animator.isInitialized)
             {
-                bool running = movement.IsSprinting;
-                source.pitch = (running ? 1.03f : .94f) + (nextClip % 2 == 0 ? -.025f : .025f);
-                source.PlayOneShot(steps[nextClip], volume * (running ? 1f : .87f));
-                nextClip = (nextClip + 1) % steps.Length;
-                distanceToStep = running ? RunStride : WalkStride;
-                stepping = true;
+                tracking = false;
+                float stride = movement.IsSprinting ? 1.86f : 1.68f;
+                fallbackDistance += speed * Time.deltaTime;
+                if (fallbackDistance < stride) return false;
+                fallbackDistance %= stride;
+                return true;
             }
+
+            fallbackDistance = 0f;
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (!state.loop || state.length <= 0f || animator.speed <= 0f || animator.IsInTransition(0))
+            {
+                tracking = false;
+                return false;
+            }
+
+            // Both feet plant half a cycle apart. Use the blended cycle length so
+            // the impact stays in phase as the character accelerates or slows.
+            float contact = animator.isHuman ? HumanoidContact : PrototypeContact;
+            float lead = (ImpactDelay / pitch + bufferTime) * animator.speed / state.length;
+            int step = Mathf.FloorToInt((state.normalizedTime + lead - contact) * 2f);
+            bool due = tracking && lastState == state.fullPathHash && step > lastStep;
+            lastState = state.fullPathHash;
+            lastStep = step;
+            tracking = true;
+            return due;
+        }
+
+        private void ResetCadence()
+        {
+            tracking = false;
+            fallbackDistance = 0f;
         }
 
         private void OnDisable()
         {
             if (source != null) source.Stop();
-            stepping = false;
+            ResetCadence();
         }
     }
 }

@@ -112,7 +112,7 @@ namespace BullyingGame.Events
             yield return walk.ApproachMemet();
             Talk(walk.Raka, new[]
             {
-                "Raka: Met, Bu Guru memanggilmu. Katanya kita ditunggu di dekat ruang BK.",
+                "Raka: Met, Bu Ratna memanggilmu. Katanya kita ditunggu di dekat ruang BK.",
                 "Memet: Aku? Kamu habis dari sana, Rak?",
                 "Raka: Ayo. Aku antar sampai pintunya."
             }, () =>

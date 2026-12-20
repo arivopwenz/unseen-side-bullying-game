@@ -30,7 +30,7 @@ namespace BullyingGame.Events
         {
             "[Bel sekolah berbunyi]",
             "Aji: Selamat pagi, semuanya. Nama saya Aji, murid baru. Senang bertemu kalian.",
-            "Ibu Guru: Selamat datang di kelas ini, Aji. Semoga cepat betah ya.",
+            "Bu Ratna: Selamat datang di kelas ini, Aji. Semoga cepat betah ya.",
             "Nakal: (dari pintu) Eh, anak baru sok percaya diri. Tadi aja dibuntuti si gendut.",
             "Nakal1: Hah, perkenalan macam apa itu. Duduk sana, jangan banyak gaya.",
             "Bima: (pelan) Udah, Ji... jangan diladenin."

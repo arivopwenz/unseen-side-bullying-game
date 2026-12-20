@@ -53,7 +53,7 @@ namespace BullyingGame.Core
             // Kelas (baris 0 = bel, bukan dialog)
             map["[Bel sekolah berbunyi]"] = "bell";
             map["Aji: Selamat pagi, semuanya. Nama saya Aji, murid baru. Senang bertemu kalian."] = "cls02_aji";
-            map["Ibu Guru: Selamat datang di kelas ini, Aji. Semoga cepat betah ya."] = "cls03_guru";
+            map["Bu Ratna: Selamat datang di kelas ini, Aji. Semoga cepat betah ya."] = "cls03_guru";
             map["Nakal: (dari pintu) Eh, anak baru sok percaya diri. Tadi aja dibuntuti si gendut."] = "cls04_nakal";
             map["Nakal1: Hah, perkenalan macam apa itu. Duduk sana, jangan banyak gaya."] = "cls05_nakal1";
             map["Bima: (pelan) Udah, Ji... jangan diladenin."] = "cls06_bima";

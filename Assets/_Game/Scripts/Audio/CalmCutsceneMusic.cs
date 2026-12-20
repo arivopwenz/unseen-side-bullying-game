@@ -48,17 +48,17 @@ namespace BullyingGame.Audio
         private static (double start, double end) Cue(string scene, string timeline, double duration) =>
             timeline switch
             {
-                "MasukKelas" => (0, 27),
+                "MasukKelas" => (0, 20.92),
                 "MasukKelas_Level01" => (0, 30),
-                "Istirahat" when scene == "Cutscene perkenalan kelas" => (0, 12.8),
+                "Istirahat" when scene == "Cutscene perkenalan kelas" => (0, 11.45),
                 "Istirahat" when scene == "Level01" => (0, duration),
                 "Canteen" => (0, 15.6),
-                "Cutscene BotolTimeline" => (0, 15),
-                "Intro Bu Guru beri tugas" => (0, 42),
+                "Cutscene BotolTimeline" => (0, 13.30),
+                "Intro Bu Guru beri tugas" => (0, 25.82),
                 "Cutscene Level02 Istirahat 2" => (0, 21.8),
-                "Perpustakaan Membaca" => (0, 20),
-                "Memet Pulang ke Rumah" => (138, duration),
-                "Ruang BK - Satu Bangku" => (222, duration),
+                "Perpustakaan Membaca" => (0, 9.38),
+                "Memet Pulang ke Rumah" => (82.49, duration),
+                "Ruang BK - Satu Bangku" => (200.36, duration),
                 // These two shots hold their last frame until the dialogue ends.
                 "CS_L05-Q01" or "CS_L05-Q07" => (0, double.PositiveInfinity),
                 _ => default

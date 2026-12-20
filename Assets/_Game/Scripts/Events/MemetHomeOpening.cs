@@ -3,13 +3,27 @@ using UnityEngine;
 
 namespace BullyingGame.Events
 {
-    // A single override keeps the gameplay orbit live behind the four cuts.
+    // A single override keeps the gameplay orbit live behind the cuts.
     internal sealed class MemetHomeOpening
     {
-        private const float PortraitEnd = 2.8f;
+        private const float PortraitEnd = 3.2f;
         private const float LookEnd = PortraitEnd + 3.6f;
-        private const float MotherEnd = LookEnd + 2.6f;
-        private const float End = MotherEnd + 3.1f;
+        private const float MotherEnd = LookEnd + 3.5f;
+        private const float FatherEnd = MotherEnd + 3.9f;
+        private const float ReactionStart = FatherEnd + 1.7f;
+        private const float DialogueEnd = FatherEnd + 3.4f;
+        private const float End = DialogueEnd + .75f;
+        private static readonly (float start, string speaker, string text)[] Lines =
+        {
+            (.45f, "Ayah", "Sial! Kalah lagi!"),
+            (PortraitEnd, "Ibu", "Pak, kok amplop uang belanja kosong?"),
+            (LookEnd, "Ibu", "Kamu pakai buat judi lagi?!"),
+            (MotherEnd, "Ayah", "Aku hampir menang tadi, Bu! Jangan teriak terus!"),
+            (FatherEnd, "Ibu", "Terus besok Memet makan apa, Pak?!"),
+            (DialogueEnd, null, null)
+        };
+        private readonly System.Action<string, string, int> showLine;
+        private int lineIndex = -1;
         private readonly CinemachineBrain brain;
         private readonly CinemachineCamera shot;
         private readonly CinemachineInputAxisController orbit;
@@ -18,12 +32,13 @@ namespace BullyingGame.Events
         private int handle = -1;
 
         internal MemetHomeOpening(CinemachineBrain brain, Transform root, Transform boy,
-            Transform mother, Transform father)
+            Transform mother, Transform father, System.Action<string, string, int> showLine)
         {
             this.brain = brain;
             this.boy = boy;
             this.mother = mother;
             this.father = father;
+            this.showLine = showLine;
             orbit = root.GetComponentInChildren<CinemachineInputAxisController>();
             if (orbit != null && orbit.enabled) orbit.enabled = false;
             else orbit = null;
@@ -40,6 +55,12 @@ namespace BullyingGame.Events
             elapsed += dt;
             if (elapsed >= End || !brain || !shot || !boy || !mother || !father) return false;
 
+            int previous = lineIndex;
+            while (lineIndex + 1 < Lines.Length && elapsed >= Lines[lineIndex + 1].start)
+                lineIndex++;
+            if (previous != lineIndex)
+                showLine(Lines[lineIndex].speaker, Lines[lineIndex].text, lineIndex + 1);
+
             if (elapsed < PortraitEnd)
                 Portrait(boy, 1.55f, Ease(0, PortraitEnd), .07f, -.03f);
             else if (elapsed < LookEnd)
@@ -52,8 +73,12 @@ namespace BullyingGame.Events
             }
             else if (elapsed < MotherEnd)
                 Portrait(mother, 2.05f, Ease(LookEnd, MotherEnd), -.28f, -.12f);
+            else if (elapsed < FatherEnd)
+                Portrait(father, 2.32f, Ease(MotherEnd, FatherEnd), .21f, .13f);
+            else if (elapsed < ReactionStart)
+                Portrait(mother, 2.05f, Ease(FatherEnd, ReactionStart), -.18f, -.08f);
             else
-                Portrait(father, 2.32f, Ease(MotherEnd, End), .21f, .13f);
+                Portrait(boy, 1.55f, Ease(ReactionStart, End), -.09f, .04f);
 
             handle = brain.SetCameraOverride(handle, 100, null, shot, 1f, dt);
             return true;

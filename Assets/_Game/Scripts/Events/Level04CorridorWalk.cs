@@ -100,7 +100,7 @@ namespace BullyingGame.Events
         {
             yield return new WaitUntil(() => farthestWalked > 1.2f || Vector3.Distance(memet.position, officeDoor.position) < 2f);
             yield return Line("Memet", "Rak, aku dipanggil kenapa? Bukannya sekarang masih istirahat?", 3.5f);
-            yield return Line("Raka", "Kayaknya soal piket. Bu Guru mau tanya siapa yang terakhir keluar kelas.", 4.4f);
+            yield return Line("Raka", "Kayaknya soal piket. Bu Ratna mau tanya siapa yang terakhir keluar kelas.", 4.4f);
             yield return Line("Memet", "Dulu di taman kantin kamu pernah bilang mau pinjam bola lima menit. Kita malah main sampai lampunya dinyalain.", 5.8f);
             yield return Line("Raka", "Waktu sandalku putus, anak-anak lain sudah pulang. Kamu balik nyari aku dan nunggu sampai aku dijemput.", 5.8f);
             yield return Line("Memet", "Aku ingat kamu duduk di pinggir taman. Kamu pura-pura sibuk ngiket tali sandal supaya aku nggak lihat kamu nangis.", 6.2f);

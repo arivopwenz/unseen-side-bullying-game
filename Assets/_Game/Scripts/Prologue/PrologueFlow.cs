@@ -282,7 +282,7 @@ namespace BullyingGame.Prologue
                 Stage.GoToCanteen => "Pergi ke Kantin",
                 Stage.SelectClass => "Buka GPS dan pilih Kelas 8A",
                 Stage.GoToClass => "Pergi ke Kelas 8A",
-                Stage.Teacher => "Temui Bu Guru",
+                Stage.Teacher => "Temui Bu Ratna",
                 Stage.Classmates => $"Berkenalan dengan teman kelas  {introduced.Count}/{requiredClassmates}",
                 _ => ""
             }, target, next is Stage.GoToCanteen or Stage.GoToClass);

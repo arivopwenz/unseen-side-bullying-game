@@ -30,6 +30,7 @@ namespace BullyingGame.Player
         [SerializeField] private bool animateActualMovement;
 
         private Animator animator;
+        internal Animator MovementAnimator => animator;
         private float verticalVelocity;
 
         [Header("Jump")]

@@ -70,7 +70,7 @@ namespace BullyingGame.Campaign
             var director = GetComponent<PlayableDirector>();
             foreach (var output in director.playableAsset.outputs)
                 director.SetGenericBinding(output.sourceObject, teacher.GetComponentInChildren<Animator>(true));
-            dialogue.ShowLine("Bu Guru", "Anak-anak, hari ini kita ke perpustakaan. Pilih satu buku, lalu rangkum isinya dengan kata-kata kalian sendiri.");
+            dialogue.ShowLine("Bu Ratna", "Anak-anak, hari ini kita ke perpustakaan. Pilih satu buku, lalu rangkum isinya dengan kata-kata kalian sendiri.");
             director.Play();
             yield return null;
             while (director.state == PlayState.Playing) yield return null;
@@ -100,7 +100,7 @@ namespace BullyingGame.Campaign
                 AnimationPlayableOutput.Create(talking, "Radit", animator).SetSourcePlayable(clip);
                 talking.Play();
             }
-            yield return ReadLine("Radit", "Yuk, Ji. Aku mau cari buku buat tugas Bu Guru.");
+            yield return ReadLine("Radit", "Yuk, Ji. Aku mau cari buku buat tugas Bu Ratna.");
             if (talking.IsValid()) talking.Destroy();
             animator.Rebind();
             shot.Exit();
