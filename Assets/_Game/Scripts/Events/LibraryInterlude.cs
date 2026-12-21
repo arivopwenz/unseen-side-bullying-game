@@ -1,0 +1,101 @@
+using System;
+using System.Collections;
+using BullyingGame.UI;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using UnseenSide.Cutscenes;
+
+namespace BullyingGame.LevelOne
+{
+    // Both shots take place in the gameplay scene, under the existing library modal.
+    internal sealed class LibraryInterlude : IDisposable
+    {
+        private readonly PrologueDialoguePanel panel;
+        private readonly CinemachineCamera camera;
+        private readonly CinemachineBrain brain;
+        private PlayableGraph graph;
+        private string line;
+        private bool dark;
+
+        internal LibraryInterlude(PrologueDialoguePanel panel)
+        {
+            this.panel = panel;
+            var mainCamera = UnityEngine.Camera.main;
+            if (mainCamera) brain = mainCamera.GetComponent<CinemachineBrain>();
+            var rig = new GameObject("Perpustakaan - Kembali ke kelas");
+            rig.SetActive(false);
+            camera = rig.AddComponent<CinemachineCamera>();
+            camera.Priority = 1500;
+            graph = PlayableGraph.Create(rig.name);
+        }
+
+        internal void Animate(Animator actor, AnimationClip clip, float offset = 0f)
+        {
+            var motion = AnimationClipPlayable.Create(graph, clip);
+            motion.SetTime(offset);
+            AnimationPlayableOutput.Create(graph, actor.name, actor).SetSourcePlayable(motion);
+        }
+
+        internal void Frame(Vector3 position, Vector3 target, float fov)
+        {
+            var lens = camera.Lens;
+            lens.FieldOfView = fov;
+            camera.Lens = lens;
+            camera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(target - position));
+        }
+
+        internal void Line(string speaker, string text)
+        {
+            if (line == text) return;
+            line = text;
+            panel.Show(speaker, text, "", 1f);
+        }
+
+        internal IEnumerator Say(string speaker, string text, float duration)
+        {
+            Line(speaker, text);
+            yield return new WaitForSeconds(duration);
+        }
+
+        internal IEnumerator Darken()
+        {
+            panel.Hide();
+            dark = true;
+            FadeController.FadeOut(.32f);
+            yield return new WaitForSeconds(.36f);
+        }
+
+        internal void Reveal()
+        {
+            camera.gameObject.SetActive(true);
+            // The aisle, corridor and reading table are separated by solid walls.
+            if (brain) brain.ResetState();
+            panel.gameObject.SetActive(true);
+            graph.Play();
+            dark = false;
+            FadeController.FadeIn(.4f);
+        }
+
+        internal IEnumerator Finish()
+        {
+            graph.Destroy();
+            camera.gameObject.SetActive(false);
+            if (brain) brain.ResetState();
+            panel.gameObject.SetActive(false);
+            yield return null;
+            dark = false;
+            FadeController.FadeIn(.32f);
+            yield return new WaitForSeconds(.32f);
+        }
+
+        public void Dispose()
+        {
+            if (graph.IsValid()) graph.Destroy();
+            if (camera) UnityEngine.Object.Destroy(camera.gameObject);
+            if (panel) panel.gameObject.SetActive(false);
+            if (dark) FadeController.FadeIn(.25f);
+        }
+    }
+}

@@ -159,7 +159,7 @@ namespace BullyingGame.LevelOne
             LibraryTarget = libraryEncounterPoint;
             director.LibraryView.ShowLines(new[] {
                 "Aji: Itu kacamata Radit!",
-                "Memet: Hei, Ji! Tunggu dulu!",
+                "Memet: Apa sih, Ji? Ikut campur mulu!",
                 "Aji: Aku harus bicara sama Memet. Radit butuh kacamatanya."
             }, director.CloseLibraryModal);
         }

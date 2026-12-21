@@ -978,7 +978,8 @@ namespace BullyingGame.LevelOne
                     if (choice == (round == 0 ? 1 : 0))
                     {
                         if (round == 0) LibraryQuestion(1, lives, remaining);
-                        else view.ShowLines(new[] { "Memet: Ya sudah, ambil sendiri. Aku pergi." }, () => StartCoroutine(LibraryWalkout()));
+                        else view.ShowLines(new[] { "Memet: Ya udah, ambil aja. Rak, cabut, yuk! Kita balik ke kelas duluan." },
+                            () => StartCoroutine(LibraryWalkout()));
                     }
                     else if (lives > 1) view.ShowLines(new[] { reason }, () => LibraryQuestion(round, lives - 1, remaining));
                     else StartCoroutine(LibraryRetry(reason, QuestFailureReason.AttemptsExhausted));
@@ -988,16 +989,19 @@ namespace BullyingGame.LevelOne
         IEnumerator LibraryWalkout()
         {
             director.LibraryView.HideModal();
-            permissionGranted = true;
-            LibraryTarget = GetLibraryPickupTarget();
-            director.Save();
+            director.LibraryView.SetGameplayVisible(false);
 
             if (libraryMemet != null)
             {
                 yield return LibraryMemetWalkout.Play(libraryMemet, timelineMemet, libraryEncounter,
                     director.Player.transform, libraryMemetExit, LibraryNavMesh);
+                if (librarySeating && timelineMemet && libraryRoute.Length >= 4)
+                    yield return librarySeating.LeaveTogether(timelineMemet, libraryRoute[3], libraryRoute[2], EndShot);
                 libraryMemet.gameObject.SetActive(false);
             }
+            permissionGranted = true;
+            LibraryTarget = GetLibraryPickupTarget();
+            director.Save();
             director.CloseLibraryModal();
         }
 
@@ -1032,7 +1036,11 @@ namespace BullyingGame.LevelOne
             director.OpenLibraryModal();
             director.LibraryView.HideModal();
             EndShot();
-            yield return PlayLibraryTimeline(libraryStudyCutscene);
+            director.LibraryView.SetGameplayVisible(false);
+            if (libraryStudyCutscene && libraryStudyCutscene.playableAsset)
+                yield return PlayLibraryTimeline(libraryStudyCutscene);
+            else if (librarySeating)
+                yield return librarySeating.FinishSummaries(director.Player.transform, bima);
             libraryStudyFinished = true;
             director.Save();
             director.CloseLibraryModal();
