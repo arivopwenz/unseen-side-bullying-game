@@ -13,48 +13,51 @@ MonoBehaviour:
   m_Name: Level03PhoneCaptionAji
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: WRD_L03_HP_AJI
-  title: Caption untuk Aji
+  title: Kenali perundungan terhadap Aji
   context: 
-  hint: 
-  feedback: 
+  hint: Cari ejekan yang disamarkan sebagai candaan.
+  feedback: Jatuhnya Aji tetap menyakitkan meski dibilang lucu.
   response: 
   phrases:
   - id: caption-1-1
-    text: Woy, lihat nih.
+    text: Ini kejadian tadi.
   - id: caption-1-2
-    text: Nih, tangkapan hari ini.
+    text: Ji, kamu nggak apa-apa?
   - id: caption-1-3
-    text: Yang belum lihat, sini.
+    text: Jangan baper, cuma bercanda.
   - id: caption-2-1
-    text: Jago amat nyium lantai.
+    text: Aji jago banget nyium lantai!
   - id: caption-2-2
-    text: Baru jalan udah nyungsep.
+    text: Aji tadi jatuh di sini.
   - id: caption-2-3
-    text: Aji, lantainya punya salah apa?
+    text: Lantainya licin, Ji.
   - id: caption-3-1
-    text: Jadiin stiker grup, yuk.
+    text: Tanya Aji sebelum kirim.
   - id: caption-3-2
-    text: Sebarin biar satu kelas lihat.
+    text: Pasang di status, yuk!
   - id: caption-3-3
-    text: Simpan, besok tunjukin ke dia.
+    text: Bantu Aji berdiri, yuk.
   answer:
-  - caption-1-1
+  - caption-1-3
   - caption-2-1
-  - caption-3-1
-  timeLimitSeconds: 20
+  - caption-3-2
+  timeLimitSeconds: 30
   maxAttempts: 3
   slotGroups:
-  - correctId: 
+  - correctId: caption-1-3
+    label: Dalih bercanda
     optionIds:
     - caption-1-1
     - caption-1-2
     - caption-1-3
-  - correctId: 
+  - correctId: caption-2-1
+    label: Menertawakan Aji
     optionIds:
     - caption-2-1
     - caption-2-2
     - caption-2-3
-  - correctId: 
+  - correctId: caption-3-2
+    label: Sebar tanpa izin
     optionIds:
     - caption-3-1
     - caption-3-2

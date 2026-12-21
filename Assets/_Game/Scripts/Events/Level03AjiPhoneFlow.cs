@@ -82,12 +82,12 @@ namespace BullyingGame.Events
             var detail = inbox.Find("Tanggal").GetComponent<TMP_Text>();
             title.text = "16:32";
             title.fontSize = 76;
-            detail.text = "Grup kelas";
+            detail.text = "HP Aji  •  Grup kelas";
             detail.color = new Color32(147, 219, 216, 255);
             var notice = StoryOverlay.Rect(inbox, "Pesan masuk", new Vector2(0, -105), new Vector2(446, 144));
             notice.gameObject.AddComponent<Image>().color = new Color32(35, 69, 82, 255);
             var from = HandsetView.Label(notice, "Memet", 28, 32, new Color32(155, 237, 209, 255));
-            var count = HandsetView.Label(notice, $"{posts.Length} foto baru", -24, 38, Color.white);
+            var count = HandsetView.Label(notice, $"{posts.Length} foto dan balasan", -24, 34, Color.white);
             from.raycastTarget = count.raycastTarget = false;
             notice.gameObject.SetActive(false);
             yield return Level03PhoneExchange.Fade(curtain, 0f, .72f);
@@ -142,7 +142,7 @@ namespace BullyingGame.Events
             photoControls.SetActive(false);
             photoThread.SetActive(false);
             replies.SetActive(true);
-            view.SetTopStoryObjective("Baca tanggapan teman-teman.");
+            view.SetTopStoryObjective("Baca riwayat percakapan grup kelas.");
             StartCoroutine(PlayReplies());
         }
 
@@ -165,9 +165,9 @@ namespace BullyingGame.Events
             next.interactable = false;
             string thought = photo switch
             {
-                0 => "Kenapa foto teman dijadikan bahan tertawaan? Aku kesal lihatnya.",
-                1 => "Ini sudah keterlaluan. Apa dia mikir rasanya kalau fotonya sendiri yang disebar?",
-                _ => "Itu fotoku. Aku muak kita diperlakukan begini. Aku perlu bicara sama seseorang."
+                0 => "Kemarin bekalnya diambil. Sekarang foto Bima mau dijadiin stiker?",
+                1 => "Radit paling nggak suka kalau ada yang ngatain kacamatanya.",
+                _ => "Lho… itu aku waktu jatuh. Kok dia masih nyimpen fotonya?"
             };
             yield return Level03PresentationAssets.Monologue(view, "Aji", thought, 4.2f);
             previous.interactable = photo > 0;
@@ -181,31 +181,57 @@ namespace BullyingGame.Events
             bimaLeft.SetActive(false);
             raditMessage.SetActive(false);
             raditLeft.SetActive(false);
-            yield return new WaitForSecondsRealtime(2f);
-            yield return ShowReply("Bima", bimaMessage, bimaLeft);
-            yield return new WaitForSecondsRealtime(2.4f);
-            yield return ShowReply("Radit", raditMessage, raditLeft);
-            yield return new WaitForSecondsRealtime(2f);
-            notification.SetActive(false);
+            typingStatus.gameObject.SetActive(false);
+            var memet = aftermath.MemetMessage;
+            memet.SetActive(false);
+            string lastReply = Body(memet).text;
+            threadStatus.text = "Riwayat grup  •  16.30";
+            yield return ShowReply(bimaMessage, 77f);
+            yield return ShowReply(memet, 218f, "Halah, bercanda doang, Bim.");
+            yield return ShowReply(raditMessage, 390f);
+
+            bimaMessage.SetActive(false);
+            raditMessage.SetActive(false);
+            threadStatus.text = "Balasan di grup kelas";
+            yield return ShowReply(memet, 77f, "Serius amat sih kalian.");
+            yield return ShowReply(bimaMessage, 245f, "Udah, Dit… percuma. Aku keluar dulu, ya.");
+            yield return ShowDeparture(bimaLeft, 383f);
+            memet.SetActive(false);
+            Move(bimaMessage, 77f);
+            Move(bimaLeft, 216f);
+            yield return ShowReply(raditMessage, 287f, "Tolong jangan simpan atau sebar foto kami, ya.");
+            yield return ShowDeparture(raditLeft, 426f);
             threadStatus.text = "2 anggota keluar";
+            Body(memet).text = lastReply;
+            Move(memet, 485f);
             phase = Phase.Complete;
-            aftermath?.Begin();
+            aftermath.Begin(typingStatus);
         }
 
-        private IEnumerator ShowReply(string author, GameObject message, GameObject departure)
+        private static TMP_Text Body(GameObject bubble) => bubble.transform.Find("Pesan").GetComponent<TMP_Text>();
+
+        private static void Move(GameObject bubble, float top)
         {
-            typingStatus.text = author + " sedang mengetik…";
-            typingStatus.gameObject.SetActive(true);
-            ShowNotification("Grup kelas", typingStatus.text, messageChime);
-            yield return new WaitForSecondsRealtime(3.2f);
-            notification.SetActive(false);
-            typingStatus.gameObject.SetActive(false);
-            notificationAudio.PlayOneShot(messageChime);
+            var rect = (RectTransform)bubble.transform;
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -top);
+        }
+
+        private IEnumerator ShowReply(GameObject message, float top, string text = null)
+        {
+            message.SetActive(false);
+            Move(message, top);
+            if (text != null) Body(message).text = text;
+            closeup.Tap(.6f);
             yield return Level03PhoneEffects.Reveal(message);
-            yield return new WaitForSecondsRealtime(5f);
-            ShowNotification("Grup kelas", author + " keluar dari grup.", leaveChime);
+            yield return new WaitForSecondsRealtime(text?.Length < 30 ? 2.3f : 3.5f);
+        }
+
+        private IEnumerator ShowDeparture(GameObject departure, float top)
+        {
+            Move(departure, top);
+            ShowNotification("Grup kelas", departure.GetComponent<TMP_Text>().text, leaveChime);
             yield return Level03PhoneEffects.Reveal(departure);
-            yield return new WaitForSecondsRealtime(2f);
+            yield return new WaitForSecondsRealtime(1.8f);
             notification.SetActive(false);
         }
 

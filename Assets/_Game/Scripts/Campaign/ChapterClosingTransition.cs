@@ -17,6 +17,7 @@ namespace BullyingGame.Campaign
         private TMP_Text title;
         private TMP_Text subtitle;
         private CanvasGroup titleArtwork;
+        private EpilogueEnding ending;
         private CanvasGroup titleCover;
         private RectTransform titleGroup;
         private CanvasGroup titleText;
@@ -186,6 +187,7 @@ namespace BullyingGame.Campaign
                 1 => ("Bima", Resources.Load<Texture2D>("ChapterOneOpening")),
                 2 => ("Radit", assets?.ChapterTwoArtwork),
                 3 => ("Memet", assets?.ChapterThreeArtwork),
+                5 => ("Epilog", Resources.Load<Texture2D>("ChapterFiveOpening")),
                 _ => (null, null)
             };
             if (artwork == null) return false;
@@ -197,7 +199,7 @@ namespace BullyingGame.Campaign
             titleArtwork = frame.gameObject.AddComponent<CanvasGroup>();
             titleArtwork.alpha = 0f;
             titleArtwork.blocksRaycasts = false;
-            if (chapter != 1) BuildFramedArtwork(frame, artwork, assets.ChapterLogo);
+            if (chapter != 1) BuildFramedArtwork(frame, artwork, assets?.ChapterLogo);
             else
             {
                 var image = frame.gameObject.AddComponent<RawImage>();
@@ -249,6 +251,7 @@ namespace BullyingGame.Campaign
 
         private IEnumerator Close(Func<bool> loadNext, Action onFailed, Func<bool> saveForMenu, bool last)
         {
+            if (last) ending = new EpilogueEnding(transform, title, subtitle);
             var buttons = gameObject.AddComponent<ChapterOneSummary>();
             buttons.BuildClosingChoices(last);
             Cursor.lockState = CursorLockMode.None;
@@ -305,12 +308,14 @@ namespace BullyingGame.Campaign
 
         private void SetTitle(float alpha)
         {
+            if (ending != null) { ending.Reveal(alpha); return; }
             title.alpha = alpha;
             if (subtitle != null) subtitle.alpha = alpha;
         }
 
         private void SetBackground(float alpha)
         {
+            ending?.FadeSky(alpha);
             if (titleArtwork == null)
             {
                 background.color = new Color(0f, 0f, 0f, alpha);

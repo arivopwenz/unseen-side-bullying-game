@@ -18,6 +18,7 @@ namespace BullyingGame.Player
         private Animator animator;
         private NavMeshAgent agent;
         private CharacterController controller;
+        private PlayerMovement movement;
         private PlayerFootstepAudio playerFootsteps;
         private float stepAt;
         private static readonly int Speed = Animator.StringToHash("Speed");
@@ -26,12 +27,21 @@ namespace BullyingGame.Player
             animator = GetComponent<Animator>();
             agent = GetComponentInParent<NavMeshAgent>();
             controller = GetComponentInParent<CharacterController>();
+            if (controller != null) movement = controller.GetComponent<PlayerMovement>();
         }
         private void Update()
         {
-            float speed = agent != null && agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude :
-                controller != null && controller.enabled ? Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude : 0;
-                        animator.SetFloat(Speed, speed, .12f, Time.deltaTime);
+            // CharacterController keeps its last velocity while dialogue disables movement.
+            // Keep the zero set by PlayerMovement.OnDisable and leave the rig active.
+            bool navigating = agent != null && agent.enabled && agent.isOnNavMesh;
+            float speed = 0f;
+            if (navigating || movement == null || movement.isActiveAndEnabled)
+            {
+                if (navigating) speed = agent.velocity.magnitude;
+                else if (controller != null && controller.enabled)
+                    speed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
+                animator.SetFloat(Speed, speed, .12f, Time.deltaTime);
+            }
             var state = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentState : GameState.Playing;
             float look = state == GameState.Dialogue || state == GameState.Cinematic || state == GameState.QTE ? .65f : .12f;
             if (headAim != null) headAim.weight = Mathf.Lerp(headAim.weight, look, 1f - Mathf.Exp(-5 * Time.deltaTime));

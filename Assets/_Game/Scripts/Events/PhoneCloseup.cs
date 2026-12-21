@@ -1,3 +1,5 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using BullyingGame.UI;
@@ -51,6 +53,9 @@ namespace BullyingGame.Events
         private Vector3 fullHeadScale;
         private float revealTime;
         private bool revealing;
+        private bool lowering;
+        private float phoneDrop;
+        private Quaternion headAtReveal;
         private float motionTime;
         private float notificationAge = 1f;
 
@@ -93,7 +98,38 @@ namespace BullyingGame.Events
         internal void RevealFace()
         {
             composing = false;
+            headAtReveal = head.localRotation;
+            revealTime = 0f;
             revealing = true;
+        }
+
+        internal void LowerPhone() => lowering = true;
+
+        internal void ReturnToPhone()
+        {
+            revealing = lowering = false;
+            phoneDrop = 0f;
+            head.localRotation = headAtReveal;
+            if (!preserveHead) head.localScale = Vector3.one * .001f;
+        }
+
+        internal IEnumerator UnsentDraft(TMP_Text field, string draft)
+        {
+            field.gameObject.SetActive(true);
+            for (int i = 1; i <= draft.Length; i++)
+            {
+                field.text = draft.Substring(0, i) + "|";
+                if (i % 3 == 1) Tap((i % 4) / 3f);
+                yield return new WaitForSecondsRealtime(.09f);
+            }
+            yield return new WaitForSecondsRealtime(1.15f);
+            Tap(.94f);
+            for (int i = draft.Length - 1; i >= 0; i--)
+            {
+                field.text = draft.Substring(0, i) + "|";
+                yield return new WaitForSecondsRealtime(.035f);
+            }
+            field.text = "";
         }
 
         internal void Tap(float lane) => BeginTap(new Vector2(Mathf.Lerp(.012f, .054f, lane), -.066f));
@@ -145,16 +181,18 @@ namespace BullyingGame.Events
             float lift = 1f - Mathf.SmoothStep(0f, 1f, motionTime / .78f);
             float breath = Mathf.Sin(motionTime * 1.85f);
             float lower = revealing ? Mathf.SmoothStep(0, 1, revealTime / .75f) : 0f;
+            if (lowering) phoneDrop = Mathf.MoveTowards(phoneDrop, 1f, dt);
+            float drop = Mathf.SmoothStep(0f, 1f, phoneDrop);
             var offset = new Vector3(.0016f * Mathf.Sin(motionTime * 1.3f),
                 -.014f + .002f * breath - .065f * lift - .0016f * vibration - .055f * lower, .015f * lift + .002f * press);
-            phone.SetPositionAndRotation(atRest + view * offset,
-                view * Quaternion.Euler(-5f - lift * 15f + .65f * vibration, 3f * composeOffset,
+            phone.SetPositionAndRotation(atRest + view * offset - body.up * (.14f * drop),
+                view * Quaternion.Euler(-5f - lift * 15f + .65f * vibration - 22f * drop, 3f * composeOffset,
                     -2.4f + 1.2f * composeOffset + .48f * breath - 5f * lift));
             PoseHands(body);
             if (revealing)
             {
                 revealTime += dt;
-                RevealActor(body, shoulders, eye, view);
+                RevealActor(body, shoulders, drop);
             }
             else
             {
@@ -163,15 +201,17 @@ namespace BullyingGame.Events
             }
         }
 
-        private void RevealActor(Transform body, Vector3 shoulders, Vector3 eye, Quaternion pov)
+        private void RevealActor(Transform body, Vector3 shoulders, float drop)
         {
-            float amount = Mathf.SmoothStep(0f, 1f, revealTime / .78f);
-            Vector3 face = shoulders + body.up * .42f + body.forward * .13f;
-            Vector3 location = face + body.forward * .88f + body.right * .36f + body.up * .075f;
-            Vector3 position = Vector3.Lerp(eye, location, amount);
-            shot.SetPositionAndRotation(position,
-                Quaternion.Slerp(pov, Quaternion.LookRotation(face - location, body.up), amount));
-            if (amount > .47f) head.localScale = fullHeadScale;
+            // Cut outside the head for the reverse shot, then slowly push in.
+            float amount = Mathf.SmoothStep(0f, 1f, revealTime / 4f);
+            head.localScale = fullHeadScale;
+            // Keep the seated idle's head turns from taking the eyes off the phone.
+            float glance = Mathf.Sin(revealTime * 1.7f) * 1.6f;
+            head.rotation = body.rotation * Quaternion.Euler(10f + 4f * amount + 6f * drop, glance, -2f);
+            Vector3 face = shoulders + body.up * .36f + body.forward * .13f;
+            Vector3 location = face + body.forward * (1.04f - .11f * amount) + body.right * .35f - body.up * .04f;
+            shot.SetPositionAndRotation(location, Quaternion.LookRotation(face - location, body.up));
         }
 
         private void PoseHands(Transform body)
@@ -179,7 +219,8 @@ namespace BullyingGame.Events
             Vector3 leftElbow = left.UpperArm.position - body.right * .28f - body.up * .38f;
             Vector3 rightElbow = right.UpperArm.position + body.right * .28f - body.up * .38f;
 
-            left.Reach(phone.TransformPoint(new Vector3(-.18f, -.31f, .063f)),
+            Vector3 grip = revealing ? new Vector3(-.125f, -.23f, .06f) : new Vector3(-.18f, -.31f, .063f);
+            left.Reach(phone.TransformPoint(grip),
                 phone.rotation * Quaternion.Euler(17f, -10f, -20f), leftElbow);
             float resting = 1f - press;
             Vector3 target = preserveHead
@@ -188,6 +229,7 @@ namespace BullyingGame.Events
             Vector3 roll = preserveHead
                 ? new Vector3(-5f, 22f, -9f + 17f * press)
                 : new Vector3(-30f, 20f, 31f - 10f * press);
+            if (revealing) target = new Vector3(.125f, -.235f, .06f);
             right.Reach(phone.TransformPoint(target), phone.rotation * Quaternion.Euler(roll), rightElbow);
 
             // Imported Avatars can use different finger axes. The Aji rig needs a
@@ -200,7 +242,9 @@ namespace BullyingGame.Events
             if (right.Thumb.Ready)
             {
                 right.CurlFingers(1f, preserveHead ? 31f : 42f, preserveHead);
-                Vector3 hover = phone.TransformPoint(new Vector3(.299f, -.343f, preserveHead ? .015f : -.052f));
+                Vector3 hover = phone.TransformPoint(revealing
+                    ? new Vector3(.12f, -.095f, -.018f)
+                    : new Vector3(.299f, -.343f, preserveHead ? .015f : -.052f));
                 Vector3 touch = phone.TransformPoint(new Vector3(tapPosition.x, tapPosition.y, -.004f) / phone.localScale.x);
                 right.Thumb.Reach(Vector3.Lerp(hover, touch, press));
             }

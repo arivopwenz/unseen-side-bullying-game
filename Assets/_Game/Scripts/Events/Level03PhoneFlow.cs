@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using BullyingGame.Audio;
 using BullyingGame.Core;
 using BullyingGame.LevelOne;
 using BullyingGame.UI;
@@ -41,11 +42,11 @@ namespace BullyingGame.Events
         [SerializeField] private PhoneCloseup closeup;
         [SerializeField] private TMP_Text captionLabel, draftStatus, sentStatus, photoHint, attachmentCount;
         [SerializeField] private Image memePhoto;
-        [SerializeField] private Button editButton, continueButton;
+        [SerializeField] private Button continueButton;
         [SerializeField] private GameObject reviewControls;
         [SerializeField] private CanvasGroup transitionCurtain;
 
-        private enum Phase { Gallery, Introduction, Compose, Review, Sending, Sent }
+        private enum Phase { Gallery, Introduction, Compose, Retry, Review, Sending, Sent }
         private Phase phase;
         private int roundIndex;
         private int selectedPhoto;
@@ -83,7 +84,6 @@ namespace BullyingGame.Events
             }
             confirmPhoto.onClick.AddListener(ConfirmPhoto);
             nextPhoto.onClick.AddListener(NextRound);
-            editButton.onClick.AddListener(EditCaption);
             continueButton.onClick.AddListener(ConfirmReview);
             puzzle.UseCaptionFrames(confirmPhoto, continueButton, nextPhoto);
             if (sentStatus.GetComponent<CanvasGroup>() == null)
@@ -104,7 +104,7 @@ namespace BullyingGame.Events
         {
             var loading = LoadingScreenController.Instance;
             while (loading != null && loading.IsLoading) yield return null;
-            view.ShowWordQuestIntro("Pilih foto, lalu susun caption untuk dikirim ke grup kelas.", ShowGallery);
+            view.ShowWordQuestIntro("Cari satu tanda perundungan di tiap kolom draf Memet.\n30 detik • 3 kesempatan", ShowGallery);
         }
 
         private void ShowGallery()
@@ -119,7 +119,7 @@ namespace BullyingGame.Events
             titleShadow.text = $"FOTO {name}";
             galleryTitle.text = $"FOTO <color=#FFD34A>{name}</color>";
             galleryProgress.text = $"Putaran {roundIndex + 1} dari {rounds.Length}";
-            galleryHint.text = "Pilih satu foto untuk dikirim ke grup kelas.";
+            galleryHint.text = "Pilih foto untuk memeriksa draf Memet.";
             for (int i = 0; i < photoButtons.Length; i++)
             {
                 photoThumbnails[i].sprite = Round.Photos[i];
@@ -134,7 +134,7 @@ namespace BullyingGame.Events
             photoHint.gameObject.SetActive(true);
             photoHint.text = "Foto belum dilampirkan";
             captionLabel.text = "";
-            draftStatus.text = "Draf " + Round.Character;
+            draftStatus.text = "Draf Memet";
             attachmentCount.text = "";
             questBackdrop.SetActive(true);
             gallery.SetActive(true);
@@ -152,7 +152,7 @@ namespace BullyingGame.Events
             closeup.Tap(index / 2f);
             for (int i = 0; i < photoHighlights.Length; i++)
                 photoHighlights[i].enabled = i == index;
-            galleryHint.text = "Tekan <color=#FFD34A>Pakai foto</color> untuk menyusun caption.";
+            galleryHint.text = "Tekan <color=#FFD34A>Cek draf</color> untuk mencari tanda perundungan.";
             confirmPhoto.interactable = true;
             Focus(confirmPhoto);
         }
@@ -166,10 +166,11 @@ namespace BullyingGame.Events
             closeup.SetEmphasis(.42f);
             effects.SetPressure(new Color(.19f, .025f, .08f), .30f);
             effects.Pulse();
-            if (puzzle.OpenCaption(Round.Caption, UpdateDraft, ShowReview))
+            StoryMusic.SetTheme(StoryMusic.Theme.Threat);
+            if (puzzle.OpenCaption(Round.Caption, UpdateDraft, ShowReview, ShowRetry))
             {
                 phase = Phase.Compose;
-                draftStatus.text = "Draf " + Round.Character;
+                draftStatus.text = "Draf Memet";
             }
             else ShowGallery();
         }
@@ -186,27 +187,30 @@ namespace BullyingGame.Events
             phase = Phase.Review;
             questBackdrop.SetActive(false);
             closeup.SetComposing(false);
-            draftStatus.text = "Draf  •  Grup kelas";
+            draftStatus.text = "Draf Memet";
             view.SetGameplayVisible(true);
-            view.SetTopStoryObjective("Periksa foto dan caption sebelum mengirim.");
-            sentStatus.text = "Kirim";
+            view.SetTopStoryObjective(Round.Caption.Feedback);
+            sentStatus.text = "Perundungan terdeteksi";
             sentStatus.alignment = TextAlignmentOptions.MidlineRight;
             sentStatus.gameObject.SetActive(true);
             reviewControls.SetActive(true);
             Focus(continueButton);
         }
 
-        private void EditCaption()
+        private void ShowRetry(QuestFailureReason reason)
         {
-            if (phase != Phase.Review) return;
-            phase = Phase.Compose;
-            questBackdrop.SetActive(true);
-            reviewControls.SetActive(false);
-            view.SetGameplayVisible(false);
-            closeup.SetComposing(true);
-            draftStatus.text = "Draf " + Round.Character;
-            sentStatus.gameObject.SetActive(false);
-            puzzle.SetExternalPause(false);
+            phase = Phase.Retry;
+            questBackdrop.SetActive(false);
+            closeup.SetComposing(false);
+            captionLabel.text = "";
+            draftStatus.text = "Draf Memet";
+            view.SetGameplayVisible(true);
+            view.SetTopStoryObjective(reason == QuestFailureReason.TimeExpired
+                ? "Waktu habis. Cari satu tanda perundungan per kolom."
+                : "Kesempatan habis. Perhatikan judul tiap kotak.");
+            nextLabel.text = "Coba lagi";
+            nextPhoto.gameObject.SetActive(true);
+            Focus(nextPhoto);
         }
 
         private void ConfirmReview()
@@ -215,7 +219,7 @@ namespace BullyingGame.Events
             phase = Phase.Sending;
             reviewControls.SetActive(false);
             view.SetGameplayVisible(false);
-            puzzle.ClosePuzzle();
+            sentStatus.gameObject.SetActive(false);
             SetState(GameState.Cinematic);
             StartCoroutine(MemetSends());
         }
@@ -234,12 +238,11 @@ namespace BullyingGame.Events
             sentStatus.alignment = TextAlignmentOptions.MidlineLeft;
             sent.Add(new Level03PhonePost(memePhoto.sprite, captionLabel.text));
             bool last = roundIndex + 1 >= rounds.Length;
-            if (last) closeup.RevealFace();
             string thought = roundIndex switch
             {
-                0 => "Hehe, sudah terkirim. Lihat saja, nanti yang lain pasti ikut ketawa.",
-                1 => "Nah, yang ini lebih lucu. Pasti sekarang mereka nunggu kirimanku lagi.",
-                _ => "Akhirnya semua lihat kirimanku. Rasanya puas juga."
+                0 => "Hehe. Biasanya Raka paling dulu ketawa.",
+                1 => "Kok belum ada yang balas? Coba satu lagi, deh.",
+                _ => "Nah, yang ini pasti bikin mereka ketawa."
             };
             yield return Level03PresentationAssets.Monologue(view, "Memet", thought, 3.8f);
             phase = Phase.Sent;
@@ -253,9 +256,46 @@ namespace BullyingGame.Events
             }
             else
             {
-                yield return new WaitForSecondsRealtime(.65f);
+                yield return AfterThePosts();
                 yield return SwitchToAji();
             }
+        }
+
+        private IEnumerator AfterThePosts()
+        {
+            // Aji will read the full exchange later. Here Memet sees what is left of it.
+            StoryMusic.SetTheme(StoryMusic.Theme.None);
+            sentStatus.text = "Beberapa saat kemudian…";
+            yield return new WaitForSecondsRealtime(1.5f);
+            memePhoto.enabled = false;
+            attachmentCount.text = "";
+            draftStatus.text = "Grup kelas";
+            captionLabel.text = "Bima keluar dari grup.";
+            sentStatus.text = "";
+            var message = (RectTransform)memePhoto.transform.parent;
+            message.GetComponent<Image>().color = new Color32(30, 65, 72, 255);
+            photoHint.text = "";
+            photoHint.gameObject.SetActive(true);
+            photoHint.rectTransform.sizeDelta = new Vector2(394f, 260f);
+            photoHint.color = Color.white;
+            closeup.Notify();
+            yield return new WaitForSecondsRealtime(1.3f);
+            captionLabel.text += "\nRadit keluar dari grup.";
+            closeup.Notify();
+            yield return new WaitForSecondsRealtime(1f);
+            closeup.TapSend();
+            photoHint.text = "<color=#95EDDA>Memet</color>\nLah, malah pada keluar. Baper banget.";
+            yield return new WaitForSecondsRealtime(2.3f);
+            sentStatus.text = "Draf • Belum dikirim";
+            photoHint.fontSize = 40;
+            yield return closeup.UnsentDraft(photoHint, "Maaf, aku…");
+            sentStatus.text = "Draf dihapus";
+            closeup.RevealFace();
+            yield return new WaitForSecondsRealtime(.8f);
+            yield return Level03PresentationAssets.Monologue(view, "Memet", "Kok… malah pada keluar?", 2.3f);
+            closeup.LowerPhone();
+            yield return Level03PresentationAssets.Monologue(view, "Memet", "Padahal aku cuma pengin mereka ketawa…", 3f);
+            yield return new WaitForSecondsRealtime(.75f);
         }
 
         private IEnumerator SwitchToAji()
@@ -284,6 +324,16 @@ namespace BullyingGame.Events
 
         private void NextRound()
         {
+            if (phase == Phase.Retry)
+            {
+                nextPhoto.gameObject.SetActive(false);
+                view.SetGameplayVisible(false);
+                questBackdrop.SetActive(true);
+                closeup.SetComposing(true);
+                phase = Phase.Gallery;
+                ConfirmPhoto();
+                return;
+            }
             if (phase != Phase.Sent) return;
             if (roundIndex + 1 >= rounds.Length)
             {

@@ -29,7 +29,7 @@ namespace BullyingGame.UI
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class WordResultTile : MaskableGraphic
     {
-        internal enum TileStyle { CheckedPaper, Continue, Paper, Badge }
+        internal enum TileStyle { CheckedPaper, Continue, Paper, Badge, Dialogue }
         internal TileStyle Style { get; set; }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -43,6 +43,11 @@ namespace BullyingGame.UI
             void Round(float x, float y, float w, float h, float r, Color32 tint)
                 => RoundMesh.Round(mesh, x, y, w, h, r, tint);
 
+            if (Style == TileStyle.Dialogue)
+            {
+                Round(0, 0, rect.width, rect.height, Mathf.Min(39, rect.height / 2), new Color32(12, 31, 61, 207));
+                return;
+            }
             if (Style != TileStyle.Badge)
             {
                 float w = rect.width, h = rect.height;

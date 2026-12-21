@@ -56,5 +56,11 @@ namespace BullyingGame.Campaign
                 t.localScale = prop.scale;
             }
         }
+
+        internal void ShowExhibit()
+        {
+            var art = Array.Find(props, prop => prop.id == "sikka-art");
+            if (art?.visual) art.visual.SetActive(true);
+        }
     }
 }

@@ -14,6 +14,7 @@ namespace BullyingGame.Prologue
         [SerializeField] private PlayableDirector masukKelas;
         [SerializeField] private PlayableDirector tanyaSikka;
         [SerializeField] private PlayableDirector istirahat;
+        [SerializeField] private PlayableDirector pulangBersama;
 
         [Header("Timeline Actors")]
         [SerializeField] private Animator[] cinematicActors;
@@ -65,6 +66,7 @@ namespace BullyingGame.Prologue
             if (tanyaSikka != null && tanyaSikka.playableAsset != null)
                 yield return Play(tanyaSikka);
             yield return Play(istirahat);
+            yield return Play(pulangBersama);
             if (ChapterSceneFlow.PlayLevelOneFromBeginning())
             {
                 var save = Save.SaveManager.Instance;

@@ -45,6 +45,32 @@ namespace BullyingGame.Prologue
         private RawImage familyBanner;
         private TMP_Text familyName;
         private RectTransform correctSentence;
+        private TMP_Text fallbackName;
+
+        internal void PrepareEpilogue(TMP_FontAsset font)
+        {
+            if (!IsConfigured || fallbackName) return;
+            var panel = StoryOverlay.Rect(canvasUtama.transform, "Latar dialog", Vector2.zero, Vector2.zero);
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.SetAsFirstSibling();
+            var tile = panel.gameObject.AddComponent<WordResultTile>();
+            tile.Style = WordResultTile.TileStyle.Dialogue;
+            tile.raycastTarget = false;
+            teksDialogue.fontSize = 27;
+            teksDialogue.resizeTextForBestFit = true;
+            teksDialogue.resizeTextMinSize = 18;
+            teksDialogue.resizeTextMaxSize = 27;
+
+            var badge = StoryOverlay.Rect(canvasUtama.transform, "Nama pembicara", new Vector2(118, 0), new Vector2(214, 62));
+            badge.anchorMin = badge.anchorMax = Vector2.up;
+            badge.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Continue;
+            fallbackName = StoryOverlay.Text(badge, "Nama", "", Vector2.zero, new Vector2(188, 46), 26);
+            fallbackName.alignment = TextAlignmentOptions.Center;
+            if (font) fallbackName.font = font;
+            fallbackName.color = new Color32(14, 38, 78, 255);
+            badge.gameObject.SetActive(false);
+        }
 
         internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
         {
@@ -157,6 +183,11 @@ namespace BullyingGame.Prologue
 
         private void RenderPortrait(string name, Sprite sprite)
         {
+            if (fallbackName)
+            {
+                fallbackName.text = name;
+                fallbackName.transform.parent.gameObject.SetActive(!sprite && !string.IsNullOrWhiteSpace(name));
+            }
             if (familyBanner != null)
             {
                 Texture2D familyPhoto = name switch

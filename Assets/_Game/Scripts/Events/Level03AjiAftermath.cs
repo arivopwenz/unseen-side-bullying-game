@@ -39,6 +39,7 @@ namespace BullyingGame.Events
         private GameObject questBackdrop;
 
         internal void BindView(LevelOneView presentation) => view = presentation;
+        internal GameObject MemetMessage => memetMessage;
 
         private void Awake()
         {
@@ -51,22 +52,39 @@ namespace BullyingGame.Events
             quest.PieceEdited += OnPieceEdited;
         }
 
-        internal void Begin()
+        internal void Begin(TMP_Text draft)
         {
             if (stage != Stage.Waiting) return;
             stage = Stage.Group;
-            StartCoroutine(ShowMemetThenFatimahNotice());
+            StartCoroutine(ShowMemetThenFatimahNotice(draft));
         }
 
-        private IEnumerator ShowMemetThenFatimahNotice()
+        private IEnumerator ShowMemetThenFatimahNotice(TMP_Text draft)
         {
             yield return new WaitForSecondsRealtime(1.25f);
             Chime();
             yield return Level03PhoneEffects.Reveal(memetMessage);
-            yield return new WaitForSecondsRealtime(5.8f);
+            yield return new WaitForSecondsRealtime(3.2f);
+            view.SetGameplayVisible(false);
+            memetMessage.SetActive(false);
+            draft.fontSize = 31;
+            draft.color = new Color32(155, 237, 209, 255);
+            yield return closeup.UnsentDraft(draft, "Met, kamu keterlaluan!");
+            draft.gameObject.SetActive(false);
+            closeup.RevealFace();
+            effects.SetPressure(new Color(.45f, .024f, .066f), .35f);
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Bima… Radit…", 1.9f);
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku juga marah. Tapi kalau aku balas sekarang, apa malah makin parah?", 4.4f);
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku harus gimana…", 2.1f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            closeup.ReturnToPhone();
+            memetMessage.SetActive(true);
+            effects.SetPressure(Color.clear, 0f);
             stage = Stage.Portrait;
+            view.SetGameplayVisible(true);
             view?.SetTopStoryObjective("Baca pesan pribadi Fatimah.");
             portraitNotice.SetActive(true);
+            closeup.Notify();
             Chime();
             Focus(fatimahPortrait);
         }
@@ -78,9 +96,18 @@ namespace BullyingGame.Events
             closeup.Tap(.5f);
             portraitNotice.SetActive(false);
             groupThread.SetActive(false);
-            StartCoroutine(ReceiveThread("Fatimah", fatimah,
-                "Ji, aku lihat yang terjadi di grup. Kamu pasti capek menghadapi semua itu.",
-                "Kalau kamu mau, besok aku temani bicara sama Bu Ratna.", "Balas Fatimah"));
+            StartCoroutine(ReadFatimah());
+        }
+
+        private IEnumerator ReadFatimah()
+        {
+            yield return ReceiveThread("Fatimah", fatimah,
+                "Ji, kamu nggak apa-apa? Aku lihat yang Memet kirim tadi.",
+                "Aku nggak terusin fotonya. Aku juga udah tanya kabar Bima sama Radit.");
+            yield return new WaitForSecondsRealtime(3.8f);
+            yield return ReceiveThread("Fatimah", fatimah,
+                "Kayaknya kita nggak bisa diam terus, Ji. Kamu nggak harus hadapi ini sendirian.",
+                "Kalau kamu mau, besok aku temani cerita ke Bu Ratna.", "Balas Fatimah");
         }
 
         private void Advance()

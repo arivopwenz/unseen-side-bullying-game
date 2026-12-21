@@ -23,6 +23,8 @@ namespace BullyingGame.Campaign
 
         void Start()
         {
+            // This scene only needs the view for the retry dialog, never the gameplay HUD.
+            view.SetGameplayVisible(false);
             // In Level01 the handover is an additive scene. Its owner resumes the
             // quest so Bima and Aji can still report the incident to Bu Ratna.
             if (SceneManager.GetSceneByName(ChapterSceneFlow.LevelOneSceneName).isLoaded)
@@ -31,7 +33,6 @@ namespace BullyingGame.Campaign
                 return;
             }
             GameStateManager.Instance?.SetState(GameState.Cinematic);
-            view.SetGameplayVisible(false);
             timeline.stopped += OnStopped;
             if (timeline.state != PlayState.Playing) timeline.Play();
         }

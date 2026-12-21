@@ -13,48 +13,51 @@ MonoBehaviour:
   m_Name: Level03PhoneCaptionRadit
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: WRD_L03_HP_RADIT
-  title: Caption untuk Radit
+  title: Kenali perundungan terhadap Radit
   context: 
-  hint: 
-  feedback: 
+  hint: Temukan sindiran yang menyasar kacamata Radit.
+  feedback: Memet menyindir penglihatan Radit lewat foto.
   response: 
   phrases:
   - id: caption-1-1
-    text: Woy, lihat nih.
+    text: Lihat si mata empat!
   - id: caption-1-2
-    text: Nih, tangkapan hari ini.
+    text: Ada yang lihat Radit?
   - id: caption-1-3
-    text: Yang belum lihat, sini.
+    text: Lagi cari buku, Dit?
   - id: caption-2-1
-    text: Kacamatanya gede, fokusnya entah ke mana.
+    text: Radit masih cari buku.
   - id: caption-2-2
-    text: Radit, raknya di depan mata.
+    text: Kaca tebal, rak aja nggak kelihatan.
   - id: caption-2-3
-    text: Gayanya serius, mukanya masih loading.
+    text: Rak itu di sebelahmu, Dit.
   - id: caption-3-1
-    text: Jadiin stiker grup, yuk.
+    text: Jangan sebar fotonya.
   - id: caption-3-2
-    text: Sebarin biar satu kelas lihat.
+    text: Bantu cari, yuk.
   - id: caption-3-3
-    text: Simpan, besok tunjukin ke dia.
+    text: Terusin ke kelas sebelah!
   answer:
   - caption-1-1
-  - caption-2-1
-  - caption-3-1
-  timeLimitSeconds: 20
+  - caption-2-2
+  - caption-3-3
+  timeLimitSeconds: 30
   maxAttempts: 3
   slotGroups:
-  - correctId: 
+  - correctId: caption-1-1
+    label: Sindiran fisik
     optionIds:
     - caption-1-1
     - caption-1-2
     - caption-1-3
-  - correctId: 
+  - correctId: caption-2-2
+    label: Ejekan terselubung
     optionIds:
     - caption-2-1
     - caption-2-2
     - caption-2-3
-  - correctId: 
+  - correctId: caption-3-3
+    label: Sebar tanpa izin
     optionIds:
     - caption-3-1
     - caption-3-2

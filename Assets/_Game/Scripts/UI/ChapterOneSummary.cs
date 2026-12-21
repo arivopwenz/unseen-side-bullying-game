@@ -101,7 +101,7 @@ namespace BullyingGame.UI
             cover = panel.gameObject.AddComponent<CanvasGroup>();
             cover.alpha = 0;
             cover.interactable = false;
-            BuildChoices(panel, 0, last ? -265 : -190, last ? null : "Lanjut", false);
+            BuildChoices(panel, 0, last ? -390 : -190, last ? null : "Lanjut", false);
         }
 
         private void BuildChoices(RectTransform panel, float x, float y, string continueLabel, bool replay)

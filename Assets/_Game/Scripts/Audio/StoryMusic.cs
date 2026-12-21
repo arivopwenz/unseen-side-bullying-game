@@ -101,6 +101,7 @@ namespace BullyingGame.Audio
                 < 11.45 => Theme.Recess, < 22 => Theme.Trouble, < 36 => Theme.Threat, _ => Theme.Hope
             },
             "Istirahat" => Theme.Recess,
+            "Pulang Bersama" => time < 25 ? Theme.Home : Theme.Hope,
             "Canteen" => time < 15.6 ? Theme.Calm : time < 26 ? Theme.Trouble : Theme.Threat,
             "Cutscene BotolTimeline" => time < 13.30 ? Theme.Hope : Theme.Mischief,
             "Intro Bu Guru beri tugas" => time < 25.82 ? Theme.Calm : time < 40 ? Theme.Trouble : Theme.Threat,

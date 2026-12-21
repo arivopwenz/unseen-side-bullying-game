@@ -116,7 +116,9 @@ namespace BullyingGame.Events
                     Dialogue(new[]
                     {
                         "Aji: Bim, boleh ngobrol sebentar? Aku habis bertemu Raka. Dia mau ikut cerita ke Bu Ratna soal apa yang terjadi di grup.",
-                        "Bima: Aku keluar dari grup karena setiap HP bunyi aku takut ada orang yang kirim fotoku lagi. Hari ini pun aku masih kepikiran kalau ada yang ketawa pas aku lewat.",
+                        "Bima: Aku udah minta Memet hapus fotoku. Dia malah bilang cuma bercanda. Tiap HP bunyi, aku takut ada yang kirim stiker wajahku.",
+                        "Aji: Aku baca pesanmu, Bim. Semalam aku juga marah. Udah ngetik balasan, terus kuhapus lagi.",
+                        "Bima: Aku juga sempat ngetik berkali-kali. Akhirnya aku keluar aja. Tadi ada yang ketawa pas aku lewat, rasanya kayak di grup lagi.",
                         "Bima: Kalau Memet tahu aku ikut lapor, gimana kalau dia nyari aku pas pulang? Aku sudah capek pura-pura semuanya biasa aja.",
                         "Aji: Kita bisa atur cara menemui Bu Ratna. Kamu tetap boleh menentukan bagian mana yang siap kamu ceritakan."
                     },
@@ -190,8 +192,9 @@ namespace BullyingGame.Events
                     Persuade(persuadeFatimah, "Radit", () => Dialogue(new[]
                     {
                         "Fatimah: Aku ikut. Semalam aku bilang ke Aji aku mau bantu, dan aku masih mau menepatinya.",
-                        "Fatimah: Waktu pesan itu mulai ramai, aku lihat orang-orang lebih sibuk menanggapi fotonya daripada bertanya kalian baik-baik aja atau nggak.",
-                        "Radit: Aku mau Bu Ratna dengar bagian itu. Kalau aku kesulitan cerita, boleh bantu mulai dulu?",
+                        "Radit: Semalam pas kamu tanya kabarku, aku cuma baca. Aku takut kamu mau bahas fotonya lagi.",
+                        "Fatimah: Nggak apa-apa, Dit. Aku cuma pengin kamu tahu ada yang mau dengerin.",
+                        "Radit: Kalau aku kesulitan cerita ke Bu Ratna, boleh bantu mulai dulu?",
                         "Fatimah: Boleh. Kita samperin Raka dulu, lalu kita masuk bareng-bareng."
                     }, () =>
                     {

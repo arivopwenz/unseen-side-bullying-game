@@ -51,6 +51,7 @@ namespace BullyingGame.Campaign
         string chapterHeading;
         int dismissedFrame;
         string interactLabel, pauseLabel, journalLabel, dodgeLabel;
+        EpiloguePerformance epilogue;
 
         public CampaignChapterData Content => content;
         public CampaignProgress Data => data;
@@ -65,6 +66,7 @@ namespace BullyingGame.Campaign
         void Awake()
         {
             view = GetComponent<LevelOneView>();
+            epilogue = GetComponent<EpiloguePerformance>();
             if (content != null && (content.chapter == 2 || content.chapter == 5)) view.UseTutorialDialogue();
             challenges = GetComponent<CampaignChallenges>();
             BootstrapLauncher.EnsurePersistentSystems();
@@ -121,7 +123,8 @@ namespace BullyingGame.Campaign
                     previousRadit.gameObject.SetActive(false);
                 }
             }
-            view.EnableQuestDirection(player.transform, 1.5f, includeMap: classroomRadit != null);
+            view.EnableQuestDirection(player.transform, 1.5f, includeMap: classroomRadit != null || epilogue);
+            if (epilogue) view.ConfigureEpilogue(epilogue);
             data.activeChapter = content.chapter;
             data.unlockedChapter = Mathf.Max(data.unlockedChapter, content.chapter);
             var spawn = content.spawn;
@@ -167,19 +170,7 @@ namespace BullyingGame.Campaign
                 if (!freeEpilogue) ChapterResult();
                 else
                 {
-                    var cast = transform.Find("Characters");
-                    var friend = cast == null ? null : cast.Cast<Transform>()
-                        .Where(actor => actor.gameObject.activeInHierarchy &&
-                            Vector3.Distance(actor.position, player.transform.position) < 3f)
-                        .OrderBy(actor => Vector3.Distance(actor.position, player.transform.position)).FirstOrDefault();
-                    view.RefreshCampaign(content.title, "Epilog • Jelajahi sekolah. Menu jeda untuk kembali ke menu utama.",
-                        friend != null ? "[" + interactLabel + "] Sapa " + friend.name : "",
-                        "", false);
-                    if (friend != null && input.Movement.Interact.WasPressedThisFrame())
-                    {
-                        SetModal(GameState.Dialogue);
-                        view.ShowLines(new[] { EpilogueLine(friend.name) }, CloseModal);
-                    }
+                    GreetFriend(true);
                 }
                 return;
             }
@@ -190,19 +181,34 @@ namespace BullyingGame.Campaign
                 objective = $"Cari kacamata Radit di perpustakaan ({SitesChecked()}/4).";
             }
             bool near = CanUse();
-            bool escort = Step.kind == CampaignTaskKind.LibraryEscort;
-            view.RefreshCampaign(chapterHeading, objective,
-                near && !escort && !(evade != null && evade.Running) ? "[" + interactLabel + "] " + Step.title : "",
-                saveFailed ? "Progres belum tersimpan. Buka menu jeda untuk mencoba lagi." : "",
-                false, player.transform, Target);
             if (Target != null && Target != markedPoint)
             {
                 markedPoint = Target;
                 GroundMarker.SetTarget(Target.position);
                 Minimap.SetMissionTarget(Target.position);
             }
+            if (!near && Step.id == "L05-Q07" && GreetFriend(false)) return;
+            bool escort = Step.kind == CampaignTaskKind.LibraryEscort;
+            view.RefreshCampaign(chapterHeading, objective,
+                near && !escort && !(evade != null && evade.Running) ? "[" + interactLabel + "] " + Step.title : "",
+                saveFailed ? "Progres belum tersimpan. Buka menu jeda untuk mencoba lagi." : "",
+                false, player.transform, Target);
             if (near && (escort || input.Movement.Interact.WasPressedThisFrame()) && !(evade != null && evade.Running)) Use();
         }
+        bool GreetFriend(bool freeWalk)
+        {
+            var friend = epilogue ? epilogue.NearestFriend() : null;
+            if (!friend && !freeWalk) return false;
+            view.RefreshCampaign(content.title, freeWalk ? "Jelajahi sekolah. Buka jeda untuk kembali ke menu utama." : Step.objective,
+                friend ? $"[{interactLabel}] Sapa {friend.name}" : "", "", false, player.transform, Target);
+            if (friend && input.Movement.Interact.WasPressedThisFrame())
+            {
+                SetModal(GameState.Dialogue);
+                view.ShowLines(new[] { EpilogueLine(friend.name) }, CloseModal);
+            }
+            return true;
+        }
+
         static string EpilogueLine(string actor)
         {
             switch (actor)
@@ -431,6 +437,7 @@ namespace BullyingGame.Campaign
             string[] lines = Step.afterLines ?? Array.Empty<string>();
             if (Step.choiceKey == "exhibit")
             {
+                if (data.exhibitChoice == "SHOW") world?.ShowExhibit();
                 if (data.exhibitChoice == "PRIVATE")
                     lines = new[] { "Sikka: Hari ini mau kusimpan dulu, Ji.", "Aji: Oke. Aku bantu bereskan mejanya, ya." };
                 else if (data.exhibitChoice == "LIMITED")
@@ -487,7 +494,7 @@ namespace BullyingGame.Campaign
             var actor = cast != null ? cast.Find(Step.actor ?? "") : null;
             if (classroomRadit != null && Step.actor == "Radit") actor = classroomRadit;
             if (Step.kind == CampaignTaskKind.LibraryEscort) StartCoroutine(EscortRadit());
-            if (actor != null && Step.kind != CampaignTaskKind.Evade)
+            if (actor != null && !epilogue && Step.kind != CampaignTaskKind.Evade)
             {
                 PlaceActor(actor, Target);
                 if (Step.kind == CampaignTaskKind.DialogueEncounter) actor.gameObject.SetActive(false);

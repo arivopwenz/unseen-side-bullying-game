@@ -13,48 +13,51 @@ MonoBehaviour:
   m_Name: Level03PhoneCaption
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: WRD_L03_HP_BIMA
-  title: Caption untuk Bima
+  title: Kenali perundungan terhadap Bima
   context: 
-  hint: 
-  feedback: 
+  hint: Cari tiga bagian yang mempermalukan Bima.
+  feedback: Julukan badut bikin Bima jadi bahan tertawaan.
   response: 
   phrases:
   - id: caption-1-1
-    text: Woy, lihat nih.
+    text: Siapa yang bawa bekal?
   - id: caption-1-2
-    text: Nih, tangkapan hari ini.
+    text: Woy, ketawain nih!
   - id: caption-1-3
-    text: Yang belum lihat, sini.
+    text: Selamat istirahat!
   - id: caption-2-1
-    text: Bima cocok jadi badut kelas.
+    text: Bima lagi makan.
   - id: caption-2-2
-    text: Mukanya pas banget dijadiin stiker.
+    text: Bima bawa bekal.
   - id: caption-2-3
-    text: Bima, ngaca dulu deh.
+    text: Bima si badut kelas!
   - id: caption-3-1
-    text: Jadiin stiker grup, yuk.
+    text: Jadiin stiker grup, yuk!
   - id: caption-3-2
-    text: Sebarin biar satu kelas lihat.
+    text: Selamat makan, Bim.
   - id: caption-3-3
-    text: Simpan, besok tunjukin ke dia.
+    text: Tanya Bima dulu, ya.
   answer:
-  - caption-1-1
-  - caption-2-1
+  - caption-1-2
+  - caption-2-3
   - caption-3-1
-  timeLimitSeconds: 20
+  timeLimitSeconds: 30
   maxAttempts: 3
   slotGroups:
-  - correctId: 
+  - correctId: caption-1-2
+    label: Ajakan mengejek
     optionIds:
     - caption-1-1
     - caption-1-2
     - caption-1-3
-  - correctId: 
+  - correctId: caption-2-3
+    label: Julukan kasar
     optionIds:
     - caption-2-1
     - caption-2-2
     - caption-2-3
-  - correctId: 
+  - correctId: caption-3-1
+    label: Sebar tanpa izin
     optionIds:
     - caption-3-1
     - caption-3-2

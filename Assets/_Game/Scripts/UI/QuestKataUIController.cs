@@ -113,17 +113,13 @@ namespace BullyingGame.UI
         private Action _onSucceeded;
         private Action<QuestFailureReason> _onFailed;
         private Action<string, int> _onCaptionEdited;
-        private bool _captionTimerStarted;
         private bool _untimed;
         private bool _guidedResponse;
         private const string GuidedTitle = "KATAKAN SEJUJURNYA";
-        private const string CaptionInstruction = "Isi tiap kotak dengan satu keping, lalu tekan Tinjau caption.";
-        private const string CaptionTimeUp = "Waktu habis. Draf tersimpan di layar. Kamu masih bisa mengubahnya.";
-        private string CurrentInstruction => _untimed && !string.IsNullOrEmpty(_currentData?.Hint)
+        private string CurrentInstruction => (_untimed || _onCaptionEdited != null) && !string.IsNullOrEmpty(_currentData?.Hint)
             ? _currentData.Hint
             : _currentData?.Id == "WRD_L01_01" ? $"{_currentData.Title} Pilih satu keping dari tiap kolom, lalu tekan Ucapkan."
-            : _onCaptionEdited == null ? defaultInstruction :
-                _captionTimerStarted && _remainingTime <= 0f ? CaptionTimeUp : CaptionInstruction;
+            : defaultInstruction;
 
         // Per-attempt runtime state
         private readonly string[,] _optionIds = new string[3, 3];
@@ -382,8 +378,9 @@ namespace BullyingGame.UI
         internal bool OpenGuidedResponse(WordCardData data, Action onSucceeded)
             => Open(data, onSucceeded, null, null, untimed: true, guidedResponse: true);
 
-        public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed)
-            => Open(data, onReviewed, null, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
+        public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed,
+            Action<QuestFailureReason> onFailed)
+            => Open(data, onReviewed, onFailed, onEdited ?? throw new ArgumentNullException(nameof(onEdited)));
 
         private bool Open(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onFailed,
             Action<string, int> onCaptionEdited, bool untimed = false, bool guidedResponse = false, bool showBackdrop = false)
@@ -404,7 +401,6 @@ namespace BullyingGame.UI
             _onSucceeded = onSucceeded;
             _onFailed = onFailed;
             _onCaptionEdited = onCaptionEdited;
-            _captionTimerStarted = false;
             _untimed = untimed;
             _guidedResponse = guidedResponse;
             if (timeIcon != null) timeIcon.gameObject.SetActive(!untimed);
@@ -446,7 +442,7 @@ namespace BullyingGame.UI
             RenderTime(_remainingTime, _totalTime);
 
             State = QuestKataState.Opening;
-            BullyingGame.Audio.StoryMusic.FollowQuiz(panelRoot, this);
+            if (onCaptionEdited == null) BullyingGame.Audio.StoryMusic.FollowQuiz(panelRoot, this);
             if (panelRoot != null)
             {
                 panelRoot.transform.localScale = _panelBaseScale;
@@ -614,6 +610,10 @@ namespace BullyingGame.UI
                     int j = UnityEngine.Random.Range(0, i + 1);
                     (idsForCol[i], idsForCol[j]) = (idsForCol[j], idsForCol[i]);
                 }
+                // A retry should never redraw the same three tiles in the same order.
+                if (_onCaptionEdited != null && idsForCol.Count == 3 &&
+                    idsForCol[0] == _optionIds[c, 0] && idsForCol[1] == _optionIds[c, 1] && idsForCol[2] == _optionIds[c, 2])
+                    (idsForCol[0], idsForCol[2]) = (idsForCol[2], idsForCol[0]);
 
                 var col = columns[c];
                 for (int o = 0; o < 3; o++)
@@ -649,18 +649,14 @@ namespace BullyingGame.UI
                 (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Paused);
             if (pausedOrUnfocused) return;
 
-            if (!_untimed && (_onCaptionEdited == null || (_captionTimerStarted && _remainingTime > 0f)))
+            if (!_untimed)
             {
                 _remainingTime = Mathf.Max(0f, _remainingTime - Time.unscaledDeltaTime);
                 RenderTime(_remainingTime, _totalTime);
                 if (_remainingTime <= 0f)
                 {
-                    if (_onCaptionEdited == null)
-                    {
-                        TriggerFailure(QuestFailureReason.TimeExpired);
-                        return;
-                    }
-                    SetInstruction(CurrentInstruction);
+                    TriggerFailure(QuestFailureReason.TimeExpired);
+                    return;
                 }
             }
 
@@ -975,7 +971,6 @@ namespace BullyingGame.UI
             if (placeSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(placeSfx, 0.5f);
             if (_onCaptionEdited != null && prevIdx != optIdx)
             {
-                _captionTimerStarted = true;
                 NotifyCaptionEdited(slotIndex);
             }
 
@@ -1041,13 +1036,6 @@ namespace BullyingGame.UI
         public void SubmitCurrentSentence()
         {
             if (State != QuestKataState.Active || _isDraggingAny || _requiresEditAfterWrong) return;
-            if (_onCaptionEdited != null)
-            {
-                if (CountFilledSlots() < 3) return;
-                SetExternalPause(true);
-                _onSucceeded?.Invoke();
-                return;
-            }
 
             if (_remainingTime <= 0f)
             {
@@ -1080,9 +1068,9 @@ namespace BullyingGame.UI
             {
                 State = QuestKataState.Succeeded;
                 // The dedicated result canvas plays its own three-note reveal.
-                if (successSfx != null && (_wordBackdrop == null || !_wordBackdrop.gameObject.activeSelf))
+                if (_onCaptionEdited == null && successSfx != null && (_wordBackdrop == null || !_wordBackdrop.gameObject.activeSelf))
                     BullyingGame.Audio.AudioManager.Instance?.PlaySFX(successSfx, 0.6f);
-                SetInstruction("Tepat! Susunan kata sudah sesuai.");
+                if (_onCaptionEdited == null) SetInstruction("Tepat! Susunan kata sudah sesuai.");
                 var successCb = _onSucceeded;
                 ClosePuzzle();
                 successCb?.Invoke();
@@ -1101,7 +1089,14 @@ namespace BullyingGame.UI
             }
 
             _requiresEditAfterWrong = true;
-            SetInstruction(_guidedResponse
+            SetInstruction(_onCaptionEdited != null
+                ? firstIncorrect switch
+                {
+                    0 => "Cek kotak 1. Mana pembuka yang memancing ejekan?",
+                    1 => "Cek kotak 2. Mana yang merendahkan teman?",
+                    _ => "Cek kotak 3. Mana ajakan menyebar foto tanpa izin?"
+                }
+                : _guidedResponse
                 ? $"Coba ganti keping di kotak {firstIncorrect + 1}. Baca lagi dari kiri ke kanan."
                 : "Susunan kata belum tepat. Lepas atau ganti keping untuk memperbaiki.");
             State = QuestKataState.Active;

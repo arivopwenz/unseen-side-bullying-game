@@ -16,10 +16,10 @@ MonoBehaviour:
   title: "Chapter Ending \u2022 Sisi Baru Kita"
   reflection: Kebaikan bukan satu tindakan besar. Kelas yang aman tumbuh dari keberanian untuk mendengar, membantu, melapor, dan menjaga batas satu sama lain.
   nextScene: 01_MainMenu
-  spawn: {x: 29.4, y: 0.13410038, z: 22.401014}
+  spawn: {x: 29.4, y: 0.08, z: 19.93}
   steps:
   - id: L05-Q01
-    title: Lihat perubahan suasana kelas
+    title: Sapa Vivi
     objective: Sapa teman-teman dan lihat kegiatan kelas
     actor: Vivi
     pointId: L05-Q01
@@ -44,12 +44,12 @@ MonoBehaviour:
     words: {fileID: 0}
     questions: []
     order: []
-    position: {x: 29.4, y: 0.13410038, z: 22.401014}
+    position: {x: 29.45, y: 0.13, z: 20.8}
     quest: {fileID: 11400000, guid: bbe3c3fc3d2dca24293d9e7dae38c86d, type: 2}
     choiceKey: 
     actionCard: 0
   - id: L05-Q02-materials
-    title: Ambil bahan poster
+    title: Ambil poster dan selotip
     objective: Ambil poster dan selotip dari meja Vivi.
     actor: Vivi
     pointId: L05-Q02-materials
@@ -62,7 +62,7 @@ MonoBehaviour:
     words: {fileID: 0}
     questions: []
     order: []
-    position: {x: 29.4, y: 0.13410038, z: 22.401014}
+    position: {x: 27.65, y: 0.14, z: 20.64}
     quest: {fileID: 11400000, guid: 43b7b8c04bb0467498cd0d1e92c2062c, type: 2}
     choiceKey: 
     actionCard: 0
@@ -107,7 +107,7 @@ MonoBehaviour:
     - "Mendengar \u2192 beri ruang bercerita"
     - "Membantu \u2192 temani dengan aman"
     - "Melapor \u2192 hubungi guru"
-    position: {x: 29.4, y: 0.13410038, z: 22.401014}
+    position: {x: 34.25, y: 0.14, z: 20.72}
     quest: {fileID: 11400000, guid: 7fdba05edabcfe440a916a7fcde5f33b, type: 2}
     choiceKey: 
     actionCard: 1
@@ -145,7 +145,7 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 1
   - id: L05-Q03
-    title: 'Tugas Susun Kata: kesepakatan kelas'
+    title: Susun kesepakatan kelas
     objective: Susun tiga prinsip kelas aman
     actor: Bu Ratna
     pointId: L05-Q03
@@ -165,12 +165,12 @@ MonoBehaviour:
     words: {fileID: 11400000, guid: 1b9e31d32714bdc48b7bf496f2a9f78f, type: 2}
     questions: []
     order: []
-    position: {x: 29.4, y: 0.13410038, z: 22.401014}
+    position: {x: 31.17, y: 0.14, z: 20.73}
     quest: {fileID: 11400000, guid: 1690f98eb41b6164a857c6ec2b138d20, type: 2}
     choiceKey: 
     actionCard: 0
   - id: L05-Q04
-    title: 'Tindak lanjut BK: tindakan, bukan janji'
+    title: Bicara dengan Pak Damar
     objective: Lihat perubahan yang benar-benar dilakukan
     actor: Pak Damar
     pointId: L05-Q04
@@ -202,7 +202,7 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 0
   - id: L05-Q05
-    title: Karya Sikka dan pilihan kebersamaan
+    title: Tanya Sikka
     objective: Tanyakan apakah Sikka ingin memajang karyanya
     actor: Sikka
     pointId: L05-Q05
@@ -223,9 +223,9 @@ MonoBehaviour:
       text: Apa pilihan Sikka untuk karya hari ini?
       feedback: Periksa informasi dan pilih bantuan yang aman.
       options:
-      - "PRIVATE \u2014 tetap pribadi"
-      - "LIMITED \u2014 teman yang disetujui"
-      - "SHOW \u2014 pajang di pojok karya"
+      - Simpan untuk diri sendiri
+      - Tunjukkan ke Laura dulu
+      - Pajang di pojok karya
       answer: 0
     order: []
     position: {x: 37, y: 0.111950815, z: -24}
@@ -233,7 +233,7 @@ MonoBehaviour:
     choiceKey: exhibit
     actionCard: 0
   - id: L05-Q06
-    title: 'Tugas Susun Kata: refleksi bersama'
+    title: Susun pesan penutup
     objective: Rangkai pesan penutup untuk seluruh kelas
     actor: Bu Ratna
     pointId: L05-Q06
@@ -260,13 +260,13 @@ MonoBehaviour:
     words: {fileID: 11400000, guid: e0f5c57c11c8f164383b7322160d4ed1, type: 2}
     questions: []
     order: []
-    position: {x: 29.4, y: 0.13410038, z: 22.401014}
+    position: {x: 31.17, y: 0.14, z: 20.73}
     quest: {fileID: 11400000, guid: abfed1a803679164ca747d6934a8c5a6, type: 2}
     choiceKey: 
     actionCard: 0
   - id: L05-Q07
-    title: Free-walk epilog dan tamat
-    objective: Sapa teman-teman lalu pulang
+    title: Pulang lewat gerbang
+    objective: Sapa teman jika mau, lalu pulang lewat gerbang.
     actor: Aji
     pointId: L05-Q07
     insight: Saat pulang, aku mengingat orang-orang yang sekarang tahu ke mana mereka bisa mencari bantuan.
