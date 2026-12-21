@@ -1,5 +1,6 @@
 using Unity.Cinemachine;
 using UnityEngine;
+using UnseenSide.Cutscenes;
 
 namespace BullyingGame.Events
 {
@@ -22,7 +23,8 @@ namespace BullyingGame.Events
             (FatherEnd, "Ibu", "Terus besok Memet makan apa, Pak?!"),
             (DialogueEnd, null, null)
         };
-        private readonly System.Action<string, string, int> showLine;
+        private readonly System.Action<string, int> onSpeakerChanged;
+        private readonly PrologueDialoguePanel subtitles;
         private int lineIndex = -1;
         private readonly CinemachineBrain brain;
         private readonly CinemachineCamera shot;
@@ -32,13 +34,15 @@ namespace BullyingGame.Events
         private int handle = -1;
 
         internal MemetHomeOpening(CinemachineBrain brain, Transform root, Transform boy,
-            Transform mother, Transform father, System.Action<string, string, int> showLine)
+            Transform mother, Transform father, System.Action<string, int> onSpeakerChanged)
         {
             this.brain = brain;
             this.boy = boy;
             this.mother = mother;
             this.father = father;
-            this.showLine = showLine;
+            this.onSpeakerChanged = onSpeakerChanged;
+            subtitles = Object.Instantiate(Resources.Load<PrologueDialoguePanel>("CutsceneDialogueCanvas"), root);
+            subtitles.gameObject.SetActive(false);
             orbit = root.GetComponentInChildren<CinemachineInputAxisController>();
             if (orbit != null && orbit.enabled) orbit.enabled = false;
             else orbit = null;
@@ -59,7 +63,20 @@ namespace BullyingGame.Events
             while (lineIndex + 1 < Lines.Length && elapsed >= Lines[lineIndex + 1].start)
                 lineIndex++;
             if (previous != lineIndex)
-                showLine(Lines[lineIndex].speaker, Lines[lineIndex].text, lineIndex + 1);
+            {
+                var line = Lines[lineIndex];
+                onSpeakerChanged(line.speaker, lineIndex + 1);
+                subtitles.gameObject.SetActive(line.text != null);
+                if (line.text != null)
+                    subtitles.Show(line.speaker.ToUpperInvariant(), line.text, null, 0f);
+            }
+            if (lineIndex >= 0 && lineIndex + 1 < Lines.Length)
+            {
+                // Match the fade timings of PrologueDialogueMixer.
+                float fadeIn = Mathf.Clamp01((elapsed - Lines[lineIndex].start) / .12f);
+                float fadeOut = Mathf.Clamp01((Lines[lineIndex + 1].start - elapsed) / .18f);
+                subtitles.visibility.alpha = fadeIn * fadeOut;
+            }
 
             if (elapsed < PortraitEnd)
                 Portrait(boy, 1.55f, Ease(0, PortraitEnd), .07f, -.03f);
@@ -113,6 +130,11 @@ namespace BullyingGame.Events
 
         internal void Close()
         {
+            if (subtitles)
+            {
+                subtitles.gameObject.SetActive(false);
+                Object.Destroy(subtitles.gameObject);
+            }
             if (brain && handle >= 0) brain.ReleaseCameraOverride(handle);
             if (orbit) orbit.enabled = true;
             if (shot) Object.Destroy(shot.gameObject);

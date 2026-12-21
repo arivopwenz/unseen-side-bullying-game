@@ -928,6 +928,7 @@ namespace BullyingGame.LevelOne
 
         void BeginLibraryQuizShot()
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             var ajiAnimator = director.Player.GetComponentInChildren<Animator>();
             if (ajiAnimator != null && ajiAnimator.runtimeAnimatorController != null)
             {
@@ -1171,6 +1172,7 @@ namespace BullyingGame.LevelOne
 
         IEnumerator FinishLibraryChapter()
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             director.LibraryView.SetGameplayVisible(false);
             if (libraryClosingCutscene != null && libraryClosingCutscene.playableAsset != null)
                 yield return PlayLibraryTimeline(libraryClosingCutscene);

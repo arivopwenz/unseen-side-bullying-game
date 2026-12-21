@@ -117,15 +117,17 @@ namespace BullyingGame.Prologue
 
         private void ShowPage()
         {
-            ready = false;
             if (reading != null) StopCoroutine(reading);
-            RenderPage(false);
-            reading = StartCoroutine(UnlockPage());
+            float delay = DialogueReading.InteractiveDelay(pages[pageIndex]);
+            ready = delay <= 0f;
+            pageReadyFrame = Time.frameCount;
+            RenderPage(ready);
+            reading = ready ? null : StartCoroutine(UnlockPage(delay));
         }
 
-        private IEnumerator UnlockPage()
+        private IEnumerator UnlockPage(float delay)
         {
-            yield return DialogueReading.Wait(DialogueReading.Seconds(pages[pageIndex]));
+            yield return DialogueReading.Wait(delay);
             reading = null;
             pageReadyFrame = Time.frameCount;
             ready = true;

@@ -100,6 +100,7 @@ namespace BullyingGame.Events
 
         private void ArmOutburst()
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             SetState(GameState.Cinematic);
             memetAnimator.applyRootMotion = false;
             Vector3 toward = Vector3.ProjectOnPlane(aji.position - memet.position, Vector3.up);
@@ -166,6 +167,7 @@ namespace BullyingGame.Events
             view.HideGuidanceToast();
             pressure.SetPressure(.24f, "");
             memetAnimator.CrossFadeInFixedTime(Crying, .24f);
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             yield return new WaitForSecondsRealtime(1.7f);
             pressure.SetPressure(0f, "");
             view.ShowCompanionGuidance("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);

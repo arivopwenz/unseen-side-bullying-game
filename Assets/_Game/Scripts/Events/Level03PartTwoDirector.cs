@@ -288,6 +288,8 @@ namespace BullyingGame.Events
 
         private void PlayCutscene(PlayableDirector director, Action finished)
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(director == rakaBackstory
+                ? BullyingGame.Audio.StoryMusic.Theme.Home : BullyingGame.Audio.StoryMusic.Theme.Hope);
             if (director == null || !director.isActiveAndEnabled || director.playableAsset == null ||
                 !(director.duration > .01) || double.IsInfinity(director.duration))
             {
@@ -321,6 +323,7 @@ namespace BullyingGame.Events
 
         private void SetStage(Stage next)
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.None);
             stage = next;
             modal = false;
             glassesVisual.SetActive(stage == Stage.TakeGlasses);

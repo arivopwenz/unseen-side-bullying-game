@@ -446,6 +446,7 @@ namespace BullyingGame.UI
             RenderTime(_remainingTime, _totalTime);
 
             State = QuestKataState.Opening;
+            BullyingGame.Audio.StoryMusic.FollowQuiz(panelRoot, this);
             if (panelRoot != null)
             {
                 panelRoot.transform.localScale = _panelBaseScale;

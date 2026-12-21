@@ -166,6 +166,7 @@ namespace BullyingGame.Events
             SetState(GameState.Cinematic);
             bool introPlayed = LibraryStoryScenes.ConsumeClassroomIntro(gameObject.scene);
             if (!introPlayed && LibraryStoryScenes.TryStartDuelIntro(gameObject.scene)) yield break;
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             PlaceAji(ajiStart);
             memet.transform.SetPositionAndRotation(memetStart.position, memetStart.rotation);
             ajiAnimator.SetFloat(Speed, 0f);
@@ -759,6 +760,7 @@ namespace BullyingGame.Events
                 SetAjiPose("Stunned", KnockdownDuration);
                 yield return new WaitForSeconds(KnockdownDuration - HitDuration);
                 phase = Phase.GameOver;
+                BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.None);
                 SetState(GameState.GameOver);
                 view.Show(false);
                 if (UnityEngine.EventSystems.EventSystem.current == null)
@@ -824,6 +826,7 @@ namespace BullyingGame.Events
             reportView.EnableStoryQuestHud(aji.transform, Level03PresentationAssets.Load()?.ObjectiveBackground);
             Level03PresentationAssets.ConfigureScreenPrompt(reportView);
             phase = Phase.Report;
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             SetState(GameState.Playing);
             reportView.SetGameplayVisible(true);
             GuideReport(classroomExit, "Keluar kelas untuk menemui Bu Ratna.");

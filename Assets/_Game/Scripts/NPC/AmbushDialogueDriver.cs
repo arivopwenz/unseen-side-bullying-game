@@ -96,6 +96,7 @@ namespace BullyingGame.NPC
 
         private IEnumerator PlaySet(int from, int count)
         {
+            BullyingGame.Audio.StoryMusic.FollowAmbush(this);
             int end = Mathf.Min(lines.Length, from + count);
             for (int i = from; i < end; i++)
             {

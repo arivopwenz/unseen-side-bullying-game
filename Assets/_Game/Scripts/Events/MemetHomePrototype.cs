@@ -1,4 +1,5 @@
 using System.Collections;
+using BullyingGame.Audio;
 using BullyingGame.Camera;
 using BullyingGame.Core;
 using BullyingGame.UI;
@@ -35,7 +36,8 @@ namespace BullyingGame.Events
         private CinemachineInputAxisController lockedOrbit;
         private Level03DialoguePresentation familyCamera;
         private MemetFatherPhone fatherPhone;
-        private bool fatherDismissed, showingFatherPhone, sawFatherPhone;
+        private bool fatherDismissed, sawFatherPhone;
+        private Coroutine fatherPhoneRoutine;
         private float fatherDismissedAt;
         private int phoneCameraOverride = -1;
         private CinemachineCamera phoneInsert;
@@ -70,6 +72,9 @@ namespace BullyingGame.Events
             memet.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
             memet.enabled = true;
             animator.applyRootMotion = false;
+            if (!memet.TryGetComponent<PlayerFootstepAudio>(out var footsteps))
+                footsteps = memet.gameObject.AddComponent<PlayerFootstepAudio>();
+            footsteps.UseWalkingAnimator(animator);
             view = Level03PresentationAssets.CreateView(transform);
             view.EnableQuestDirection(memet.transform, InteractionRadius);
             Level03PresentationAssets.ConfigureScreenPrompt(view);
@@ -122,8 +127,9 @@ namespace BullyingGame.Events
             {
                 view.SetGameplayVisible(false);
                 SetState(GameState.Cinematic);
+                StoryMusic.SetTheme(StoryMusic.Theme.Threat);
                 opening = new MemetHomeOpening(brain, transform, memet.transform,
-                    motherAnimator.transform, fatherAnimator.transform, ShowOpeningLine);
+                    motherAnimator.transform, fatherAnimator.transform, OnOpeningSpeakerChanged);
                 return;
             }
             SetState(GameState.Playing);
@@ -137,20 +143,18 @@ namespace BullyingGame.Events
             if (parentVoice.clip) parentVoice.Play();
         }
 
-        private void ShowOpeningLine(string speaker, string text, int number = 0)
+        private void OnOpeningSpeakerChanged(string speaker, int number)
         {
             PlayParentVoice(speaker, number);
             if (motherAnimator) motherAnimator.SetBool(MotherArguing, speaker == "Ibu");
-            if (!view) return;
-            if (text == null) view.HideGuidanceToast();
-            else view.Caption(speaker, text);
         }
 
         private void FinishOpening()
         {
-            ShowOpeningLine(null, null);
+            OnOpeningSpeakerChanged(null, 0);
             opening.Close();
             opening = null;
+            StoryMusic.SetTheme(StoryMusic.Theme.Home);
             if (view != null) view.SetGameplayVisible(true);
             if (isActiveAndEnabled) SetState(GameState.Playing);
         }
@@ -208,7 +212,8 @@ namespace BullyingGame.Events
             {
                 worldPrompt.Hide();
                 Move(Vector2.zero);
-                if (interact && !showingFatherPhone) view.AdvanceDialogue();
+                if (interact && (fatherPhoneRoutine == null || PlayerAccessibility.InstantText))
+                    view.AdvanceDialogue();
                 return;
             }
             if (stage == Stage.Complete || stage == Stage.Phone || stage == Stage.PlacingBag || Campaign.ChapterClosingTransition.IsOpening)
@@ -359,6 +364,7 @@ namespace BullyingGame.Events
 
         private IEnumerator OpenPhoneCutscene()
         {
+            StoryMusic.SetTheme(StoryMusic.Theme.Trouble);
             stage = Stage.Phone;
             view.SetStoryScreenPrompt(null, null);
             SetState(GameState.Cinematic);
@@ -390,6 +396,7 @@ namespace BullyingGame.Events
             }
             Destroy(shot.gameObject);
             Destroy(wipe.gameObject);
+            StoryMusic.SetTheme(StoryMusic.Theme.Home);
             view.SetGameplayVisible(true);
             stage = Stage.Bedroom;
             SetState(GameState.Playing);
@@ -482,6 +489,7 @@ namespace BullyingGame.Events
             int nextVoice = marker == fatherPoint ? 6 : 7;
             view.ShowDialogueLines(dialogue, line =>
             {
+                if (fatherPhoneRoutine != null) CloseFatherPhoneInsert();
                 if (line.speakerName == "Ayah" || line.speakerName == "Ibu")
                     PlayParentVoice(line.speakerName, nextVoice++);
                 else parentVoice.Stop();
@@ -506,7 +514,7 @@ namespace BullyingGame.Events
             if (guest == fatherAnimator && fatherPhone && brain && !sawFatherPhone)
             {
                 sawFatherPhone = true;
-                StartCoroutine(ShowFatherPhone());
+                fatherPhoneRoutine = StartCoroutine(ShowFatherPhone());
             }
         }
 
@@ -527,7 +535,6 @@ namespace BullyingGame.Events
 
         private IEnumerator ShowFatherPhone()
         {
-            showingFatherPhone = true;
             fatherPhone.BeginInsert();
             yield return new WaitForSeconds(.75f);
             if (talking && fatherPhone && brain)
@@ -543,7 +550,7 @@ namespace BullyingGame.Events
                     insertTime += Time.deltaTime;
                 }
             }
-            CloseFatherPhoneInsert();
+            CloseFatherPhoneInsert(completed: true);
         }
 
         private void FrameFatherPhone()
@@ -563,14 +570,16 @@ namespace BullyingGame.Events
                 null, phoneInsert, 1f, Time.unscaledDeltaTime);
         }
 
-        private void CloseFatherPhoneInsert()
+        private void CloseFatherPhoneInsert(bool completed = false)
         {
-            if (showingFatherPhone && fatherPhone) fatherPhone.EndInsert();
+            if (fatherPhoneRoutine == null) return;
+            if (!completed) StopCoroutine(fatherPhoneRoutine);
+            if (fatherPhone) fatherPhone.EndInsert();
+            fatherPhoneRoutine = null;
             if (brain && phoneCameraOverride >= 0) brain.ReleaseCameraOverride(phoneCameraOverride);
             phoneCameraOverride = -1;
             if (phoneInsert) Destroy(phoneInsert.gameObject);
             phoneInsert = null;
-            showingFatherPhone = false;
         }
 
         private void LockOrbit()

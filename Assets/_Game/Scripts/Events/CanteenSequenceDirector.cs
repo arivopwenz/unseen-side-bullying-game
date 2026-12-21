@@ -680,7 +680,10 @@ namespace BullyingGame.Events
             string prefix = string.IsNullOrEmpty(entry.speakerName) ? "" : entry.speakerName + ": ";
             foreach (string page in DialogueReading.Pages(entry.text))
             {
-                float remaining = Mathf.Max(.75f, lineDisplayTime - DialogueReading.Seconds(page));
+                float readTime = DialogueReading.Seconds(page);
+                float remaining = Mathf.Max(.75f, lineDisplayTime - readTime);
+                // Keep automatic progression at the same time even when E is available immediately.
+                if (PlayerAccessibility.InstantText) remaining += readTime;
                 yield return DialogueReading.ReadPage(page,
                     ready => SetSubtitle(prefix + page + (ready ? "\n[E] Lanjut" : "")),
                     () =>

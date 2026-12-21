@@ -103,6 +103,7 @@ namespace BullyingGame.LevelOne
         }
         void Start()
         {
+            if (IsDayTwo) BullyingGame.Audio.StoryMusic.FollowSearch(this);
             RefreshPrompts();
             LevelOneCheckpoint.UseDayTwo = IsDayTwo;
             if (ChapterSceneFlow.ConsumeFreshLevelOneStart(gameObject.scene))
@@ -207,53 +208,17 @@ namespace BullyingGame.LevelOne
             Save();
         }
 
-        private AudioSource searchMusic;
-        private bool searchMusicPaused;
-
-        private void UpdateSearchMusic()
+        internal AudioClip SearchTrack(AudioClip chase)
         {
-            if (!IsDayTwo || content == null) return;
-            var music = dayTwo.HasLibraryRoute ? dayTwo.LibraryMusic : content.SearchMusic;
-            // The objective changes to "return" while Memet is still chasing Aji.
-            bool active = Ready && !Complete && music != null && (dayTwo.HasLibraryRoute
-                ? dayTwo.Patrolling
-                : !Progress.safeZoneReached && !Progress.returned && (Step?.id == "bottle" || dayTwo.IsChaseActive));
-            if (!active && searchMusic == null) return;
-            if (searchMusic == null)
-            {
-                searchMusic = gameObject.AddComponent<AudioSource>();
-                searchMusic.playOnAwake = false;
-                searchMusic.loop = true;
-                searchMusic.spatialBlend = 0f;
-                searchMusic.clip = music;
-                searchMusic.volume = 0f;
-                searchMusic.Play();
-            }
-
-            bool paused = active && Time.timeScale == 0f;
-            if (paused != searchMusicPaused)
-            {
-                if (paused) searchMusic.Pause();
-                else searchMusic.UnPause();
-                searchMusicPaused = paused;
-            }
-            float target = !active ? 0f : IsModal || StoryOverlay.Current != null ? .085f : .22f;
-            searchMusic.volume = Mathf.MoveTowards(searchMusic.volume, target, Time.unscaledDeltaTime * .32f);
-            if (!active && searchMusic.volume <= 0f) StopSearchMusic();
-        }
-
-        private void StopSearchMusic()
-        {
-            if (searchMusic == null) return;
-            searchMusic.Stop();
-            Destroy(searchMusic);
-            searchMusic = null;
-            searchMusicPaused = false;
+            if (!Ready || Complete || !IsDayTwo || content == null) return null;
+            if (dayTwo.HasLibraryRoute) return dayTwo.Patrolling ? dayTwo.LibraryMusic : null;
+            if (Progress.safeZoneReached || Progress.returned) return null;
+            if (dayTwo.IsChaseActive) return chase;
+            return Step?.id == "bottle" ? content.SearchMusic : null;
         }
 
         void Update()
         {
-            UpdateSearchMusic();
             if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
             if (Ready && Complete && !IsModal && gameObject.scene.name == ChapterSceneFlow.LevelOneSceneName) return;
             if (playerInteraction == null && player != null)
@@ -510,6 +475,7 @@ namespace BullyingGame.LevelOne
         void OpenDayTwoPuzzle()
         {
             var current = Step;
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Mischief);
             SetModal(GameState.Dialogue);
             dayTwo.BeginStoryShot();
             void Open() => view.ShowDayTwoPuzzle(current.puzzle, Progress, () =>
@@ -886,6 +852,7 @@ namespace BullyingGame.LevelOne
         }
         void CloseModal()
         {
+            if (IsDayTwo) BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.None);
             dayTwo?.EndShot();
             view.HideModal(); IsModal = false; dismissedFrame = Time.frameCount;
             Time.timeScale = 1f;
@@ -913,7 +880,6 @@ namespace BullyingGame.LevelOne
         }
         void OnDisable()
         {
-            StopSearchMusic();
             dayTwo?.EndShot();
             if (promptDevice != null)
             {

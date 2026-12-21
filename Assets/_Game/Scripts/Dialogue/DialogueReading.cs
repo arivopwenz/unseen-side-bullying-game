@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using BullyingGame.Core;
+using BullyingGame.UI;
 using UnityEngine;
 
 namespace BullyingGame.Dialogue
@@ -20,6 +21,10 @@ namespace BullyingGame.Dialogue
         internal static float Seconds(string text) =>
             Mathf.Clamp(1.25f + Word.Matches(text ?? "").Count * .21f, 2.2f, 9f);
 
+        // Only remove the input lock. Timed subtitles still need their full reading time.
+        internal static float InteractiveDelay(string text, float minimum = 0f) =>
+            PlayerAccessibility.InstantText ? 0f : Mathf.Max(minimum, Seconds(text));
+
         internal static IEnumerator Wait(float seconds)
         {
             while (seconds > 0f)
@@ -32,8 +37,12 @@ namespace BullyingGame.Dialogue
         internal static IEnumerator ReadPage(string text, Action<bool> display, Func<bool> advance,
             float minimum = 0f)
         {
-            display(false);
-            yield return Wait(Mathf.Max(minimum, Seconds(text)));
+            float delay = advance == null ? Mathf.Max(minimum, Seconds(text)) : InteractiveDelay(text, minimum);
+            if (delay > 0f)
+            {
+                display(false);
+                yield return Wait(delay);
+            }
             if (advance == null) yield break;
             display(true);
             do { yield return null; } while (IsPaused || !advance());

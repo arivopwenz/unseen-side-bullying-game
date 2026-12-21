@@ -166,7 +166,7 @@ namespace BullyingGame.Dialogue
 
         private void DisplayCurrentLine()
         {
-            remainingReadTime = DialogueReading.Seconds(CurrentLine?.text);
+            remainingReadTime = DialogueReading.InteractiveDelay(CurrentLine?.text);
             readyFrame = Time.frameCount;
             OnLineDisplayed?.Invoke(CurrentLine);
         }

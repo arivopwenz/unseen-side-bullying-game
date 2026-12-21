@@ -740,7 +740,7 @@ namespace BullyingGame.LevelOne
 
             void Finish()
             {
-                if (ended || reading || DialogueReading.IsPaused) return;
+                if (ended || reading || DialogueReading.IsPaused || Time.frameCount == dialogueOpenedFrame) return;
                 ended = true;
                 HideModal();
                 finished?.Invoke();
@@ -806,17 +806,21 @@ namespace BullyingGame.LevelOne
                     body.text = text;
                     counter.text = (index + 1) + " / " + pages.Length;
                 }
-                reading = true;
-                hint.SetActive(false);
-                if (skipButton != null) skipButton.gameObject.SetActive(false);
+                float delay = DialogueReading.InteractiveDelay(text);
+                reading = delay > 0f;
+                hint.SetActive(!reading);
+                if (skipButton != null) skipButton.gameObject.SetActive(!reading);
                 dialogueOpenedFrame = Time.frameCount;
                 int version = ++dialogueVersion;
-                readingRoutine = StartCoroutine(RevealDialogueAdvance(text, owner, version, () =>
+                if (reading)
                 {
-                    reading = false;
-                    hint.SetActive(true);
-                    if (skipButton != null) skipButton.gameObject.SetActive(true);
-                }));
+                    readingRoutine = StartCoroutine(RevealDialogueAdvance(delay, owner, version, () =>
+                    {
+                        reading = false;
+                        hint.SetActive(true);
+                        if (skipButton != null) skipButton.gameObject.SetActive(true);
+                    }));
+                }
                 if (!line.ContinuesPreviousLine)
                 {
                     if (line.voiceClip != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(line.voiceClip);
@@ -836,9 +840,9 @@ namespace BullyingGame.LevelOne
             Display();
         }
 
-        private IEnumerator RevealDialogueAdvance(string text, RectTransform owner, int version, Action reveal)
+        private IEnumerator RevealDialogueAdvance(float delay, RectTransform owner, int version, Action reveal)
         {
-            yield return DialogueReading.Wait(DialogueReading.Seconds(text));
+            yield return DialogueReading.Wait(delay);
             readingRoutine = null;
             if (owner && modal == owner && dialogueVersion == version)
             {
@@ -1418,6 +1422,7 @@ namespace BullyingGame.LevelOne
             int attemptId = ++wordAttemptVersion;
             HideModal();
             var panel = modal = Instantiate(wordLayout, canvas, false);
+            BullyingGame.Audio.StoryMusic.FollowQuiz(panel.gameObject);
             panel.gameObject.SetActive(true);
             if (questMessage != null)
             {
@@ -1591,6 +1596,7 @@ namespace BullyingGame.LevelOne
         void DrawPuzzle()
         {
             var panel = Modal("KARTU KATA • " + puzzle.Id + " — " + puzzle.Title);
+            BullyingGame.Audio.StoryMusic.FollowQuiz(panel.gameObject);
             Text(panel, "Context", puzzle.Context, new Vector2(0, 250), new Vector2(1100, 100), 26);
             for (int i = 0; i < 3; i++)
             {

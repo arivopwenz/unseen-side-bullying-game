@@ -155,6 +155,7 @@ namespace BullyingGame.Events
 
         private IEnumerator NotifyRaka()
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             yield return new WaitForSecondsRealtime(4.5f);
             Chime();
             SetAction("Baca pesan Raka");
@@ -183,6 +184,7 @@ namespace BullyingGame.Events
 
         private void OpenAnonymous()
         {
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Hope);
             stage = Stage.Anonymous;
             closeup.Tap(.85f);
             StartCoroutine(ReceiveThread("Anonim", anonymous,

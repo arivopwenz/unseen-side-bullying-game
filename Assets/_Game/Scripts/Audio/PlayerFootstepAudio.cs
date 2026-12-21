@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BullyingGame.Audio
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(PlayerMovement), typeof(CharacterController))]
+    [RequireComponent(typeof(CharacterController))]
     public class PlayerFootstepAudio : MonoBehaviour
     {
         [Header("Movement SFX")]
@@ -17,6 +17,7 @@ namespace BullyingGame.Audio
         private static AudioClip[] steps;
 
         private PlayerMovement movement;
+        private Animator walkAnimator;
         private CharacterController controller;
         private AudioSource source;
         private PlayerInputHandler input;
@@ -26,7 +27,11 @@ namespace BullyingGame.Audio
         private float fallbackDistance;
         private float bufferTime;
         private int nextClip;
-        internal bool HandlesGameplay => isActiveAndEnabled && (input == null || input.isActiveAndEnabled);
+        internal bool HandlesGameplay => isActiveAndEnabled &&
+            (walkAnimator || (movement && movement.isActiveAndEnabled && (input == null || input.isActiveAndEnabled)));
+
+        // Memet is moved directly by the home controller, without PlayerMovement.
+        internal void UseWalkingAnimator(Animator animator) => walkAnimator = animator;
 
         private void Awake()
         {
@@ -45,8 +50,7 @@ namespace BullyingGame.Audio
         {
             bool playing = GameStateManager.Instance == null ||
                 GameStateManager.Instance.CurrentState == GameState.Playing;
-            if (!playing || Time.deltaTime <= 0f || !movement.isActiveAndEnabled ||
-                !HandlesGameplay || !controller.enabled)
+            if (!playing || Time.deltaTime <= 0f || !HandlesGameplay || !controller.enabled)
             {
                 if (source.isPlaying) source.Stop();
                 ResetCadence();
@@ -60,22 +64,22 @@ namespace BullyingGame.Audio
                 return;
             }
 
-            bool running = movement.IsSprinting;
+            bool running = !walkAnimator && movement.IsSprinting;
             float pitch = (running ? 1.03f : .94f) + (nextClip % 2 == 0 ? -.025f : .025f);
-            if (!StepDue(movement.MovementAnimator, speed, pitch)) return;
+            if (!StepDue(walkAnimator ? walkAnimator : movement.MovementAnimator, speed, pitch, running)) return;
 
             source.pitch = pitch;
             source.PlayOneShot(steps[nextClip], volume * (running ? 1f : .87f));
             nextClip = (nextClip + 1) % steps.Length;
         }
 
-        private bool StepDue(Animator animator, float speed, float pitch)
+        private bool StepDue(Animator animator, float speed, float pitch, bool running)
         {
             if (!animator || !animator.isActiveAndEnabled || !animator.runtimeAnimatorController ||
                 !animator.isInitialized)
             {
                 tracking = false;
-                float stride = movement.IsSprinting ? 1.86f : 1.68f;
+                float stride = running ? 1.86f : 1.68f;
                 fallbackDistance += speed * Time.deltaTime;
                 if (fallbackDistance < stride) return false;
                 fallbackDistance %= stride;
