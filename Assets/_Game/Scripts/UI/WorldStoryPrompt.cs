@@ -9,12 +9,13 @@ namespace BullyingGame.UI
     {
         private CanvasGroup group;
         private Image icon;
-        private Sprite keyboardIcon;
+        private Sprite keyboardIcon, gamepadIcon, talkIcon;
         private TMP_Text label;
         private UnityEngine.Camera sceneCamera;
         private string shownKey, shownAction;
 
-        internal static WorldStoryPrompt Create(Transform owner, TMP_FontAsset font, Sprite keyIcon, Sprite panelArt)
+        internal static WorldStoryPrompt Create(Transform owner, TMP_FontAsset font, Sprite keyIcon,
+            Sprite padIcon, Sprite talkIcon, Sprite panelArt)
         {
             var root = new GameObject("Interaksi — World Space", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
             root.layer = owner.gameObject.layer;
@@ -33,9 +34,11 @@ namespace BullyingGame.UI
             plate.sprite = panelArt;
             plate.color = panelArt != null ? new Color(1f, 1f, 1f, .88f) : new Color32(20, 38, 61, 200);
             plate.raycastTarget = false;
-            prompt.icon = StoryOverlay.Rect(rect, "Ikon E", new Vector2(-132f, 0), new Vector2(50f, 50f))
+            prompt.icon = StoryOverlay.Rect(rect, "Ikon Interaksi", new Vector2(-132f, 0), new Vector2(50f, 50f))
                 .gameObject.AddComponent<Image>();
             prompt.keyboardIcon = keyIcon;
+            prompt.gamepadIcon = padIcon;
+            prompt.talkIcon = talkIcon;
             prompt.icon.preserveAspect = true;
             prompt.icon.raycastTarget = false;
             prompt.label = StoryOverlay.Text(rect, "Aksi", "", new Vector2(24f, 0f), new Vector2(244f, 64f), 30f);
@@ -53,6 +56,8 @@ namespace BullyingGame.UI
                 shownKey = key;
                 shownAction = action;
                 icon.sprite = buttonIcon != null ? buttonIcon
+                    : key == "A" ? talkIcon
+                    : key == "X" ? gamepadIcon
                     : string.Equals(key, "E", StringComparison.OrdinalIgnoreCase) ? keyboardIcon : null;
                 bool hasIcon = icon.sprite != null;
                 icon.enabled = hasIcon;

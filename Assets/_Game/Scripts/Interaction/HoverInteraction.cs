@@ -10,7 +10,7 @@ namespace BullyingGame.Interaction
 {
     /// <summary>
     /// Reusable proximity hover interaction component for NPCs, doors, and interactive objects.
-    /// Displays an existing World Space Canvas/UI hover icon with either the Keyboard (E) or Gamepad (X)
+    /// Displays an existing World Space Canvas/UI hover icon with either the Keyboard (E) or Gamepad (A/X)
     /// sprite when Aji is within range and gameplay allows interaction.
     /// On SwingDoor objects (e.g. daun-pintu), automatically positions the hover icon cleanly beside
     /// the door leaf on the player's side and normalizes canvas scale against large FBX parent scales.
@@ -22,7 +22,7 @@ namespace BullyingGame.Interaction
         [Tooltip("Root UI/Canvas GameObject to show or hide. Must NOT be the same GameObject as this component.")]
         [SerializeField] private GameObject promptRoot;
 
-        [Tooltip("Single UI Image whose sprite switches between keyboardSprite (E) and gamepadSprite (X).")]
+        [Tooltip("Single UI Image whose sprite switches between keyboardSprite (E) and gamepadSprite (A/X).")]
         [SerializeField] private Image promptImage;
 
         [SerializeField] private Sprite keyboardSprite;
@@ -374,13 +374,16 @@ namespace BullyingGame.Interaction
             return false;
         }
 
+        private Sprite GamepadPrompt() => StoryInput.IsConversation(_interactable)
+            ? Level03PresentationAssets.Load()?.GamepadTalkIcon : gamepadSprite;
+
         private void ApplyDeviceVisual(bool useGamepad)
         {
             _hasAppliedSprite = true;
 
             if (promptImage != null)
             {
-                Sprite target = useGamepad ? gamepadSprite : keyboardSprite;
+                Sprite target = useGamepad ? GamepadPrompt() : keyboardSprite;
                 if (target != null && promptImage.sprite != target)
                 {
                     promptImage.sprite = target;
@@ -407,7 +410,7 @@ namespace BullyingGame.Interaction
             {
                 if (!_isVisible)
                 {
-                    RefreshDeviceState(forceSpriteUpdate: !_hasAppliedSprite);
+                    RefreshDeviceState(forceSpriteUpdate: !_hasAppliedSprite || _interactable is LevelOne.LevelOnePoint);
                     SetVisible(true);
                     UpdateHoverPlacement();
                     if (_storyPrompt != null) UpdateStoryPrompt();
@@ -521,8 +524,8 @@ namespace BullyingGame.Interaction
                 position += Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up).normalized * .12f;
             }
 
-            _storyPrompt.Show(position, _usingGamepad ? "X" : "E", _interactable.GetPromptText(), true,
-                _usingGamepad ? gamepadSprite : keyboardSprite);
+            string key = _usingGamepad ? (StoryInput.IsConversation(_interactable) ? "A" : "X") : "E";
+            _storyPrompt.Show(position, key, _interactable.GetPromptText(), true);
         }
 
         private void UpdateBillboard()

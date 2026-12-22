@@ -212,7 +212,7 @@ namespace BullyingGame.Events
             {
                 worldPrompt.Hide();
                 Move(Vector2.zero);
-                if (interact && (fatherPhoneRoutine == null || PlayerAccessibility.InstantText))
+                if (StoryInput.TalkPressed && (fatherPhoneRoutine == null || PlayerAccessibility.InstantText))
                     view.AdvanceDialogue();
                 return;
             }
@@ -254,7 +254,8 @@ namespace BullyingGame.Events
                 action = "Bicara dengan Ibu";
             }
             UpdateInteractionPrompt(target, action);
-            if (target == null || !interact) return;
+            if (target == null) return;
+            if (IsParent(target) ? !StoryInput.TalkPressed : !interact) return;
 
             if (target == bagPoint)
             {
@@ -600,7 +601,7 @@ namespace BullyingGame.Events
 
         private void UpdateInteractionPrompt(Transform target, string action)
         {
-            string key = InteractKey();
+            string key = IsParent(target) ? StoryInput.TalkKey : InteractKey();
             bool openingPhone = target != null && target == phonePoint;
             view.SetStoryScreenPrompt(key, openingPhone ? action : null);
             if (stage == Stage.Bag)
@@ -659,6 +660,8 @@ namespace BullyingGame.Events
             }
             fatherAnimator.transform.position = fatherSeatPosition;
         }
+
+        private bool IsParent(Transform target) => target != null && (target == fatherPoint || target == motherPoint);
 
         private string InteractKey()
         {

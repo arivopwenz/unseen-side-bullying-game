@@ -171,8 +171,8 @@ namespace BullyingGame.Events
                 if (bottle != null && bottle.activeSelf &&
                     Vector3.Distance(player.position, bottle.transform.position) <= bottleTakeDistance)
                 {
-                    SetPrompt("Tekan [E] untuk mengambil botol");
-                    if (PressedE())
+                    SetPrompt($"Tekan [{StoryInput.InteractKey}] untuk mengambil botol");
+                    if (PressedAction())
                     {
                         CompleteSequence();
                         return;
@@ -180,13 +180,13 @@ namespace BullyingGame.Events
                 }
                 else if (inHideArea && !hidden)
                 {
-                    SetPrompt("Tekan [E] untuk bersembunyi");
-                    if (PressedE()) hidden = true;
+                    SetPrompt($"Tekan [{StoryInput.InteractKey}] untuk bersembunyi");
+                    if (PressedAction()) hidden = true;
                 }
                 else if (hidden)
                 {
-                    SetPrompt("Kamu bersembunyi - Tekan [E] untuk keluar");
-                    if (PressedE()) hidden = false;
+                    SetPrompt($"Kamu bersembunyi - Tekan [{StoryInput.InteractKey}] untuk keluar");
+                    if (PressedAction()) hidden = false;
                 }
                 else
                 {
@@ -243,11 +243,10 @@ namespace BullyingGame.Events
             }
         }
 
-        private bool PressedE()
+        private bool PressedAction(bool dialogue = false)
         {
             if (testE) { testE = false; return true; }
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            return kb != null && kb.eKey.wasPressedThisFrame;
+            return dialogue ? StoryInput.TalkPressed : StoryInput.InteractPressed;
         }
 
         /// <summary>Hook tes: mensimulasikan tombol E (untuk harness verifikasi).</summary>
@@ -685,11 +684,11 @@ namespace BullyingGame.Events
                 // Keep automatic progression at the same time even when E is available immediately.
                 if (PlayerAccessibility.InstantText) remaining += readTime;
                 yield return DialogueReading.ReadPage(page,
-                    ready => SetSubtitle(prefix + page + (ready ? "\n[E] Lanjut" : "")),
+                    ready => SetSubtitle(prefix + page + (ready ? "\n" + StoryInput.NextHint : "")),
                     () =>
                     {
                         remaining -= Time.deltaTime;
-                        return PressedE() || remaining <= 0f;
+                        return PressedAction(true) || remaining <= 0f;
                     });
             }
         }

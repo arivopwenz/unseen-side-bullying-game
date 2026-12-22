@@ -46,9 +46,9 @@ namespace BullyingGame.LevelOne
             }
 
             content.Find("Petunjuk").GetComponent<TMP_Text>().text =
-                confirmOnly ? "[E] Konfirmasi" :
+                confirmOnly ? $"[{StoryInput.TalkKey}] Konfirmasi" :
                 timed && (hearts.Length > 0 || lives < 0) ? "Tombol panah atau analog kanan" :
-                timed ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi";
+                timed ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : $"Geser mouse atau stik kanan  •  [{StoryInput.TalkKey}] Konfirmasi";
             var directions = new[] { "Atas", "Kiri", "Kanan", "Bawah" };
             var arrows = new[] { "↑", "←", "→", "↓" };
             cards = new Graphic[directions.Length];

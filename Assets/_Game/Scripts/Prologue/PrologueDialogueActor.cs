@@ -141,7 +141,7 @@ namespace BullyingGame.Prologue
             {
                 speaker = source?.speaker,
                 portrait = source?.portrait,
-                text = pages[pageIndex] + (showHint ? "\n\n[E] Lanjut" : "")
+                text = pages[pageIndex] + (showHint ? "\n\n" + StoryInput.NextHint : "")
             };
             if (dialogueCanvas != null)
             {

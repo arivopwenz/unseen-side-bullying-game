@@ -27,14 +27,8 @@ namespace BullyingGame.Events
         [SerializeField] private CinemachineCamera gameplayCamera;
         [SerializeField] private GameObject sikka;
 
-        private GameInputActions input;
         private PlayerInputHandler currentPlayer;
         private bool awaitingReport, doorReached;
-
-        private void Awake() => input = new GameInputActions();
-        private void OnEnable() => input.Movement.Interact.Enable();
-        private void OnDisable() => input.Movement.Interact.Disable();
-        private void OnDestroy() => input.Dispose();
 
         private void Start()
         {
@@ -50,7 +44,7 @@ namespace BullyingGame.Events
         private void LateUpdate()
         {
             if (GameStateManager.Instance?.CurrentState is GameState.Dialogue or GameState.Quest &&
-                input.Movement.Interact.WasPressedThisFrame())
+                StoryInput.TalkPressed)
                 view.AdvanceDialogue();
         }
 

@@ -192,13 +192,14 @@ namespace BullyingGame.LevelOne
 
         private Image storyInteractIcon;
 
-        private Sprite keyboardInteract, gamepadInteract;
+        private Sprite keyboardInteract, gamepadInteract, gamepadTalk;
         private string lastPromptKey, lastPromptAction;
 
-        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite gamepadIcon, TMP_FontAsset font)
+        internal void ConfigureStoryScreenPrompt(Sprite keyIcon, Sprite gamepadIcon, Sprite talkIcon, TMP_FontAsset font)
         {
             keyboardInteract = keyIcon;
             gamepadInteract = gamepadIcon;
+            gamepadTalk = talkIcon;
             promptBackdrop.anchorMin = promptBackdrop.anchorMax = new Vector2(.5f, 0f);
             promptBackdrop.anchoredPosition = new Vector2(0f, 118f);
             promptBackdrop.GetComponent<Image>().enabled = false;
@@ -233,8 +234,8 @@ namespace BullyingGame.LevelOne
             if (key == lastPromptKey && action == lastPromptAction) return;
             lastPromptKey = key;
             lastPromptAction = action;
-            bool pad = key == "X" || key == "Tombol kiri";
-            var icon = pad ? gamepadInteract :
+            bool pad = key == "X" || key == "A";
+            var icon = key == "A" ? gamepadTalk : key == "X" ? gamepadInteract :
                 string.Equals(key, "E", StringComparison.OrdinalIgnoreCase) ? keyboardInteract : null;
             storyInteractIcon.sprite = icon;
             storyInteractIcon.enabled = icon != null;
@@ -626,11 +627,14 @@ namespace BullyingGame.LevelOne
                 if (storyInteractIcon == null) Level03PresentationAssets.ConfigureScreenPrompt(this);
                 string action = flow.LibraryActive ? flow.LibraryPrompt :
                     director.Step?.id == "greet" && Vector3.Distance(director.Player.transform.position, flow.LibraryGuide.position) <= 2.5f ? "Bicara dengan Radit" : "";
-                SetStoryScreenPrompt(director.InteractPrompt, action);
+                bool talk = flow.LibraryActive ? flow.LibraryConversation : director.Step?.id == "greet";
+                SetStoryScreenPrompt(talk ? StoryInput.TalkKey : director.InteractPrompt, action);
             }
             else
             {
-                prompt.text = canAsk ? FormatControl(director.InteractPrompt, "Tanya " + flow.StudentName) : director.Nearest == null ? "" : FormatControl(director.InteractPrompt, director.Nearest.GetPromptText());
+                string key = canAsk || StoryInput.IsConversation(director.Nearest) ? StoryInput.TalkKey : director.InteractPrompt;
+                prompt.text = canAsk ? FormatControl(key, "Tanya " + flow.StudentName) :
+                    director.Nearest == null ? "" : FormatControl(key, director.Nearest.GetPromptText());
                 promptBackdrop.gameObject.SetActive(canAsk || (director.Nearest != null && !worldPromptActive));
             }
             cardText.text = cards.Length == 0 ? "Dekati penanda tujuan untuk melihat aksi." : string.Join("    ", cards.Select((s, i) => (i == active ? "<color=#FFD46B>" : "<color=#C2D6DF>") + (i + 1) + "  " + s + "</color>"));
@@ -751,9 +755,13 @@ namespace BullyingGame.LevelOne
             if (tutorialDialogue != null)
             {
                 hint = advanceHint;
+                if (hint != null && hint.TryGetComponent<Text>(out var legacyHint))
+                    legacyHint.text = StoryInput.NextHint;
+                if (hint != null && hint.TryGetComponent<TMP_Text>(out var tmpHint))
+                    tmpHint.text = StoryInput.NextHint;
                 if (hint == null)
                 {
-                    var label = Text(modal, "Lanjut dialog", epilogue ? epilogueNext : "[E] Lanjut", Vector2.zero, new Vector2(220, 50), 23);
+                    var label = Text(modal, "Lanjut dialog", StoryInput.NextHint, Vector2.zero, new Vector2(220, 50), 23);
                     hint = label.gameObject;
                     label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.78f, .13f);
                     if (epilogue)
@@ -797,7 +805,7 @@ namespace BullyingGame.LevelOne
                 counter = Text(panel, "Page", "", Vector2.zero, new Vector2(160, 44), 22);
                 counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = Vector2.zero;
                 counter.rectTransform.anchoredPosition = new Vector2(115, 34);
-                var next = StoryOverlay.Button(panel, "[E] Lanjut", Vector2.zero, new Vector2(180, 50), AdvanceDialogue);
+                var next = StoryOverlay.Button(panel, StoryInput.NextHint, Vector2.zero, new Vector2(180, 50), AdvanceDialogue);
                 AnchorDialogueButton(next, -122);
                 hint = next.gameObject;
                 if (skippable)
@@ -1000,8 +1008,8 @@ namespace BullyingGame.LevelOne
             var bar = fill.gameObject.AddComponent<Image>();
             bar.raycastTarget = false;
             clock.gameObject.SetActive(duration > 0f);
-            var hint = Text(panel, "Petunjuk", confirmOnly ? "[E] Konfirmasi" : lives < 0 ? "Tombol panah atau analog kanan" :
-                duration > 0f ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : "Geser mouse ke atas atau bawah  •  [E] Konfirmasi",
+            var hint = Text(panel, "Petunjuk", confirmOnly ? $"[{StoryInput.TalkKey}] Konfirmasi" : lives < 0 ? "Tombol panah atau analog kanan" :
+                duration > 0f ? $"Tombol panah atau analog kanan  •  Nyawa {lives}/3" : $"Geser mouse atau stik kanan  •  [{StoryInput.TalkKey}] Konfirmasi",
                 choiceHintPosition, new Vector2(670, 38), choiceFontSize - 2);
             hint.alignment = TextAlignmentOptions.Center;
             hint.color = choiceTextColor;
@@ -1115,13 +1123,16 @@ namespace BullyingGame.LevelOne
                         break;
                     }
                 }
-                else if (!confirmOnly && UnityEngine.InputSystem.Mouse.current is { } mouse)
+                else if (!confirmOnly)
                 {
-                    gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + mouse.delta.ReadValue();
-                    if (gesture.sqrMagnitude >= 14f * 14f)
-                    {
-                        int candidate = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
+                    int candidate = QuickResponseDirection(ref stickReady);
+                    var delta = UnityEngine.InputSystem.Mouse.current?.delta.ReadValue() ?? Vector2.zero;
+                    gesture = gesture * Mathf.Exp(-10f * Time.unscaledDeltaTime) + delta;
+                    if (candidate < 0 && gesture.sqrMagnitude >= 14f * 14f)
+                        candidate = Mathf.Abs(gesture.x) > Mathf.Abs(gesture.y)
                             ? (gesture.x < 0 ? 1 : 2) : (gesture.y > 0 ? 0 : 3);
+                    if (candidate >= 0 && candidate < cards.Length)
+                    {
                         if (candidate != selected && cards[candidate].gameObject.activeInHierarchy)
                         {
                             selected = candidate;
@@ -1697,7 +1708,6 @@ namespace BullyingGame.LevelOne
         public void SetControlPrompts(string move, string look, string sprint, string jump,
             string interact, string journal, string pause, string submit)
         {
-            if (epilogue && !string.IsNullOrEmpty(interact)) epilogueNext = interact.Replace("Interaksi", "Lanjut");
             controlsText = string.Join("\n", new[] { move, look, sprint, jump, interact, journal, pause }
                 .Where(label => !string.IsNullOrEmpty(label)));
             submitPrompt = submit;

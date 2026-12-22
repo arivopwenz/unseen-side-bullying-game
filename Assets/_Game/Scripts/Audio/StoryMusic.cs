@@ -112,10 +112,11 @@ namespace BullyingGame.Audio
             "Ruang BK" or "Ruang BK - Ending" => time < 20 ? Theme.Threat : Theme.Home,
             "Ruang BK - Satu Bangku" => time switch
             {
-                < 34 => Theme.Home, < 60 => Theme.Threat, < 87 => Theme.Home, _ => Theme.Hope
+                < 44 => Theme.Home, < 53.24 => Theme.Threat, < 68.88 => Theme.Home, _ => Theme.Hope
             },
             "Pratinjau Ingatan" => time < 32 ? Theme.Threat : Theme.Home,
-            "CS_L04-Q06" or "CS_L04-Q07" or "Level03_02_RakaBercerita" or "TL04_Memet_Masuk_BK" => Theme.Home,
+            "Level03_02_RakaBercerita" => time < 17.66 ? Theme.Threat : Theme.Home,
+            "CS_L04-Q06" or "CS_L04-Q07" or "TL04_Memet_Masuk_BK" => Theme.Home,
             "CS_L05-Q01" or "CS_L05-Q07" or "Level03_02_Penutup" or "Opening05" => Theme.Hope,
             "Opening03" or "Opening04" or "TL_Level03_Opening" or "TL_Level04_Opening" => Theme.Home,
             "TL_Level05_Opening" => Theme.Hope,

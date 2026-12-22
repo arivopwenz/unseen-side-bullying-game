@@ -3,7 +3,6 @@ using System.Linq;
 using BullyingGame.Dialogue;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using BullyingGame.Camera;
 using BullyingGame.NPC;
@@ -16,7 +15,7 @@ namespace BullyingGame.Events
     /// Percakapan Aji-Bima + Misi 2 (jalan ke kantin), di Level01 (tanpa pindah scene).
     /// Alur: setelah MasukKelas kembali ke Level01 (Mission1Complete), tunggu 2 detik ->
     /// fade out (hitam) -> setup percakapan (Bima di depan Aji, kamera dialog) -> fade in ->
-    /// dialog 6 baris (maju pakai E, atau auto 2 detik bila autoAdvance=true untuk test) ->
+    /// dialog 6 baris (maju pakai E / A, atau auto 2 detik bila autoAdvance=true untuk test) ->
     /// TANPA fade out, langsung Misi 2: Bima jalan ke kantin (BimaMark_Kantin), Aji bebas
     /// mengikuti (objective + marker + minimap kantin). Sampai (Bima + Aji di kantin) ->
     /// "MISI 2 Selesai". Revert: nonaktifkan/hapus GO BimaConversationDriver (Misi 1 tetap jalan).
@@ -139,10 +138,14 @@ namespace BullyingGame.Events
                 {
                     yield return DialogueReading.ReadPage(page, ready =>
                     {
-                        if (hint) hint.gameObject.SetActive(ready);
+                        if (hint)
+                        {
+                            if (ready && hint.TryGetComponent<Text>(out var label)) label.text = StoryInput.NextHint;
+                            hint.gameObject.SetActive(ready);
+                        }
                         if (lineText != null)
-                            lineText.text = $"<b>{line.speaker}:</b> {page}" + (ready && !hint ? "\n[E] Lanjut" : "");
-                    }, autoAdvance ? null : IsEPressed);
+                            lineText.text = $"<b>{line.speaker}:</b> {page}" + (ready && !hint ? "\n" + StoryInput.NextHint : "");
+                    }, autoAdvance ? null : () => StoryInput.TalkPressed);
                 }
             }
             if (subtitleCanvas != null) subtitleCanvas.SetActive(false);
@@ -242,12 +245,6 @@ namespace BullyingGame.Events
             }
         }
 
-        private bool IsEPressed()
-        {
-            var kb = Keyboard.current;
-            return kb != null && kb.eKey.wasPressedThisFrame;
-        }
-
         private GameObject FindGOInclusive(string name)
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -299,7 +296,7 @@ namespace BullyingGame.Events
             hintRT.anchorMin = new Vector2(0.5f, 0.5f); hintRT.anchorMax = new Vector2(0.5f, 0.5f);
             hintRT.anchoredPosition = new Vector2(0f, -45f); hintRT.sizeDelta = new Vector2(1060f, 30f);
             var hintTxt = hintGO.AddComponent<Text>();
-            hintTxt.text = "Tekan E untuk lanjut";
+            hintTxt.text = StoryInput.NextHint;
             hintTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             hintTxt.fontSize = 18; hintTxt.color = new Color(0.8f, 0.8f, 0.8f, 1f);
             hintTxt.alignment = TextAnchor.MiddleCenter;

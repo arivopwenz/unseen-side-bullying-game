@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using TMPro;
 using BullyingGame.Core;
 using BullyingGame.Dialogue;
@@ -24,7 +23,6 @@ namespace BullyingGame.NPC
 
         [Header("Advance (mini-cutscene: dialog maju dengan tombol, bukan timer)")]
         [SerializeField] private bool waitForKeyAdvance = true;
-        [SerializeField] private KeyCode advanceKey = KeyCode.E;
 
         [Header("Confrontation lines (draft Tahap 3; bully labels Nakal/Nakal1 = scene names, pending Dion/Tio/Fajar mapping)")]
         [SerializeField] private string[] lines = new string[]
@@ -56,16 +54,6 @@ namespace BullyingGame.NPC
             if (pageReady && !DialogueReading.IsPaused) advanceRequested = true;
         }
 
-        private bool IsAdvanceKeyPressed()
-        {
-            // Proyek ini memakai Input System package saja: UnityEngine.Input
-            // melempar InvalidOperationException di sini, jadi tombol dibaca
-            // lewat Keyboard.current (saat ini hanya E yang dipetakan).
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            if (advanceKey == KeyCode.E) return kb.eKey.wasPressedThisFrame;
-            return false;
-        }
         public void ShowCue(string cue) { if (subtitleText != null) subtitleText.text = cue; }
 
         public void PlayLines()
@@ -116,8 +104,8 @@ namespace BullyingGame.NPC
                         advanceRequested = false;
                         pageReady = ready;
                         if (subtitleText != null)
-                            subtitleText.text = prefix + page + (ready ? "\nTekan [E] untuk lanjut" : "");
-                    }, waitForKeyAdvance ? () => IsAdvanceKeyPressed() || advanceRequested : null,
+                            subtitleText.text = prefix + page + (ready ? "\n" + StoryInput.NextHint : "");
+                    }, waitForKeyAdvance ? () => StoryInput.TalkPressed || advanceRequested : null,
                         waitForKeyAdvance ? 0f : (voiceLen > 0f ? voiceLen + .25f : lineDisplayTime) / pages.Length);
                 }
             }

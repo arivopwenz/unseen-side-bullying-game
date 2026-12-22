@@ -83,9 +83,9 @@ namespace BullyingGame.UI
                 layout.IndexOf("Xbox", StringComparison.OrdinalIgnoreCase) >= 0;
             switch (path)
             {
-                case "buttonSouth": return playStation ? "Silang" : xbox ? "A" : "Tombol bawah";
-                case "buttonNorth": return playStation ? "Segitiga" : xbox ? "Y" : "Tombol atas";
-                case "buttonWest": return playStation ? "Kotak" : xbox ? "X" : "Tombol kiri";
+                case "buttonSouth": return playStation ? "Silang" : "A";
+                case "buttonNorth": return playStation ? "Segitiga" : "Y";
+                case "buttonWest": return playStation ? "Kotak" : "X";
                 case "buttonEast": return playStation ? "Lingkaran" : xbox ? "B" : "Tombol kanan";
                 case "start": return playStation ? "Options" : "Start";
                 case "select": return playStation ? "Share / Create" : xbox ? "View" : "Select";

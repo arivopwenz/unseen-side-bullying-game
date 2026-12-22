@@ -22,7 +22,7 @@ namespace BullyingGame.UI
     }
 
     /// <summary>
-    /// Guided tutorial scenario for the Interact (E / X) step in scene Tutorial:
+    /// Guided tutorial scenario for the Interact (E / A) step in scene Tutorial:
     /// prompts Aji to talk to Bima, opens Canvas/Dialog with Aji asking Bima
     /// to show/guide him to Kelas VIII A, then completes so the tutorial advances.
     /// </summary>
@@ -47,7 +47,7 @@ namespace BullyingGame.UI
         [SerializeField, Min(1f)] private float talkRange = 4.0f;
         [SerializeField] private string approachHint = "Dekati Bima untuk bertanya arah ke Kelas VIII A";
         [SerializeField] private string followObjectiveHint = "Menuju pintu Kelas VIII A untuk mengikuti Bima";
-        [SerializeField] private string continueHint = "\n<size=15><i>(Tekan E / X / Enter untuk lanjut)</i></size>";
+        [SerializeField] private string continueHint = "\n<size=15><i>(Tekan E / A / Enter untuk lanjut)</i></size>";
 
         [Header("Dialogue Lines (Aji & Bima — Menuju Kelas VIII A)")]
         [SerializeField] private List<TutorialDialogueLine> dialogueLines = new List<TutorialDialogueLine>();
@@ -68,7 +68,7 @@ namespace BullyingGame.UI
         {
             if (dialogPanel != null) dialogPanel.SetActive(false);
             if (interactPromptText != null) interactPromptText.gameObject.SetActive(false);
-            // Keep Bima's InteractionPrompt hidden until the final E / X tutorial step begins
+            // Keep Bima's InteractionPrompt hidden until the final E / A tutorial step begins
             if (bimaInteractionPrompt != null) bimaInteractionPrompt.enabled = false;
         }
 
@@ -78,7 +78,7 @@ namespace BullyingGame.UI
         }
 
         /// <summary>
-        /// Coroutine yielded by ControlTutorialController during the "interact" (E / X) guided step.
+        /// Coroutine yielded by ControlTutorialController during the "interact" (E / A) guided step.
         /// Waits for the player to approach Bima, press E/X, and finish the dialogue.
         /// </summary>
         public IEnumerator RunScenarioRoutine()
@@ -93,7 +93,7 @@ namespace BullyingGame.UI
             _isDialogueOpen = false;
             _completed = false;
 
-            // Show Bima's InteractionPrompt (E / X) now that we reached the final interact tutorial step
+            // Show Bima's InteractionPrompt (E / A) now that we reached the final interact tutorial step
             if (bimaInteractionPrompt != null)
             {
                 bimaInteractionPrompt.enabled = true;
@@ -104,7 +104,7 @@ namespace BullyingGame.UI
                 interactPromptText.gameObject.SetActive(true);
             }
 
-            // 1. Wait until player is within talkRange of Bima and presses Interact (E / Gamepad X)
+            // 1. Wait until player is within talkRange of Bima and presses Interact (E / Gamepad A)
             while (!_completed)
             {
                 bool canInteractNow = (GameStateManager.Instance == null || GameStateManager.Instance.CurrentState == GameState.Playing) &&
@@ -119,7 +119,7 @@ namespace BullyingGame.UI
                     interactPromptText.text = inRange ? "Bicara dengan Bima" : approachHint;
                 }
 
-                if (canInteractNow && inRange && WasInteractPressed())
+                if (canInteractNow && inRange && StoryInput.TalkPressed)
                 {
                     break;
                 }
@@ -266,25 +266,12 @@ namespace BullyingGame.UI
             _isRunning = false;
         }
 
-        private static bool WasInteractPressed()
-        {
-            bool kb = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
-            bool gp = Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame;
-            return kb || gp;
-        }
-
         private static bool WasAdvancePressed()
         {
-            bool kb = Keyboard.current != null &&
-                (Keyboard.current.eKey.wasPressedThisFrame ||
-                 Keyboard.current.enterKey.wasPressedThisFrame ||
-                 Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame);
-            bool gp = Gamepad.current != null &&
-                (Gamepad.current.buttonWest.wasPressedThisFrame ||
-                 Gamepad.current.buttonSouth.wasPressedThisFrame);
+            bool shortcut = Keyboard.current != null &&
+                (Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame);
             bool mouse = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-            return kb || gp || mouse;
+            return StoryInput.TalkPressed || shortcut || mouse;
         }
 
         private static IEnumerator WaitAdvanceReleased()
@@ -292,11 +279,9 @@ namespace BullyingGame.UI
             int guard = 0;
             while (guard < 60)
             {
-                bool kbHeld = Keyboard.current != null &&
-                    (Keyboard.current.eKey.isPressed || Keyboard.current.spaceKey.isPressed || Keyboard.current.enterKey.isPressed);
-                bool gpHeld = Gamepad.current != null &&
-                    (Gamepad.current.buttonWest.isPressed || Gamepad.current.buttonSouth.isPressed);
-                if (!kbHeld && !gpHeld) yield break;
+                bool shortcutHeld = Keyboard.current != null &&
+                    (Keyboard.current.spaceKey.isPressed || Keyboard.current.numpadEnterKey.isPressed);
+                if (!shortcutHeld && !StoryInput.Talk.IsPressed()) yield break;
                 guard++;
                 yield return null;
             }

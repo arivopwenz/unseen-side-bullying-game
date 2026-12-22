@@ -20,6 +20,8 @@ namespace BullyingGame.Interaction
             EnsureInputActions();
             inputActions.Movement.Interact.performed += OnInteractPressed;
             inputActions.Movement.Interact.Enable();
+            inputActions.Dialogue.Advance.performed += OnInteractPressed;
+            inputActions.Dialogue.Enable();
         }
 
         private void OnDisable()
@@ -28,6 +30,8 @@ namespace BullyingGame.Interaction
             {
                 inputActions.Movement.Interact.performed -= OnInteractPressed;
                 inputActions.Movement.Interact.Disable();
+                inputActions.Dialogue.Advance.performed -= OnInteractPressed;
+                inputActions.Dialogue.Disable();
             }
         }
 
@@ -58,7 +62,9 @@ namespace BullyingGame.Interaction
         {
             if (!CanUseInteraction()) return;
             var target = GetInteractionTarget();
-            if (target != null && target.CanInteract()) target.Interact(gameObject);
+            if (target == null || !target.CanInteract()) return;
+            bool talk = context.action == inputActions.Dialogue.Advance;
+            if (talk == StoryInput.IsConversation(target)) target.Interact(gameObject);
         }
 
         public SwingDoor FindNearbyDoor() => detector.FindNearbyDoor();

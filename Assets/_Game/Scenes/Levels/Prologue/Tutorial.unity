@@ -3604,7 +3604,7 @@ RectTransform:
   m_GameObject: {fileID: 110179129}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -3634,9 +3634,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c0fae71da014501479f7213f6ceaf336, type: 3}
+  m_Sprite: {fileID: -1509637579, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -15400,7 +15400,7 @@ MonoBehaviour:
   promptRoot: {fileID: 919411050}
   promptImage: {fileID: 277198202}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -15448,7 +15448,7 @@ MonoBehaviour:
   promptRoot: {fileID: 281424717}
   promptImage: {fileID: 1044810136}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -16980,6 +16980,81 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &265128133
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 265128136}
+  - component: {fileID: 265128135}
+  - component: {fileID: 265128134}
+  m_Layer: 5
+  m_Name: btn-Y
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &265128134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265128133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -1250433351, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &265128135
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265128133}
+  m_CullTransparentMesh: 1
+--- !u!224 &265128136
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265128133}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1408680565}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -0.00003369663}
+  m_SizeDelta: {x: 200.92, y: 130.085}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!43 &267564878
 Mesh:
   m_ObjectHideFlags: 0
@@ -17686,7 +17761,7 @@ MonoBehaviour:
   promptRoot: {fileID: 1866964839}
   promptImage: {fileID: 1250550646}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 1302132004396042024, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -27398,7 +27473,7 @@ MonoBehaviour:
   promptRoot: {fileID: 623528941}
   promptImage: {fileID: 1197453639}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -28872,7 +28947,7 @@ RectTransform:
   m_GameObject: {fileID: 724131690}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.18692, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -28902,9 +28977,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ddc0251ee7a8a404cbbf6e89948bfaa7, type: 3}
+  m_Sprite: {fileID: 2002472146, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -30968,7 +31043,7 @@ RectTransform:
   m_GameObject: {fileID: 843385177}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -30998,9 +31073,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0bf3dbf3623a227418e1b3634a871851, type: 3}
+  m_Sprite: {fileID: -6915105686561230076, guid: b1281cafa98c8d74d9f049ee9bf543fb, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -32989,7 +33064,7 @@ MonoBehaviour:
   promptRoot: {fileID: 1813521686}
   promptImage: {fileID: 1279095201}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -40264,7 +40339,7 @@ MonoBehaviour:
   promptRoot: {fileID: 524806230}
   promptImage: {fileID: 1052440729}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -41709,7 +41784,7 @@ MonoBehaviour:
   promptRoot: {fileID: 738107710}
   promptImage: {fileID: 107152499}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -42299,7 +42374,7 @@ RectTransform:
   m_GameObject: {fileID: 1240347677}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -42329,9 +42404,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  m_Sprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -48087,6 +48162,7 @@ RectTransform:
   - {fileID: 724131691}
   - {fileID: 1597283470}
   - {fileID: 110179130}
+  - {fileID: 265128136}
   m_Father: {fileID: 371494841}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -49880,9 +49956,9 @@ MonoBehaviour:
     practiceSeconds: 2
   - id: jump
     keyboardIcon: {fileID: 206980041}
-    gamepadIcon: {fileID: 2106110689}
+    gamepadIcon: {fileID: 265128133}
     keyboardButtonName: Spasi
-    gamepadButtonName: A
+    gamepadButtonName: Y
     description: Lompat untuk melewati rintangan.
     practiceSeconds: 2
   - id: sprint
@@ -49899,12 +49975,19 @@ MonoBehaviour:
     gamepadButtonName: Start
     description: Buka menu jeda untuk melihat pengaturan atau tutorial.
     practiceSeconds: 2
-  - id: interact
+  - id: object
     keyboardIcon: {fileID: 2141623303}
     gamepadIcon: {fileID: 1240347677}
     keyboardButtonName: E
     gamepadButtonName: X
-    description: Berinteraksi dengan karakter atau objek di sekitarmu. Coba dekati dan bicara dengan Bima!
+    description: Ambil benda, buka pintu, atau periksa objek di sekitarmu.
+    practiceSeconds: 2
+  - id: interact
+    keyboardIcon: {fileID: 2141623303}
+    gamepadIcon: {fileID: 2106110689}
+    keyboardButtonName: E
+    gamepadButtonName: A
+    description: Dekati Bima. Tekan untuk mulai bicara, lalu tekan lagi untuk melanjutkan dialog.
     practiceSeconds: 2
   panelTitle: Kendali Dasar
   defaultPracticeSeconds: 2
@@ -49977,7 +50060,7 @@ MonoBehaviour:
   followObjectiveHint: Menuju pintu Kelas VIII A untuk mengikuti Bima
   continueHint: '
 
-    <size=15><i>(Tekan E / X / Enter untuk lanjut)</i></size>'
+    <size=15><i>(Tekan E / A / Enter untuk lanjut)</i></size>'
   dialogueLines:
   - portrait: {fileID: 21300000, guid: 22f39cfebabeec343b4c54ed6032178a, type: 3}
     text: Permisi, boleh tanya? Aku Aji, murid baru di sini. Kelas VIII A sebelah mana ya?
@@ -51092,7 +51175,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: '[E / X] Bicara dengan Bima'
+  m_Text: '[E / A] Bicara dengan Bima'
 --- !u!114 &1517222424
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51339,7 +51422,7 @@ MonoBehaviour:
   promptRoot: {fileID: 884659622}
   promptImage: {fileID: 1624707811}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -53162,7 +53245,7 @@ RectTransform:
   m_GameObject: {fileID: 1597283469}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -53192,9 +53275,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c0fae71da014501479f7213f6ceaf336, type: 3}
+  m_Sprite: {fileID: 403681191, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -56341,7 +56424,7 @@ RectTransform:
   m_GameObject: {fileID: 1825565056}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -56371,9 +56454,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d115b8b1db10b5343ad4778d06398e99, type: 3}
+  m_Sprite: {fileID: -874021785, guid: b1281cafa98c8d74d9f049ee9bf543fb, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -60636,7 +60719,7 @@ MonoBehaviour:
   promptRoot: {fileID: 561326153}
   promptImage: {fileID: 1450665035}
   keyboardSprite: {fileID: 21300000, guid: 6e8336fd06b264f46b07d9e14b532b2e, type: 3}
-  gamepadSprite: {fileID: 21300000, guid: a2155c7f00af09a498212653742280df, type: 3}
+  gamepadSprite: {fileID: 394220511, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   keyboardIcon: {fileID: 0}
   gamepadIcon: {fileID: 0}
   player: {fileID: 571365004}
@@ -65082,7 +65165,7 @@ RectTransform:
   m_GameObject: {fileID: 2106110689}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.0110689, y: 1.099, z: 1.099}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1408680565}
@@ -65112,9 +65195,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c5cc2b29e38994345be8c1e8ee405c6c, type: 3}
+  m_Sprite: {fileID: 1302132004396042024, guid: 7af501fba36474a42a5b7006e7f905e1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

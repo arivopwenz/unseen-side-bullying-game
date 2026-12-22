@@ -114,7 +114,7 @@ namespace BullyingGame.Prologue
 
             if (conversation != null)
             {
-                if (interact && !conversation.Advance()) FinishConversation();
+                if (StoryInput.TalkPressed && !conversation.Advance()) FinishConversation();
                 return;
             }
 
@@ -160,8 +160,10 @@ namespace BullyingGame.Prologue
             UpdateGps();
             nearby = FindNearby();
             IInteractable target = nearby != null ? nearby : doors?.FindNearbyDoor();
-            hud.SetPrompt(target != null ? interactLabel + target.GetPromptText() : "");
-            if (interact) target?.Interact(player.gameObject);
+            bool talk = StoryInput.IsConversation(target);
+            string key = talk ? $"[{StoryInput.TalkKey}]  " : interactLabel;
+            hud.SetPrompt(target != null ? key + target.GetPromptText() : "");
+            if (talk ? StoryInput.TalkPressed : interact) target?.Interact(player.gameObject);
         }
 
         private void UpdateMovementLesson()
@@ -184,7 +186,7 @@ namespace BullyingGame.Prologue
             if (interactor != player.gameObject || !CanTalk(actor) || !CanReach(actor) || !actor.Begin()) return;
             conversation = actor;
             LockMovement(true);
-            hud.SetPrompt(interactLabel + "Lanjut");
+            hud.SetPrompt(StoryInput.NextHint);
             hud.SetTutorial(false, false, false, true);
         }
 
@@ -350,7 +352,7 @@ namespace BullyingGame.Prologue
             interactLabel = "[" + Label(input.Movement.Interact) + "]  ";
             hud.SetBindings(Label(input.Movement.Move), Label(input.Movement.Jump), Label(input.Movement.Sprint),
                 interactLabel, Label(mapAction));
-            if (conversation != null) hud.SetPrompt(interactLabel + "Lanjut");
+            if (conversation != null) hud.SetPrompt(StoryInput.NextHint);
             else if (stage == Stage.Movement || stage == Stage.SpeakToBima)
                 hud.SetTutorial(moved, jumped, sprinted, false);
         }

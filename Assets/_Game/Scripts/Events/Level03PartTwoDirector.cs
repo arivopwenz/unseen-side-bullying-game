@@ -44,16 +44,7 @@ namespace BullyingGame.Events
         private Stage stage;
         private bool modal;
         private int treesChecked, binsChecked;
-        private GameInputActions input;
         private Transform conversationPartner;
-
-        private void Awake()
-        {
-            input = new GameInputActions();
-        }
-
-        private void OnEnable() => input.Movement.Interact.Enable();
-        private void OnDisable() => input.Movement.Interact.Disable();
 
         private void Start()
         {
@@ -66,13 +57,8 @@ namespace BullyingGame.Events
 
         private void LateUpdate()
         {
-            if (modal && GameStateManager.Instance?.CurrentState == GameState.Dialogue && input.Movement.Interact.WasPressedThisFrame())
+            if (modal && GameStateManager.Instance?.CurrentState == GameState.Dialogue && StoryInput.TalkPressed)
                 view.AdvanceDialogue();
-        }
-
-        private void OnDestroy()
-        {
-            input?.Dispose();
         }
 
         public bool CanUse(Point point)
@@ -106,9 +92,9 @@ namespace BullyingGame.Events
                         "Raka: Kiriman semalam aku baru lihat waktu sudah ramai. Tapi aku pernah ikut ketawa waktu dia mulai ganggu kalian. Aku tahu itu bikin dia merasa semua orang ada di pihaknya.",
                         "Aji: Kenapa kamu mau cerita sekarang?",
                         "Raka: Dulu aku sama Memet pulang main sampai sandal kami penuh debu. Dia yang paling sering ngajak anak baru gabung. Aku masih ingat rasanya punya teman seperti itu.",
-                        "Raka: Terus kami mulai nongkrong sama anak yang lebih tua. Aku kira mereka ngajak kami karena kami sudah dianggap setara. Lama-lama mereka malah menjadikan Memet bahan tontonan.",
-                        "Aji: Kamu masih ingat kapan dia mulai ikut cara mereka?",
-                        "Raka: Ingat. Aku juga ingat kapan aku memilih diam. Kejadiannya sore, di tempat kami biasa main…"
+                        "Raka: Suatu sore, dua anak yang lebih gede datang ke gang. Mereka bisik-bisik ke Memet, terus nyamperin temannya.",
+                        "Aji: Kamu ada di situ juga?",
+                        "Raka: Iya. Aku berdiri di dekat bangku. Dari situ aku bisa dengar mereka berdua…"
                     }, () => PlayCutscene(rakaBackstory, AskRaka));
                     break;
                 case Stage.InviteBima:
@@ -217,8 +203,11 @@ namespace BullyingGame.Events
 
         private void AskRaka() => Dialogue(new[]
         {
-            "Raka: Waktu pulang pun Memet sering kena marah. Kadang dia balik lagi ke tempat main karena di rumah nggak ada yang mau dengar. Di luar, dia pikir akhirnya ada yang memperhatikan dia.",
-            "Aji: Aku paham kenapa ceritanya berat. Aku juga masih ingat muka Bima waktu dia baca pesan itu. Kita harus bantu supaya hal seperti itu berhenti.",
+            "Raka: Waktu itu aku udah mau narik Memet pergi. Terus salah satu dari mereka nengok ke aku. Aku malah ikut ketawa.",
+            "Raka: Besoknya Memet niru cara mereka ngejek. Pas mereka ketawa, dia lihat ke aku. Aku ketawa lagi, Ji.",
+            "Aji: Kayak waktu Bima diejek di kelas?",
+            "Raka: Iya. Aku takut jadi sasaran. Tapi Bima jadi sendirian, persis kayak Memet waktu itu.",
+            "Aji: Kali ini kita temani Bima, yuk. Kita tanya dulu dia mau cerita apa.",
             "Raka: Bisa bantu ajak Bima, Radit, dan Fatimah? Aku takut mereka nggak percaya kalau aku yang nyamperin sendiri.",
             "Aji: Aku temui mereka. Kita tanya apa yang mereka siap ceritakan, lalu kumpul lagi di depan perpus."
         }, () => SetStage(Stage.InviteBima));
@@ -299,8 +288,8 @@ namespace BullyingGame.Events
                 if (director == rakaBackstory)
                     Dialogue(new[]
                     {
-                        "Raka: Mereka mengadu Memet dengan anak seusianya, lalu tertawa waktu mereka saling pukul. Awalnya Memet kelihatan pengin pulang, tapi dia terus datang karena masih ingin diajak main.",
-                        "Raka: Lama-lama dia meniru cara mereka bicara. Kalau dia bisa bikin orang lain jadi bahan tertawaan, anak yang lebih tua itu akhirnya menoleh dan memuji dia."
+                        "Raka: Mereka bilang temannya ngejek Memet. Ke temannya, mereka bilang Memet malu main sama dia.",
+                        "Raka: Begitu Memet sama temannya mulai bertengkar, dua anak itu ketawa. Baru aku sadar mereka sengaja ngadu domba."
                     }, finished);
                 else finished();
                 return;

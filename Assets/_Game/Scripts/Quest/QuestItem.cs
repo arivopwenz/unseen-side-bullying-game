@@ -37,7 +37,7 @@ namespace BullyingGame.Quest
                 rendererStates[i] = renderers[i].enabled;
         }
 
-        public string GetPromptText() => promptText;
+        public string GetPromptText() => promptText.Replace("[E]", $"[{StoryInput.InteractKey}]");
 
         public bool CanInteract()
         {

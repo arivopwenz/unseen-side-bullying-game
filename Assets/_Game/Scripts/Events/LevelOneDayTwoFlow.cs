@@ -67,6 +67,7 @@ namespace BullyingGame.LevelOne
         Transform glassesLocation;
         internal bool LibraryActive => HasLibraryRoute && director.Step?.id == "incident";
         internal Transform LibraryTarget { get; private set; }
+        internal bool LibraryConversation => libraryDone && libraryClassArrived;
         internal string LibraryPrompt
         {
             get

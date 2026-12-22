@@ -47,16 +47,16 @@ namespace BullyingGame.Events
         private void OnEnable()
         {
             if (inputActions == null) inputActions = new GameInputActions();
-            inputActions.Movement.Interact.performed += OnInteractPressed;
-            inputActions.Movement.Interact.Enable();
+            inputActions.Dialogue.Advance.performed += OnInteractPressed;
+            inputActions.Dialogue.Advance.Enable();
         }
 
         private void OnDisable()
         {
             if (inputActions != null)
             {
-                inputActions.Movement.Interact.performed -= OnInteractPressed;
-                inputActions.Movement.Interact.Disable();
+                inputActions.Dialogue.Advance.performed -= OnInteractPressed;
+                inputActions.Dialogue.Advance.Disable();
             }
         }
 
@@ -73,7 +73,7 @@ namespace BullyingGame.Events
         {
             if (!other.CompareTag("Player")) return;
             playerInside = true;
-            if (CanInteract() && driver != null) driver.ShowPrompt("Tekan [E] — " + prompt);
+            if (CanInteract() && driver != null) driver.ShowPrompt($"Tekan [{StoryInput.TalkKey}] — " + prompt);
         }
 
         private void OnTriggerExit(Collider other)

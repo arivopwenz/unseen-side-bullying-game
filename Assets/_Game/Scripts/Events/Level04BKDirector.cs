@@ -23,15 +23,9 @@ namespace BullyingGame.Events
 
         private static readonly int Outburst = Animator.StringToHash("Base Layer.Outburst");
         private static readonly int Crying = Animator.StringToHash("Base Layer.Crying");
-        private GameInputActions input;
         private int round, readyFrame;
         private bool ready, framingBreakdown;
         private Vector3 breakdownDirection;
-
-        private void Awake() => input = new GameInputActions();
-        private void OnEnable() => input.Movement.Interact.Enable();
-        private void OnDisable() => input.Movement.Interact.Disable();
-        private void OnDestroy() => input.Dispose();
 
         private void Start()
         {
@@ -48,7 +42,7 @@ namespace BullyingGame.Events
         private void LateUpdate()
         {
             if (framingBreakdown) FrameBreakdown();
-            if (!input.Movement.Interact.WasPressedThisFrame()) return;
+            if (!StoryInput.TalkPressed) return;
             var state = GameStateManager.Instance?.CurrentState;
             if (ready && state == GameState.Cinematic && Time.frameCount > readyFrame) BeginOutburst();
             else if (state == GameState.Dialogue) view.AdvanceDialogue();
@@ -146,7 +140,7 @@ namespace BullyingGame.Events
         private System.Collections.IEnumerator WaitForFullPressure()
         {
             yield return new WaitUntil(() => pressure.IsFull);
-            string key = InputPromptResolver.Label(input.Movement.Interact, null);
+            string key = StoryInput.TalkKey;
             pressure.SetPressure(1f, $"[{key}] Ungkapkan yang kamu tahan");
             readyFrame = Time.frameCount;
             ready = true;

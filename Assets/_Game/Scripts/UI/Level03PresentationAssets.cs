@@ -11,7 +11,7 @@ namespace BullyingGame.UI
         [SerializeField] private TMP_FontAsset objectiveFont, speakerFont;
         [SerializeField] private Texture2D fatherPortrait, motherPortrait;
         [SerializeField] private Shader familyPortraitShader;
-        [SerializeField] private Sprite interactIcon, gamepadInteractIcon, wordCard, worldPanel;
+        [SerializeField] private Sprite interactIcon, gamepadInteractIcon, gamepadTalkIcon, wordCard, worldPanel;
         [SerializeField] private Sprite actionCard;
         [SerializeField] private Texture2D chapterTwoArtwork, chapterThreeArtwork;
         [SerializeField] private Sprite chapterLogo, objectiveBackground;
@@ -23,6 +23,7 @@ namespace BullyingGame.UI
         [SerializeField] private CircularPuzzleTransitionController circularTransition;
 
         internal TMP_FontAsset ObjectiveFont => objectiveFont;
+        internal Sprite GamepadTalkIcon => gamepadTalkIcon;
         internal Sprite WordCard => wordCard;
         internal Sprite ActionCard => actionCard;
         internal TMP_FontAsset SpeakerFont => speakerFont;
@@ -47,15 +48,15 @@ namespace BullyingGame.UI
         internal static void ConfigureScreenPrompt(LevelOneView view)
         {
             var assets = Load();
-            view.ConfigureStoryScreenPrompt(assets?.interactIcon, assets?.gamepadInteractIcon,
+            view.ConfigureStoryScreenPrompt(assets?.interactIcon, assets?.gamepadInteractIcon, assets?.gamepadTalkIcon,
                 assets?.objectiveFont);
         }
 
         internal static WorldStoryPrompt CreateWorldPrompt(Transform parent)
         {
             var assets = Load();
-            return WorldStoryPrompt.Create(parent, assets != null ? assets.objectiveFont : null,
-                assets != null ? assets.interactIcon : null, assets != null ? assets.worldPanel : null);
+            return WorldStoryPrompt.Create(parent, assets?.objectiveFont, assets?.interactIcon,
+                assets?.gamepadInteractIcon, assets?.gamepadTalkIcon, assets?.worldPanel);
         }
 
         internal static CircularPuzzleTransitionController CreateTransition(Transform parent)

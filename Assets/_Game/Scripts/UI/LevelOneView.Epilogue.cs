@@ -13,7 +13,6 @@ namespace BullyingGame.LevelOne
     public partial class LevelOneView
     {
         private EpiloguePerformance epilogue;
-        private string epilogueNext = "[E] Lanjut";
 
         internal void ConfigureEpilogue(EpiloguePerformance actors)
         {

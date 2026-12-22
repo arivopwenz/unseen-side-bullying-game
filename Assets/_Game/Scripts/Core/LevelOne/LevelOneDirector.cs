@@ -75,7 +75,7 @@ namespace BullyingGame.LevelOne
                 FormatPrompt(input.Movement.Look, "Kamera"),
                 FormatPrompt(input.Movement.Sprint, "Lari"),
                 FormatPrompt(input.Movement.Jump, "Lompat"),
-                FormatPrompt(input.Movement.Interact, "Interaksi"),
+                device is Gamepad ? $"[{InteractPrompt}] Objek   [{StoryInput.TalkKey}] Bicara" : FormatPrompt(input.Movement.Interact, "Interaksi"),
                 string.IsNullOrEmpty(JournalPrompt) ? "" : $"[{JournalPrompt}] Jurnal",
                 string.IsNullOrEmpty(PausePrompt) ? "" : $"[{PausePrompt}] Jeda",
                 submit);
@@ -232,7 +232,7 @@ namespace BullyingGame.LevelOne
             if (!Ready) return;
             if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Cinematic)
             {
-                if (view.HasDialoguePages && input.Movement.Interact.WasPressedThisFrame()) view.AdvanceDialogue();
+                if (view.HasDialoguePages && StoryInput.TalkPressed) view.AdvanceDialogue();
                 return;
             }
             if (gameOverUI != null && gameOverUI.IsShowing) return;
@@ -249,8 +249,8 @@ namespace BullyingGame.LevelOne
                     }
                     return;
                 }
-                if (input.Movement.Interact.WasPressedThisFrame()) { view.AdvanceDialogue(); return; }
-                if (gamepadCancel.WasPressedThisFrame() || input.Movement.Pause.WasPressedThisFrame())
+                if (StoryInput.TalkPressed) { view.AdvanceDialogue(); return; }
+                if ((!view.HasDialoguePages && gamepadCancel.WasPressedThisFrame()) || input.Movement.Pause.WasPressedThisFrame())
                     view.CancelModal();
                 if (IsModal) view.ScrollJournal(gamepadScroll.ReadValue<float>() * Time.unscaledDeltaTime);
                 return;
@@ -264,25 +264,34 @@ namespace BullyingGame.LevelOne
             if (cardOne.WasPressedThisFrame()) selectedCard = 0;
             if (cardTwo.WasPressedThisFrame() && cards.Count > 1) selectedCard = 1;
             if (cardThree.WasPressedThisFrame() && cards.Count > 2) selectedCard = 2;
-            if (input.Movement.Interact.WasPressedThisFrame())
+            bool talk = StoryInput.TalkPressed;
+            bool interact = input.Movement.Interact.WasPressedThisFrame();
+            if (talk || interact)
             {
-                if (dayTwo != null && dayTwo.LibraryActive && !string.IsNullOrEmpty(dayTwo.LibraryPrompt)) dayTwo.InspectLibrary();
+                if (dayTwo != null && dayTwo.LibraryActive && !string.IsNullOrEmpty(dayTwo.LibraryPrompt))
+                {
+                    if (dayTwo.LibraryConversation ? talk : interact) dayTwo.InspectLibrary();
+                }
                 else if (dayTwo != null && dayTwo.HasLibraryRoute && Step?.id == "greet" && Vector3.Distance(player.transform.position, dayTwo.LibraryGuide.position) <= 2.5f)
                 {
+                    if (!talk) return;
                     var opening = Step;
                     SetModal(GameState.Dialogue);
                     dayTwo.BeginShot(dayTwo.LibraryGuide);
                     view.ShowLines(new[] { "Aji: Dit, kita ke perpustakaan bareng, yuk?", "Radit: Yuk, Ji. Ikuti aku." }, () => Resolve(opening));
                 }
-                else if (dayTwo != null && dayTwo.CanAsk) dayTwo.AskStudent();
-                else if (door != null) door.Interact(player);
+                else if (dayTwo != null && dayTwo.CanAsk)
+                {
+                    if (talk) dayTwo.AskStudent();
+                }
+                else if (door != null && interact) door.Interact(player);
                 else if (Nearest != null)
                 {
                     var selected = cards.Count > 0 ? cards[selectedCard] : ActionFor(Nearest);
                     var target = points.Where(p => p != null && p.CanInteract() && IsReachable(p) && ActionFor(p) == selected).OrderBy(p => (p.transform.position-player.transform.position).sqrMagnitude).FirstOrDefault();
-                    if (target != null) target.Interact(player);
+                    if (target != null && (StoryInput.IsConversation(target) ? talk : interact)) target.Interact(player);
                 }
-                else
+                else if (talk)
                 {
                     var optionalNpc = BullyingGame.Dialogue.NPCDialogueInteraction.FindClosestEligible(player.transform, this);
                     if (optionalNpc != null) optionalNpc.TryInteract(player.transform);

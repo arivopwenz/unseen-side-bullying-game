@@ -222,7 +222,7 @@ namespace BullyingGame.Prologue
             walk = $"[{moveKey}]  Jalan";
             jump = $"[{jumpKey}]  Lompat";
             sprint = $"[{sprintKey}]  Lari";
-            interact = interaction + "Interaksi";
+            interact = interaction + (StoryInput.InteractKey == StoryInput.TalkKey ? "Interaksi" : $"Objek   [{StoryInput.TalkKey}] Bicara");
             mapHint.text = $"[{mapKey}]  GPS";
         }
 

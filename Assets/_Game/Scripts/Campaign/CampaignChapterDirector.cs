@@ -155,8 +155,8 @@ namespace BullyingGame.Campaign
                     else PauseWordPuzzle();
                     return;
                 }
-                if (input.Movement.Interact.WasPressedThisFrame()) view.AdvanceDialogue();
-                if (back.WasPressedThisFrame() || input.Movement.Pause.WasPressedThisFrame()) view.CancelModal();
+                if (StoryInput.TalkPressed) { view.AdvanceDialogue(); return; }
+                if ((!view.HasDialoguePages && back.WasPressedThisFrame()) || input.Movement.Pause.WasPressedThisFrame()) view.CancelModal();
                 view.ScrollJournal(scroll.ReadValue<float>() * Time.unscaledDeltaTime);
                 return;
             }
@@ -189,19 +189,22 @@ namespace BullyingGame.Campaign
             }
             if (!near && Step.id == "L05-Q07" && GreetFriend(false)) return;
             bool escort = Step.kind == CampaignTaskKind.LibraryEscort;
+            bool talk = Step.kind is CampaignTaskKind.Talk or CampaignTaskKind.Choice ||
+                (Step.kind == CampaignTaskKind.Cinematic && Step.id != "L05-Q07");
+            string key = talk ? StoryInput.TalkKey : interactLabel;
             view.RefreshCampaign(chapterHeading, objective,
-                near && !escort && !(evade != null && evade.Running) ? "[" + interactLabel + "] " + Step.title : "",
+                near && !escort && !(evade != null && evade.Running) ? "[" + key + "] " + Step.title : "",
                 saveFailed ? "Progres belum tersimpan. Buka menu jeda untuk mencoba lagi." : "",
                 false, player.transform, Target);
-            if (near && (escort || input.Movement.Interact.WasPressedThisFrame()) && !(evade != null && evade.Running)) Use();
+            if (near && (escort || (talk ? StoryInput.TalkPressed : input.Movement.Interact.WasPressedThisFrame())) && !(evade != null && evade.Running)) Use();
         }
         bool GreetFriend(bool freeWalk)
         {
             var friend = epilogue ? epilogue.NearestFriend() : null;
             if (!friend && !freeWalk) return false;
             view.RefreshCampaign(content.title, freeWalk ? "Jelajahi sekolah. Buka jeda untuk kembali ke menu utama." : Step.objective,
-                friend ? $"[{interactLabel}] Sapa {friend.name}" : "", "", false, player.transform, Target);
-            if (friend && input.Movement.Interact.WasPressedThisFrame())
+                friend ? $"[{StoryInput.TalkKey}] Sapa {friend.name}" : "", "", false, player.transform, Target);
+            if (friend && StoryInput.TalkPressed)
             {
                 SetModal(GameState.Dialogue);
                 view.ShowLines(new[] { EpilogueLine(friend.name) }, CloseModal);
@@ -757,7 +760,7 @@ namespace BullyingGame.Campaign
             var ui = EventSystem.current?.GetComponent<InputSystemUIInputModule>();
             view.SetControlPrompts("[" + Label(input.Movement.Move) + "] Gerak",
                 "[" + Label(input.Movement.Look) + "] Kamera", "[" + Label(input.Movement.Sprint) + "] Lari",
-                "[" + Label(input.Movement.Jump) + "] Lompat", "[" + interactLabel + "] Interaksi",
+                "[" + Label(input.Movement.Jump) + "] Lompat", device.Device is Gamepad ? $"[{interactLabel}] Objek   [{StoryInput.TalkKey}] Bicara" : "[" + interactLabel + "] Interaksi",
                 "[" + journalLabel + "] Jurnal", "[" + pauseLabel + "] Jeda", Label(ui?.submit?.action));
         }
         void Teleport(Vector3 destination)

@@ -6,7 +6,6 @@ using BullyingGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Animations;
-using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -82,7 +81,7 @@ namespace BullyingGame.Campaign
             while (true)
             {
                 bool near = Vector3.Distance(player.position, radit.position) <= 2.8f;
-                prompt.text = near ? "[E] Bicara dengan Radit" : "";
+                prompt.text = near ? $"[{StoryInput.TalkKey}] Bicara dengan Radit" : "";
                 if (near && Pressed()) break;
                 yield return null;
             }
@@ -183,11 +182,11 @@ namespace BullyingGame.Campaign
                 yield return DialogueReading.ReadPage(page, ready =>
                 {
                     dialogue.ShowLine(speaker, page);
-                    prompt.text = ready ? "[E] Lanjut" : "";
+                    prompt.text = ready ? StoryInput.NextHint : "";
                 }, Pressed);
         }
 
-        static bool Pressed() => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        static bool Pressed() => StoryInput.TalkPressed;
 
         void LockControls()
         {

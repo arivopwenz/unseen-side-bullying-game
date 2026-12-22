@@ -141,6 +141,7 @@ namespace BullyingGame.Events
             pauseMenu = FindFirstObjectByType<PauseMenuUI>();
             input = new GameInputActions();
             input.Movement.Enable();
+            input.QTE.Enable();
             // Keep dodge separate from Interact (X) and escape from a grab (A).
             dodgeE = new InputAction("Duel dodge E", InputActionType.Button, "<Keyboard>/e");
             dodgeG = new InputAction("Duel dodge G", InputActionType.Button, "<Keyboard>/g");
@@ -210,6 +211,7 @@ namespace BullyingGame.Events
                 if (paused) return;
             }
             lastControlDevice = dodgeY.activeControl?.device ?? dodgeG.activeControl?.device ??
+                StoryInput.Talk.activeControl?.device ?? input.QTE.Tap.activeControl?.device ??
                 input.Movement.Jump.activeControl?.device ??
                 input.Movement.Interact.activeControl?.device ?? input.Movement.Move.activeControl?.device ?? lastControlDevice;
             if (chestOffsetApplied && ajiChest != null)
@@ -230,7 +232,7 @@ namespace BullyingGame.Events
             }
             if (phase == Phase.Intro || phase == Phase.Frustration || phase == Phase.Ending || phase == Phase.Reporting)
             {
-                if (input.Movement.Interact.WasPressedThisFrame()) bufferedAdvance = true;
+                if (StoryInput.TalkPressed) bufferedAdvance = true;
                 return;
             }
 
@@ -310,9 +312,9 @@ namespace BullyingGame.Events
                 HorizontalDistance(aji.transform.position, safeSpot.position));
             string goal = remaining <= 10f ? "Temui Fatimah dekat pintu." :
                 remaining <= FrustrationTime ? "Bertahan sambil mendekati pintu." : "Jaga jarak dari Memet.";
-            string action = exitPrompt ? $"[{InteractKey()}] Keluar" :
+            string action = exitPrompt ? $"[{StoryInput.InteractKey}] Keluar" :
                 phase == Phase.Cue ? "" :
-                CanPush() ? "[E] Dorong ringan • Dua hindaran bersih" :
+                CanPush() ? $"[{StoryInput.InteractKey}] Dorong ringan • Dua hindaran bersih" :
                 feedbackTime > 0f ? feedback : "Gerak untuk jaga jarak";
             view.Status(remaining, goal, action, exitPrompt || phase == Phase.Cue);
         }
@@ -565,7 +567,7 @@ namespace BullyingGame.Events
                 float effort = Mathf.Sin((escapeTime - GrabApproachDuration) * 8f);
                 ajiAnimator.SetFloat(PushEffort, .47f + effort * .08f);
                 memet.SetFloat(PushEffort, .47f - effort * .08f);
-                if (timer < 1f && input.Movement.Jump.WasPressedThisFrame()) escapePresses++;
+                if (timer < 1f && input.QTE.Tap.WasPressedThisFrame()) escapePresses++;
             }
 
             view.Status(remaining, "Dorong balik Memet", "Tekan berulang sebelum kursor selesai berputar.", true);
@@ -611,16 +613,6 @@ namespace BullyingGame.Events
             shot = ClassroomDuelShots.Shot.Duel;
             beat = 1.15f;
             SetState(GameState.Playing);
-        }
-
-        private string InteractKey()
-        {
-            var action = input.Movement.Interact;
-            var device = action.activeControl?.device ?? input.Movement.Move.activeControl?.device ??
-                input.Movement.Jump.activeControl?.device;
-            foreach (var control in action.controls)
-                if (device != null && control.device == device) return control.shortDisplayName ?? control.displayName;
-            return action.GetBindingDisplayString(0);
         }
 
         private void ShowDodgePrompt()
@@ -701,7 +693,7 @@ namespace BullyingGame.Events
             StopAji();
             SetMemetPose("Bouncing Fight Idle");
             SetState(GameState.Quest);
-            view.Status(remaining, "Pilih respons Aji.", "Geser mouse atau tekan arah • [E] Konfirmasi", false);
+            view.Status(remaining, "Pilih respons Aji.", UsesGamepad ? "Gerakkan stik • [A] Konfirmasi" : "Geser mouse atau tekan arah • [E] Konfirmasi", false);
             view.SetChoices(new[] { "Rak, bantu hentikan. Met, soal bukunya aku salah.", "Aku perlu menjauh dulu.", "Kamu yang mulai, Met." });
             view.Highlight(selected, 1f);
         }
@@ -716,7 +708,7 @@ namespace BullyingGame.Events
             if (Mathf.Abs(axis.y) > .45f || Mathf.Abs(mouseChoice.y) > 18f) selected = 1;
             if (mouseChoice.sqrMagnitude > 18f * 18f) mouseChoice = Vector2.zero;
             view.Highlight(selected, response / (ResponseDuration * reactionAssist));
-            bool confirm = input.Movement.Interact.WasPressedThisFrame();
+            bool confirm = StoryInput.TalkPressed;
             if (!confirm && response > 0f) return;
             calledRaka = confirm && selected == 0;
             view.SetChoices(null);
@@ -777,7 +769,7 @@ namespace BullyingGame.Events
                 if (retryFallback)
                 {
                     view.Show(true);
-                    view.Status(remaining, "Aksi gagal", $"[{InteractKey()}] Coba lagi", false);
+                    view.Status(remaining, "Aksi gagal", $"[{StoryInput.InteractKey}] Coba lagi", false);
                 }
                 yield break;
             }
@@ -868,8 +860,8 @@ namespace BullyingGame.Events
                 (!Physics.Linecast(position + Vector3.up * 1.3f, buRatna.position + Vector3.up * 1.3f,
                     out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
                     hit.transform.IsChildOf(buRatna));
-            reportView.SetStoryScreenPrompt(UsesGamepad ? "X" : "E", near ? "Lapor ke Bu Ratna" : null);
-            if (near && input.Movement.Interact.WasPressedThisFrame())
+            reportView.SetStoryScreenPrompt(UsesGamepad ? "A" : "E", near ? "Lapor ke Bu Ratna" : null);
+            if (near && StoryInput.TalkPressed)
                 StartCoroutine(ReportToTeacher());
         }
 
@@ -953,7 +945,7 @@ namespace BullyingGame.Events
                 {
                     bufferedAdvance = false;
                     dialogue.ShowLine(speaker, page);
-                    advanceHint.text = UsesGamepad ? "X untuk lanjut" : "E untuk lanjut";
+                    advanceHint.text = UsesGamepad ? "A untuk lanjut" : "E untuk lanjut";
                     advanceHint.gameObject.SetActive(ready);
                 }, () => bufferedAdvance, minimumDuration);
             dialogue.SetVisible(false);
@@ -1089,6 +1081,7 @@ namespace BullyingGame.Events
             dodgeE?.Dispose();
             dodgeG?.Dispose();
             dodgeY?.Dispose();
+            input?.QTE.Disable();
             input?.Movement.Disable();
             input?.Dispose();
             if (rakaGraph.IsValid()) rakaGraph.Destroy();
