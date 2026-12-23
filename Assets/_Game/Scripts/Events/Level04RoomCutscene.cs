@@ -1,6 +1,9 @@
 using BullyingGame.Core;
 using BullyingGame.Campaign;
 using BullyingGame.UI;
+using BullyingGame.Audio;
+using UnityEngine.Timeline;
+using UnseenSide.Cutscenes;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
@@ -55,16 +58,56 @@ namespace BullyingGame.Events
                 yield return null;
             if (available)
             {
+                double phoneCue = gameObject.scene.name == EndingSceneName ? RepairCue() : double.PositiveInfinity;
                 director.Play();
                 // Hold the last pose during the transition. Pausing is not a scene change.
                 while (director && director.playableGraph.IsValid() && director.time < director.duration - .001)
+                {
+                    if (director.time >= phoneCue)
+                    {
+                        yield return RepairGroupChat(phoneCue);
+                        phoneCue = double.PositiveInfinity;
+                    }
                     yield return null;
+                }
             }
             if (SceneManager.GetActiveScene() != gameObject.scene) yield break;
             if (gameObject.scene.name == EndingSceneName)
                 ChapterClosingTransition.Play("Chapter 04 selesai", () => ChapterSceneFlow.Load("Level05"), ReturnToMenu,
                     saveForMenu: CampaignCheckpoint.AcceptChapterFour);
             else if (!ChapterSceneFlow.Load(Level04BKDirector.SceneName)) ReturnToMenu();
+        }
+
+        private double RepairCue()
+        {
+            // Follow the end of Radit's request even if earlier clips get retimed.
+            if (director.playableAsset is TimelineAsset timeline)
+                foreach (var track in timeline.GetOutputTracks())
+                foreach (var clip in track.GetClips())
+                    if (clip.asset is PrologueDialogueClip line && line.speaker == "RADIT" &&
+                        line.dialogue.Contains("hapus fotonya")) return clip.end + .01;
+            return 140.70;
+        }
+
+        private System.Collections.IEnumerator RepairGroupChat(double cue)
+        {
+            director.Pause();
+            director.time = cue;
+            director.Evaluate();
+            var previousLock = Cursor.lockState;
+            bool visible = Cursor.visible;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            GameStateManager.Instance?.SetState(GameState.Quest);
+            StoryMusic.SetTheme(StoryMusic.Theme.Hope);
+            bool sent = false;
+            Level04PhoneQuest.Repair(() => sent = true);
+            while (!sent) yield return null;
+            Cursor.lockState = previousLock;
+            Cursor.visible = visible;
+            StoryMusic.SetTheme(StoryMusic.Theme.None);
+            GameStateManager.Instance?.SetState(GameState.Cinematic);
+            if (director && director.playableGraph.IsValid()) director.Resume();
         }
 
         private static void ReturnToMenu() => ChapterSceneFlow.Load("01_MainMenu");

@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: Level03Bagian02_Bima
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: level03-bagian02-bima
-  title: Yakinkan Bima bahwa dia bisa melapor ditemani
-  context: 
-  hint: 
-  feedback: 
+  title: Tenangkan Bima
+  context: Bima takut cerita tentang kejadian tadi.
+  hint: Pahami rasa takut Bima dan ajak dia ke Bu Ratna.
+  feedback: Tawarkan untuk menemani Bima bicara dengan guru.
   response: 
   phrases:
   - id: kata0
-    text: Aku ngerti kamu takut.
+    text: Aku tahu kamu takut, Bim.
   - id: kata1
-    text: Lupain aja, Bim.
+    text: Kok takut begitu?
   - id: kata2
-    text: Kenapa takut begitu?
+    text: Ah, biasa saja.
   - id: kata3
     text: Aku bisa temani kamu.
   - id: kata4
-    text: Kamu pergi sendiri, ya.
+    text: Kamu urus sendiri, ya.
   - id: kata5
-    text: Ayo kita balas Memet.
+    text: Nanti aku ejek dia balik.
   - id: kata6
-    text: Kita bicara ke Bu Ratna.
+    text: Mau cerita ke Bu Ratna?
   - id: kata7
-    text: Sebar fotonya lagi, yuk.
+    text: Mau kita sebar di grup?
   - id: kata8
-    text: Biar grup yang urus.
+    text: Kita diam saja, ya?
   answer:
   - kata0
   - kata3
   - kata6
-  timeLimitSeconds: 55
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: kata0
+    label: Pahami Bima
     optionIds:
     - kata0
     - kata1
     - kata2
   - correctId: kata3
+    label: Bantu Bima
     optionIds:
     - kata3
     - kata4
     - kata5
   - correctId: kata6
+    label: Ajak ke guru
     optionIds:
     - kata6
     - kata7

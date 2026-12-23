@@ -13,23 +13,53 @@ MonoBehaviour:
   m_Name: L02-WRD-01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L02-WRD-01
-  title: 
-  context: 
-  hint: Validasi perasaan dulu, tawarkan pendampingan, lalu hormati batas informasi.
-  feedback: Jangan memaksa korban membalas atau menekan korban untuk segera melupakan pengalaman buruk.
-  response: "Radit: \u201CAku mau. Kita ke Bu Lilis bareng, ya.\u201D"
+  title: Dukung Radit setelah diejek
+  context: Radit diejek karena memakai kacamata.
+  hint: Dengarkan Radit dan tawarkan bantuan tanpa memaksa.
+  feedback: Radit boleh memilih apa yang mau dia ceritakan.
+  response: 'Radit: Aku mau. Kita ke Bu Lilis bareng, ya.'
   phrases:
   - id: W1
-    text: Kamu berhak memakai kacamatamu dengan tenang.
+    text: Diejek itu sakit, Dit.
   - id: W2
-    text: Aku bisa nemenin kamu cari bantuan.
+    text: Mau aku temani lapor?
   - id: W3
-    text: Kita cerita sesuai yang kamu nyaman bagikan.
+    text: Cerita kalau kamu siap.
   - id: D1
-    text: Kamu harus berani balas sekarang.
+    text: Cuma bercanda, Dit.
   - id: D2
-    text: Udah, lupakan aja semuanya.
+    text: Mau balas ejekan mereka?
+  - id: D4
+    text: Lupain aja, Dit.
+  - id: D5
+    text: Lepas kacamatamu saja.
+  - id: D3
+    text: Kamu harus cerita semua.
+  - id: D6
+    text: Sekarang juga, ya.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: W1
+    label: Pahami Radit
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    label: Bantu Radit
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    label: Beri pilihan
+    optionIds:
+    - W3
+    - D3
+    - D6

@@ -20,7 +20,10 @@ namespace BullyingGame.LevelOne
         public bool HasLibraryRoute => libraryRoute?.Length > 0;
         private int libraryWaypoint;
         private int requestedLibraryWaypoint = -1;
-        private const float LibraryChoiceSeconds = 40f;
+        [Tooltip("Waktu untuk menjawab dua pertanyaan Memet tentang kacamata Radit.")]
+        [SerializeField, Min(10f)] private float libraryChoiceSeconds = 75f;
+        [Tooltip("Waktu menjawab tiap pertanyaan Memet saat mencari kacamata.")]
+        [SerializeField, Min(5f)] private float librarySearchReplySeconds = 20f;
         [SerializeField] private Transform libraryMemet;
         [SerializeField] private Transform libraryEncounterPoint;
         [SerializeField] private PlayableDirector libraryEncounter;
@@ -841,8 +844,8 @@ namespace BullyingGame.LevelOne
             BeginLibraryQuizShot();
             view.ShowLines(new[] { "Memet: Tunggu, Ji. Radit belum selesai ngerjain rangkumanku." }, () =>
                 director.LibraryView.ShowQuestIntro(null,
-                    "Bantu Aji membela Radit tanpa mengejek Memet.",
-                    () => LibraryQuestion(0, 3, LibraryChoiceSeconds), chooseResponse: true));
+                    "Bantu Radit mendapat kacamatanya. Jawab dengan tenang tanpa mengejek Memet.",
+                    () => LibraryQuestion(0, 3, libraryChoiceSeconds), chooseResponse: true));
         }
 
         IEnumerator PrepareMemetEncounter(bool playArrival)
@@ -963,17 +966,17 @@ namespace BullyingGame.LevelOne
         {
             var view = director.LibraryView;
             string[] answers = round == 0
-                ? new[] { "Aku kerjakan tugasmu saja.", "Itu tugasmu, Met. Radit perlu kacamatanya untuk membaca.", "Biar Radit kerjakan dulu.", "Simpan saja kacamatanya." }
-                : new[] { "Aku mau Radit bisa baca lagi. Kita bisa bicara baik-baik.", "Biar semua orang tahu dan menertawakanmu.", "Kalau begitu aku ambil barangmu juga.", "Aku diam saja dan pergi." };
-            string reason = round == 0 ? "Menukar kacamata dengan tugas membuat pemaksaan tetap berlangsung."
-                : "Ancaman dan ejekan memperkeruh keadaan. Fokus pada kebutuhan Radit.";
+                ? new[] { "Biar aku yang kerjakan.", "Itu tugasmu, Met. Radit perlu kacamatanya buat baca.", "Suruh Radit kerjakan dulu.", "Simpan saja kacamatanya." }
+                : new[] { "Aku cuma mau Radit bisa baca lagi, Met.", "Iya, biar semua ketawa.", "Aku ambil barangmu juga.", "Ya sudah, aku pergi." };
+            string reason = round == 0 ? "Radit perlu kacamatanya untuk baca. Tugas Memet tetap tugas Memet."
+                : "Jelaskan apa yang Radit butuhkan tanpa mengancam Memet.";
             view.ShowDirectionalChoices(
-                round == 0 ? "Memet: Kalau kacamatanya kamu ambil, siapa yang kerjakan tugasku?" : "Memet: Kamu mau bikin aku malu?",
-                answers, lives, seconds, LibraryChoiceSeconds, (choice, remaining) =>
+                round == 0 ? "Memet: Kalau kacamatanya kubalikin, siapa yang ngerjain tugasku?" : "Memet: Kamu mau bikin aku malu?",
+                answers, lives, seconds, libraryChoiceSeconds, (choice, remaining) =>
                 {
                     if (choice < 0)
                     {
-                        StartCoroutine(LibraryRetry("Pilih dua respons dalam 40 detik untuk membantu Radit.", QuestFailureReason.TimeExpired));
+                        StartCoroutine(LibraryRetry($"Bantu Radit. Jawab dua pertanyaan dalam {libraryChoiceSeconds:0} detik.", QuestFailureReason.TimeExpired));
                         return;
                     }
                     if (choice == (round == 0 ? 1 : 0))
@@ -1237,7 +1240,7 @@ namespace BullyingGame.LevelOne
                     () =>
                     {
                         BeginLibraryQuizShot();
-                        LibraryQuestion(0, 3, LibraryChoiceSeconds);
+                        LibraryQuestion(0, 3, libraryChoiceSeconds);
                         return true;
                     },
                     reason,
@@ -1247,7 +1250,7 @@ namespace BullyingGame.LevelOne
             director.LibraryView.ShowLines(new[] { "Pilih Respons belum berhasil. " + reason }, () =>
             {
                 BeginLibraryQuizShot();
-                LibraryQuestion(0, 3, LibraryChoiceSeconds);
+                LibraryQuestion(0, 3, libraryChoiceSeconds);
             });
         }
 

@@ -467,6 +467,10 @@ namespace BullyingGame.Events
             Vector3 displacement = memet.transform.position - start;
             displacement.y = 0f;
             float speed = dt > 0f ? displacement.magnitude / dt : 0f;
+            // The home blend tree already reaches its full walk at Speed 0.3.
+            // Slow the stride and its foot contacts together for partial stick input.
+            animator.speed = speed > .28f && !talking && stage != Stage.PlacingBag
+                ? Mathf.Lerp(.55f, 1f, Mathf.InverseLerp(.28f, WalkSpeed, speed)) : 1f;
             animator.SetFloat(LocomotionSpeed, Mathf.Min(speed, WalkSpeed), .11f, dt);
         }
 

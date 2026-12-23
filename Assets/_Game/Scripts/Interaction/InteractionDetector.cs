@@ -75,7 +75,10 @@ namespace BullyingGame.Interaction
                     var interactionPosition = candidate is SwingDoor door
                         ? door.InteractionPosition
                         : comp.transform.position + Vector3.up * 1.1f;
-                    if (candidate.CanInteract() && HasLineOfSight(comp.transform, interactionPosition))
+                    if (!candidate.CanInteract()) continue;
+                    // The teacher and the report trigger are separate objects at the same spot.
+                    var target = candidate is Level04TeacherPoint report ? report.Teacher : comp.transform;
+                    if (HasLineOfSight(target, interactionPosition))
                     {
                         float dist = Vector3.Distance(transform.position, comp.transform.position);
                         if (dist < minDistance)

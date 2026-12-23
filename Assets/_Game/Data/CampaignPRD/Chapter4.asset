@@ -67,11 +67,11 @@ MonoBehaviour:
     words: {fileID: 0}
     questions:
     - id: 
-      text: Bagaimana mencatat pengakuan Raka?
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Apa yang kita tulis setelah Raka cerita?
+      feedback: Tulis juga apa yang Raka lakukan.
       options:
-      - Pernyataan Raka, termasuk keterlibatannya, untuk ditindaklanjuti guru.
-      - Memet satu-satunya pihak yang salah, Raka bebas tanggung jawab.
+      - Catat cerita Raka untuk guru, termasuk perannya.
+      - Tulis bahwa hanya Memet yang salah.
       answer: 0
     order: []
     position: {x: 45, y: 0.109189965, z: 5}
@@ -79,8 +79,8 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 0
   - id: L04-Q03
-    title: 'Tugas Aksi: susun kronologi'
-    objective: Urutkan kejadian berdasarkan hari dan konteks
+    title: Urutkan kejadian
+    objective: Mulai dari koridor, lalu istirahat dan pulang. Sesudah itu, ingat botol, kacamata, dan komentar.
     actor: Fatimah
     pointId: L04-Q03
     insight: Kami mengurutkan kejadian Bima, Radit, dan Sikka sesuai waktu kejadiannya.
@@ -102,8 +102,8 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 1
   - id: L04-Q04
-    title: 'Tugas Aksi: Evidence Board'
-    objective: Pasangkan fakta, saksi, dan kebutuhan keamanan
+    title: Periksa bukti
+    objective: Pilih apa yang bisa kita ceritakan ke guru.
     actor: Fatimah
     pointId: L04-Q04
     insight: "Evidence Board \u2022 Tiga kasus, tiga sumber sah, nol rumor sebagai fakta, data sensitif tetap privat."
@@ -114,46 +114,46 @@ MonoBehaviour:
     words: {fileID: 0}
     questions:
     - id: 
-      text: "Bima \u2022 Waktu: hari kedua. Tempat: kantin. Peristiwa: barang diambil. Sumber yang sah?"
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Barang Bima diambil di kantin. Apa yang bisa dicatat?
+      feedback: Tulis apa yang dilihat Aji dan diceritakan Bima.
       options:
-      - Pengamatan Aji dan keterangan Bima; minta perlindungan Bu Ratna.
-      - Dugaan tentang keluarga Memet.
+      - Apa yang dilihat Aji dan cerita Bima.
+      - Tebakan tentang keluarga Memet.
       answer: 0
     - id: 
-      text: "Radit \u2022 Kacamata ditemukan di perpustakaan. Sumber dan kebutuhan yang sesuai?"
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Kacamata Radit ditemukan di perpustakaan. Apa yang kita tulis?
+      feedback: Tempat barang ditemukan belum memberi tahu siapa yang mengambilnya.
       options:
-      - Pernyataan Radit serta catatan Bu Lilis/Pak Jaya; akses aman ke perpustakaan.
-      - Bu Lilis pasti menyembunyikan kacamata.
+      - Cerita Radit dan catatan Bu Lilis atau Pak Jaya.
+      - Bu Lilis pasti menyembunyikannya.
       answer: 0
     - id: 
-      text: "Sikka \u2022 Komentar berulang di grup. Cara mencatat yang sah?"
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Bagaimana cara menyimpan bukti ejekan pada Sikka?
+      feedback: Jaga pesan pribadi Sikka. Tanya dulu sebelum membagikannya.
       options:
-      - Ringkasan dengan izin Sikka untuk guru; jaga privasi dan monitoring.
-      - Tempel screenshot mentah di mading kelas.
+      - Minta izin Sikka dan buat catatan untuk guru.
+      - Tempel semua isi chat di mading.
       answer: 0
     - id: 
-      text: "EV-D01 \u2022 Memet pasti membully karena tidak diperhatikan di rumah."
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Ada yang bilang Memet mengejek karena kurang diperhatikan di rumah. Apa kita tahu pasti?
+      feedback: Kita belum tahu apa yang terjadi di rumah Memet.
       options:
-      - Belum terverifikasi; konteks untuk guru, bukan fakta pembenaran.
-      - Masukkan sebagai fakta pasti.
+      - Belum. Itu baru dugaan.
+      - Iya, tulis saja sebagai fakta.
       answer: 0
     - id: 
-      text: "EV-D02 \u2022 Semua korban sudah memaafkan Memet."
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Ada yang bilang semua teman sudah memaafkan Memet. Apa yang kita tulis?
+      feedback: Tiap teman boleh memutuskan sendiri.
       options:
-      - Tolak klaim. Korban berhak menentukan batasnya.
-      - Anggap sudah pasti dimaafkan.
+      - Kita belum tahu perasaan mereka.
+      - Semua sudah memaafkan Memet.
       answer: 0
     - id: 
-      text: "EV-D03 \u2022 Bu Lilis menyembunyikan kacamata."
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Apa kita bisa menuduh Bu Lilis hanya karena kacamatanya ada di perpustakaan?
+      feedback: Siapa pun bisa masuk perpustakaan.
       options:
-      - Belum terverifikasi; lokasi temuan bukan bukti pelaku.
-      - Tuduh Bu Lilis.
+      - Tidak, kita belum punya bukti.
+      - Iya, pasti Bu Lilis.
       answer: 0
     order: []
     position: {x: 45, y: 0.109189965, z: 5}
@@ -161,24 +161,20 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 1
   - id: L04-Q05
-    title: 'Tugas Susun Kata: laporan kepada guru'
-    objective: Susun laporan yang adil dan meminta perlindungan
+    title: Minta bantuan Bu Ratna
+    objective: Ceritakan kejadian dan tunjukkan buktinya ke Bu Ratna.
     actor: Bu Ratna
     pointId: L04-Q05
     insight: Laporan kami menyebutkan apa yang terjadi, sumber informasi, dan bantuan yang dibutuhkan.
     scenePath: 
     lines: []
     afterLines:
-    - 'Aji: Bu, kami ingin melaporkan beberapa kejadian.'
-    - 'Aji: Ini waktu, tempat, dan bukti yang kami ketahui.'
-    - 'Aji: Kami butuh bantuan agar teman-teman merasa aman.'
-    - 'Bu Ratna: Terima kasih kalian sudah berusaha menyusun informasi dengan hati-hati.'
-    - 'Fatimah: Kami juga tidak mau menambah rumor, Bu.'
-    - 'Bu Ratna: Bagus. Ibu akan teruskan ke Pak Damar, lalu siswa yang terlibat didengar secara terpisah.'
+    - 'Fatimah: Kami cuma cerita yang kami tahu, Bu.'
+    - 'Bu Ratna: Bagus. Ibu akan bicara dengan Pak Damar dan mendengar cerita kalian satu per satu.'
     - 'Raka: Bu... saya juga ikut beberapa kejadian itu. Saya mau cerita jujur.'
     - 'Bu Ratna: Terima kasih mau mengakui. Itu penting, dan kamu tetap perlu bertanggung jawab.'
     - 'Aji: Semoga semua bisa aman, Bu.'
-    - 'Bu Ratna: Itu prioritas pertama kita.'
+    - 'Bu Ratna: Iya, Ji. Kami akan bantu supaya kalian aman.'
     kind: 0
     words: {fileID: 11400000, guid: 11b809f10fe18ac4d9f8103c6d0af639, type: 2}
     questions: []
@@ -243,8 +239,8 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 0
   - id: L04-Q08
-    title: Rencana perlindungan dan tanggung jawab
-    objective: Tinjau tindakan yang akan dijalankan sekolah
+    title: Bantuan dari sekolah
+    objective: Cari tahu siapa yang bisa membantu kalau ada masalah lagi.
     actor: Bu Ratna
     pointId: L04-Q08
     insight: Kami membahas siapa yang bisa dihubungi jika ada kejadian lagi.
@@ -263,32 +259,32 @@ MonoBehaviour:
     words: {fileID: 0}
     questions:
     - id: 
-      text: Akses aman korban menjadi tanggung jawab siapa?
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Siapa yang ikut menjaga teman agar aman di sekolah?
+      feedback: Teman yang diejek perlu bantuan orang dewasa.
       options:
-      - Wali kelas dan sekolah, dengan pendampingan sesuai izin.
-      - Korban harus mengatasi sendiri.
+      - Wali kelas dan pihak sekolah.
+      - Dia harus mengurusnya sendiri.
       answer: 0
     - id: 
-      text: Siapa memantau Memet dan Raka?
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Siapa yang mengecek perubahan sikap Memet dan Raka?
+      feedback: Minta bantuan guru untuk menangani masalah ini.
       options:
-      - Wali kelas dan BK dengan evaluasi perilaku.
-      - Aji menghukum mereka sendiri.
+      - Wali kelas dan guru BK.
+      - Aji harus menghukum mereka.
       answer: 0
     - id: 
-      text: Konseling dan laporan lanjutan?
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Kalau ejekan muncul lagi, kita bisa apa?
+      feedback: Kamu boleh minta bantuan lagi.
       options:
-      - BK mendampingi; siswa dapat melapor kembali.
-      - Cukup minta maaf sekali.
+      - Cerita lagi ke guru BK.
+      - Diam saja karena sudah ada yang minta maaf.
       answer: 0
     - id: 
-      text: Pertemuan korban dan pelaku?
-      feedback: Periksa informasi dan pilih bantuan yang aman.
+      text: Kalau teman belum siap bertemu orang yang mengejeknya, bagaimana?
+      feedback: Temanmu boleh memilih kapan dia siap.
       options:
-      - Sesuai pilihan korban, dapat terpisah atau ditunda.
-      - Semua wajib bertemu dan memaafkan.
+      - Beri dia waktu. Dia boleh bicara terpisah.
+      - Suruh dia langsung bertemu dan memaafkan.
       answer: 0
     order: []
     position: {x: 47, y: 0.112225376, z: 12}

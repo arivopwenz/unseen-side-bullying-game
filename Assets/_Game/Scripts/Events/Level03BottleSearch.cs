@@ -21,6 +21,62 @@ namespace BullyingGame.Events
         private Vector3 reachTarget;
         private float searchWeight, handoffWeight, elapsed, revealWeight;
         private bool carrying, returned;
+        private Transform hidingActor, hidingSpine, hidingHead, hidingHand, hidingRim;
+        private Arm hidingArm;
+        private float hidingTime;
+        private Vector3 releasePosition;
+
+        internal void BeginHiding(Animator actor, Transform opening)
+        {
+            hidingActor = actor.transform;
+            hidingRim = opening;
+            hidingTime = 0f;
+            // Memet's imported rig hides the bones until it is deoptimized.
+            if (!actor.hasTransformHierarchy) AnimatorUtility.DeoptimizeTransformHierarchy(actor.gameObject);
+            actor.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            actor.Update(0f);
+            hidingArm = new Arm(actor, false);
+            hidingSpine = actor.GetBoneTransform(HumanBodyBones.Spine);
+            hidingHead = actor.GetBoneTransform(HumanBodyBones.Head);
+            hidingHand = actor.GetBoneTransform(HumanBodyBones.RightHand);
+            bottle.gameObject.SetActive(true);
+            PoseHiding();
+        }
+
+        internal IEnumerator HideBottle()
+        {
+            while (hidingTime < 3.6f)
+            {
+                yield return null;
+                hidingTime += Time.unscaledDeltaTime;
+            }
+            hidingActor = null;
+            bottle.gameObject.SetActive(false);
+        }
+
+        private void PoseHiding()
+        {
+            // Check over the shoulder, lean over the opening, release, then withdraw.
+            float reach = Mathf.SmoothStep(0f, 1f, (hidingTime - .65f) / 1.35f);
+            float withdraw = Mathf.SmoothStep(0f, 1f, (hidingTime - 2.32f) / .95f);
+            float lean = reach * (1f - withdraw);
+            hidingHead.rotation = Quaternion.AngleAxis(48f * (1f - reach), Vector3.up) *
+                Quaternion.AngleAxis(20f * lean, hidingActor.right) * hidingHead.rotation;
+            hidingSpine.rotation = Quaternion.AngleAxis(19f * lean, hidingActor.right) * hidingSpine.rotation;
+            var start = hidingArm.Shoulder + hidingActor.forward * .31f + hidingActor.right * .1f - Vector3.up * .23f;
+            var above = hidingRim.position + Vector3.up * .19f;
+            hidingArm.Reach(hidingActor, Vector3.Lerp(start, above, reach), 1f - withdraw);
+            if (hidingTime < 2.18f)
+            {
+                PositionBottle(hidingHand, hidingActor);
+                releasePosition = bottle.position + bottle.TransformVector(bottleCenter);
+                return;
+            }
+            float fall = hidingTime - 2.18f;
+            var center = Vector3.Lerp(releasePosition, above, fall / .17f);
+            bottle.position = center - bottle.TransformVector(bottleCenter) - Vector3.up * (4.9f * fall * fall);
+            if (fall >= .32f) bottle.gameObject.SetActive(false);
+        }
 
         private void Awake()
         {
@@ -130,6 +186,11 @@ namespace BullyingGame.Events
 
         private void LateUpdate()
         {
+            if (hidingActor != null)
+            {
+                PoseHiding();
+                return;
+            }
             if (rim != null && searchWeight > 0f)
             {
                 if (spine != null) spine.rotation = Quaternion.AngleAxis(35f * searchWeight, aji.right) * spine.rotation;

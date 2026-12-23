@@ -57,9 +57,18 @@ namespace BullyingGame.Events
         private Level03PhoneEffects effects;
         private GameObject questBackdrop;
         private TMP_Text titleShadow;
+        private TMP_Text lesson;
+        private GameOverUIController failure;
         private LevelOneView view;
 
         private MemeRound Round => rounds[roundIndex];
+
+        private string Lesson => Round.Character switch
+        {
+            "Bima" => "Julukan yang membuat Bima jadi bahan tertawaan termasuk perundungan.",
+            "Radit" => "Mengejek penglihatan Radit karena ia berkacamata termasuk perundungan.",
+            _ => "Menertawakan Aji saat jatuh tetap menyakitkan meski disebut bercanda."
+        };
 
         private void Start()
         {
@@ -77,6 +86,16 @@ namespace BullyingGame.Events
             titleShadow.transform.SetAsFirstSibling();
             titleShadow.rectTransform.anchoredPosition += Vector2.down * 9f;
             titleShadow.color = new Color32(16, 39, 79, 255);
+            lesson = Instantiate(galleryHint, gallery.transform);
+            lesson.name = "Pelajari tanda perundungan";
+            lesson.rectTransform.anchoredPosition = new Vector2(0, -286);
+            lesson.rectTransform.sizeDelta = new Vector2(960, 147);
+            lesson.enableAutoSizing = true;
+            lesson.fontSizeMin = 26;
+            lesson.fontSizeMax = 36;
+            lesson.alignment = TextAlignmentOptions.Center;
+            lesson.raycastTarget = false;
+            ((RectTransform)confirmPhoto.transform).anchoredPosition = new Vector2(0, -417);
             for (int i = 0; i < photoButtons.Length; i++)
             {
                 int choice = i;
@@ -104,7 +123,7 @@ namespace BullyingGame.Events
         {
             var loading = LoadingScreenController.Instance;
             while (loading != null && loading.IsLoading) yield return null;
-            view.ShowWordQuestIntro("Cari satu tanda perundungan di tiap kolom draf Memet.\n30 detik • 3 kesempatan", ShowGallery);
+            view.ShowWordQuestIntro("Periksa pesan Memet.\nCari ejekan dan ajakan menyebarkan foto teman.", ShowGallery);
         }
 
         private void ShowGallery()
@@ -119,7 +138,8 @@ namespace BullyingGame.Events
             titleShadow.text = $"FOTO {name}";
             galleryTitle.text = $"FOTO <color=#FFD34A>{name}</color>";
             galleryProgress.text = $"Putaran {roundIndex + 1} dari {rounds.Length}";
-            galleryHint.text = "Pilih foto untuk memeriksa draf Memet.";
+            galleryHint.text = "Pilih satu foto, lalu periksa kata-kata Memet.";
+            lesson.text = $"<color=#FFD34A>Kenali perundungan</color>\n{Lesson}";
             for (int i = 0; i < photoButtons.Length; i++)
             {
                 photoThumbnails[i].sprite = Round.Photos[i];
@@ -152,7 +172,10 @@ namespace BullyingGame.Events
             closeup.Tap(index / 2f);
             for (int i = 0; i < photoHighlights.Length; i++)
                 photoHighlights[i].enabled = i == index;
-            galleryHint.text = "Tekan <color=#FFD34A>Cek draf</color> untuk mencari tanda perundungan.";
+            galleryHint.text = $"Cari satu tanda perundungan di tiap kolom.\n<color=#FFD34A>{Round.Caption.TimeLimitSeconds:0} detik   /   {Round.Caption.MaxAttempts} kesempatan</color>";
+            galleryHint.enableAutoSizing = true;
+            galleryHint.fontSizeMin = 28;
+            galleryHint.fontSizeMax = 38;
             confirmPhoto.interactable = true;
             Focus(confirmPhoto);
         }
@@ -199,15 +222,24 @@ namespace BullyingGame.Events
 
         private void ShowRetry(QuestFailureReason reason)
         {
+            if (phase != Phase.Compose) return;
             phase = Phase.Retry;
             questBackdrop.SetActive(false);
             closeup.SetComposing(false);
             captionLabel.text = "";
-            draftStatus.text = "Draf Memet";
+            draftStatus.text = "Draf belum diperiksa";
+            string tip = Lesson + "\nCari juga ajakan menyebarkan foto tanpa izin.";
+            if (!failure && Level03PresentationAssets.Load()?.PhoneFailure is { } prefab)
+                failure = Instantiate(prefab);
+            if (failure && failure.TryShow(QuestFailureType.Word, reason, () =>
+                {
+                    NextRound();
+                    return phase == Phase.Compose;
+                }, tip)) return;
             view.SetGameplayVisible(true);
             view.SetTopStoryObjective(reason == QuestFailureReason.TimeExpired
-                ? "Waktu habis. Cari satu tanda perundungan per kolom."
-                : "Kesempatan habis. Perhatikan judul tiap kotak.");
+                ? "Waktu habis. " + Lesson
+                : "Kesempatan habis. " + Lesson);
             nextLabel.text = "Coba lagi";
             nextPhoto.gameObject.SetActive(true);
             Focus(nextPhoto);
@@ -264,7 +296,7 @@ namespace BullyingGame.Events
         private IEnumerator AfterThePosts()
         {
             // Aji will read the full exchange later. Here Memet sees what is left of it.
-            StoryMusic.SetTheme(StoryMusic.Theme.None);
+            StoryMusic.SetTheme(StoryMusic.Theme.Home);
             sentStatus.text = "Beberapa saat kemudian…";
             yield return new WaitForSecondsRealtime(1.5f);
             memePhoto.enabled = false;

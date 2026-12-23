@@ -421,7 +421,7 @@ namespace BullyingGame.Core
             }
         }
 
-        private void RestoreAll()
+        internal void RestoreAll()
         {
             for (int i = 0; i < _modifiedRenderers.Count; i++)
             {

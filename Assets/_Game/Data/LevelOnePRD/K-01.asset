@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: K-01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: K-01
-  title: Tanya kondisi
-  context: Memet dan Raka sudah meninggalkan koridor. Bima tampak takut.
-  hint: Tanyakan keadaan teman tanpa menuduh atau mengecilkan perasaannya.
-  feedback: Jangan menyepelekan ekspresi teman yang terlihat takut.
+  title: Tanya kabar Bima
+  context: Memet dan Raka sudah pergi. Bima masih kelihatan takut.
+  hint: Sapa Bima dulu, lalu tanya kabarnya.
+  feedback: Saat teman terlihat takut, tanya kabarnya dengan pelan.
   response: 'Bima: Iya... udah biasa kok.
 
-    Aji belum memahami riwayat Bima. Mereka melanjutkan ke kelas.'
+    Aji dan Bima berjalan ke kelas.'
   phrases:
   - id: phrase-e
     text: Bim,
@@ -30,8 +30,26 @@ MonoBehaviour:
   - id: phrase-b
     text: Ah, lebay!
   - id: phrase-d
-    text: Biarin saja.
+    text: mereka
   answer:
   - phrase-e
   - phrase-a
   - phrase-c
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: phrase-e
+    label: Sapa teman
+    optionIds:
+    - phrase-e
+    - phrase-b
+  - correctId: phrase-a
+    label: Siapa yang ditanya?
+    optionIds:
+    - phrase-a
+    - phrase-d
+  - correctId: phrase-c
+    label: Tanya kabar
+    optionIds:
+    - phrase-c

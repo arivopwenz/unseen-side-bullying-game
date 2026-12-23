@@ -13,23 +13,53 @@ MonoBehaviour:
   m_Name: L04-WRD-01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-WRD-01
-  title: 
-  context: 
-  hint: Buka dengan tujuan, jelaskan informasi yang terverifikasi, lalu kebutuhan perlindungan.
-  feedback: Sanksi tidak dapat diputuskan hanya dari praduga dan tuntutan emosional.
-  response: "Bu Ratna: \u201CTerima kasih. Kita tangani sesuai proses, dan keselamatan siswa tetap prioritas.\u201D"
+  title: Minta bantuan Bu Ratna
+  context: Aji ingin cerita ke Bu Ratna tentang teman yang diejek.
+  hint: Ceritakan masalahnya, tunjukkan bukti, lalu minta bantuan.
+  feedback: Sampaikan apa yang kamu tahu dan tunjukkan buktinya ke guru.
+  response: 'Bu Ratna: Terima kasih sudah cerita. Ibu bantu supaya kalian aman.'
   phrases:
   - id: W1
-    text: Bu, kami ingin melaporkan beberapa kejadian.
+    text: Bu, teman kami diejek.
   - id: W2
-    text: Ini waktu, tempat, dan bukti yang kami ketahui.
+    text: Ini pesan di grup kelas.
   - id: W3
-    text: Kami butuh bantuan agar teman-teman merasa aman.
+    text: Tolong bantu kami, Bu.
   - id: D1
-    text: Bu harus langsung menghukum tanpa mendengar siapa pun.
+    text: Bu, kami mau balas.
   - id: D2
-    text: Semua pasti salah Memet, tanpa perlu diperiksa.
+    text: Katanya begitu, Bu.
+  - id: D4
+    text: Bu, ini pasti salah dia.
+  - id: D5
+    text: Kami cuma menebak.
+  - id: D3
+    text: Hukum dia sekarang!
+  - id: D6
+    text: Biar kami balas saja.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: W1
+    label: Apa yang terjadi?
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    label: Apa buktinya?
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    label: Minta bantuan
+    optionIds:
+    - W3
+    - D3
+    - D6

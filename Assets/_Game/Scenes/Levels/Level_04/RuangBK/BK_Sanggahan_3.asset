@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: BK_Sanggahan_3
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-3
-  title: Susun respons yang mulai jujur
-  context: Aji bertanya apa yang sebenarnya Memet rasakan saat itu.
-  hint: "Awal: siapa yang kirim? · Tengah: apa yang dikirim? · Akhir: apa yang ia takutkan?"
-  feedback: Memet mulai mengakui perbuatannya. Masih ada hal yang sulit dia ucapkan.
-  response: Aku yang kirim foto itu, tapi aku juga takut diketawain.
+  title: Apa yang Memet takutkan?
+  context: Aji ingin tahu siapa yang mengirim foto dan apa yang dia rasakan.
+  hint: Siapa yang mengirim foto? Apa yang dia takutkan?
+  feedback: Memet mengaku mengirim foto dan takut ikut diejek.
+  response: Aku yang kirim foto itu. Aku juga takut diketawain.
   phrases:
   - id: 0-0
     text: Aku yang
   - id: 0-1
-    text: Raka bilang
+    text: Raka yang
   - id: 0-2
-    text: Bu Ratna melihat
+    text: Aji yang
   - id: 1-0
-    text: kirim foto itu,
+    text: kirim foto itu.
   - id: 1-1
-    text: pernah membaca
+    text: hapus grup itu.
   - id: 1-2
-    text: sudah membuka
+    text: keluar dari grup.
   - id: 2-0
-    text: tapi aku juga takut diketawain.
+    text: Aku juga takut diketawain.
   - id: 2-1
-    text: chat Radit.
+    text: Aku senang mereka pergi.
   - id: 2-2
-    text: foto yang itu.
+    text: Aku nggak peduli.
   answer:
   - 0-0
   - 1-0
   - 2-0
-  timeLimitSeconds: 40
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: 0-0
+    label: Siapa?
     optionIds:
     - 0-0
     - 0-1
     - 0-2
   - correctId: 1-0
+    label: Melakukan apa?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
+    label: Perasaan Memet
     optionIds:
     - 2-0
     - 2-1

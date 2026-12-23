@@ -22,10 +22,26 @@ Ketiga lagu menggunakan Eleven Music v2 dalam mode instrumental tanpa drum. Tota
 | BGM - Memet dan Raka lebih Nakal .wav | Gangguan di kantin, tekanan terhadap Radit, awal perjalanan pulang dan HP Memet |
 | BGM - Quiz Kata.wav | Kuis susun kata, termasuk penyusunan caption di HP |
 
+## Musik gameplay
+
+`StoryMusic.GameplayTheme` menentukan musik dasar setiap scene. Kuis, Timeline, penyergapan, pencarian dan pengejaran dapat mengambil alih. Saat skrip melepas tema khusus dengan `SetTheme(Theme.None)`, musik dasar kembali. Musik dasar turun menjadi 60% dari volume biasanya selama status `Dialogue`. Menu jeda dan layar pemuatan menjeda pemutaran.
+
+| Scene | Musik dasar |
+| --- | --- |
+| Tutorial, Level01 | Chalkboard_Mornings |
+| Perkenalan, level03_Bagian02 | Sunlight_on_the_Desk |
+| Level02_bagian1 | Curious Motif Tanpa Drum |
+| Level02_bagian2, level03_Hp_Aji | BGM - Ancaman |
+| Level03 MemetHouse, Level04_PanggilanBK, Level04_RuangBK, Level04 lama | BGM - Rumah |
+| level03_Hp | BGM - Memet dan Raka lebih Nakal |
+| Level05 | BGM - Berdamai |
+
+Saat pemain memeriksa draf di HP Memet, kuis memakai BGM - Quiz Kata. Setelah semua unggahan terkirim dan teman-teman meninggalkan grup, musik berganti ke BGM - Rumah.
+
 ## Catatan pemeriksaan
 
 - Kedua scene mobil di prolog mempertahankan `CutsceneMusic` agar lagu Curious Motif Tanpa Drum menyambung saat scene berganti.
 - Dua Timeline bernama `Istirahat` punya alur berbeda. Di prolog musik berubah ketika Memet muncul pada detik 11,45. Di Level01 musik Bu Ratna mengiringi pengumuman sampai akhir.
 - Di kantin, musik berubah ketika Memet menyela pada detik 15,6 dan ketika bekal direbut pada detik 26. Di ruang BK, musik mengikuti perubahan dari konflik ke pengakuan dan dukungan.
-- Timeline `Level03_02_RakaBercerita`, `Level03_02_Penutup` dan `TL04_Memet_Masuk_BK` berdurasi nol. Musik mengikuti alur skrip di Level03 bagian kedua dan scene panggilan BK.
+- Kilas balik `Level03_02_RakaBercerita` memakai BGM - Ancaman hingga detik 17,66 lalu BGM - Rumah. Saat pemain kembali mengendalikan Aji, musik sekolah kembali.
 - Langkah Memet memakai empat klip di `Resources/SFX/PlayerSteps`. Pemutaran mengikuti kontak kaki saat karakter berpindah di lantai.

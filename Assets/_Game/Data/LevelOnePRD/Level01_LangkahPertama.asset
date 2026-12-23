@@ -57,12 +57,12 @@ MonoBehaviour:
     search: 0
   - id: check_bima
     nodeId: BimaCorridor
-    objective: Tanyakan keadaan Bima dengan Kartu Kata K-01.
+    objective: Tanya kabar Bima.
     questIndex: 1
     action: 1
     lines:
     - 'Aji: Eh, Bim...'
-    - 'KARTU KATA: susun tiga frasa menjadi kalimat yang mendukung. Klik frasa berurutan lalu Ucapkan.'
+    - Pilih tiga bagian secara berurutan, lalu tekan Ucapkan.
     puzzle: {fileID: 11400000, guid: 6726faaa262f89144b94d9b14aea7245, type: 2}
     journal: 'Koridor: Bima tampak takut setelah dihadang. ''Cuma bercanda'' belum tentu aman jika teman merasa takut.'
     search: 0
@@ -105,7 +105,7 @@ MonoBehaviour:
     search: 0
   - id: offer
     nodeId: BimaCanteen
-    objective: Tenangkan Bima dan tawarkan bantuan (K-02).
+    objective: Tawarkan bantuan untuk mencari barang Bima.
     questIndex: 3
     action: 1
     lines:
@@ -147,11 +147,11 @@ MonoBehaviour:
     search: 0
   - id: support
     nodeId: Bench
-    objective: Dengarkan Bima dan susun dukungan (K-03).
+    objective: Ajak Bima bicara ke guru kalau dia siap.
     questIndex: 4
     action: 1
     lines:
-    - Bima masih takut. Tawarkan dukungan tanpa memaksanya segera melapor.
+    - Bima masih takut. Tawarkan untuk menemaninya bicara ke guru.
     puzzle: {fileID: 11400000, guid: d6909e54a6672284eac2480cb4494c14, type: 2}
     journal: 'Dukungan korban: Bima didengar, ditawari teman ke guru, dan boleh memilih kapan bercerita.'
     search: 0
@@ -167,4 +167,5 @@ MonoBehaviour:
     puzzle: {fileID: 0}
     journal: 'Kronologi insiden tersimpan: pengamatan Aji, keterangan Bima/Fatimah, barang kembali, pilihan pendampingan Bu Ratna.'
     search: 0
+  searchMusic: {fileID: 0}
   reflection: Candaan yang membuat orang takut perlu dihentikan. Mengambil barang pribadi teman tanpa izin bukan tindakan yang benar. Dukungan korban berarti mendengar, membantu secara aman, dan menawarkan orang dewasa yang dapat dipercaya.

@@ -70,7 +70,8 @@ namespace BullyingGame.LevelOne
         readonly List<string> selected = new List<string>();
         int[] failures;
         Action solved, save;
-        string puzzleFeedback = "Klik keping berurutan untuk mengisi tiga slot. Klik slot untuk melepas keping.";
+        const string PuzzleInstructions = "Pilih tiga bagian secara berurutan. Pilih kotak terisi untuk melepas isinya.";
+        string puzzleFeedback;
         RectTransform questLayer;
         RectTransform questBanner;
         QuestBannerGlow questGlow;
@@ -578,7 +579,7 @@ namespace BullyingGame.LevelOne
             {
                 if (dialogueVersion != version || (modal != null && modal.gameObject.activeSelf)) break;
                 display(page);
-                yield return new WaitForSecondsRealtime(available * DialogueReading.Seconds(page) / total);
+                yield return DialogueReading.Wait(available * DialogueReading.Seconds(page) / total);
             }
             if (dialogueVersion == version && (modal == null || !modal.gameObject.activeSelf)) hide();
             guidanceRoutine = null;
@@ -1465,7 +1466,7 @@ namespace BullyingGame.LevelOne
             if (questMessage != null)
             {
                 puzzleVisible = true;
-                Announce("Susun kata yang tepat.");
+                Announce(data.Hint);
             }
             var status = panel.Find("Instruksi").GetComponent<TMP_Text>();
             var bar = (RectTransform)panel.Find("Sisa waktu");
@@ -1473,7 +1474,7 @@ namespace BullyingGame.LevelOne
             var filled = new bool[slots.Length];
             for (int i = 0; i < slots.Length; i++)
                 slots[i] = (RectTransform)panel.Find("Slot " + (i+1));
-            int lives = 3;
+            int lives = data.MaxAttempts;
             string feedbackBanner = "";
             float feedbackUntil = -1f;
             var distractors = data.Phrases.Where(p => !data.Answer.Contains(p.id)).ToArray();
@@ -1504,7 +1505,9 @@ namespace BullyingGame.LevelOne
                 for (int row = 0; row < 2; row++)
                 {
                     bool correct = row == correctRow;
-                    string id = correct ? data.Answer[slot] : distractors[slot].id;
+                    var group = data.SlotGroups != null && slot < data.SlotGroups.Length ? data.SlotGroups[slot] : null;
+                    string id = correct ? data.Answer[slot] : group?.optionIds?.FirstOrDefault(p => p != data.Answer[slot])
+                        ?? distractors[slot % distractors.Length].id;
                     string label = data.TextFor(id);
                     var tile = panel.Find("Pilihan " + (slot+1) + "-" + (row+1));
                     tile.GetComponentInChildren<TMP_Text>().text = label;
@@ -1516,8 +1519,8 @@ namespace BullyingGame.LevelOne
                         if (!correct)
                         {
                             lives--;
-                            feedbackBanner = "Pilih kalimat yang tenang, berempati, dan tidak menyalahkan.";
-                            feedbackUntil = Time.unscaledTime + 2.5f;
+                            feedbackBanner = data.Correction(slot, data.MaxAttempts - lives);
+                            feedbackUntil = Time.unscaledTime + 5f;
                             return;
                         }
                         filled[slot] = true;
@@ -1558,7 +1561,7 @@ namespace BullyingGame.LevelOne
 
             if (firstButton != null) Select(firstButton);
 
-            float remaining = 40f;
+            float remaining = data.TimeLimitSeconds;
             while (remaining > 0 && lives > 0 && !filled.All(x=>x) && panel != null && panel.gameObject.activeSelf)
             {
                 bool pausedOrUnfocused = !Application.isFocused ||
@@ -1573,12 +1576,12 @@ namespace BullyingGame.LevelOne
                 {
                     FocusNextAvailable();
                 }
-                float fraction = Mathf.Clamp01(remaining / 40f);
+                float fraction = Mathf.Clamp01(remaining / data.TimeLimitSeconds);
                 bar.localScale = new Vector3(fraction, 1, 1);
                 bar.GetComponent<Image>().color = Color.Lerp(Color.red, Color.green, fraction);
                 string hint = Time.unscaledTime < feedbackUntil && !string.IsNullOrEmpty(feedbackBanner)
                     ? feedbackBanner
-                    : "Seret atau pilih (Klik / Enter / A) jawaban tepat   •   Nyawa " + lives + "/3";
+                    : $"Pilih satu di tiap kolom (Klik / Enter / A)   •   Nyawa {lives}/{data.MaxAttempts}";
                 status.text = hint;
                 yield return null;
             }
@@ -1618,6 +1621,7 @@ namespace BullyingGame.LevelOne
         }
         void RedrawPuzzle()
         {
+            puzzleFeedback = PuzzleInstructions;
             if (dayTwoProgress != null)
             {
                 dayTwoProgress.wordSlots = selected.ToArray();
@@ -1628,23 +1632,37 @@ namespace BullyingGame.LevelOne
         public void ShowPuzzle(WordCardData data, int[] attempts, Action completed, Action saved)
         {
             dayTwoProgress = null; puzzle = data; failures = attempts; solved = completed; save = saved; selected.Clear();
-            puzzleFeedback = "Klik keping berurutan. Klik slot untuk melepasnya; keping salah belum diucapkan ke Bima.";
+            puzzleFeedback = PuzzleInstructions;
             ShowCardArtwork(wordCardArtwork, wordCardImage, DrawPuzzle);
         }
         void DrawPuzzle()
         {
-            var panel = Modal("KARTU KATA • " + puzzle.Id + " — " + puzzle.Title);
+            var panel = Modal(puzzle.Title);
             BullyingGame.Audio.StoryMusic.FollowQuiz(panel.gameObject);
-            Text(panel, "Context", puzzle.Context, new Vector2(0, 250), new Vector2(1100, 100), 26);
+            var heading = panel.Find("Heading")?.GetComponent<TMP_Text>();
+            if (heading)
+            {
+                if (speakerFont) heading.font = speakerFont;
+                heading.color = new Color32(255, 219, 99, 255);
+                heading.fontSize = 43;
+                heading.alignment = TextAlignmentOptions.Center;
+            }
+            var context = Text(panel, "Context", puzzle.Context, new Vector2(0, 250), new Vector2(1100, 100), 30);
+            context.alignment = TextAlignmentOptions.Center;
+            if (dialogueFont) context.font = dialogueFont;
             for (int i = 0; i < 3; i++)
             {
-                int slot = i; string label = i < selected.Count ? puzzle.TextFor(selected[i]) : "Slot " + (i + 1);
+                int slot = i;
+                string guide = puzzle.SlotGroups != null && i < puzzle.SlotGroups.Length ? puzzle.SlotGroups[i]?.label : null;
+                string label = i < selected.Count ? puzzle.TextFor(selected[i]) :
+                    string.IsNullOrWhiteSpace(guide) ? "Kotak " + (i + 1) : guide;
                 var slotButton = StoryOverlay.Button(panel, label, new Vector2((i - 1) * 360, 130), new Vector2(345, 95), () =>
                 {
                     selected.RemoveAt(slot);
                     RedrawPuzzle();
                 });
                 slotButton.interactable = slot < selected.Count;
+                slotButton.image.color = slotButton.interactable ? new Color32(39, 119, 100, 255) : new Color32(28, 69, 124, 255);
             }
             // Stable, shuffled presentation; correct phrases are never preselected.
             var phrases = dayTwoProgress == null
@@ -1654,33 +1672,50 @@ namespace BullyingGame.LevelOne
             for (int i = 0; i < phrases.Length; i++)
             {
                 var phrase = phrases[i];
-                var b = StoryOverlay.Button(panel, phrase.text, new Vector2((i % 3 - 1) * 360, -i / 3 * 95), new Vector2(345, 80), () => { if (selected.Count < 3 && !selected.Contains(phrase.id)) { selected.Add(phrase.id); RedrawPuzzle(); } });
+                int row = i / 3;
+                float center = (Mathf.Min(3, phrases.Length - row * 3) - 1) * .5f;
+                var b = StoryOverlay.Button(panel, phrase.text, new Vector2((i % 3 - center) * 360, -row * 95), new Vector2(345, 80), () => { if (selected.Count < 3 && !selected.Contains(phrase.id)) { selected.Add(phrase.id); RedrawPuzzle(); } });
                 b.interactable = selected.Count < 3 && !selected.Contains(phrase.id);
                 if (b.interactable && firstFreeTile == null) firstFreeTile = b;
             }
             int failureIndex = puzzle.Id == "K-01" ? 0 : puzzle.Id == "K-02" ? 1 : 2;
-            string feedback = puzzleFeedback + (failures[failureIndex] >= 2 ? "\nPetunjuk: " + puzzle.Hint : "");
-            Text(panel, "Feedback", feedback, new Vector2(0, -188), new Vector2(1100, 95), 24);
+            string feedback = puzzleFeedback + "\nPetunjuk: " + puzzle.Hint;
+            var tip = Text(panel, "Feedback", feedback, new Vector2(0, -208), new Vector2(1120, 96), 26);
+            tip.alignment = TextAlignmentOptions.Center;
+            if (dialogueFont) tip.font = dialogueFont;
             puzzleHelp = Text(panel, "Control hint", FormatControl(submitPrompt, "Pilih tombol yang disorot"),
                 new Vector2(0, -272), new Vector2(1100, 40), 22);
             StoryOverlay.Button(panel, "Susun ulang", new Vector2(-400, -345), new Vector2(260, 65), () => { selected.Clear(); RedrawPuzzle(); });
             if (dayTwoProgress != null) StoryOverlay.Button(panel, "Kembali", new Vector2(0, -345), new Vector2(260, 65), closePuzzle);
-            else if (failures[failureIndex] >= 4) StoryOverlay.Button(panel, "Bantu susun", new Vector2(0, -345), new Vector2(260, 65), () => { selected.Clear(); selected.AddRange(puzzle.Answer); DrawPuzzle(); });
+            else if (puzzle.ShowExample(failures[failureIndex])) StoryOverlay.Button(panel, "Bantu susun", new Vector2(0, -345), new Vector2(260, 65), () => { selected.Clear(); selected.AddRange(puzzle.Answer); DrawPuzzle(); });
             var check = StoryOverlay.Button(panel, dayTwoProgress != null ? "Periksa" : "Ucapkan", new Vector2(400, -345), new Vector2(260, 65), () =>
             {
-                if (selected.Count != 3) { puzzleFeedback = "Isi ketiga slot dahulu."; DrawPuzzle(); return; }
+                if (selected.Count != 3) { puzzleFeedback = "Isi ketiga kotak dulu, ya."; DrawPuzzle(); return; }
                 if (!puzzle.IsCorrect(selected))
                 {
-                    failures[failureIndex]++; save?.Invoke(); puzzleFeedback = puzzle.Feedback; DrawPuzzle();
+                    failures[failureIndex]++;
+                    save?.Invoke();
+                    int wrong = Enumerable.Range(0, 3).First(i => selected[i] != puzzle.Answer[i]);
+                    puzzleFeedback = puzzle.ShowExample(failures[failureIndex]) ? puzzle.Correction(wrong, failures[failureIndex]) : puzzle.Feedback;
+                    DrawPuzzle();
                     Debug.Log("[Level01 PRD] " + puzzle.Id + " retry " + failures[failureIndex]); return;
                 }
                 Debug.Log("[Level01 PRD] " + puzzle.Id + " solved, retries=" + failures[failureIndex]);
-                ShowLines(new[] { "Aji: “" + string.Join(" ", selected.Select(puzzle.TextFor)) + "”", puzzle.Response, "Mengapa aman: " + puzzle.Hint }, solved);
+                ShowLines(new[] { "Aji: “" + string.Join(" ", selected.Select(puzzle.TextFor)) + "”", puzzle.Response, puzzle.Feedback }, solved);
             });
             if (dayTwoProgress != null)
             {
                 check.interactable = selected.Count == 3;
                 cancelModal = closePuzzle;
+            }
+            foreach (var button in panel.GetComponentsInChildren<Button>())
+            {
+                var label = button.GetComponentInChildren<TMP_Text>();
+                if (!label) continue;
+                if (dialogueFont) label.font = dialogueFont;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 22;
+                label.fontSizeMax = 28;
             }
             Select(firstFreeTile != null ? firstFreeTile : check);
         }

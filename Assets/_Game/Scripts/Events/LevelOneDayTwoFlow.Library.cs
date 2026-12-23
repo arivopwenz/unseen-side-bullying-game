@@ -309,7 +309,7 @@ namespace BullyingGame.LevelOne
             }
             var cards = new string[4];
             for (int i = 0; i < 4; i++) cards[i] = answers[order[i]];
-            director.LibraryView.ShowDirectionalChoices("Memet: " + question, cards, -1, 10f, 10f,
+            director.LibraryView.ShowDirectionalChoices("Memet: " + question, cards, -1, librarySearchReplySeconds, librarySearchReplySeconds,
                 (choice, _) =>
                 {
                     int reply = choice < 0 ? -1 : order[choice];

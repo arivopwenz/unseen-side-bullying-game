@@ -13,23 +13,53 @@ MonoBehaviour:
   m_Name: L05-WRD-01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L05-WRD-01
-  title: 
-  context: 
-  hint: Pilih prinsip yang menjaga martabat, batas candaan, dan jalur bantuan.
-  feedback: Slogan yang menutup mata terhadap perasaan korban tidak menciptakan kelas aman.
-  response: "Bu Ratna: \u201CBagus. Kita jalankan bersama, bukan cuma ditulis di papan.\u201D"
+  title: Buat janji kelas
+  context: Kelas VIII A ingin semua teman merasa aman.
+  hint: Hargai perbedaan, hentikan ejekan, lalu cari bantuan.
+  feedback: Semua orang di kelas ikut menjaga teman.
+  response: 'Bu Ratna: Bagus. Yuk, kita jalankan setiap hari.'
   phrases:
   - id: W1
-    text: Kita menghormati perbedaan teman.
+    text: Kita boleh berbeda.
   - id: W2
-    text: Kita berhenti jika candaan menyakiti.
+    text: Berhenti jika teman sakit hati.
   - id: W3
-    text: Kita mencari bantuan saat ada perundungan.
+    text: Kalau diejek, lapor ke guru.
   - id: D1
-    text: Kalau semua tertawa, pasti aman.
+    text: Semua harus sama.
   - id: D2
-    text: Masalah orang lain bukan urusan kita.
+    text: Teruskan kalau lucu.
+  - id: D4
+    text: Jauhi yang berbeda.
+  - id: D5
+    text: Tunggu sampai dia marah.
+  - id: D3
+    text: Kalau diejek, balas saja.
+  - id: D6
+    text: Simpan sendiri saja.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: W1
+    label: Hargai teman
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    label: Kapan berhenti?
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    label: Cari bantuan
+    optionIds:
+    - W3
+    - D3
+    - D6

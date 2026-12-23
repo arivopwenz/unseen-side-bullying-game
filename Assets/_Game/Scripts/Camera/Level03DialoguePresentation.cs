@@ -301,14 +301,15 @@ namespace BullyingGame.Camera
             return true;
         }
 
-        internal void BeginSearch(Transform spot, Transform opening)
+        internal void BeginSearch(Transform spot, Transform opening, bool showActor = false)
         {
             Vector3 forward = Vector3.ProjectOnPlane(opening.position - spot.position, Vector3.up).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, forward);
             Vector3 focus = Vector3.Lerp(spot.position, opening.position, .55f);
-            focus.y = opening.position.y;
-            Vector3 position = focus - forward * .72f + side * 1.62f + Vector3.up * .66f;
-            Vector3 alternate = position - side * 3.24f;
+            focus.y = opening.position.y + (showActor ? .06f : 0f);
+            float distance = showActor ? 1.88f : 1.62f;
+            Vector3 position = focus - forward * .72f + side * distance + Vector3.up * .66f;
+            Vector3 alternate = position - side * (2f * distance);
             if (Physics.Linecast(position, focus, ~0, QueryTriggerInteraction.Ignore) &&
                 !Physics.Linecast(alternate, focus, ~0, QueryTriggerInteraction.Ignore)) position = alternate;
             dialogueCamera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(focus - position));

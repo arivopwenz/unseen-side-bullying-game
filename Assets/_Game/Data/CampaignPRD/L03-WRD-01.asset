@@ -13,23 +13,53 @@ MonoBehaviour:
   m_Name: L03-WRD-01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L03-WRD-01
-  title: 
-  context: 
-  hint: Dengarkan, hargai hak atas identitas dan hobi, lalu tawarkan bantuan dengan izin.
-  feedback: Meminta korban mengubah identitas atau menyepelekan dampak tidak menyelesaikan masalah.
-  response: "Sikka: \u201CMakasih, Ji. Aku mau ngomong sama Bu Ratna, tapi pelan-pelan.\u201D"
+  title: Dukung hobi Sikka
+  context: Sikka diejek karena karya dan gayanya.
+  hint: Dengarkan Sikka, hargai hobinya, lalu tawarkan bantuan.
+  feedback: Sikka boleh terus berkarya dengan gayanya sendiri.
+  response: 'Sikka: Makasih, Ji. Aku mau cerita ke Bu Ratna pelan-pelan.'
   phrases:
   - id: W1
-    text: Aku denger apa yang kamu alami, Sik.
+    text: Aku dengerin, Sik.
   - id: W2
-    text: Kamu berhak jadi diri sendiri dan berkarya.
+    text: Terus berkarya, ya.
   - id: W3
-    text: Kalau kamu mau, aku bisa temenin cari bantuan.
+    text: Mau aku temani lapor?
   - id: D1
-    text: Mending kamu ubah gaya supaya nggak diejek.
+    text: Nanti saja, Sik.
   - id: D2
-    text: Abaikan saja semuanya, pasti selesai sendiri.
+    text: Ganti hobimu saja.
+  - id: D4
+    text: Sudah, jangan dibahas.
+  - id: D5
+    text: Ikuti gaya mereka saja.
+  - id: D3
+    text: Mau kita ejek balik?
+  - id: D6
+    text: Kirim ke grup saja, yuk.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: W1
+    label: Dengarkan
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    label: Hargai hobinya
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    label: Tawarkan bantuan
+    optionIds:
+    - W3
+    - D3
+    - D6

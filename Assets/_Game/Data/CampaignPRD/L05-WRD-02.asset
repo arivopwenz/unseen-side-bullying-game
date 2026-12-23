@@ -13,23 +13,53 @@ MonoBehaviour:
   m_Name: L05-WRD-02
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L05-WRD-02
-  title: 
-  context: 
-  hint: Mulai dari mendengar, utamakan keselamatan, tutup dengan tanggung jawab bersama.
-  feedback: Meminta maaf bukan tombol reset, dan guru BK adalah tempat mencari bantuan.
-  response: "Bu Ratna: \u201CItu yang Ibu harapkan dari kelas VIII A. Kita jaga bersama setiap hari.\u201D"
+  title: Tutup dengan pesan untuk kelas
+  context: Aji ingin mengajak semua teman menjaga kelas bersama.
+  hint: Dengarkan teman, temani dia, lalu ajak sekelas ikut peduli.
+  feedback: Kita semua bisa membantu teman merasa aman.
+  response: 'Bu Ratna: Itu yang Ibu harapkan dari kelas VIII A. Kita jaga bersama, ya.'
   phrases:
   - id: W1
-    text: Mendengar teman adalah langkah pertama.
+    text: Kalau teman cerita, dengarkan.
   - id: W2
-    text: Bantuan yang aman lebih penting daripada balasan.
+    text: Ajak dia cari bantuan.
   - id: W3
-    text: Kelas yang nyaman kita bangun bersama.
+    text: Yuk, kita saling jaga!
   - id: D1
-    text: Satu kali minta maaf pasti menghapus semuanya.
+    text: Suruh dia cepat lupa.
   - id: D2
-    text: Guru BK hanya untuk siswa bermasalah.
+    text: Ajak dia membalas.
+  - id: D4
+    text: Potong saja ceritanya.
+  - id: D5
+    text: Biarkan dia sendirian.
+  - id: D3
+    text: Biar guru saja yang jaga.
+  - id: D6
+    text: Urus diri sendiri saja.
   answer:
   - W1
   - W2
   - W3
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: W1
+    label: Dengarkan
+    optionIds:
+    - W1
+    - D1
+    - D4
+  - correctId: W2
+    label: Temani
+    optionIds:
+    - W2
+    - D2
+    - D5
+  - correctId: W3
+    label: Ajak sekelas
+    optionIds:
+    - W3
+    - D3
+    - D6

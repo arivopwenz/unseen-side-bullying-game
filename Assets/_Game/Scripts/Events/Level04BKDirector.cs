@@ -52,9 +52,9 @@ namespace BullyingGame.Events
         {
             string question = round switch
             {
-                0 => "Boleh jujur, Met? Waktu lihat fotoku jatuh, kamu ngapain dengan fotonya? Kenapa kamu edit?",
-                1 => "Apa yang kamu lihat di grup sesudah fotonya muncul? Jujur aja, waktu itu kamu pikir kenapa mereka keluar?",
-                _ => "Aku sempat ngetik balasan, terus kuhapus karena takut diketawain lagi. Siapa yang kirim foto itu, Met? Apa yang waktu itu kamu takutin?"
+                0 => "Met, kenapa kamu edit foto waktu aku jatuh?",
+                1 => "Setelah foto itu muncul, apa yang terjadi di grup? Waktu itu kamu pikir kenapa mereka keluar?",
+                _ => "Aku sempat mau balas, tapi takut diketawain lagi. Met, siapa yang kirim foto itu? Kamu juga takut?"
             };
             Talk(aji, new[] { Line("Aji", question) }, PresentRound, holdShoulder: true);
         }

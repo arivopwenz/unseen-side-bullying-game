@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: Level03Bagian02_Fatimah
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: level03-bagian02-fatimah
-  title: Susun ajakan Radit untuk Fatimah
-  context: 
-  hint: 
-  feedback: 
+  title: Ajak Fatimah ikut
+  context: Radit ingin Fatimah ikut ke ruang BK.
+  hint: Sapa Fatimah, jelaskan tujuanmu, lalu ajak dia ikut.
+  feedback: Jelaskan tujuanmu dan beri Fatimah pilihan.
   response: 
   phrases:
   - id: kata0
     text: Fat, boleh minta tolong?
   - id: kata1
-    text: Fat, kamu wajib ikut.
+    text: Kamu harus ikut!
   - id: kata2
-    text: Fat, jangan ikut campur.
+    text: Jangan ikut campur!
   - id: kata3
-    text: Kami mau cerita ke Bu Ratna.
+    text: Kami mau ke Bu Ratna.
   - id: kata4
-    text: Kami mau cari Memet dulu.
+    text: Kami mau ke kantin.
   - id: kata5
-    text: Kami mau ramaiin grup.
+    text: Kami mau pulang.
   - id: kata6
     text: Mau temani kami?
   - id: kata7
-    text: Biar kamu saja yang lapor.
+    text: Tunggu di sini, ya.
   - id: kata8
-    text: Kamu harus bela kami.
+    text: Pulang saja, ya.
   answer:
   - kata0
   - kata3
   - kata6
-  timeLimitSeconds: 55
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: kata0
+    label: Sapa Fatimah
     optionIds:
     - kata0
     - kata1
     - kata2
   - correctId: kata3
+    label: Mau ke mana?
     optionIds:
     - kata3
     - kata4
     - kata5
   - correctId: kata6
+    label: Ajak ikut
     optionIds:
     - kata6
     - kata7

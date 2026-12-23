@@ -162,7 +162,7 @@ namespace BullyingGame.UI
         }
 
         [Header("Pengaturan")]
-        [SerializeField] private Adjustment volume, textSize, sensitivity;
+        [SerializeField] private Adjustment volume, graphics, textSize, sensitivity;
         [SerializeField] private SwitchRow invertY, instantText;
         [SerializeField] private Button tutorialButton, doneButton;
         private static readonly float[] textScales = { 1f, 1.15f, 1.3f };
@@ -202,6 +202,10 @@ namespace BullyingGame.UI
 
         private void Bind()
         {
+            graphics.Bind((int)Core.StoryGraphics.Current, (int)Core.StoryGraphics.Mode.Maksimal, 1,
+                i => ((Core.StoryGraphics.Mode)i).ToString(),
+                i => Core.StoryGraphics.Select((Core.StoryGraphics.Mode)i));
+
             volume.Bind(Mathf.RoundToInt(MasterVolume.Value * 100), 100, 5,
                 v => $"{v}%", v => MasterVolume.Set(v / 100f));
 

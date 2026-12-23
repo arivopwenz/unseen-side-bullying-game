@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: WRD_L01_01
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: WRD_L01_01
-  title: Tegur Memet dan Raka!
-  context: Susun kalimat untuk menegur Memet dan Raka secara tegas tanpa menghina mereka.
-  hint: Sebutkan tindakannya, nilai tindakan itu, lalu minta barang Bima dikembalikan.
-  feedback: Pilih tindakan yang terjadi, jelaskan mengapa itu salah, lalu tawarkan penyelesaian.
+  title: Tegur Memet dan Raka
+  context: Minta Memet dan Raka mengembalikan barang Bima tanpa mengejek mereka.
+  hint: Tegur mereka dan minta barang Bima kembali.
+  feedback: Sebutkan apa yang salah dan minta mereka mengembalikan barang Bima.
   response: 'Raka: Met, udahlah. Kayaknya kita keterlaluan.
 
     Memet: Terserah!
@@ -26,44 +26,45 @@ MonoBehaviour:
     Memet: Rak! Kenapa kamu kasih tahu dia?!'
   phrases:
   - id: W1
-    text: Mengambil barang teman
+    text: Kalian ambil barang Bima
   - id: W2
-    text: tanpa izin itu salah,
+    text: tanpa izin. Itu salah.
   - id: W3
-    text: jadi tolong kembalikan.
+    text: Tolong kembalikan, ya.
   - id: D1
-    text: Mengembalikan barang teman
+    text: Kalian bantu Bima
   - id: D2
-    text: hanya untuk bercanda,
+    text: buat lucu-lucuan saja.
   - id: D3
-    text: jadi sembunyikan saja.
+    text: Simpan saja dulu.
   - id: D4
-    text: Membiarkan teman
+    text: Bima kasih barangnya
   - id: D5
-    text: bukan masalah besar,
+    text: dan itu nggak masalah.
   - id: D6
-    text: jadi tidak perlu peduli.
+    text: Sembunyikan lagi, yuk.
   answer:
   - W1
   - W2
   - W3
-  timeLimitSeconds: 40
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: W1
-    label: Tindakan
+    label: Apa yang terjadi?
     optionIds:
     - W1
     - D1
     - D4
   - correctId: W2
-    label: Penilaian
+    label: Apa yang salah?
     optionIds:
     - W2
     - D2
     - D5
   - correctId: W3
-    label: Penyelesaian
+    label: Apa yang diminta?
     optionIds:
     - W3
     - D3

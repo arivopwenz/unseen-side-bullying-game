@@ -13,49 +13,53 @@ MonoBehaviour:
   m_Name: Level03AjiThankYou
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: level03-aji-terima-kasih
-  title: Balas Fatimah
-  context: Fatimah menawarkan bantuan. Susun pesan Aji untuk berterima kasih dan menerima tawarannya.
-  hint: Ucapkan terima kasih, ceritakan perasaanmu, lalu minta ditemani.
-  feedback: Setiap potongan punya peran dalam balasan Aji.
+  title: Balas pesan Fatimah
+  context: Fatimah menawarkan bantuan lewat HP.
+  hint: Berterima kasih, ceritakan perasaanmu, lalu minta ditemani.
+  feedback: Aji bisa jujur soal perasaannya dan minta ditemani.
   response: 
   phrases:
   - id: thanks
-    text: Makasih sudah dengerin aku.
+    text: Makasih sudah dengerin.
   - id: skip
-    text: Lupain aja pesannya.
+    text: Lupain saja, Fat.
   - id: spread
-    text: Kirim fotonya lagi nanti.
+    text: Kirim lagi fotonya.
   - id: feeling
     text: Aku masih bingung, Fat.
   - id: ignore
-    text: Aku pura-pura nggak lihat.
-  - id: reply
     text: Aku mau balas di grup.
+  - id: reply
+    text: Aku pura-pura nggak tahu.
   - id: company
     text: Besok temani aku, ya.
   - id: silent
-    text: Besok jangan bahas lagi.
+    text: Aku pergi sendiri saja.
   - id: alone
-    text: Aku mau hadapi sendiri.
+    text: Besok jangan ikut, ya.
   answer:
   - thanks
   - feeling
   - company
-  timeLimitSeconds: 65
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: thanks
+    label: Terima kasih
     optionIds:
     - thanks
     - skip
     - spread
   - correctId: feeling
+    label: Perasaan Aji
     optionIds:
+    - feeling
     - ignore
     - reply
-    - feeling
   - correctId: company
+    label: Minta ditemani
     optionIds:
-    - alone
     - company
+    - alone
     - silent

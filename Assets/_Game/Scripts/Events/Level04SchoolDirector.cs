@@ -5,6 +5,7 @@ using BullyingGame.Core;
 using BullyingGame.Dialogue;
 using BullyingGame.LevelOne;
 using BullyingGame.Player;
+using BullyingGame.UI;
 using BullyingGame.UI.Transitions;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -30,12 +31,25 @@ namespace BullyingGame.Events
         private PlayerInputHandler currentPlayer;
         private bool awaitingReport, doorReached;
 
-        private void Start()
+        private int dialogueOpened;
+
+        private IEnumerator Start()
         {
             currentPlayer = aji;
             gameplayCamera.Follow = ajiCameraTarget;
             view.UseTutorialDialogue();
             view.EnableStoryQuestHud(aji.transform);
+            SetState(GameState.Cinematic);
+            yield return null;
+            while (Campaign.ChapterClosingTransition.IsOpening ||
+                   (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading))
+                yield return null;
+            SetState(GameState.Quest);
+            Level04PhoneQuest.Evidence(VisitTeacher);
+        }
+
+        private void VisitTeacher()
+        {
             awaitingReport = true;
             SetState(GameState.Playing);
             view.ShowStoryObjective("Temui Bu Ratna di kantor guru", reportPoint);
@@ -43,11 +57,12 @@ namespace BullyingGame.Events
 
         private void LateUpdate()
         {
-            if (GameStateManager.Instance?.CurrentState is GameState.Dialogue or GameState.Quest &&
+            if (GameStateManager.Instance?.CurrentState == GameState.Dialogue && Time.frameCount > dialogueOpened &&
                 StoryInput.TalkPressed)
                 view.AdvanceDialogue();
         }
 
+        internal Transform Teacher => teacher;
         public bool CanReport => awaitingReport &&
             GameStateManager.Instance?.CurrentState == GameState.Playing;
 
@@ -57,24 +72,19 @@ namespace BullyingGame.Events
             awaitingReport = false;
             Talk(teacher, new[]
             {
-                "Aji: Bu, boleh minta waktu sebentar? Kami mau cerita soal yang terjadi di grup kelas semalam.",
-                "Bu Ratna: Boleh, Ji. Kita bisa bicara di sini pelan-pelan, atau pindah kalau ada hal yang ingin kalian sampaikan secara pribadi.",
-                "Aji: Foto kami diedit dan dikirim ke grup. Bima sama Radit sampai keluar. Kami mau kirimannya berhenti beredar."
+                "Aji: Bu, boleh minta waktu sebentar? Ada yang mau kami ceritakan. Tapi saya takut nanti malah makin ramai.",
+                "Bu Ratna: Boleh, Ji. Kita bicara di sini saja, ya. Ibu dengarkan. Apa yang terjadi?"
             }, ChooseReport);
         }
 
         private void ChooseReport()
         {
             SetState(GameState.Quest);
-            bool hasEvidence = Level03PhoneExchange.ReportPosts?.Length > 0;
-            dialogue.Begin(aji.transform, teacher);
-            dialogue.Speak("Bu Ratna");
-            view.ShowDirectionalChoices("Bu Ratna: Kalau ada bukti kirimannya, kamu bisa menunjukkannya ke Ibu secara pribadi.",
-                new[] { "Tawarkan bukti secara privat", "", "", "" }, 0, 0f, 0f, (_, _) => Talk(teacher, new[]
+            Level04PhoneQuest.Report(() => Talk(teacher, new[]
             {
-                hasEvidence
-                    ? "Aji: Saya simpan kirimannya di HP, Bu. Nanti boleh Ibu saja yang lihat? Saya khawatir fotonya makin tersebar."
-                    : "Aji: Nanti boleh Ibu bantu lihat kirimannya secara pribadi? Saya khawatir fotonya makin tersebar.",
+                "Aji: Bu, kami mau melaporkan penyebaran foto tanpa izin di grup kelas semalam.",
+                "Aji: Memet mengirim foto editan kami. Bima sama Radit sampai keluar dari grup. Ini buktinya, Bu. Boleh Ibu saja yang lihat?",
+                "Bu Ratna: Boleh. Ibu sudah lihat. Simpan dulu HP-mu, ya. Kamu nggak perlu meneruskan foto itu ke siapa pun.",
                 "Bu Ratna: Terima kasih kalian sudah datang. Ibu akan bantu. Di ruang BK kita bisa bicara tanpa didengar orang-orang di koridor.",
                 "Bu Ratna: Raka, sampaikan ke Memet bahwa Ibu memanggilnya. Kami tunggu di depan ruang BK."
             }, () => StartCoroutine(SwitchPerspective())));
@@ -112,13 +122,13 @@ namespace BullyingGame.Events
             }, () =>
             {
                 SetState(GameState.Playing);
-                view.ShowStoryObjective("Ikuti Raka ke ruang BK", walk.Door);
                 walk.Begin(EnterDoor);
             });
         }
 
         private void Talk(Transform other, string[] script, Action next)
         {
+            dialogueOpened = Time.frameCount;
             SetState(GameState.Dialogue);
             dialogue.Begin(currentPlayer.transform, other);
             var lines = Array.ConvertAll(script, line =>

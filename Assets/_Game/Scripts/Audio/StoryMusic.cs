@@ -11,11 +11,11 @@ namespace BullyingGame.Audio
     [RequireComponent(typeof(AudioSource))]
     internal sealed class StoryMusic : MonoBehaviour
     {
-        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope }
+        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope, School, Sunlight }
         [Header("Cutscenes")]
         [SerializeField] private AudioClip recess, mischief, trouble, threat, home, hope;
         [Header("Gameplay")]
-        [SerializeField] private AudioClip chase, quiz;
+        [SerializeField] private AudioClip chase, quiz, school, sunlight;
 
         private static StoryMusic current;
         private AudioSource lead, tail;
@@ -25,7 +25,7 @@ namespace BullyingGame.Audio
         private GameObject quizPanel;
         private QuestKataUIController puzzle;
         private NPC.AmbushDialogueDriver ambush;
-        private Theme background;
+        private Theme sceneTheme, background;
         private bool paused;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -46,14 +46,7 @@ namespace BullyingGame.Audio
                 if (!prefab) return;
                 current = Instantiate(prefab);
                 SceneManager.MoveGameObjectToScene(current.gameObject, scene);
-                current.background = scene.name switch
-                {
-                    "Level03 MemetHouse" or "Level04_RuangBK" => Theme.Home,
-                    "level03_Hp" => Theme.Trouble,
-                    "level03_Hp_Aji" => Theme.Threat,
-                    "Level04_PanggilanBK" => Theme.Home,
-                    _ => Theme.None
-                };
+                current.sceneTheme = GameplayTheme(scene.name);
             }
 
             foreach (var root in scene.GetRootGameObjects())
@@ -65,6 +58,19 @@ namespace BullyingGame.Audio
                 if (timeline.isActiveAndEnabled && timeline.state == PlayState.Playing) current.Begin(timeline);
             }
         }
+
+        // A temporary cue can end while the player is still exploring the same scene.
+        private static Theme GameplayTheme(string scene) => scene switch
+        {
+            "Tutorial" or "Level01" => Theme.School,
+            "Perkenalan" or "level03_Bagian02" => Theme.Sunlight,
+            "Level02_bagian1" => Theme.Calm,
+            "Level02_bagian2" or "level03_Hp_Aji" => Theme.Threat,
+            "level03_Hp" => Theme.Trouble,
+            "Level03 MemetHouse" or "Level04" or "Level04_PanggilanBK" or "Level04_RuangBK" => Theme.Home,
+            "Level05" => Theme.Hope,
+            _ => Theme.None
+        };
 
         private void Awake()
         {
@@ -134,6 +140,8 @@ namespace BullyingGame.Audio
             Theme.Threat => (threat, .25f),
             Theme.Home => (home, .30f),
             Theme.Hope => (hope, .29f),
+            Theme.School => (school ? school : calm, .15f),
+            Theme.Sunlight => (sunlight ? sunlight : calm, .15f),
             _ => (null, 0f)
         };
 
@@ -170,7 +178,10 @@ namespace BullyingGame.Audio
                 if (gameObject.scene.name == "level03_Bagian02") return Score(Theme.Calm);
                 if (gameObject.scene.name == "Level02_bagian1") return Score(Theme.Threat);
             }
-            return Score(background);
+            if (background != Theme.None) return Score(background);
+            var (music, gain) = Score(sceneTheme);
+            if (GameStateManager.Instance?.CurrentState == GameState.Dialogue) gain *= .6f;
+            return (music, gain);
         }
 
         private void LateUpdate()

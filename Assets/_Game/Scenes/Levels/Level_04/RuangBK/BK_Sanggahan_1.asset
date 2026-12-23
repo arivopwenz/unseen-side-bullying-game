@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: BK_Sanggahan_1
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-1
-  title: Susun alasan Memet
-  context: Aji bertanya soal foto dirinya yang jatuh.
-  hint: "Awal: siapa? · Tengah: apa yang ia lakukan? · Akhir: kenapa?"
-  feedback: Memet menyebut niatnya. Aji masih ingin dampak kirimannya didengar.
-  response: Aku cuma edit fotonya buat bercanda.
+  title: Kenapa Memet mengedit foto?
+  context: Aji bertanya tentang fotonya saat jatuh.
+  hint: Ingat siapa yang mengedit foto Aji dan alasannya.
+  feedback: Memet bilang dia bercanda. Aji tetap merasa sakit hati.
+  response: Aku edit fotomu buat bercanda.
   phrases:
   - id: 0-0
-    text: Aku cuma
+    text: Aku
   - id: 0-1
-    text: Mereka sempat
+    text: Raka
   - id: 0-2
-    text: Raka yang
+    text: Aji
   - id: 1-0
-    text: edit fotonya
+    text: edit fotomu
   - id: 1-1
-    text: lihat fotonya
+    text: hapus fotomu
   - id: 1-2
-    text: tanya soal foto
+    text: cetak fotomu
   - id: 2-0
     text: buat bercanda.
   - id: 2-1
-    text: sebelum pulang.
+    text: buat tugas.
   - id: 2-2
-    text: di depan kelas.
+    text: buat pajangan.
   answer:
   - 0-0
   - 1-0
   - 2-0
-  timeLimitSeconds: 40
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: 0-0
+    label: Siapa?
     optionIds:
     - 0-0
     - 0-1
     - 0-2
   - correctId: 1-0
+    label: Melakukan apa?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
+    label: Untuk apa?
     optionIds:
     - 2-0
     - 2-1

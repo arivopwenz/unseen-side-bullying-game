@@ -150,7 +150,8 @@ namespace BullyingGame.Campaign
             return transition;
         }
 
-        internal static void BuildFramedArtwork(RectTransform frame, Texture2D art, Sprite logo, bool summary = false)
+        internal static void BuildFramedArtwork(RectTransform frame, Texture2D art, Sprite logo, bool summary = false,
+            bool useDoorDetail = false)
         {
             WordPuzzleBackdrop.Create(frame);
             if (logo != null)
@@ -176,6 +177,16 @@ namespace BullyingGame.Campaign
             Panel(card, "Bingkai", 0, 0, 1034, 538, navy);
             Panel(card, "Tepi", 0, 0, 1020, 524, gold);
             var photo = StoryOverlay.Rect(card, "Ilustrasi", Vector2.zero, new Vector2(992, 496));
+            if (useDoorDetail)
+            {
+                // The chapter selector already has a slanted frame and a caption. Keep only the door illustration.
+                photo.gameObject.AddComponent<Image>().raycastTarget = false;
+                photo.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                const float width = 2020f;
+                photo = StoryOverlay.Rect(photo, "Pintu BK", new Vector2(-46, -143),
+                    new Vector2(width, width * art.height / art.width));
+                photo.localRotation = Quaternion.Euler(0, 0, -6);
+            }
             photo.gameObject.AddComponent<RawImage>().texture = art;
         }
 
@@ -187,6 +198,7 @@ namespace BullyingGame.Campaign
                 1 => ("Bima", Resources.Load<Texture2D>("ChapterOneOpening")),
                 2 => ("Radit", assets?.ChapterTwoArtwork),
                 3 => ("Memet", assets?.ChapterThreeArtwork),
+                4 => ("Panggilan BK", assets?.ChapterFourArtwork),
                 5 => ("Epilog", Resources.Load<Texture2D>("ChapterFiveOpening")),
                 _ => (null, null)
             };
@@ -199,7 +211,7 @@ namespace BullyingGame.Campaign
             titleArtwork = frame.gameObject.AddComponent<CanvasGroup>();
             titleArtwork.alpha = 0f;
             titleArtwork.blocksRaycasts = false;
-            if (chapter != 1) BuildFramedArtwork(frame, artwork, assets?.ChapterLogo);
+            if (chapter != 1) BuildFramedArtwork(frame, artwork, assets?.ChapterLogo, useDoorDetail: chapter == 4);
             else
             {
                 var image = frame.gameObject.AddComponent<RawImage>();
@@ -228,9 +240,10 @@ namespace BullyingGame.Campaign
 
             Label("Nomor chapter", heading, 287, 456, 238, 57, 35, new Color32(246, 249, 255, 255),
                 TextAlignmentOptions.Center);
-            Label("Bayangan judul", character, 449, 596, 590, 218, 165, new Color32(12, 28, 59, 255),
+            float titleSize = chapter == 4 ? 92f : 165f;
+            Label("Bayangan judul", character, 449, 596, 590, 218, titleSize, new Color32(12, 28, 59, 255),
                 TextAlignmentOptions.MidlineLeft);
-            Label("Judul chapter", character, 449, 582, 590, 218, 165, new Color32(255, 214, 83, 255),
+            Label("Judul chapter", character, 449, 582, 590, 218, titleSize, new Color32(255, 214, 83, 255),
                 TextAlignmentOptions.MidlineLeft);
             if (!string.IsNullOrEmpty(part))
                 Label("Bagian", part, 460, 703, 360, 64, 42, Color.white, TextAlignmentOptions.MidlineLeft);

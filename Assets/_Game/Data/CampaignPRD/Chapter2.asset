@@ -110,20 +110,20 @@ MonoBehaviour:
     words: {fileID: 0}
     questions:
     - id: 
-      text: 'Memet: Kalau kamu mau kacamatanya, siapa yang ngerjain tugasku?'
-      feedback: Menukar kacamata dengan tugas tetap membuat Radit harus membayar untuk barangnya sendiri.
+      text: 'Memet: Kalau kacamatanya kubalikin, siapa yang ngerjain tugasku?'
+      feedback: Radit perlu kacamatanya untuk baca. Tugas Memet tetap tugas Memet.
       options:
-      - Aku aja. Asal kamu kasih kacamatanya.
+      - Biar aku yang kerjakan.
       - Itu tugasmu, Met. Radit perlu kacamatanya buat baca.
-      - Biar Radit kerjain dulu.
+      - Suruh Radit kerjakan dulu.
       answer: 1
     - id: 
-      text: 'Memet: Kamu mau bikin aku malu di depan semua orang?'
-      feedback: Mempermalukan atau mengancam Memet membuat percakapan makin panas. Fokus pada kebutuhan Radit.
+      text: 'Memet: Kamu mau bikin aku malu di depan teman-teman?'
+      feedback: Jelaskan apa yang Radit butuhkan tanpa mengancam Memet.
       options:
-      - Aku mau Radit bisa baca lagi. Kita bisa bicara pelan-pelan.
+      - Aku cuma mau Radit bisa baca lagi, Met.
       - Iya, biar semua tahu.
-      - Aku ambil barangmu juga kalau begitu.
+      - Kalau gitu, aku ambil barangmu juga.
       answer: 0
     order: []
     position: {x: 42.611473, y: 0.09865846, z: -26}
@@ -172,8 +172,8 @@ MonoBehaviour:
     choiceKey: 
     actionCard: 0
   - id: L02-Q05
-    title: 'Tugas Susun Kata: dukung Radit'
-    objective: Susun kalimat yang mendukung Radit
+    title: Dukung Radit setelah diejek
+    objective: Tawarkan untuk menemani Radit lapor ke guru.
     actor: Radit
     pointId: L02-Q05
     insight: Aku bertanya dukungan apa yang Radit mau. Ia bisa menentukan langkahnya sendiri.

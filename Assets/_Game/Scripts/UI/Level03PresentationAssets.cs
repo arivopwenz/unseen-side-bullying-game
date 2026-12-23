@@ -13,11 +13,14 @@ namespace BullyingGame.UI
         [SerializeField] private Shader familyPortraitShader;
         [SerializeField] private Sprite interactIcon, gamepadInteractIcon, gamepadTalkIcon, wordCard, worldPanel;
         [SerializeField] private Sprite actionCard;
-        [SerializeField] private Texture2D chapterTwoArtwork, chapterThreeArtwork;
+        [SerializeField] private GameOverUIController phoneFailure;
+        internal GameOverUIController PhoneFailure => phoneFailure;
+        [SerializeField] private Texture2D chapterTwoArtwork, chapterThreeArtwork, chapterFourArtwork;
         [SerializeField] private Sprite chapterLogo, objectiveBackground;
 
         internal Texture2D ChapterTwoArtwork => chapterTwoArtwork;
         internal Texture2D ChapterThreeArtwork => chapterThreeArtwork;
+        internal Texture2D ChapterFourArtwork => chapterFourArtwork;
         internal Sprite ChapterLogo => chapterLogo;
         internal Sprite ObjectiveBackground => objectiveBackground;
         [SerializeField] private CircularPuzzleTransitionController circularTransition;

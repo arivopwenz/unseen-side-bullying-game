@@ -13,25 +13,43 @@ MonoBehaviour:
   m_Name: K-03
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: K-03
-  title: Dukung Bima
-  context: Bekal dan botol sudah kembali. Bima masih takut barangnya diambil lagi.
-  hint: Dengarkan Bima, beri pilihan, dan tawarkan orang dewasa yang dapat dipercaya.
-  feedback: Biarkan korban memilih kapan bercerita, sambil tetap mengutamakan keselamatan.
+  title: Temani Bima bicara
+  context: Barang Bima sudah kembali. Dia takut barangnya diambil lagi.
+  hint: Beri Bima pilihan, lalu tawarkan untuk menemani.
+  feedback: Bima boleh memilih kapan dia siap cerita.
   response: 'Bima: Aku pikir dulu, ya.
 
-    Aji: Iya. Aku ada kalau kamu perlu teman. Kalau ada bahaya, kita cari bantuan guru.'
+    Aji: Iya, Bim. Kalau kamu dalam bahaya, kita langsung cari guru.'
   phrases:
   - id: phrase-e
     text: Kalau kamu mau,
   - id: phrase-a
-    text: aku bisa temani
+    text: aku bisa temani kamu
   - id: phrase-c
     text: cerita ke guru.
   - id: phrase-b
-    text: Lupakan saja semuanya.
+    text: Mau nggak mau,
   - id: phrase-d
-    text: Harus sekarang!
+    text: mereka yang harus
   answer:
   - phrase-e
   - phrase-a
   - phrase-c
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: phrase-e
+    label: Beri pilihan
+    optionIds:
+    - phrase-e
+    - phrase-b
+  - correctId: phrase-a
+    label: Tawarkan bantuan
+    optionIds:
+    - phrase-a
+    - phrase-d
+  - correctId: phrase-c
+    label: Tujuan
+    optionIds:
+    - phrase-c

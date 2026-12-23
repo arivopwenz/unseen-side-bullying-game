@@ -89,7 +89,7 @@ namespace BullyingGame.UI
         [SerializeField] private AudioClip successSfx;
 
         // Shared Quest Kata artwork from the Level 01 prefab.
-        [SerializeField, HideInInspector] private Sprite filledSlotSprite;
+        [SerializeField] private Sprite captionButtonSprite;
         [SerializeField, HideInInspector] private Color filledSlotColor = Color.white;
 
         public QuestKataState State { get; private set; } = QuestKataState.Hidden;
@@ -116,10 +116,21 @@ namespace BullyingGame.UI
         private bool _untimed;
         private bool _guidedResponse;
         private const string GuidedTitle = "KATAKAN SEJUJURNYA";
-        private string CurrentInstruction => (_untimed || _onCaptionEdited != null) && !string.IsNullOrEmpty(_currentData?.Hint)
-            ? _currentData.Hint
-            : _currentData?.Id == "WRD_L01_01" ? $"{_currentData.Title} Pilih satu keping dari tiap kolom, lalu tekan Ucapkan."
-            : defaultInstruction;
+        private int _mistakes;
+        private string CurrentInstruction
+        {
+            get
+            {
+                if (_currentData == null) return defaultInstruction;
+                if (_mistakes > 0)
+                {
+                    for (int i = 0; i < 3; i++)
+                        if (_placedOptionIds[i] != _correctIds[i])
+                            return _currentData.Correction(i, _mistakes);
+                }
+                return string.IsNullOrWhiteSpace(_currentData.Hint) ? defaultInstruction : _currentData.Hint;
+            }
+        }
 
         // Per-attempt runtime state
         private readonly string[,] _optionIds = new string[3, 3];
@@ -217,10 +228,10 @@ namespace BullyingGame.UI
 
         private void ApplyCaptionFrame(Button button)
         {
-            if (button == null || filledSlotSprite == null || !(button.targetGraphic is Image image)) return;
-            image.sprite = filledSlotSprite;
+            if (button == null || captionButtonSprite == null || !(button.targetGraphic is Image image)) return;
+            image.sprite = captionButtonSprite;
             image.overrideSprite = null;
-            image.type = Image.Type.Simple;
+            image.type = Image.Type.Sliced;
             image.preserveAspect = false;
             image.color = Color.white;
             ConfigureCleanButtonColors(button);
@@ -403,6 +414,8 @@ namespace BullyingGame.UI
             _onCaptionEdited = onCaptionEdited;
             _untimed = untimed;
             _guidedResponse = guidedResponse;
+            if (attemptsLegacyLabel != null && attemptsLegacyLabel.transform.parent.name == "HP")
+                attemptsLegacyLabel.transform.parent.gameObject.SetActive(!untimed);
             if (timeIcon != null) timeIcon.gameObject.SetActive(!untimed);
             if (timeBackground != null) timeBackground.gameObject.SetActive(!untimed);
             if (timeFill != null) timeFill.gameObject.SetActive(!untimed);
@@ -413,6 +426,7 @@ namespace BullyingGame.UI
             _remainingTime = _totalTime;
             _maxAttempts = Mathf.Clamp(data.MaxAttempts, 1, heartImages.Length > 0 ? heartImages.Length : 3);
             _remainingAttempts = _maxAttempts;
+            _mistakes = 0;
             _requiresEditAfterWrong = false;
             _isDraggingAny = false;
             _selectedCol = -1;
@@ -442,7 +456,7 @@ namespace BullyingGame.UI
             RenderTime(_remainingTime, _totalTime);
 
             State = QuestKataState.Opening;
-            if (onCaptionEdited == null) BullyingGame.Audio.StoryMusic.FollowQuiz(panelRoot, this);
+            BullyingGame.Audio.StoryMusic.FollowQuiz(panelRoot, this);
             if (panelRoot != null)
             {
                 panelRoot.transform.localScale = _panelBaseScale;
@@ -557,25 +571,38 @@ namespace BullyingGame.UI
             string label = SlotLabel(index);
             if (heading is Text legacy) legacy.text = label ?? "";
             else if (heading is TMP_Text tmp) tmp.text = label ?? "";
-            if (string.IsNullOrWhiteSpace(label)) return;
-
             var rect = heading.rectTransform;
+            var tag = rect.parent.Find("Panduan");
+            if (tag != null) tag.gameObject.SetActive(!string.IsNullOrWhiteSpace(label));
+            if (string.IsNullOrWhiteSpace(label)) return;
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = Vector2.one;
             rect.pivot = new Vector2(0.5f, 0f);
             rect.sizeDelta = new Vector2(0f, 36f);
             rect.anchoredPosition = new Vector2(0f, 5f);
             heading.raycastTarget = false;
-            heading.color = Color.white;
+            var banner = attemptsLegacyLabel != null ? attemptsLegacyLabel.transform.parent.Find("field") : null;
+            var sprite = banner != null ? banner.GetComponent<Image>()?.sprite : null;
+            if (sprite != null && tag == null)
+            {
+                var badge = new GameObject("Panduan", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                badge.sprite = sprite;
+                badge.raycastTarget = false;
+                tag = badge.rectTransform;
+                tag.SetParent(rect.parent, false);
+                tag.SetSiblingIndex(rect.GetSiblingIndex());
+                var frame = badge.rectTransform;
+                frame.anchorMin = frame.anchorMax = new Vector2(.5f, 1f);
+                frame.anchoredPosition = new Vector2(0, 23);
+                frame.sizeDelta = new Vector2(320, 44);
+            }
+            heading.color = tag != null ? new Color32(26, 52, 93, 255) : Color.white;
             if (heading is Text text)
             {
                 text.alignment = TextAnchor.MiddleCenter;
-                text.fontSize = 25;
-                text.fontStyle = FontStyle.Bold;
+                text.fontSize = 27;
+                text.fontStyle = FontStyle.Normal;
             }
-            var shadow = heading.GetComponent<Shadow>() ?? heading.gameObject.AddComponent<Shadow>();
-            shadow.effectDistance = new Vector2(1f, -2f);
-            shadow.effectColor = new Color(0.06f, 0.12f, 0.22f, 0.85f);
         }
 
         private void BuildColumnOptions(WordCardData data)
@@ -812,7 +839,7 @@ namespace BullyingGame.UI
 
             for (int c = 0; c < 3; c++) RenderSlotSocketVisual(c);
 
-            SetInstruction($"Pasang di {SlotName(slotIndex)} dengan [A / Enter] atau klik. Tekan [B] untuk batal.");
+            SetInstruction($"Pasang di kotak {slotIndex + 1}. Klik atau tekan A / Enter.");
             RefreshActionButtons();
             FocusTargetForColumn(slotIndex);
             SyncIndicatorOverrides();
@@ -1089,19 +1116,14 @@ namespace BullyingGame.UI
             }
 
             _requiresEditAfterWrong = true;
-            SetInstruction(_onCaptionEdited != null
-                ? firstIncorrect switch
-                {
-                    0 => "Cek kotak 1. Mana pembuka yang memancing ejekan?",
-                    1 => "Cek kotak 2. Mana yang merendahkan teman?",
-                    _ => "Cek kotak 3. Mana ajakan menyebar foto tanpa izin?"
-                }
-                : _guidedResponse
-                ? $"Coba ganti keping di kotak {firstIncorrect + 1}. Baca lagi dari kiri ke kanan."
-                : "Susunan kata belum tepat. Lepas atau ganti keping untuk memperbaiki.");
+            _mistakes++;
+            SetInstruction(CurrentInstruction);
             State = QuestKataState.Active;
             RefreshActionButtons();
-            if (resetButton != null && resetButton.interactable) SelectUI(resetButton);
+            var buttons = columns[firstIncorrect]?.optionButtons;
+            int misplaced = _placedOptionIndices[firstIncorrect];
+            if (buttons != null && misplaced >= 0 && misplaced < buttons.Length && IsNavValid(buttons[misplaced]))
+                SelectUI(buttons[misplaced]);
             SyncIndicatorOverrides();
         }
 
@@ -1234,7 +1256,15 @@ namespace BullyingGame.UI
         private void SetInstruction(string value)
         {
             if (instructionLegacyText != null)
+            {
+                if (!instructionLegacyText.TryGetComponent<Outline>(out _))
+                {
+                    var outline = instructionLegacyText.gameObject.AddComponent<Outline>();
+                    outline.effectDistance = new Vector2(2, -2);
+                    outline.effectColor = new Color32(19, 44, 80, 225);
+                }
                 instructionLegacyText.text = _guidedResponse ? $"{GuidedTitle}\n{value}" : value;
+            }
             if (instructionTmpText != null)
                 instructionTmpText.text = _guidedResponse ? $"{GuidedTitle}\n<size=77%>{value}</size>" : value;
         }

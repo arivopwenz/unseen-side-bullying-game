@@ -36,6 +36,7 @@ namespace BullyingGame.Events
         [SerializeField] private PlayableDirector rakaBackstory, chapterClosing;
         [SerializeField] private AudioClip recessBell;
         [SerializeField] private Transform rakaActor;
+        [SerializeField] private Animator memet;
         [SerializeField] private Level03DialoguePresentation presentation;
         [SerializeField] private Level03BottleSearch bottleSearch;
         [SerializeField] private CircularPuzzleTransitionController cutsceneTransition;
@@ -92,9 +93,9 @@ namespace BullyingGame.Events
                         "Raka: Kiriman semalam aku baru lihat waktu sudah ramai. Tapi aku pernah ikut ketawa waktu dia mulai ganggu kalian. Aku tahu itu bikin dia merasa semua orang ada di pihaknya.",
                         "Aji: Kenapa kamu mau cerita sekarang?",
                         "Raka: Dulu aku sama Memet pulang main sampai sandal kami penuh debu. Dia yang paling sering ngajak anak baru gabung. Aku masih ingat rasanya punya teman seperti itu.",
-                        "Raka: Suatu sore, dua anak yang lebih gede datang ke gang. Mereka bisik-bisik ke Memet, terus nyamperin temannya.",
-                        "Aji: Kamu ada di situ juga?",
-                        "Raka: Iya. Aku berdiri di dekat bangku. Dari situ aku bisa dengar mereka berdua…"
+                        "Raka: Sore itu kami mau pulang. Dua anak SMA berdiri di tengah gang.",
+                        "Aji: Terus kalian gimana?",
+                        "Raka: Kami geser ke kiri, mereka ikut ke kiri. Ke kanan juga begitu. Terus mereka mulai ngejek kami…"
                     }, () => PlayCutscene(rakaBackstory, AskRaka));
                     break;
                 case Stage.InviteBima:
@@ -111,10 +112,10 @@ namespace BullyingGame.Events
                         () => Persuade(persuadeBima, "Aji", () =>
                             Dialogue(new[]
                             {
-                                "Bima: Kalau kita masuk bareng, mungkin aku bisa coba. Aku belum tahu nanti bisa ngomong banyak atau nggak.",
-                                "Bima: Boleh bantu aku cari botol dulu? Aku sempat mondar-mandir dari depan perpustakaan, lewat kantin, terus ke taman belakangnya. Aku lihat ada yang mindahin barang dari sekitar bangku ke dekat tong sampah.",
-                                "Aji: Aku cek satu per satu. Kamu tunggu di sini dulu, ya. Nanti aku bawain kalau ketemu."
-                            }, () => ShowAction("Periksa tiga tempat sampah untuk mencari botol Bima", Stage.FindBottle))));
+                                "Bima: Kalau kita masuk bareng, aku mau coba. Tapi, Ji… boleh bantu aku cari botolku dulu?",
+                                "Aji: Tadi kamu taruh di mana?",
+                                "Bima: Di bangku ini. Pas aku mau minum, Memet ngambil botolku. Aku panggil, dia malah lari."
+                            }, () => StartCoroutine(ShowBottleIncident()))));
                     break;
                 case Stage.FindBottle:
                     SearchBin(point);
@@ -203,14 +204,37 @@ namespace BullyingGame.Events
 
         private void AskRaka() => Dialogue(new[]
         {
-            "Raka: Waktu itu aku udah mau narik Memet pergi. Terus salah satu dari mereka nengok ke aku. Aku malah ikut ketawa.",
-            "Raka: Besoknya Memet niru cara mereka ngejek. Pas mereka ketawa, dia lihat ke aku. Aku ketawa lagi, Ji.",
-            "Aji: Kayak waktu Bima diejek di kelas?",
-            "Raka: Iya. Aku takut jadi sasaran. Tapi Bima jadi sendirian, persis kayak Memet waktu itu.",
+            "Raka: Sepanjang jalan pulang, Memet nggak lepasin tanganku. Besoknya kami muter jauh biar nggak lewat gang itu.",
+            "Aji: Terus waktu Memet mulai ngejek Bima di kelas?",
+            "Raka: Aku ikut ketawa. Aku takut kalau aku bela Bima, gantian aku yang diejek.",
+            "Raka: Padahal aku tahu rasanya pengin ada yang nemenin. Aku malah ninggalin Bima sendirian.",
             "Aji: Kali ini kita temani Bima, yuk. Kita tanya dulu dia mau cerita apa.",
             "Raka: Bisa bantu ajak Bima, Radit, dan Fatimah? Aku takut mereka nggak percaya kalau aku yang nyamperin sendiri.",
             "Aji: Aku temui mereka. Kita tanya apa yang mereka siap ceritakan, lalu kumpul lagi di depan perpus."
         }, () => SetStage(Stage.InviteBima));
+
+        private IEnumerator ShowBottleIncident()
+        {
+            SetModal(GameState.Cinematic);
+            yield return cutsceneTransition.Close();
+            Transform opening = binOpenings[^1];
+            memet.gameObject.SetActive(true);
+            presentation.BeginSearch(memet.transform, opening, showActor: true);
+            bottleSearch.BeginHiding(memet, opening);
+            yield return cutsceneTransition.Reveal();
+            yield return bottleSearch.HideBottle();
+            yield return cutsceneTransition.Close();
+            presentation.End();
+            memet.gameObject.SetActive(false);
+            Dialogue(new[]
+            {
+                "Bima: Pas balik, Memet bilang, “Botolmu udah kusimpan di tong sampah. Tebak sendiri yang mana.”",
+                "Aji: Kamu sempat lihat dia lari ke mana?",
+                "Bima: Ke arah perpus. Terus aku lihat dia nyeberang lapangan ke belakang kantin. Di tiap tempat itu ada tong biru.",
+                "Aji: Aku mulai dari perpus, terus cek lapangan sama belakang kantin. Tunggu di bangku ini, ya."
+            }, () => ShowAction("Cari botol yang disembunyikan Memet di salah satu dari tiga tong biru", Stage.FindBottle));
+            yield return cutsceneTransition.Reveal();
+        }
 
         private void SearchBin(Point point)
         {
@@ -223,7 +247,8 @@ namespace BullyingGame.Events
                 presentation.End();
                 binsChecked++;
                 SetStage(last ? Stage.ReturnBottle : Stage.FindBottle);
-                view.ShowCompanionGuidance("Aji", last ? "Ini botol Bima. Aku bawa balik ke dia." : "Belum ada di sini. Masih ada tempat sampah berikutnya.");
+                view.ShowCompanionGuidance("Aji", last ? "Ini botol Bima. Aku bawa balik ke dia." :
+                    binsChecked == 1 ? "Di sini kosong. Sekarang ke lapangan." : "Nggak ada juga. Tinggal tong di belakang kantin.");
             });
         }
 
@@ -288,8 +313,8 @@ namespace BullyingGame.Events
                 if (director == rakaBackstory)
                     Dialogue(new[]
                     {
-                        "Raka: Mereka bilang temannya ngejek Memet. Ke temannya, mereka bilang Memet malu main sama dia.",
-                        "Raka: Begitu Memet sama temannya mulai bertengkar, dua anak itu ketawa. Baru aku sadar mereka sengaja ngadu domba."
+                        "Raka: Mereka manggil kami cengeng. Waktu aku minta lewat, mereka ketawa lihat tanganku gemetar.",
+                        "Raka: Aku ajak Memet gandengan. Kami pulang bareng begitu mereka minggir."
                     }, finished);
                 else finished();
                 return;
@@ -338,8 +363,8 @@ namespace BullyingGame.Events
             var (objective, destination) = stage switch
             {
                 Stage.MeetRaka => ("Temui Raka di depan perpustakaan", raka.transform),
-                Stage.InviteBima => ("Bicara dengan Bima", bima.transform),
-                Stage.FindBottle => ($"Cari botol Bima • Tempat sampah {binsChecked + 1}/{trashBins.Length}", trashBins[binsChecked].transform),
+                Stage.InviteBima => ("Temui Bima di dekat bangku halaman", bima.transform),
+                Stage.FindBottle => ($"Cari botol Bima • {BinLocation(binsChecked)} ({binsChecked + 1}/{trashBins.Length})", trashBins[binsChecked].transform),
                 Stage.ReturnBottle => ("Kembalikan botol ke Bima", bima.transform),
                 Stage.InviteRadit => ("Bicara dengan Radit", radit.transform),
                 Stage.SearchTrees => ($"Periksa pohon di taman ({treesChecked}/{trees.Length})", trees[treesChecked].transform),
@@ -352,6 +377,13 @@ namespace BullyingGame.Events
             view.SetGameplayVisible(!modal);
             view.ShowStoryObjective(objective, destination);
         }
+
+        private static string BinLocation(int index) => index switch
+        {
+            0 => "Tong di perpus",
+            1 => "Tong di lapangan",
+            _ => "Tong di belakang kantin"
+        };
 
         private void Finish()
         {

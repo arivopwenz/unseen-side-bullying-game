@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: Level03Bagian02_Radit
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: level03-bagian02-radit
-  title: Ajak Radit bicara tanpa memaksanya
-  context: 
-  hint: 
-  feedback: 
+  title: Beri Radit waktu
+  context: Radit khawatir fotonya diperlihatkan lagi.
+  hint: Beri Radit waktu dan tawarkan untuk menemani.
+  feedback: Radit bisa cerita saat dia sudah siap.
   response: 
   phrases:
   - id: kata0
-    text: Aku ngerti kamu khawatir.
+    text: Aku ngerti kamu cemas, Dit.
   - id: kata1
-    text: Semua sudah lupa, Dit.
+    text: Ah, semua sudah lupa.
   - id: kata2
-    text: Salahmu sendiri.
+    text: Salahmu sendiri, Dit.
   - id: kata3
-    text: Kamu boleh cerita pelan-pelan.
+    text: Nggak perlu buru-buru.
   - id: kata4
-    text: Pokoknya kamu ikut.
+    text: Sekarang juga, Dit.
   - id: kata5
-    text: Kamu harus jelasin semua.
+    text: Harus cerita semuanya.
   - id: kata6
-    text: Aku temani saat kamu siap.
+    text: Kalau siap, aku temani.
   - id: kata7
-    text: Aku unggah fotomu, ya.
+    text: Aku sebar fotomu, ya.
   - id: kata8
     text: Hadapi Memet sendiri.
   answer:
   - kata0
   - kata3
   - kata6
-  timeLimitSeconds: 55
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: kata0
+    label: Pahami Radit
     optionIds:
     - kata0
     - kata1
     - kata2
   - correctId: kata3
+    label: Beri waktu
     optionIds:
     - kata3
     - kata4
     - kata5
   - correctId: kata6
+    label: Temani Radit
     optionIds:
     - kata6
     - kata7

@@ -14,7 +14,8 @@ namespace BullyingGame.Audio
         private const float ImpactDelay = .045f;
         private const float HumanoidContact = .31f;
         private const float PrototypeContact = .25f;
-        private static AudioClip[] steps;
+        private AudioClip[] steps;
+        private float impactDelay = ImpactDelay;
 
         private PlayerMovement movement;
         private Animator walkAnimator;
@@ -31,14 +32,21 @@ namespace BullyingGame.Audio
             (walkAnimator || (movement && movement.isActiveAndEnabled && (input == null || input.isActiveAndEnabled)));
 
         // Memet is moved directly by the home controller, without PlayerMovement.
-        internal void UseWalkingAnimator(Animator animator) => walkAnimator = animator;
+        internal void UseWalkingAnimator(Animator animator)
+        {
+            walkAnimator = animator;
+            var indoor = Resources.LoadAll<AudioClip>("SFX/MemetHomeSteps");
+            if (indoor.Length == 0) return;
+            steps = indoor;
+            impactDelay = .012f;
+        }
 
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
             controller = GetComponent<CharacterController>();
             input = GetComponent<PlayerInputHandler>();
-            steps ??= Resources.LoadAll<AudioClip>("SFX/PlayerSteps");
+            steps = Resources.LoadAll<AudioClip>("SFX/PlayerSteps");
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
@@ -58,18 +66,21 @@ namespace BullyingGame.Audio
             }
 
             float speed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
-            if (!controller.isGrounded || speed < 0.15f || steps.Length == 0)
+            if (!controller.isGrounded || speed < (walkAnimator ? .28f : .15f) || steps.Length == 0)
             {
                 ResetCadence();
                 return;
             }
 
             bool running = !walkAnimator && movement.IsSprinting;
-            float pitch = (running ? 1.03f : .94f) + (nextClip % 2 == 0 ? -.025f : .025f);
+            float pitch = walkAnimator ? 1f + (nextClip % 2 == 0 ? -.012f : .012f)
+                : (running ? 1.03f : .94f) + (nextClip % 2 == 0 ? -.025f : .025f);
             if (!StepDue(walkAnimator ? walkAnimator : movement.MovementAnimator, speed, pitch, running)) return;
 
             source.pitch = pitch;
-            source.PlayOneShot(steps[nextClip], volume * (running ? 1f : .87f));
+            float gain = walkAnimator ? Mathf.Lerp(.38f, .66f, Mathf.InverseLerp(.28f, 2.1f, speed))
+                : running ? 1f : .87f;
+            source.PlayOneShot(steps[nextClip], volume * gain);
             nextClip = (nextClip + 1) % steps.Length;
         }
 
@@ -97,7 +108,7 @@ namespace BullyingGame.Audio
             // Both feet plant half a cycle apart. Use the blended cycle length so
             // the impact stays in phase as the character accelerates or slows.
             float contact = animator.isHuman ? HumanoidContact : PrototypeContact;
-            float lead = (ImpactDelay / pitch + bufferTime) * animator.speed / state.length;
+            float lead = (impactDelay / pitch + bufferTime) * animator.speed / state.length;
             int step = Mathf.FloorToInt((state.normalizedTime + lead - contact) * 2f);
             bool due = tracking && lastState == state.fullPathHash && step > lastStep;
             lastState = state.fullPathHash;

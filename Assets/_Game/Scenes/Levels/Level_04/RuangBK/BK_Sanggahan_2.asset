@@ -13,48 +13,52 @@ MonoBehaviour:
   m_Name: BK_Sanggahan_2
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-2
-  title: Susun sanggahan Memet
-  context: Bima dan Radit keluar dari grup setelah foto mereka muncul.
-  hint: "Awal: apa yang kamu lihat? · Tengah: apa yang mereka lakukan? · Akhir: apa dugaanmu?"
-  feedback: Memet menebak isi pikiran mereka. Aji hanya bisa menceritakan perasaannya sendiri.
-  response: Aku lihat mereka keluar dari grup, tapi kukira mereka salah paham.
+  title: Apa yang Memet lihat?
+  context: Bima dan Radit keluar dari grup setelah foto mereka dikirim.
+  hint: Apa yang Memet lihat? Lalu, apa dugaannya?
+  feedback: Memet belum tahu apa yang dirasakan teman-temannya.
+  response: Aku lihat mereka keluar dari grup. Kukira mereka salah paham.
   phrases:
   - id: 0-0
     text: Aku lihat
   - id: 0-1
-    text: Aji datang
+    text: Aku nggak tahu kalau
   - id: 0-2
-    text: Aku hapus
+    text: Kata Raka,
   - id: 1-0
-    text: mereka keluar dari grup,
+    text: mereka keluar dari grup.
   - id: 1-1
-    text: pagi tadi
+    text: mereka kirim stiker.
   - id: 1-2
-    text: pesan itu
+    text: mereka ganti nama grup.
   - id: 2-0
-    text: tapi kukira mereka salah paham.
+    text: Kukira mereka salah paham.
   - id: 2-1
-    text: sebelum bel.
+    text: Kukira mereka tertawa.
   - id: 2-2
-    text: waktu istirahat.
+    text: Kukira mereka mengantuk.
   answer:
   - 0-0
   - 1-0
   - 2-0
-  timeLimitSeconds: 40
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: 0-0
+    label: Yang Memet lihat
     optionIds:
     - 0-0
     - 0-1
     - 0-2
   - correctId: 1-0
+    label: Apa yang terjadi?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
+    label: Dugaan Memet
     optionIds:
     - 2-0
     - 2-1

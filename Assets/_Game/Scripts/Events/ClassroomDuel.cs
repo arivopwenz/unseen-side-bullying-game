@@ -39,7 +39,7 @@ namespace BullyingGame.Events
     internal sealed class ClassroomDuel : MonoBehaviour
     {
         private const float RoundDuration = 60f;
-        private const float ResponseDuration = 7f;
+        [SerializeField, Min(5f)] private float responseDuration = 15f;
         private const float DodgeDuration = .62f;
         private const float DodgeDistance = 1.02f;
         private const float PushDuration = 1.16f;
@@ -688,13 +688,13 @@ namespace BullyingGame.Events
             shot = ClassroomDuelShots.Shot.Raka;
             askedRaka = true;
             selected = 1;
-            response = ResponseDuration * reactionAssist;
+            response = responseDuration * reactionAssist;
             mouseChoice = Vector2.zero;
             StopAji();
             SetMemetPose("Bouncing Fight Idle");
             SetState(GameState.Quest);
-            view.Status(remaining, "Pilih respons Aji.", UsesGamepad ? "Gerakkan stik • [A] Konfirmasi" : "Geser mouse atau tekan arah • [E] Konfirmasi", false);
-            view.SetChoices(new[] { "Rak, bantu hentikan. Met, soal bukunya aku salah.", "Aku perlu menjauh dulu.", "Kamu yang mulai, Met." });
+            view.Status(remaining, "Minta bantuan Raka.", UsesGamepad ? "Gerakkan stik • [A] Pilih" : "Geser mouse atau tekan arah • [E] Pilih", false);
+            view.SetChoices(new[] { "Rak, tolong bantu. Met, maaf soal bukunya.", "Aku perlu menjauh dulu.", "Kamu yang mulai, Met." });
             view.Highlight(selected, 1f);
         }
 
@@ -707,7 +707,7 @@ namespace BullyingGame.Events
             if (axis.x > .45f || mouseChoice.x > 18f) selected = 2;
             if (Mathf.Abs(axis.y) > .45f || Mathf.Abs(mouseChoice.y) > 18f) selected = 1;
             if (mouseChoice.sqrMagnitude > 18f * 18f) mouseChoice = Vector2.zero;
-            view.Highlight(selected, response / (ResponseDuration * reactionAssist));
+            view.Highlight(selected, response / (responseDuration * reactionAssist));
             bool confirm = StoryInput.TalkPressed;
             if (!confirm && response > 0f) return;
             calledRaka = confirm && selected == 0;

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Level03PhoneCaption
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: WRD_L03_HP_BIMA
-  title: Kenali perundungan terhadap Bima
-  context: 
-  hint: Cari tiga bagian yang mempermalukan Bima.
-  feedback: Julukan badut bikin Bima jadi bahan tertawaan.
+  title: Cari ejekan pada foto Bima
+  context: Periksa pesan Memet tanpa ikut menyebarkan fotonya.
+  hint: Cari ajakan menertawakan Bima dan menyebarkan fotonya.
+  feedback: Memanggil Bima badut membuatnya jadi bahan tertawaan.
   response: 
   phrases:
   - id: caption-1-1
@@ -41,23 +41,24 @@ MonoBehaviour:
   - caption-1-2
   - caption-2-3
   - caption-3-1
-  timeLimitSeconds: 30
+  timeLimitSeconds: 75
   maxAttempts: 3
+  showExampleAfter: 1
   slotGroups:
   - correctId: caption-1-2
-    label: Ajakan mengejek
+    label: Ajak menertawakan
     optionIds:
-    - caption-1-1
     - caption-1-2
+    - caption-1-1
     - caption-1-3
   - correctId: caption-2-3
-    label: Julukan kasar
+    label: Julukan untuk Bima
     optionIds:
+    - caption-2-3
     - caption-2-1
     - caption-2-2
-    - caption-2-3
   - correctId: caption-3-1
-    label: Sebar tanpa izin
+    label: Ajak sebar foto
     optionIds:
     - caption-3-1
     - caption-3-2

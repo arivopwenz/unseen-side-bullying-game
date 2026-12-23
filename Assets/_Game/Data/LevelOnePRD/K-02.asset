@@ -13,25 +13,41 @@ MonoBehaviour:
   m_Name: K-02
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: K-02
-  title: Tawarkan bantuan
-  context: Bima sudah berada di sisi kantin yang aman. Barangnya baru saja diambil.
-  hint: Tawarkan bantuan konkret dan minta persetujuan Bima.
-  feedback: Bantuan sebaiknya ditawarkan, bukan dipaksakan atau menyalahkan korban.
-  response: 'Bima: Boleh, Ji. Makasih. Aku tunggu di tempat ramai.
-
-    Aji tidak mengejar Memet ke tempat sepi.'
+  title: Bantu Bima mencari barangnya
+  context: Barang Bima diambil. Sekarang dia menunggu di dekat kantin.
+  hint: Tawarkan bantuan dan biarkan Bima memilih.
+  feedback: Tanya dulu apakah temanmu mau dibantu.
+  response: 'Bima: Boleh, Ji. Makasih. Aku tunggu di sini, ya.'
   phrases:
   - id: phrase-e
     text: Aku bisa bantu
   - id: phrase-a
-    text: cari barangmu,
+    text: cari barangmu
   - id: phrase-c
     text: kalau kamu mau.
   - id: phrase-b
-    text: Kamu salah sendiri.
+    text: Kamu harus
   - id: phrase-d
-    text: Harus lawan, dong!
+    text: balas Memet
   answer:
   - phrase-e
   - phrase-a
   - phrase-c
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: phrase-e
+    label: Tawarkan bantuan
+    optionIds:
+    - phrase-e
+    - phrase-b
+  - correctId: phrase-a
+    label: Bantu apa?
+    optionIds:
+    - phrase-a
+    - phrase-d
+  - correctId: phrase-c
+    label: Beri pilihan
+    optionIds:
+    - phrase-c

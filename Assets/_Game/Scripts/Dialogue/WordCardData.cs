@@ -28,8 +28,10 @@ namespace BullyingGame.LevelOne
         [SerializeField] private string[] answer;
 
         [Header("QuestKata 3x3 Settings (Optional — backward compatible)")]
-        [SerializeField, Min(5f)] private float timeLimitSeconds = 40f;
+        [SerializeField, Min(5f)] private float timeLimitSeconds = 75f;
         [SerializeField, Min(1)] private int maxAttempts = 3;
+        [Tooltip("Setelah berapa kali salah contoh jawaban mulai muncul? Isi 0 untuk mematikannya.")]
+        [SerializeField, Min(0)] private int showExampleAfter = 1;
         [SerializeField] private WordCardSlotGroup[] slotGroups;
 
         public string Id => puzzleId;
@@ -40,8 +42,14 @@ namespace BullyingGame.LevelOne
         public string Response => response;
         public WordCardPhrase[] Phrases => phrases;
         public string[] Answer => answer;
-        public float TimeLimitSeconds => timeLimitSeconds > 0f ? timeLimitSeconds : 40f;
+        public float TimeLimitSeconds => timeLimitSeconds > 0f ? timeLimitSeconds : 75f;
         public int MaxAttempts => maxAttempts > 0 ? maxAttempts : 3;
+        public bool ShowExample(int mistakes) => showExampleAfter > 0 && mistakes >= showExampleAfter;
+        public string Correction(int index, int mistakes)
+        {
+            if (ShowExample(mistakes)) return $"Kotak {index + 1} bisa diisi “{TextFor(answer[index])}”";
+            return $"Cek lagi kotak {index + 1}. {hint}";
+        }
         public WordCardSlotGroup[] SlotGroups => slotGroups;
         public bool IsCorrect(System.Collections.Generic.IList<string> ids)
         {
