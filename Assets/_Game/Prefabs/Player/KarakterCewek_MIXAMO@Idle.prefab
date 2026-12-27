@@ -108,6 +108,7 @@ MonoBehaviour:
   gravity: -20
   speedParameterName: Speed
   animationDampTime: 0.12
+  animateActualMovement: 0
   jumpForce: 8
   jumpTriggerName: Jump
   groundedBoolName: Grounded
@@ -319,6 +320,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2682733979905295468}
   - component: {fileID: 4913692403048374787}
+  - component: {fileID: 6242332832783197541}
   m_Layer: 0
   m_Name: KarakterCewek
   m_TagString: Untagged
@@ -367,6 +369,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 14794a7813a65054586e629ff2fe4670, type: 2}
+  - {fileID: 586645097001841572, guid: f1620c409eff6c8459e5db7e1764b657, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -393,7 +396,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 2080776054565343677, guid: 7d5301d700c127a499e8962795e8f8cd, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: f1620c409eff6c8459e5db7e1764b657, type: 3}
   m_Bones: []
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 0}
@@ -401,3 +404,19 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.04094638, y: 0.1361118, z: 0.00408794}
     m_Extent: {x: 0.50716573, y: 1.0539653, z: 0.40812105}
   m_DirtyAABB: 0
+--- !u!114 &6242332832783197541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6506703057056294829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Laura
+  restingMood: 0
+  strength: 1

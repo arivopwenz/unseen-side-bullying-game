@@ -2077,6 +2077,27 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
+--- !u!1 &36441045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+  m_PrefabInstance: {fileID: 1429952233}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &36441046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36441045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Aji
+  restingMood: 0
+  strength: 1
 --- !u!1 &38637620
 GameObject:
   m_ObjectHideFlags: 0
@@ -4577,9 +4598,21 @@ PrefabInstance:
       value: 0.29080442
       objectReference: {fileID: 0}
     - target: {fileID: 2664098864995057252, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: c114332c483321c4f901e5078f1731ec, type: 3}
+    - target: {fileID: 2664098864995057252, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: e6dad9b27abd1874baf5ac5dcf2f4639, type: 2}
+    - target: {fileID: 2664098864995057252, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: c114332c483321c4f901e5078f1731ec, type: 3}
     - target: {fileID: 2916570863362053800, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -4871,7 +4904,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7157309607397930224, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 80427894}
   m_SourcePrefab: {fileID: 100100000, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
 --- !u!95 &80427891 stripped
 Animator:
@@ -4883,6 +4919,28 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
   m_PrefabInstance: {fileID: 80427890}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &80427893 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: 655c192c91259ad4e80878c6c756ceba, type: 3}
+  m_PrefabInstance: {fileID: 80427890}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &80427894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80427893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Ayah Aji
+  - Ayah
+  restingMood: 0
+  strength: 1
 --- !u!43 &82715482
 Mesh:
   m_ObjectHideFlags: 0
@@ -76376,9 +76434,21 @@ PrefabInstance:
       value: 0.31733537
       objectReference: {fileID: 0}
     - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: 3f392604d8974f74e91f114f42a3e2b6, type: 3}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad02b116fe77d98428bf939d73887f80, type: 2}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: 3f392604d8974f74e91f114f42a3e2b6, type: 3}
     - target: {fileID: 2916570863362053800, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.000000007450581
@@ -76641,7 +76711,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
       insertIndex: -1
       addedObject: {fileID: 319010936}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7157309607397930224, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 36441046}
   m_SourcePrefab: {fileID: 100100000, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
 --- !u!4 &1429952234 stripped
 Transform:
@@ -81817,9 +81890,21 @@ PrefabInstance:
       value: karakter_utama
       objectReference: {fileID: 0}
     - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: 3f392604d8974f74e91f114f42a3e2b6, type: 3}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad02b116fe77d98428bf939d73887f80, type: 2}
+    - target: {fileID: 2664098864995057252, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: 3f392604d8974f74e91f114f42a3e2b6, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -81830,6 +81915,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1521452762}
+    - targetCorrespondingSourceObject: {fileID: 7157309607397930224, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1868900100}
   m_SourcePrefab: {fileID: 100100000, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
 --- !u!95 &1521452759 stripped
 Animator:
@@ -107063,6 +107151,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1867610490}
   m_Mesh: {fileID: -772257034582746370, guid: ee9f4340d77413e48ab1b59ae10abb27, type: 3}
+--- !u!1 &1868900099 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
+  m_PrefabInstance: {fileID: 1521452758}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1868900100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868900099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Aji
+  restingMood: 0
+  strength: 1
 --- !u!1 &1869893877
 GameObject:
   m_ObjectHideFlags: 0

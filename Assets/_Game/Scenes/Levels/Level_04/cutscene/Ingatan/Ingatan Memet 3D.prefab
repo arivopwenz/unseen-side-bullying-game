@@ -636,6 +636,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7807423395229644641}
   - component: {fileID: 7861944878716306567}
+  - component: {fileID: 7090525216500608685}
   m_Layer: 0
   m_Name: Mesh_0.003
   m_TagString: Untagged
@@ -684,6 +685,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 88571be4863906a4dbecddbfeda4fd55, type: 2}
+  - {fileID: 586645097001841572, guid: 1fe41a6129a57574eb888030692a0520, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -710,7 +712,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5360300740987977612, guid: 17f978b0a63e05542932f5c79511c7c8, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: 1fe41a6129a57574eb888030692a0520, type: 3}
   m_Bones:
   - {fileID: 4741361456066618289}
   - {fileID: 4578474060681081933}
@@ -764,6 +766,23 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.00017720461, y: 0.10281864, z: 0.026655763}
     m_Extent: {x: 0.78402555, y: 1.0292975, z: 0.35401776}
   m_DirtyAABB: 0
+--- !u!114 &7090525216500608685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 293111173608638461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Ayah
+  - Ayah Memet
+  restingMood: 0
+  strength: 1
 --- !u!1 &314618844489696401
 GameObject:
   m_ObjectHideFlags: 0
@@ -2672,6 +2691,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3806405322545125673}
   - component: {fileID: 1967074661308138411}
+  - component: {fileID: 6194801366581812359}
   m_Layer: 0
   m_Name: Sahrul
   m_TagString: Untagged
@@ -2720,6 +2740,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 2b195d59df09a7840939b312991d61d7, type: 2}
+  - {fileID: 586645097001841572, guid: aa2e4bb895374e243ba688c8972233f2, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2746,7 +2767,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -2444201526688502220, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: aa2e4bb895374e243ba688c8972233f2, type: 3}
   m_Bones:
   - {fileID: 3483088333306398659}
   - {fileID: 7212169348828750225}
@@ -2800,6 +2821,22 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.07299814, y: 0.068863064, z: 0.030538782}
     m_Extent: {x: 0.5496571, y: 1.0650252, z: 0.42236543}
   m_DirtyAABB: 0
+--- !u!114 &6194801366581812359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840529623497616509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Sahrul
+  restingMood: 0
+  strength: 1
 --- !u!1 &841011368982452309
 GameObject:
   m_ObjectHideFlags: 0
@@ -9773,6 +9810,7 @@ GameObject:
   m_Component:
   - component: {fileID: 762150520452337581}
   - component: {fileID: 1752828149294325664}
+  - component: {fileID: 4240565112661555438}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -9821,6 +9859,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: ffb854b1532cf844996b1c250febf25a, type: 2}
+  - {fileID: 586645097001841572, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9847,7 +9886,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: da4dcbf95263f6b4a87c95f6c511ce1d, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_Bones:
   - {fileID: 463021842756682746}
   - {fileID: 4100254408284331740}
@@ -9907,6 +9946,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.0299232, y: 0.2649123, z: 0.006519541}
     m_Extent: {x: 0.5610395, y: 1.0569973, z: 0.4054299}
   m_DirtyAABB: 0
+--- !u!114 &4240565112661555438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3162068847442605268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Memet
+  restingMood: 0
+  strength: 1
 --- !u!1 &3168815632248422004
 GameObject:
   m_ObjectHideFlags: 0
@@ -13134,6 +13189,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3504659518238145344}
   - component: {fileID: 318556500214232725}
+  - component: {fileID: 8463382971709027197}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -13182,6 +13238,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: ffb854b1532cf844996b1c250febf25a, type: 2}
+  - {fileID: 586645097001841572, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13208,7 +13265,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: da4dcbf95263f6b4a87c95f6c511ce1d, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_Bones:
   - {fileID: 7053137399944453286}
   - {fileID: 5822277988023310184}
@@ -13268,6 +13325,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.0299232, y: 0.2649123, z: 0.006519541}
     m_Extent: {x: 0.5610395, y: 1.0569973, z: 0.4054299}
   m_DirtyAABB: 0
+--- !u!114 &8463382971709027197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4164370687138523483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Memet
+  restingMood: 0
+  strength: 1
 --- !u!1 &4182497177187805267
 GameObject:
   m_ObjectHideFlags: 0
@@ -21314,6 +21387,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6114904417056880876}
   - component: {fileID: 1092861335511911875}
+  - component: {fileID: 3349483545916650085}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -21362,6 +21436,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 1f41a1776434a09499de5f9f48dfcd5f, type: 2}
+  - {fileID: 586645097001841572, guid: 47d3b020a59c4d846973fcdb14675d18, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21388,7 +21463,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: 52928e619399d644687b3d652f6ddf15, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: 47d3b020a59c4d846973fcdb14675d18, type: 3}
   m_Bones:
   - {fileID: 5575963053008686678}
   - {fileID: 5107077113676265120}
@@ -21442,6 +21517,22 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.0481309, y: 0.1371012, z: 0.030183807}
     m_Extent: {x: 0.43785933, y: 1.0446538, z: 0.38431168}
   m_DirtyAABB: 0
+--- !u!114 &3349483545916650085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6666358315850970881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Raka
+  restingMood: 0
+  strength: 1
 --- !u!1 &6680770798993774733
 GameObject:
   m_ObjectHideFlags: 0
@@ -24758,6 +24849,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4192561701663724006}
   - component: {fileID: 2835426682181300452}
+  - component: {fileID: 1681208161968603327}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -24806,6 +24898,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: ffb854b1532cf844996b1c250febf25a, type: 2}
+  - {fileID: 586645097001841572, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24832,7 +24925,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: da4dcbf95263f6b4a87c95f6c511ce1d, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_Bones:
   - {fileID: 4077836371424484917}
   - {fileID: 3789700770974958932}
@@ -24892,6 +24985,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.0299232, y: 0.2649123, z: 0.006519541}
     m_Extent: {x: 0.5610395, y: 1.0569973, z: 0.4054299}
   m_DirtyAABB: 0
+--- !u!114 &1681208161968603327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7339063544007242077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Memet
+  restingMood: 0
+  strength: 1
 --- !u!1 &7343310982745625108
 GameObject:
   m_ObjectHideFlags: 0
@@ -28700,6 +28809,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6146025416963155354}
   - component: {fileID: 43512111837854308}
+  - component: {fileID: 5719194781136021314}
   m_Layer: 0
   m_Name: Mesh_0.002
   m_TagString: Untagged
@@ -28748,6 +28858,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 70febc93537c3864890752d2fdd025eb, type: 2}
+  - {fileID: 586645097001841572, guid: e1543abe52c11f443bcb1d723e3fd1af, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28774,7 +28885,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -1238553965018545447, guid: da94de937efc5d54baab2348f4fca522, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: e1543abe52c11f443bcb1d723e3fd1af, type: 3}
   m_Bones:
   - {fileID: 2066588188277215559}
   - {fileID: 4310667741961612652}
@@ -28816,6 +28927,23 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.00022929907, y: 0.16245931, z: 0.029713675}
     m_Extent: {x: 0.869609, y: 1.0349972, z: 0.36709017}
   m_DirtyAABB: 0
+--- !u!114 &5719194781136021314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8888060694730920524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Ibu
+  - Ibu Memet
+  restingMood: 0
+  strength: 1
 --- !u!1 &8932778694313101785
 GameObject:
   m_ObjectHideFlags: 0
@@ -28922,6 +29050,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7158163356753439398}
   - component: {fileID: 485758823327279859}
+  - component: {fileID: 5520429364678530518}
   m_Layer: 0
   m_Name: Nando
   m_TagString: Untagged
@@ -28970,6 +29099,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: becacf3912bada647be1ebed4fba49ec, type: 2}
+  - {fileID: 586645097001841572, guid: 359c20a0a2eacb849959148facde222f, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28996,7 +29126,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -5652376287626062206, guid: 2b600ab11abb81b4eaffa9f206410ef6, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: 359c20a0a2eacb849959148facde222f, type: 3}
   m_Bones:
   - {fileID: 665826070115031053}
   - {fileID: 7555711417798495334}
@@ -29032,6 +29162,23 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.051117748, y: 0.02949828, z: 0.01988785}
     m_Extent: {x: 0.5316758, y: 1.0825787, z: 0.45206338}
   m_DirtyAABB: 0
+--- !u!114 &5520429364678530518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9004999384625406964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Nando
+  - Kakak SMA
+  restingMood: 0
+  strength: 1
 --- !u!1 &9020500849499253743
 GameObject:
   m_ObjectHideFlags: 0

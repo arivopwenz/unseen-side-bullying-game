@@ -558,8 +558,12 @@ namespace BullyingGame.LevelOne
             guidancePanel.gameObject.SetActive(true);
             if (guidanceRoutine != null) StopCoroutine(guidanceRoutine);
             guidanceRoutine = StartCoroutine(PlayGuidancePages(message, duration, ++dialogueVersion,
-                page => guidanceText.text = string.IsNullOrEmpty(speaker) ? page : $"<b>{speaker}:</b> {page}",
-                () => guidancePanel.gameObject.SetActive(false)));
+                page =>
+                {
+                    guidanceText.text = string.IsNullOrEmpty(speaker) ? page : $"<b>{speaker}:</b> {page}";
+                    BullyingGame.NPC.FaceController.Speak(speaker, page);
+                },
+                () => { guidancePanel.gameObject.SetActive(false); BullyingGame.NPC.FaceController.Silence(); }));
         }
 
         public void HideGuidanceToast()
@@ -813,6 +817,7 @@ namespace BullyingGame.LevelOne
                 {
                     speaker.text = name;
                     body.text = text;
+                    BullyingGame.NPC.FaceController.Speak(name, text);
                     counter.text = (index + 1) + " / " + pages.Length;
                 }
                 float delay = DialogueReading.InteractiveDelay(text);

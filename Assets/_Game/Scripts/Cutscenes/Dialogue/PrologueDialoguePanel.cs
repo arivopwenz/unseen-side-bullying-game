@@ -18,11 +18,11 @@ namespace UnseenSide.Cutscenes
         public TMP_Text dialogueLabel;
         public TMP_Text sequenceLabel;
         public UnityEngine.UI.Image speakerAccent;
-        public void Show(string speaker, string line, string sequence, float alpha)
+        public void Show(string speaker, string line, string sequence, float alpha, float seconds = 0f)
         {
             if (sceneDialogue && sceneDialogue.IsConfigured)
             {
-                sceneDialogue.ShowLine(speaker, line);
+                sceneDialogue.ShowLine(speaker, line, seconds);
                 if (visibility) visibility.alpha = alpha;
                 return;
             }
@@ -32,6 +32,7 @@ namespace UnseenSide.Cutscenes
             visibility.blocksRaycasts = false;
             if (speakerLabel) speakerLabel.text = BullyingGame.Prologue.PrologueDialogueCanvas.SpeakerName(speaker);
             if (dialogueLabel) dialogueLabel.text = line;
+            BullyingGame.NPC.FaceController.Speak(speaker, line, seconds);
             if (sequenceLabel) sequenceLabel.text = sequence;
             var color = new Color32(255,204,112,255);
             if (speakerAccent) speakerAccent.color = color;
@@ -44,7 +45,7 @@ namespace UnseenSide.Cutscenes
                 sceneDialogue.SetVisible(false);
                 if (visibility) visibility.alpha = 1;
             }
-            else if (visibility) visibility.alpha = 0;
+            else if (visibility) { visibility.alpha = 0; BullyingGame.NPC.FaceController.Silence(); }
         }
         private void OnDisable() { Hide(); if (boundDirector) boundDirector.stopped -= OnDirectorStopped; }
     }

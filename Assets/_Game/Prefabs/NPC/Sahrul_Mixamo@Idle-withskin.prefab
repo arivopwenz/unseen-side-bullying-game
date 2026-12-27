@@ -65,11 +65,47 @@ PrefabInstance:
       value: Sahrul_Mixamo@Idle-withskin
       objectReference: {fileID: 0}
     - target: {fileID: 9091767548838956219, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: aa2e4bb895374e243ba688c8972233f2, type: 3}
+    - target: {fileID: 9091767548838956219, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9091767548838956219, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 39d9d859a55cd264d80ecada92cf8a2b, type: 2}
+    - target: {fileID: 9091767548838956219, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: aa2e4bb895374e243ba688c8972233f2, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -7095252307116214371, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7933513162136488681}
   m_SourcePrefab: {fileID: 100100000, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+--- !u!1 &786322927032286821 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7095252307116214371, guid: 35fb881a174bf964784badf15b9624c4, type: 3}
+  m_PrefabInstance: {fileID: 1684642129291250168}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7933513162136488681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786322927032286821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Sahrul
+  restingMood: 0
+  strength: 1

@@ -53,9 +53,29 @@ PrefabInstance:
       value: IbuKantin@Standing Idle
       objectReference: {fileID: 0}
     - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: 465e30f03f3aad147af7bd2712fef16d, type: 3}
+    - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ce8e0085dde5a8945a22812a3762f99b, type: 2}
+    - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: 465e30f03f3aad147af7bd2712fef16d, type: 3}
+    - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      propertyPath: m_BlendShapeWeights.Array.size
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      propertyPath: 'm_BlendShapeWeights.Array.data[13]'
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
       propertyPath: m_Controller
       value: 
@@ -90,6 +110,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3044526091912721471}
+    - targetCorrespondingSourceObject: {fileID: 7157309607397930224, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5696405762084278121}
   m_SourcePrefab: {fileID: 100100000, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
 --- !u!1 &2728584983052489448 stripped
 GameObject:
@@ -164,6 +187,7 @@ MonoBehaviour:
   gravity: -20
   speedParameterName: Speed
   animationDampTime: 0.12
+  animateActualMovement: 0
   jumpForce: 8
   jumpTriggerName: Jump
   groundedBoolName: Grounded
@@ -201,3 +225,24 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!1 &5354594614109248329 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: 5c1bd0d798423fa4287eed8341409517, type: 3}
+  m_PrefabInstance: {fileID: 2962392481519513529}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5696405762084278121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5354594614109248329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Ibu Kantin
+  restingMood: 0
+  strength: 1

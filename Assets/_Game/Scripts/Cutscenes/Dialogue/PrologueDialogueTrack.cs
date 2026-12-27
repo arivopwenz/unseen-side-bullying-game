@@ -39,7 +39,7 @@ namespace UnseenSide.Cutscenes
             float fade = Mathf.Clamp01((float)(time / 0.12)) * Mathf.Clamp01((float)(remaining / 0.18));
             double duration = input.GetDuration();
             string page = DialogueReading.TimedPage(b.pages, b.readingSeconds, duration > 0 ? (float)(time / duration) : 0f);
-            panel.Show(b.speaker, page, b.sequence, fade * best);
+            panel.Show(b.speaker, page, b.sequence, fade * best, (float)duration / Mathf.Max(1, b.pages.Length));
         }
         public override void OnGraphStop(Playable playable) { if (panel) panel.Hide(); }
         public override void OnPlayableDestroy(Playable playable) { if (panel) panel.Hide(); }

@@ -138,7 +138,7 @@ namespace BullyingGame.Prologue
         internal void SetVisible(bool visible)
         {
             if (correctSentence != null) correctSentence.gameObject.SetActive(false);
-            if (!visible) ShowNextHint(false);
+            if (!visible) { ShowNextHint(false); BullyingGame.NPC.FaceController.Silence(); }
             if (canvasUtama != null) canvasUtama.SetActive(visible);
             if (imageKarakter != null) imageKarakter.gameObject.SetActive(visible);
             if (teksDialogue != null) teksDialogue.gameObject.SetActive(visible);
@@ -150,6 +150,7 @@ namespace BullyingGame.Prologue
             if (correctSentence != null && correctSentence.gameObject.activeSelf) SetVisible(true);
             string speaker = SpeakerName(string.IsNullOrWhiteSpace(line?.speaker) ? actor.DisplayName : line.speaker);
             teksDialogue.text = line?.text ?? "";
+            BullyingGame.NPC.FaceController.Speak(speaker, line?.text);
             if (namaKarakter != null) namaKarakter.text = speaker;
 
             Sprite sprite = line?.portrait;
@@ -157,11 +158,12 @@ namespace BullyingGame.Prologue
             RenderPortrait(speaker, sprite);
         }
 
-        internal void ShowLine(string speaker, string text)
+        internal void ShowLine(string speaker, string text, float seconds = 0f)
         {
             SetVisible(true);
             speaker = SpeakerName(speaker);
             teksDialogue.text = text;
+            BullyingGame.NPC.FaceController.Speak(speaker, text, seconds);
             if (namaKarakter != null) namaKarakter.text = speaker;
             string name = speaker.Split('(')[0].Trim();
             RenderPortrait(name, FindPortrait(null, name));

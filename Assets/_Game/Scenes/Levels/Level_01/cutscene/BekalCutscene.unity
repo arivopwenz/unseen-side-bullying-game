@@ -62955,6 +62955,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: ffb854b1532cf844996b1c250febf25a, type: 2}
+  - {fileID: 586645097001841572, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -62981,7 +62982,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: da4dcbf95263f6b4a87c95f6c511ce1d, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: d93ea9d81ceb58a48a23b8dad57624a3, type: 3}
   m_Bones:
   - {fileID: 96682637}
   - {fileID: 1587913529}
@@ -63260,6 +63261,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 1f41a1776434a09499de5f9f48dfcd5f, type: 2}
+  - {fileID: 586645097001841572, guid: 47d3b020a59c4d846973fcdb14675d18, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -63286,7 +63288,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 5461320835613783329, guid: 52928e619399d644687b3d652f6ddf15, type: 3}
+  m_Mesh: {fileID: -8670151273213183110, guid: 47d3b020a59c4d846973fcdb14675d18, type: 3}
   m_Bones:
   - {fileID: 461518427}
   - {fileID: 1050856284}
@@ -63382,6 +63384,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9174507216684404114}
   - component: {fileID: 1049387444241598123}
+  - component: {fileID: 9174507216684404115}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -63458,6 +63461,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8464961782903314714}
   - component: {fileID: 5063673119055302335}
+  - component: {fileID: 8464961782903314715}
   m_Layer: 0
   m_Name: Mesh_0
   m_TagString: Untagged
@@ -63480,6 +63484,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3104716879669199049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8464961782903314715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8022048312022281001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Raka
+  restingMood: 0
+  strength: 1
 --- !u!114 &8795695507905464945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63529,6 +63549,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3306296207427952420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9174507216684404115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5276869343932189759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Memet
+  restingMood: 0
+  strength: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

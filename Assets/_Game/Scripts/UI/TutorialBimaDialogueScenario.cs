@@ -239,6 +239,7 @@ namespace BullyingGame.UI
             if (dialogPanel != null)
             {
                 dialogPanel.SetActive(false);
+                BullyingGame.NPC.FaceController.Silence();
             }
 
             // Wait until advance key is released so it doesn't leak into gameplay
@@ -260,6 +261,7 @@ namespace BullyingGame.UI
         private void ShowLine(TutorialDialogueLine line, string page, bool ready)
         {
             if (line == null) return;
+            if (line.portrait != null) BullyingGame.NPC.FaceController.Speak(line.portrait.name, page);
 
             if (portraitImage != null && line.portrait != null)
             {

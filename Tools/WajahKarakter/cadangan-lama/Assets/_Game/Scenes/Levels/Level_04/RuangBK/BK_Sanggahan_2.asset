@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a68f15f2a5d210458b8439de32da6c3, type: 3}
+  m_Name: BK_Sanggahan_2
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
+  puzzleId: L04-BK-2
+  title: Apa yang Memet lihat?
+  context: Bima dan Radit keluar dari grup setelah foto mereka dikirim.
+  hint: Apa yang Memet lihat? Lalu, apa dugaannya?
+  feedback: Memet belum tahu apa yang dirasakan teman-temannya.
+  response: Aku lihat mereka keluar dari grup. Kukira mereka salah paham.
+  phrases:
+  - id: 0-0
+    text: Aku lihat
+  - id: 0-1
+    text: Aku nggak tahu kalau
+  - id: 0-2
+    text: Kata Raka,
+  - id: 1-0
+    text: mereka keluar dari grup.
+  - id: 1-1
+    text: mereka kirim stiker.
+  - id: 1-2
+    text: mereka ganti nama grup.
+  - id: 2-0
+    text: Kukira mereka salah paham.
+  - id: 2-1
+    text: Kukira mereka tertawa.
+  - id: 2-2
+    text: Kukira mereka mengantuk.
+  answer:
+  - 0-0
+  - 1-0
+  - 2-0
+  timeLimitSeconds: 75
+  maxAttempts: 3
+  showExampleAfter: 1
+  slotGroups:
+  - correctId: 0-0
+    label: Yang Memet lihat
+    optionIds:
+    - 0-0
+    - 0-1
+    - 0-2
+  - correctId: 1-0
+    label: Apa yang terjadi?
+    optionIds:
+    - 1-0
+    - 1-1
+    - 1-2
+  - correctId: 2-0
+    label: Dugaan Memet
+    optionIds:
+    - 2-0
+    - 2-1
+    - 2-2

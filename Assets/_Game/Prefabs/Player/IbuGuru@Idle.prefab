@@ -69,9 +69,21 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2664098864995057252, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8670151273213183110, guid: e97385abdfe262b45b6f9eb4e57ea4ed, type: 3}
+    - target: {fileID: 2664098864995057252, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 6664d653357ba1041bc64cbce5170f3c, type: 2}
+    - target: {fileID: 2664098864995057252, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 586645097001841572, guid: e97385abdfe262b45b6f9eb4e57ea4ed, type: 3}
     - target: {fileID: 5866666021909216657, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
       propertyPath: m_Controller
       value: 
@@ -100,7 +112,31 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1470307855680679396}
+    - targetCorrespondingSourceObject: {fileID: 7157309607397930224, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2843265202412180903}
   m_SourcePrefab: {fileID: 100100000, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+--- !u!1 &761562356480453523 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
+  m_PrefabInstance: {fileID: 7620728041913851747}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2843265202412180903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 761562356480453523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6665d8309f80c74488cb1d5aeb6f9bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.FaceController
+  speakerNames:
+  - Bu Ratna
+  restingMood: 0
+  strength: 1
 --- !u!1 &7278707700902339122 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bdb2b58f206b2274392145bde5f861e4, type: 3}
@@ -150,6 +186,7 @@ MonoBehaviour:
   gravity: -20
   speedParameterName: Speed
   animationDampTime: 0.12
+  animateActualMovement: 0
   jumpForce: 8
   jumpTriggerName: Jump
   groundedBoolName: Grounded
