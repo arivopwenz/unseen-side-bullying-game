@@ -36,14 +36,14 @@ Pastikan semua titik berdiri di NavMesh. Beri jarak antartitik pembully minimal 
 
 **Perkenalan kelas**
 
-- Buka scene `Assets/_Game/Scenes/Levels/Level_01/Cutscene perkenalan kelas.unity`.
+- Buka scene `Assets/_Game/Scenes/Levels/Prologue/cutscene/Cutscene perkenalan kelas.unity`.
 - Pilih GameObject **Cinemachine** yang mempunyai **Playable Director**.
-- Buka **Window → Sequencing → Timeline**. Asset yang dipakai adalah `Assets/_Game/Cutscene/Scene Masuk kelas/MasukKelas.playable`.
+- Buka **Window → Sequencing → Timeline**. Asset yang dipakai adalah `Assets/_Game/Scenes/Levels/Prologue/cutscene/Scene Masuk kelas/MasukKelas.playable`.
 - Contoh binding: **Animation Track → karakter_utama**, **Animation Track (1) → IbuGuru@Idle**, **Animation Track (2) → gendut@Old Man Idle (3)**. Track kamera terhubung ke **Main Camera**.
 
 **Kantin**
 
-- Buka scene `Assets/_Game/Scenes/Levels/Level_01/BekalCutscene.unity`.
+- Buka scene `Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalCutscene.unity`.
 - Pilih **Timeline Cutscene/Timeline Canteen** dan buka Timeline. Pastikan Playable Director menunjuk asset **Canteen**.
 - Binding karakter memakai **karakter_utama**, **Bima_Guide**, **Nakal**, dan **Nakal1** di scene cutscene tersebut; jangan menggantinya dengan objek dari Level01 yang sedang tidak dimuat.
 

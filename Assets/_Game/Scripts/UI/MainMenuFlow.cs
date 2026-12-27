@@ -86,20 +86,16 @@ namespace BullyingGame.UI
             if (statusText != null) statusText.text = "Memuat cerita...";
             GameStateManager.Instance.SetState(GameState.Loading);
             var save = SaveManager.Instance;
-            int index = Mathf.Clamp(save.CurrentData.currentChapter - 1, 0, chapters.Length - 1);
-            bool opening = startPrologue || save.HasStoryFlag(Prologue.PrologueCinematics.InProgressFlag);
-            string scene = opening ? "Tutorial" : chapters[index].SceneName;
             var finalCampaign = CampaignCheckpoint.Load();
-            if (!opening && finalCampaign.unlockedChapter > 1)
-                scene = finalCampaign.activeChapter == 3 &&
-                    System.Array.IndexOf(finalCampaign.completedStepIds, CampaignCheckpoint.ChapterThreePartOne) >= 0
-                    ? Events.Level03PartTwoDirector.SceneName : "Level" + finalCampaign.activeChapter.ToString("00");
+            bool opening = startPrologue || (finalCampaign.activeChapter == 1 &&
+                !LevelOneCheckpoint.CanResumeDayTwo() && save.HasStoryFlag(Prologue.PrologueCinematics.InProgressFlag));
+            string scene = startPrologue ? "Prologue" : "Tutorial";
             if (startPrologue && ChapterSceneFlow.CanLoad(scene))
             {
                 save.SetStoryFlag(Prologue.PrologueCinematics.InProgressFlag);
                 save.SaveGame();
             }
-            if (ChapterSceneFlow.CanLoad(scene) && ChapterSceneFlow.Load(scene)) yield break;
+            if (opening ? ChapterSceneFlow.Load(scene) : ChapterSceneFlow.ContinueChapter(finalCampaign)) yield break;
             else
             {
                 loading = false;

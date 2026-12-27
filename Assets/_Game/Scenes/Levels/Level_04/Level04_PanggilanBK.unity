@@ -6223,6 +6223,9 @@ MonoBehaviour:
   walk: {fileID: 100252784}
   gameplayCamera: {fileID: 117180077}
   sikka: {fileID: 1809145784}
+  corridorOpening: {fileID: 11400000, guid: 96001ced729d0f942b20d3292429330e, type: 2}
+  enteringOffice: {fileID: 11400000, guid: 05d64b6426260d347bf6789103a5eea5, type: 2}
+  teacherGreeting: {fileID: 11400000, guid: e7d9e343eed31f14daced3cf02255b49, type: 2}
 --- !u!114 &100252784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23818,7 +23821,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.LevelOnePoint
   pointId: P5
-  label: Bekal di kelas 8B
+  label: Bekal di kelas VIII B
   director: {fileID: 567159997}
   radius: 2.2
   maxVerticalDelta: 0
@@ -33394,6 +33397,8 @@ MonoBehaviour:
   director: {fileID: 567159997}
   bima: {fileID: 463823395}
   libraryRoute: []
+  libraryChoiceSeconds: 75
+  librarySearchReplySeconds: 20
   libraryMemet: {fileID: 0}
   libraryEncounterPoint: {fileID: 0}
   libraryEncounter: {fileID: 0}

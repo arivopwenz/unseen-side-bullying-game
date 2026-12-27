@@ -31,6 +31,22 @@ namespace BullyingGame.UI
         internal Sprite ActionCard => actionCard;
         internal TMP_FontAsset SpeakerFont => speakerFont;
 
+        [SerializeField] private Sprite ratnaPortrait, damarPortrait, fatimahPortrait, rakaPortrait, jayaPortrait, yuniPortrait;
+
+        [SerializeField] private GameObject pauseMenu;
+        internal GameObject PauseMenu => pauseMenu;
+
+        internal Sprite Portrait(string speaker) => speaker switch
+        {
+            "Bu Ratna" => ratnaPortrait,
+            "Pak Damar" => damarPortrait,
+            "Fatimah" => fatimahPortrait,
+            "Raka" => rakaPortrait,
+            "Pak Jaya" => jayaPortrait,
+            "Bu Yuni" => yuniPortrait,
+            _ => null
+        };
+
         internal static Level03PresentationAssets Load() => Resources.Load<Level03PresentationAssets>("Level03Presentation");
 
         internal static LevelOneView CreateView(Transform parent)
@@ -75,7 +91,7 @@ namespace BullyingGame.UI
         internal static IEnumerator Monologue(LevelOneView view, string speaker, string line, float seconds)
         {
             view.ShowCompanionGuidance(speaker, line, seconds);
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return new WaitForSeconds(seconds);
             view.HideGuidanceToast();
         }
     }

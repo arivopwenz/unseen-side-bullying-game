@@ -387,7 +387,7 @@ namespace BullyingGame.UI
             => Open(data, onSucceeded, null, null, untimed: true);
 
         internal bool OpenGuidedResponse(WordCardData data, Action onSucceeded)
-            => Open(data, onSucceeded, null, null, untimed: true, guidedResponse: true);
+            => Open(data, onSucceeded, null, null, untimed: true, guidedResponse: true, showBackdrop: true);
 
         public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed,
             Action<QuestFailureReason> onFailed)

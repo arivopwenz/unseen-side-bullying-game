@@ -61,7 +61,7 @@ namespace BullyingGame.LevelOne
         Transform libraryPickupTarget, classroomReturnTarget, classroomMemet;
         LibraryGlassesGrip glassesGrip;
         int libraryReturnWaypoint;
-        bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete, triedClassroomIntro;
+        bool libraryStudyFinished, libraryClassArrived, libraryChapterComplete;
         int inspectedLibrarySites, foundGlassesIndex = -1;
         bool libraryEncounterSeen;
         Vector3 libraryMemetEndPosition;
@@ -84,9 +84,9 @@ namespace BullyingGame.LevelOne
             }
         }
         internal Transform LibraryGuide => bima.transform;
-        internal string LibraryObjective => libraryChapterComplete ? "Chapter 2 Bagian 1 selesai." :
+        internal string LibraryObjective => libraryChapterComplete ? "Chapter 02 \u2022 Bagian 1 selesai." :
             libraryClassArrived ? "Bicara dengan Memet di kelas." :
-            libraryDone ? "Ikuti Radit kembali ke kelas." :
+            libraryDone ? "Ikuti Radit ke kelas untuk menemui Memet." :
             holdingGlasses ? "Kembalikan kacamata ke Radit." : permissionGranted ? "Ambil kacamata Radit." :
             awaitingLibraryEncounter ? "Temui Memet di ujung lorong rak." :
             libraryStarted ? "Cari kacamata Radit. Hindari pandangan Memet." : "Ikuti Radit menuju perpustakaan.";
@@ -285,7 +285,7 @@ namespace BullyingGame.LevelOne
             else if (director.Progress.bottleTaken && !director.Progress.lunchTaken && !shelterHintShown)
             {
                 shelterHintShown = true;
-                director.LibraryView?.ShowCompanionGuidance("Ibu Kantin", "Kamu aman di sini. Lanjutkan ambil bekal Bima di kelas 8B saat jalan aman.", 4f);
+                director.LibraryView?.ShowCompanionGuidance("Ibu Kantin", "Kamu aman di sini. Lanjutkan ambil bekal Bima di kelas VIII B saat jalan aman.", 4f);
             }
         }
 
@@ -791,6 +791,12 @@ namespace BullyingGame.LevelOne
             director.OpenLibraryModal();
             if (libraryDone)
             {
+                director.Save();
+                if (LibraryStoryScenes.TryPlayClassroomArrival(director.Progress, libraryPartTwoScene))
+                {
+                    director.LibraryView.SetGameplayVisible(false);
+                    return;
+                }
                 StartCoroutine(FinishLibraryChapter());
                 return;
             }
@@ -1031,8 +1037,14 @@ namespace BullyingGame.LevelOne
             LibraryTarget = null;
             director.Save();
             BeginShot(bima.transform);
-            director.LibraryView.ShowLines(new[] { "Aji: Dit, ini kacamatamu.", "Radit: Sekarang aku bisa baca lagi. Makasih, Ji." },
-                () => StartCoroutine(PlayStudyCutscene()));
+            director.LibraryView.ShowLines(new[]
+            {
+                "Aji: Dit, ini kacamatamu.",
+                "Radit: Makasih, Ji. Aku capek disuruh ngerjain tugas Memet terus.",
+                "Aji: Kamu mau bilang ke Memet kalau kamu nggak mau lagi?",
+                "Radit: Mau. Nanti di kelas, temani aku, ya?",
+                "Aji: Iya, Dit. Kita selesaikan rangkuman kita dulu, yuk."
+            }, () => StartCoroutine(PlayStudyCutscene()));
         }
 
         IEnumerator PlayStudyCutscene()
@@ -1060,6 +1072,15 @@ namespace BullyingGame.LevelOne
 
             if (classroomReturnTarget == null)
                 classroomReturnTarget = CreateLibraryTarget("Tujuan kembali ke kelas", libraryRoute[0]);
+            var playerPosition = director.Player.transform.position;
+            if (!director.IsModal && !libraryChapterComplete && !libraryClassArrived &&
+                (classroomReturnTarget.position - playerPosition).sqrMagnitude <= 2f * 2f)
+            {
+                // Reaching the door only changes the objective. Talking to Memet starts the scene.
+                ShowMemetInClass();
+                libraryClassArrived = true;
+                director.Save();
+            }
             LibraryTarget = libraryChapterComplete ? null :
                 libraryClassArrived && classroomMemet != null ? classroomMemet : classroomReturnTarget;
 
@@ -1082,22 +1103,6 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
-            if (triedClassroomIntro && LoadingScreenController.Instance != null &&
-                LoadingScreenController.Instance.IsLoading) return;
-
-            var playerPosition = director.Player.transform.position;
-            if (!paused && !libraryChapterComplete && !triedClassroomIntro &&
-                (classroomReturnTarget.position - playerPosition).sqrMagnitude <= 2f * 2f)
-            {
-                triedClassroomIntro = true;
-                director.Save();
-                if (LibraryStoryScenes.TryPlayClassroomArrival(director.Progress, libraryPartTwoScene))
-                {
-                    director.LibraryView.SetGameplayVisible(false);
-                    return;
-                }
-            }
-
             if (!bima.isOnNavMesh) return;
             if (bima.isOnOffMeshLink)
             {
@@ -1105,16 +1110,23 @@ namespace BullyingGame.LevelOne
                 return;
             }
 
-            bool waiting = (bima.transform.position - playerPosition).sqrMagnitude > 100f;
-            bima.isStopped = paused || waiting || libraryClassArrived;
+            bool waiting = !libraryClassArrived && (bima.transform.position - playerPosition).sqrMagnitude > 100f;
+            bima.isStopped = paused || waiting;
             if (!bima.isStopped)
             {
                 int routeIndex = libraryRoute.Length - 2 - libraryReturnWaypoint;
                 Vector3 destination = libraryRoute[Mathf.Max(0, routeIndex)];
+                if (libraryClassArrived && classroomMemet != null)
+                {
+                    // Leave the aisle in front of Memet free for Aji.
+                    routeIndex = 0;
+                    destination = classroomMemet.position + Vector3.right * 3f + Vector3.back;
+                }
                 float radius = routeIndex > 0 ? 1.1f : .75f;
                 Vector3 toDestination = Vector3.ProjectOnPlane(destination - bima.transform.position, Vector3.up);
                 bool arrived = toDestination.sqrMagnitude <= radius * radius ||
-                    (bima.hasPath && !bima.pathPending && bima.pathStatus == NavMeshPathStatus.PathComplete &&
+                    (bima.hasPath && (bima.destination - destination).sqrMagnitude < 1f &&
+                     !bima.pathPending && bima.pathStatus == NavMeshPathStatus.PathComplete &&
                      bima.remainingDistance <= bima.stoppingDistance + .12f);
                 if (arrived && routeIndex > 0)
                 {
@@ -1125,16 +1137,12 @@ namespace BullyingGame.LevelOne
                 else if (arrived)
                 {
                     bima.isStopped = true;
-                    if (classroomMemet == null) ShowMemetInClass();
-                    if ((classroomReturnTarget.position - playerPosition).sqrMagnitude <= 3f * 3f)
-                    {
-                        libraryClassArrived = true;
-                        director.Save();
-                    }
+                    if (!libraryClassArrived && classroomMemet == null) ShowMemetInClass();
                 }
                 else
                 {
-                    if (!bima.pathPending && !bima.hasPath) WalkTo(destination);
+                    if (!bima.pathPending && (!bima.hasPath || (bima.destination - destination).sqrMagnitude > 1f))
+                        WalkTo(destination);
                     OpenNearbyDoor(classroomExit);
                     OpenNearbyDoor(reportClassroomDoor);
                 }
@@ -1194,8 +1202,9 @@ namespace BullyingGame.LevelOne
                 bool finished = false;
                 director.LibraryView.ShowCinematicLines(new[]
                 {
-                    "Memet: Ji, jangan pikir urusan kita selesai. Nanti pulang sekolah, tunggu di luar.",
-                    "Aji: Dit, kita pulang bareng nanti."
+                    "Radit: Met, aku nggak mau ngerjain tugasmu lagi.",
+                    "Memet: Aku kan cuma bercanda, Dit.",
+                    "Aji: Radit nggak suka, Met. Jangan ambil kacamatanya lagi."
                 }, () => finished = true);
                 yield return new WaitUntil(() => finished);
             }

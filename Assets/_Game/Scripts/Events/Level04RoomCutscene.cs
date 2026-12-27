@@ -45,6 +45,8 @@ namespace BullyingGame.Events
         private System.Collections.IEnumerator Start()
         {
             GameStateManager.Instance?.SetState(GameState.Cinematic);
+            CampaignCheckpoint.MarkRoomEntry(gameObject.scene.name == EndingSceneName
+                ? CampaignCheckpoint.ChapterFourConversation : CampaignCheckpoint.ChapterFourOffice);
             bool available = director && director.duration > 0 && !double.IsInfinity(director.duration);
             if (available)
             {
@@ -73,8 +75,12 @@ namespace BullyingGame.Events
             }
             if (SceneManager.GetActiveScene() != gameObject.scene) yield break;
             if (gameObject.scene.name == EndingSceneName)
-                ChapterClosingTransition.Play("Chapter 04 selesai", () => ChapterSceneFlow.Load("Level05"), ReturnToMenu,
-                    saveForMenu: CampaignCheckpoint.AcceptChapterFour);
+                ChapterClosingTransition.PlaySummary(4, choice => CampaignCheckpoint.AcceptChapterFour() && choice switch
+                {
+                    ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
+                    ChapterChoice.Replay => ChapterSceneFlow.StartChapter(Level04SchoolDirector.SceneName),
+                    _ => ChapterSceneFlow.Load("Level05")
+                });
             else if (!ChapterSceneFlow.Load(Level04BKDirector.SceneName)) ReturnToMenu();
         }
 

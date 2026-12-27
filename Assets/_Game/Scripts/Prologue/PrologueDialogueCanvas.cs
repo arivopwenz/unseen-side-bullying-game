@@ -37,6 +37,7 @@ namespace BullyingGame.Prologue
         private void Awake()
         {
             if (ajiSprite == null && imageKarakter != null) ajiSprite = imageKarakter.sprite;
+            ApplyStoryStyle(Level03PresentationAssets.Load()?.SpeakerFont);
         }
 
         private Vector2 directionalOffset;
@@ -45,9 +46,10 @@ namespace BullyingGame.Prologue
         private RawImage familyBanner;
         private TMP_Text familyName;
         private RectTransform correctSentence;
-        private TMP_Text fallbackName;
+        private TMP_Text fallbackName, nextHint;
 
-        internal void PrepareEpilogue(TMP_FontAsset font)
+        // One readable dialogue box for every chapter.
+        private void ApplyStoryStyle(TMP_FontAsset font)
         {
             if (!IsConfigured || fallbackName) return;
             var panel = StoryOverlay.Rect(canvasUtama.transform, "Latar dialog", Vector2.zero, Vector2.zero);
@@ -57,6 +59,13 @@ namespace BullyingGame.Prologue
             var tile = panel.gameObject.AddComponent<WordResultTile>();
             tile.Style = WordResultTile.TileStyle.Dialogue;
             tile.raycastTarget = false;
+            if (canvasUtama.TryGetComponent<Image>(out var oldBackground)) oldBackground.enabled = false;
+            // Three lines fit below the name plate.
+            var box = (RectTransform)canvasUtama.transform;
+            box.sizeDelta = new Vector2(box.sizeDelta.x, 172);
+            var textBox = teksDialogue.rectTransform;
+            textBox.sizeDelta = new Vector2(textBox.sizeDelta.x, 112);
+            textBox.anchoredPosition = box.anchoredPosition + new Vector2(0, -16);
             teksDialogue.fontSize = 27;
             teksDialogue.resizeTextForBestFit = true;
             teksDialogue.resizeTextMinSize = 18;
@@ -70,6 +79,25 @@ namespace BullyingGame.Prologue
             if (font) fallbackName.font = font;
             fallbackName.color = new Color32(14, 38, 78, 255);
             badge.gameObject.SetActive(false);
+        }
+
+        internal void ShowNextHint(bool visible)
+        {
+            if (!nextHint)
+            {
+                if (!visible) return;
+                var chip = StoryOverlay.Rect(transform, "Latar lanjut", Vector2.zero, new Vector2(202, 50));
+                chip.anchorMin = chip.anchorMax = new Vector2(.75f, .085f);
+                var tile = chip.gameObject.AddComponent<WordResultTile>();
+                tile.Style = WordResultTile.TileStyle.Dialogue;
+                tile.raycastTarget = false;
+                nextHint = StoryOverlay.Text(chip, "Lanjut dialog", "", Vector2.zero, new Vector2(190, 46), 23);
+                nextHint.alignment = TextAlignmentOptions.Center;
+                var font = Level03PresentationAssets.Load()?.ObjectiveFont;
+                if (font) nextHint.font = font;
+            }
+            nextHint.text = StoryInput.NextHint;
+            nextHint.transform.parent.gameObject.SetActive(visible);
         }
 
         internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
@@ -110,6 +138,7 @@ namespace BullyingGame.Prologue
         internal void SetVisible(bool visible)
         {
             if (correctSentence != null) correctSentence.gameObject.SetActive(false);
+            if (!visible) ShowNextHint(false);
             if (canvasUtama != null) canvasUtama.SetActive(visible);
             if (imageKarakter != null) imageKarakter.gameObject.SetActive(visible);
             if (teksDialogue != null) teksDialogue.gameObject.SetActive(visible);
@@ -119,7 +148,7 @@ namespace BullyingGame.Prologue
         internal void ShowLine(PrologueDialogueActor actor, PrologueDialogueActor.Line line)
         {
             if (correctSentence != null && correctSentence.gameObject.activeSelf) SetVisible(true);
-            string speaker = string.IsNullOrWhiteSpace(line?.speaker) ? actor.DisplayName : line.speaker;
+            string speaker = SpeakerName(string.IsNullOrWhiteSpace(line?.speaker) ? actor.DisplayName : line.speaker);
             teksDialogue.text = line?.text ?? "";
             if (namaKarakter != null) namaKarakter.text = speaker;
 
@@ -131,6 +160,7 @@ namespace BullyingGame.Prologue
         internal void ShowLine(string speaker, string text)
         {
             SetVisible(true);
+            speaker = SpeakerName(speaker);
             teksDialogue.text = text;
             if (namaKarakter != null) namaKarakter.text = speaker;
             string name = speaker.Split('(')[0].Trim();
@@ -181,6 +211,11 @@ namespace BullyingGame.Prologue
             correctSentence.gameObject.SetActive(true);
         }
 
+        // Timelines store some names in capitals.
+        internal static string SpeakerName(string name) =>
+            string.IsNullOrEmpty(name) || name != name.ToUpperInvariant() ? name :
+                System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.ToLowerInvariant());
+
         private void RenderPortrait(string name, Sprite sprite)
         {
             if (fallbackName)
@@ -221,7 +256,7 @@ namespace BullyingGame.Prologue
                     string.Equals(speaker, actor.DisplayName, StringComparison.OrdinalIgnoreCase);
                 if (namedSpeaker || ownSpeaker) return entry.sprite;
             }
-            return null;
+            return Level03PresentationAssets.Load()?.Portrait(speaker.Trim());
         }
     }
 }

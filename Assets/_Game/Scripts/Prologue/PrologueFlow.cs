@@ -93,6 +93,7 @@ namespace BullyingGame.Prologue
             RefreshBindings();
             GameStateManager.Instance?.SetState(GameState.Playing);
             player.SetCursorLock(true);
+            Campaign.CampaignCheckpoint.SetProloguePart(introductionScene ? "Perkenalan" : "Tutorial");
             SetStage(introductionScene ? Stage.Classmates : Stage.Movement);
         }
 
@@ -186,7 +187,7 @@ namespace BullyingGame.Prologue
             if (interactor != player.gameObject || !CanTalk(actor) || !CanReach(actor) || !actor.Begin()) return;
             conversation = actor;
             LockMovement(true);
-            hud.SetPrompt(StoryInput.NextHint);
+            hud.SetPrompt("");
             hud.SetTutorial(false, false, false, true);
         }
 
@@ -282,8 +283,8 @@ namespace BullyingGame.Prologue
                 Stage.FollowBima => "Ikuti Bima ke arah Kantin",
                 Stage.SelectCanteen => "Buka GPS dan pilih Kantin",
                 Stage.GoToCanteen => "Pergi ke Kantin",
-                Stage.SelectClass => "Buka GPS dan pilih Kelas 8A",
-                Stage.GoToClass => "Pergi ke Kelas 8A",
+                Stage.SelectClass => "Buka GPS dan pilih Kelas VIII A",
+                Stage.GoToClass => "Pergi ke Kelas VIII A",
                 Stage.Teacher => "Temui Bu Ratna",
                 Stage.Classmates => $"Berkenalan dengan teman kelas  {introduced.Count}/{requiredClassmates}",
                 _ => ""
@@ -352,7 +353,7 @@ namespace BullyingGame.Prologue
             interactLabel = "[" + Label(input.Movement.Interact) + "]  ";
             hud.SetBindings(Label(input.Movement.Move), Label(input.Movement.Jump), Label(input.Movement.Sprint),
                 interactLabel, Label(mapAction));
-            if (conversation != null) hud.SetPrompt(StoryInput.NextHint);
+            if (conversation != null) hud.SetPrompt("");
             else if (stage == Stage.Movement || stage == Stage.SpeakToBima)
                 hud.SetTutorial(moved, jumped, sprinted, false);
         }

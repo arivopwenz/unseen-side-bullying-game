@@ -18,6 +18,7 @@ namespace BullyingGame.Campaign
         private TMP_Text subtitle;
         private CanvasGroup titleArtwork;
         private EpilogueEnding ending;
+        private ChapterSnapshot snapshot;
         private CanvasGroup titleCover;
         private RectTransform titleGroup;
         private CanvasGroup titleText;
@@ -64,11 +65,11 @@ namespace BullyingGame.Campaign
             transition.StartCoroutine(transition.Close(loadNext, onFailed, saveForMenu, last));
         }
 
-        internal static void PlaySummary(Sprite ratna, Func<ChapterChoice, bool> loadChapter, bool dayTwo = false, bool radit = false)
+        internal static void PlaySummary(int chapter, Func<ChapterChoice, bool> loadChapter, int part = 0, bool dayTwo = true)
         {
-            var transition = Create(radit ? "Chapter 02 Selesai" : "Chapter 01 Selesai", null, chapterSummary: true);
+            var transition = Create($"Chapter {chapter:00} Selesai", null, chapterSummary: true);
             var summary = transition.gameObject.AddComponent<ChapterOneSummary>();
-            summary.Build(dayTwo, ratna, radit);
+            summary.Build(chapter, part, dayTwo);
             transition.StartCoroutine(transition.ShowSummary(summary, loadChapter));
         }
 
@@ -76,10 +77,11 @@ namespace BullyingGame.Campaign
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            yield return Fade(alpha => { SetBackground(alpha); summary.Reveal(alpha); }, 0, 1);
+            yield return summary.Present();
             while (true)
             {
                 yield return summary.WaitForSelection();
+                SetBackground(1);
                 yield return Fade(summary.SetOpacity, 1, 0);
                 if (loadChapter(summary.Choice)) yield break;
                 summary.ShowRetry();
@@ -150,8 +152,7 @@ namespace BullyingGame.Campaign
             return transition;
         }
 
-        internal static void BuildFramedArtwork(RectTransform frame, Texture2D art, Sprite logo, bool summary = false,
-            bool useDoorDetail = false)
+        private static void BuildFramedArtwork(RectTransform frame, int chapter, Sprite logo)
         {
             WordPuzzleBackdrop.Create(frame);
             if (logo != null)
@@ -170,37 +171,62 @@ namespace BullyingGame.Campaign
             var navy = new Color32(13, 33, 69, 255);
             Panel(frame, "Nomor", -673, 84, 250, 68, navy);
             Panel(frame, "Garis", -752, -163, 92, 10, gold);
-            if (!art) return;
-            var card = StoryOverlay.Rect(frame, "Kartu ilustrasi", new Vector2(324, summary ? 82 : 0), Vector2.zero);
+            var card = StoryOverlay.Rect(frame, "Kartu ilustrasi", new Vector2(324, 0), Vector2.zero);
             card.localRotation = Quaternion.Euler(0, 0, 6);
             Panel(card, "Bayangan", 9, -22, 1034, 538, new Color32(5, 20, 49, 155));
             Panel(card, "Bingkai", 0, 0, 1034, 538, navy);
             Panel(card, "Tepi", 0, 0, 1020, 524, gold);
-            var photo = StoryOverlay.Rect(card, "Ilustrasi", Vector2.zero, new Vector2(992, 496));
-            if (useDoorDetail)
+            BuildIllustration(card, chapter);
+        }
+
+        private static Texture2D Artwork(int chapter)
+        {
+            var assets = Level03PresentationAssets.Load();
+            return chapter switch
             {
-                // The chapter selector already has a slanted frame and a caption. Keep only the door illustration.
-                photo.gameObject.AddComponent<Image>().raycastTarget = false;
-                photo.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                const float width = 2020f;
-                photo = StoryOverlay.Rect(photo, "Pintu BK", new Vector2(-46, -143),
+                1 => Resources.Load<Texture2D>("ChapterOneOpening"),
+                2 => assets?.ChapterTwoArtwork,
+                3 => assets?.ChapterThreeArtwork,
+                4 => assets?.ChapterFourArtwork,
+                5 => Resources.Load<Texture2D>("ChapterFiveOpening"),
+                _ => null
+            };
+        }
+
+        internal static GameObject BuildIllustration(RectTransform card, int chapter)
+        {
+            var art = Artwork(chapter);
+            if (!art) return null;
+            var photo = StoryOverlay.Rect(card, "Ilustrasi", Vector2.zero, ChapterSnapshot.PhotoSize);
+            var root = photo.gameObject;
+            if (chapter == 1 || chapter == 4)
+            {
+                // These pictures already include a slanted frame. Keep only what is inside it.
+                root.AddComponent<Image>().raycastTarget = false;
+                root.AddComponent<Mask>().showMaskGraphic = false;
+                float width = chapter == 1 ? 2240 : 2020;
+                photo = StoryOverlay.Rect(photo, chapter == 1 ? "Bekal Bima" : "Pintu BK",
+                    chapter == 1 ? new Vector2(-374, 10) : new Vector2(-46, -143),
                     new Vector2(width, width * art.height / art.width));
                 photo.localRotation = Quaternion.Euler(0, 0, -6);
             }
-            photo.gameObject.AddComponent<RawImage>().texture = art;
+            var image = photo.gameObject.AddComponent<RawImage>();
+            image.texture = art;
+            image.raycastTarget = false;
+            return root;
         }
 
         private bool TryBuildTitle(CanvasScaler scaler, int chapter, string heading, string part)
         {
             var assets = Level03PresentationAssets.Load();
-            (string character, Texture2D artwork) = chapter switch
+            var artwork = Artwork(chapter);
+            string character = chapter switch
             {
-                1 => ("Bima", Resources.Load<Texture2D>("ChapterOneOpening")),
-                2 => ("Radit", assets?.ChapterTwoArtwork),
-                3 => ("Memet", assets?.ChapterThreeArtwork),
-                4 => ("Panggilan BK", assets?.ChapterFourArtwork),
-                5 => ("Epilog", Resources.Load<Texture2D>("ChapterFiveOpening")),
-                _ => (null, null)
+                1 => "Bima",
+                2 => "Radit",
+                3 => "Memet",
+                4 => "Panggilan BK",
+                _ => "Epilog"
             };
             if (artwork == null) return false;
 
@@ -211,7 +237,7 @@ namespace BullyingGame.Campaign
             titleArtwork = frame.gameObject.AddComponent<CanvasGroup>();
             titleArtwork.alpha = 0f;
             titleArtwork.blocksRaycasts = false;
-            if (chapter != 1) BuildFramedArtwork(frame, artwork, assets?.ChapterLogo, useDoorDetail: chapter == 4);
+            if (chapter != 1) BuildFramedArtwork(frame, chapter, assets?.ChapterLogo);
             else
             {
                 var image = frame.gameObject.AddComponent<RawImage>();
@@ -269,7 +295,13 @@ namespace BullyingGame.Campaign
             buttons.BuildClosingChoices(last);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            yield return Fade(SetBackground, 0f, 1f);
+            if (last)
+            {
+                // The last moment becomes the class photo on the farewell page.
+                snapshot = new ChapterSnapshot((RectTransform)transform, transform, 5, null);
+                yield return snapshot.Play(() => SetBackground(1), new Vector2(445, 147), .755f, -5);
+            }
+            else yield return Fade(SetBackground, 0f, 1f);
             yield return ShowTitle(waitForChoice: true);
             while (true)
             {
@@ -351,6 +383,7 @@ namespace BullyingGame.Campaign
 
         private void OnDestroy()
         {
+            snapshot?.Release();
             if (!opening) return;
             IsOpening = false;
             if (pausedTimeScale.HasValue) Time.timeScale = pausedTimeScale.Value;

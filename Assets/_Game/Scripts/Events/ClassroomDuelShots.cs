@@ -48,7 +48,9 @@ namespace BullyingGame.Events
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 pairFocus = Vector3.Lerp(aji.position, memet.position, .46f);
             Vector3 focus = pairFocus + Vector3.up * 1.04f;
-            Vector3 position = aji.position - forward * 2.48f + right * .66f + Vector3.up * 1.55f;
+            // Match the last classroom shot. The side angle keeps Memet visible past Aji's head.
+            // High enough to look over the desks and bags around them.
+            Vector3 position = aji.position - forward * 1.35f + right * 2.05f + Vector3.up * 2.45f;
             float fov = 55f;
             switch (shot)
             {
@@ -72,8 +74,8 @@ namespace BullyingGame.Events
                     break;
                 case Shot.Dodge:
                     focus += forward * .16f;
-                    position = aji.position - forward * 1.95f + right * .82f + Vector3.up * 1.52f;
-                    fov = 49f;
+                    position = aji.position - forward * 1.12f + right * 1.98f + Vector3.up * 2.35f;
+                    fov = 52f;
                     break;
                 case Shot.Raka:
                     focus = raka.position + Vector3.up * 1.30f;

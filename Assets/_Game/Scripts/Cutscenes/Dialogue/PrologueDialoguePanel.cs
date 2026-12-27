@@ -30,7 +30,7 @@ namespace UnseenSide.Cutscenes
             visibility.alpha = alpha;
             visibility.interactable = false;
             visibility.blocksRaycasts = false;
-            if (speakerLabel) speakerLabel.text = speaker;
+            if (speakerLabel) speakerLabel.text = BullyingGame.Prologue.PrologueDialogueCanvas.SpeakerName(speaker);
             if (dialogueLabel) dialogueLabel.text = line;
             if (sequenceLabel) sequenceLabel.text = sequence;
             var color = new Color32(255,204,112,255);

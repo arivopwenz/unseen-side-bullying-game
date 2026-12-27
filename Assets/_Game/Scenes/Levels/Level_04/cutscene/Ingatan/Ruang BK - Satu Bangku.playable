@@ -324,7 +324,7 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: Infinity
+    m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: Gerak ingatan
   - m_Version: 1
@@ -393,7 +393,7 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: 0
+    m_PostExtrapolationTime: Infinity
     m_PreExtrapolationTime: 0
     m_DisplayName: Gerak ingatan
   m_Markers:
@@ -543,7 +543,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: f632bdf931f6c6e4f9368b3ec6fa8781, type: 3}
+  m_Clip: {fileID: 8300000, guid: 2ba9584c03d65a04386572357b1cded0, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -1162,10 +1162,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: 07-Memet
   - m_Version: 1
-    m_Start: 27.756530612244823
+    m_Start: 27.76
     m_ClipIn: 0
     m_Asset: {fileID: -8335004209954311753}
-    m_Duration: 7.549387755102041
+    m_Duration: 7.262040615081787
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8013860806197107026}
     m_EaseInDuration: 0
@@ -1229,7 +1229,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 08-Memet
+    m_DisplayName: 08-Memet-v2
   - m_Version: 1
     m_Start: 35.83591836734681
     m_ClipIn: 0
@@ -1507,10 +1507,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: 15-Memet
   - m_Version: 1
-    m_Start: 61.63571485714283
+    m_Start: 61.64
     m_ClipIn: 0
     m_Asset: {fileID: 7397803598921770941}
-    m_Duration: 6.765714285714286
+    m_Duration: 6.635102272033691
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8013860806197107026}
     m_EaseInDuration: 0
@@ -1574,7 +1574,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 16-Raka
+    m_DisplayName: 16-Raka-v2
   - m_Version: 1
     m_Start: 68.93142914285711
     m_ClipIn: 0
@@ -1645,11 +1645,11 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: 17-BuRatna
   - m_Version: 1
-    m_Start: 74.8687760816326
-    m_ClipIn: 0
+    m_Start: 74.78
+    m_ClipIn: 0.13
     m_Asset: {fileID: -6060915482814552422}
-    m_Duration: 4.83265306122449
-    m_TimeScale: 1
+    m_Duration: 5.400902601388784
+    m_TimeScale: 1.04
     m_ParentTrack: {fileID: -8013860806197107026}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
@@ -1712,12 +1712,12 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 18-PakBeni
+    m_DisplayName: 18-PakDamar
   - m_Version: 1
-    m_Start: 80.23142914285661
+    m_Start: 80.23
     m_ClipIn: 0
     m_Asset: {fileID: -4950404294817598671}
-    m_Duration: 4.989387755102041
+    m_Duration: 4.231836795806885
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8013860806197107026}
     m_EaseInDuration: 0
@@ -1781,12 +1781,12 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 19-Raka
+    m_DisplayName: 19-Raka-v2
   - m_Version: 1
-    m_Start: 85.75081689795861
-    m_ClipIn: 0
+    m_Start: 85.8
+    m_ClipIn: 0.06
     m_Asset: {fileID: 6855525764927212325}
-    m_Duration: 6.765714285714286
+    m_Duration: 6.392244758605957
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8013860806197107026}
     m_EaseInDuration: 0
@@ -1850,7 +1850,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 20-PakBeni
+    m_DisplayName: 20-PakDamar
   - m_Version: 1
     m_Start: 93.04653118367261
     m_ClipIn: 0
@@ -3231,6 +3231,75 @@ MonoBehaviour:
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: 40-BuRatna
+  - m_Version: 1
+    m_Start: 203.1
+    m_ClipIn: 0.1
+    m_Asset: {fileID: -2862052109353259184}
+    m_Duration: 5.85
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -8013860806197107026}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: 41-PakDamar
   m_Markers:
     m_Objects: []
   m_TrackProperties:
@@ -3429,7 +3498,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 1
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Standing W_Briefcase Idle"
+    m_DisplayName: "Pak Damar \u2022 Standing W_Briefcase Idle"
   - m_Version: 1
     m_Start: 73.0373676878691
     m_ClipIn: 0
@@ -3462,12 +3531,12 @@ MonoBehaviour:
     m_PreExtrapolationMode: 1
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Walking"
+    m_DisplayName: "Pak Damar \u2022 Walking"
   - m_Version: 1
     m_Start: 74.04608006241743
     m_ClipIn: 0
     m_Asset: {fileID: -5989489995337351230}
-    m_Duration: 130.2392263865643
+    m_Duration: 136.15391993758257
     m_TimeScale: 1.0797065174757923
     m_ParentTrack: {fileID: -7449138949996794917}
     m_EaseInDuration: 0
@@ -3476,7 +3545,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -3513,7 +3600,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 1
     m_PostExtrapolationTime: Infinity
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Standing W_Briefcase Idle"
+    m_DisplayName: "Pak Damar \u2022 Standing W_Briefcase Idle"
   - m_Version: 1
     m_Start: 35.78091836734681
     m_ClipIn: 55.017064512766346
@@ -3551,7 +3638,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -3564,7 +3669,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 1
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Standing W_Briefcase Idle"
+    m_DisplayName: "Pak Damar \u2022 Standing W_Briefcase Idle"
   m_Markers:
     m_Objects: []
   m_InfiniteClipPreExtrapolation: 0
@@ -3726,8 +3831,8 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
+    m_PostExtrapolationTime: Infinity
+    m_PreExtrapolationTime: 27.701530612244824
     m_DisplayName: Memet pulang sendiri
   m_Markers:
     m_Objects: []
@@ -3843,7 +3948,7 @@ MonoBehaviour:
   m_Name: PrologueDialogueClip
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
   speaker: RAKA
-  dialogue: Memet masih di ujung gang, Pak. Saya temani dia cari temannya buat jelasin semuanya.
+  dialogue: Saya pengin nemenin Bima, Pak. Saya tahu rasanya diejek.
   sequence: 16 / 37
 --- !u!114 &-6803285531827909758
 MonoBehaviour:
@@ -3961,7 +4066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: c751ab311d1c3e64ca6d8fa7a016d9c6, type: 3}
+  m_Clip: {fileID: 8300000, guid: 2114442b371323645ac8d0f9045b253b, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -4094,8 +4199,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 370cc6e3011f0e247be1966528cdacd4, type: 3}
   m_Name: PrologueDialogueClip
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
-  speaker: PAK BENI
-  dialogue: Raka, setelah anak-anak SMA itu pergi, apa yang kamu lakukan?
+  speaker: PAK DAMAR
+  dialogue: Ikut ketawa itu tetap menyakiti, Raka. Sebenarnya, waktu itu kamu mau apa?
   sequence: 15 / 37
 --- !u!114 &-5096938565178367569
 MonoBehaviour:
@@ -4192,7 +4297,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: 91d0ec0f72e01d0498f0c4cf476e9cb7, type: 3}
+  m_Clip: {fileID: 8300000, guid: 8b828cb8f4261cd41a9b2e176b5c3d76, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -4791,7 +4896,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "MEMET \u2022 Dulu aku sering main sama anak sebelah. Terus anak-anak SMA di ujung gang mulai ngadu domba kami."
+    m_DisplayName: "MEMET \u2022 Dulu aku sama Raka dihadang anak SMA di gang. Kami diejek cengeng. Aku takut banget."
   - m_Version: 1
     m_Start: 35.78091836734681
     m_ClipIn: 0
@@ -5136,7 +5241,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "RAKA \u2022 Bu, saya juga ikut ketawa waktu itu. Saya takut kalau saya bela Memet, saya yang diincar."
+    m_DisplayName: "RAKA \u2022 Bu, waktu Bima diejek di kelas, saya malah ikut ketawa. Saya takut gantian diejek."
   - m_Version: 1
     m_Start: 68.8764291428571
     m_ClipIn: 0
@@ -5274,7 +5379,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "PAK BENI \u2022 Raka, setelah anak-anak SMA itu pergi, apa yang kamu lakukan?"
+    m_DisplayName: "PAK DAMAR \u2022 Ikut ketawa itu tetap menyakiti, Raka. Sebenarnya, waktu itu kamu mau apa?"
   - m_Version: 1
     m_Start: 80.1764291428566
     m_ClipIn: 0
@@ -5343,7 +5448,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "RAKA \u2022 Memet masih di ujung gang, Pak. Saya temani dia cari temannya buat jelasin semuanya."
+    m_DisplayName: "RAKA \u2022 Saya pengin nemenin Bima, Pak. Saya tahu rasanya diejek."
   - m_Version: 1
     m_Start: 85.69581689795861
     m_ClipIn: 0
@@ -5412,7 +5517,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "PAK BENI \u2022 Kamu tahu rasanya ditinggal sendirian. Kalau besok ada yang mulai mengejek lagi, apa yang bisa kamu lakukan?"
+    m_DisplayName: "PAK DAMAR \u2022 Kalau kamu tahu rasanya, jangan diam lagi. Besok ada yang mengejek, apa yang kamu lakukan?"
   - m_Version: 1
     m_Start: 92.9915311836726
     m_ClipIn: 0
@@ -6793,6 +6898,75 @@ MonoBehaviour:
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: "BU RATNA \u2022 Sikka, kalau kamu mau, besok pagi Ibu tunggu di depan kelas. Kita masuk bersama, ya."
+  - m_Version: 1
+    m_Start: 203.1
+    m_ClipIn: 0
+    m_Asset: {fileID: -1221570932577505270}
+    m_Duration: 6.2
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -4749747907629748393}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "PAK DAMAR \u2022 Muka saya memang begini. Tapi pintu ruangan ini selalu terbuka buat kalian."
   m_Markers:
     m_Objects: []
 --- !u!114 &-4721020048419214995
@@ -6910,8 +7084,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 370cc6e3011f0e247be1966528cdacd4, type: 3}
   m_Name: PrologueDialogueClip
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
-  speaker: PAK BENI
-  dialogue: Kamu tahu rasanya ditinggal sendirian. Kalau besok ada yang mulai mengejek lagi, apa yang bisa kamu lakukan?
+  speaker: PAK DAMAR
+  dialogue: Kalau kamu tahu rasanya, jangan diam lagi. Besok ada yang mengejek, apa yang kamu lakukan?
   sequence: 17 / 37
 --- !u!114 &-4135276950352842370
 MonoBehaviour:
@@ -7113,13 +7287,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.2552092747467327
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -7269,7 +7479,7 @@ MonoBehaviour:
     m_Start: 198.19416570053642
     m_ClipIn: 0
     m_Asset: {fileID: 6626383334276256171}
-    m_Duration: 6.091140748445326
+    m_Duration: 12.005834299463572
     m_TimeScale: 1.0236242813962912
     m_ParentTrack: {fileID: -3857481205251555402}
     m_EaseInDuration: 0
@@ -7278,7 +7488,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -7353,7 +7581,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -7412,7 +7658,7 @@ MonoBehaviour:
     m_Start: 143.26029846874974
     m_ClipIn: 0
     m_Asset: {fileID: 3778327127728111950}
-    m_Duration: 61.025007980231976
+    m_Duration: 66.93970153125025
     m_TimeScale: 1
     m_ParentTrack: {fileID: -3715937945773942130}
     m_EaseInDuration: 0
@@ -18365,14 +18611,14 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: Infinity
+    m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: Langkah dan tatapan
   - m_Version: 1
     m_Start: 35.78091836734681
     m_ClipIn: 57.07711273649653
     m_Asset: {fileID: -144949237553675648}
-    m_Duration: 168.50438808163491
+    m_Duration: 174.4190816326532
     m_TimeScale: 1.053204213936889
     m_ParentTrack: {fileID: -3204219596221254323}
     m_EaseInDuration: 0
@@ -18434,7 +18680,7 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: 0
+    m_PostExtrapolationTime: Infinity
     m_PreExtrapolationTime: 0
     m_DisplayName: Langkah dan tatapan
   m_Markers:
@@ -18538,6 +18784,23 @@ MonoBehaviour:
   speaker: BU RATNA
   dialogue: Terima kasih sudah jujur, Raka. Pasti tidak mudah mengakuinya di depan teman-teman.
   sequence: 14 / 37
+--- !u!114 &-2862052109353259184
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 280cd5ab4f2f9af428f5d654b372ac50, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.45
+  m_ClipProperties:
+    volume: 1
 --- !u!114 &-2811399635585889732
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -18948,6 +19211,37 @@ MonoBehaviour:
   m_Loop: 1
   m_Version: 1
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &-1221570932577505270
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 370cc6e3011f0e247be1966528cdacd4, type: 3}
+  m_Name: PrologueDialogueClip
+  m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
+  speaker: PAK DAMAR
+  dialogue: Muka saya memang begini. Tapi pintu ruangan ini selalu terbuka buat kalian.
+  sequence: 37 / 37
+--- !u!114 &-1165763773439935118
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
+  m_Name: CinemachineShot
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
+  DisplayName: 
+  VirtualCamera:
+    exposedName: 6ff80ac6a04445ca8eef791e729d00c2
+    defaultValue: {fileID: 0}
 --- !u!114 &-1151590993340297728
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -19202,7 +19496,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -19229,13 +19541,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.22627427931365496
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -19262,7 +19610,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -19286,7 +19652,7 @@ MonoBehaviour:
     m_Start: 194.7154391697403
     m_ClipIn: 0
     m_Asset: {fileID: -6223816726728659787}
-    m_Duration: 9.569867279241407
+    m_Duration: 15.484560830259682
     m_TimeScale: 1.0528208042015046
     m_ParentTrack: {fileID: -1112668384846390649}
     m_EaseInDuration: 0
@@ -19295,7 +19661,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -19370,7 +19754,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -19491,14 +19893,14 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: Infinity
+    m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: Gerak lensa
   - m_Version: 1
     m_Start: 35.78091836734681
     m_ClipIn: 57.07711273649653
     m_Asset: {fileID: 391307367746411997}
-    m_Duration: 168.50438808163491
+    m_Duration: 174.4190816326532
     m_TimeScale: 1.053204213936889
     m_ParentTrack: {fileID: -1039964949458920098}
     m_EaseInDuration: 0
@@ -19560,7 +19962,7 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: 0
+    m_PostExtrapolationTime: Infinity
     m_PreExtrapolationTime: 0
     m_DisplayName: Gerak lensa
   m_Markers:
@@ -19761,9 +20163,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 030f85c3f73729f4f976f66ffb23b875, type: 3}
-  m_Name: AnimationPlayableAsset of Shrugging
+  m_Name: AnimationPlayableAsset of Talking
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AnimationPlayableAsset
-  m_Clip: {fileID: -203655887218126122, guid: 9a4a5ea54bd31df4191ed092b45536a5, type: 3}
+  m_Clip: {fileID: -203655887218126122, guid: 1d11aadc924578b4ea82f92cb29abf03, type: 3}
   m_Position: {x: 0, y: 0, z: 0}
   m_EulerAngles: {x: 0, y: 0, z: 0}
   m_UseTrackMatchFields: 1
@@ -19909,7 +20311,7 @@ MonoBehaviour:
   - {fileID: -8806692965570662393}
   - {fileID: -8013860806197107026}
   - {fileID: -7291942531824045868}
-  m_FixedDuration: 204.28530644898052
+  m_FixedDuration: 210.2
   m_EditorSettings:
     m_Framerate: 30
     m_ScenePreview: 1
@@ -20223,7 +20625,7 @@ MonoBehaviour:
     m_Start: 191.41475340108997
     m_ClipIn: 0
     m_Asset: {fileID: -7541545186345780368}
-    m_Duration: 12.870553047891775
+    m_Duration: 18.78524659891002
     m_TimeScale: 1.0932906635633541
     m_ParentTrack: {fileID: 65883133807745748}
     m_EaseInDuration: 0
@@ -20232,7 +20634,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -20307,7 +20727,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -20895,7 +21333,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -20908,7 +21364,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Pointing"
+    m_DisplayName: "Pak Damar \u2022 Pointing"
   - m_Version: 1
     m_Start: 85.30370207930474
     m_ClipIn: 0
@@ -20946,7 +21402,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -20959,7 +21433,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Shrugging"
+    m_DisplayName: "Pak Damar \u2022 Talking"
   - m_Version: 1
     m_Start: 76.67897094510641
     m_ClipIn: 0
@@ -20973,7 +21447,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -21010,7 +21502,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Talking"
+    m_DisplayName: "Pak Damar \u2022 Talking"
   - m_Version: 1
     m_Start: 87.71216256204876
     m_ClipIn: 0
@@ -21024,40 +21516,25 @@ MonoBehaviour:
     m_BlendOutDuration: 0.7463469064480535
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Talking (1)"
-  - m_Version: 1
-    m_Start: 92.12632469154342
-    m_ClipIn: 0
-    m_Asset: {fileID: 7948143984118527090}
-    m_Duration: 2.3964621406095574
-    m_TimeScale: 1.2518454548401534
-    m_ParentTrack: {fileID: 632897970022352271}
-    m_EaseInDuration: 0.68
-    m_EaseOutDuration: 0.78
-    m_BlendInDuration: 0.7463469064480535
-    m_BlendOutDuration: -1
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -21094,7 +21571,145 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: "Pak Beni \u2022 Pointing (1)"
+    m_DisplayName: "Pak Damar \u2022 Talking (1)"
+  - m_Version: 1
+    m_Start: 92.12632469154342
+    m_ClipIn: 0
+    m_Asset: {fileID: 7948143984118527090}
+    m_Duration: 2.3964621406095574
+    m_TimeScale: 1.2518454548401534
+    m_ParentTrack: {fileID: 632897970022352271}
+    m_EaseInDuration: 0.68
+    m_EaseOutDuration: 0.78
+    m_BlendInDuration: 0.7463469064480535
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "Pak Damar \u2022 Pointing (1)"
+  - m_Version: 1
+    m_Start: 203
+    m_ClipIn: 0
+    m_Asset: {fileID: 1456649562691224580}
+    m_Duration: 5.6
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 632897970022352271}
+    m_EaseInDuration: 0.5
+    m_EaseOutDuration: 0.6
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "Pak Damar \u2022 Talking"
   m_Markers:
     m_Objects: []
   m_InfiniteClipPreExtrapolation: 0
@@ -21373,7 +21988,7 @@ MonoBehaviour:
   m_Name: PrologueDialogueClip
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
   speaker: MEMET
-  dialogue: Dulu aku sering main sama anak sebelah. Terus anak-anak SMA di ujung gang mulai ngadu domba kami.
+  dialogue: Dulu aku sama Raka dihadang anak SMA di gang. Kami diejek cengeng. Aku takut banget.
   sequence: 8 / 37
 --- !u!114 &1257888715838621780
 MonoBehaviour:
@@ -21429,6 +22044,28 @@ MonoBehaviour:
   m_RemoveStartOffset: 1
   m_ApplyFootIK: 1
   m_Loop: 0
+  m_Version: 1
+  m_Rotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &1456649562691224580
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 030f85c3f73729f4f976f66ffb23b875, type: 3}
+  m_Name: AnimationPlayableAsset of Talking
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AnimationPlayableAsset
+  m_Clip: {fileID: -203655887218126122, guid: 1d11aadc924578b4ea82f92cb29abf03, type: 3}
+  m_Position: {x: 0, y: 0, z: 0}
+  m_EulerAngles: {x: 0, y: 0, z: 0}
+  m_UseTrackMatchFields: 1
+  m_MatchTargetFields: 63
+  m_RemoveStartOffset: 1
+  m_ApplyFootIK: 1
+  m_Loop: 2
   m_Version: 1
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &1473724169431331308
@@ -21611,7 +22248,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 201.86531
+        time: 208.9
         value: 0
         inSlope: 0
         outSlope: 0
@@ -21620,7 +22257,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.1253
+        time: 210.05
         value: 1
         inSlope: 0
         outSlope: 0
@@ -21629,7 +22266,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.28531
+        time: 210.2
         value: 1
         inSlope: 0
         outSlope: 0
@@ -21669,7 +22306,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 204.28531
+    m_StopTime: 210.2
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -21789,7 +22426,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 201.86531
+        time: 208.9
         value: 0
         inSlope: 0
         outSlope: 0
@@ -21798,7 +22435,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.1253
+        time: 210.05
         value: 1
         inSlope: 0
         outSlope: 0
@@ -21807,7 +22444,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.28531
+        time: 210.2
         value: 1
         inSlope: 0
         outSlope: 0
@@ -30437,7 +31074,7 @@ MonoBehaviour:
     m_Start: 195.70418400000068
     m_ClipIn: 0
     m_Asset: {fileID: 3377654075434851701}
-    m_Duration: 8.621122448979833
+    m_Duration: 7.095815999999331
     m_TimeScale: 1
     m_ParentTrack: {fileID: 2080689066909808412}
     m_EaseInDuration: 0
@@ -30502,6 +31139,75 @@ MonoBehaviour:
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: 38 Bersama
+  - m_Version: 1
+    m_Start: 202.8
+    m_ClipIn: 0
+    m_Asset: {fileID: -1165763773439935118}
+    m_Duration: 7.449999999999989
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 2080689066909808412}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: 39 PAK DAMAR
   m_Markers:
     m_Objects: []
   TrackPriority: 0
@@ -30735,7 +31441,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -30830,14 +31554,14 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: Infinity
+    m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: Idle
   - m_Version: 1
     m_Start: 35.78091836734681
     m_ClipIn: 45.308179620227506
     m_Asset: {fileID: 2109171027209251563}
-    m_Duration: 168.50438808163491
+    m_Duration: 174.4190816326532
     m_TimeScale: 1.044667513670423
     m_ParentTrack: {fileID: 2569252819050761774}
     m_EaseInDuration: 0
@@ -30899,7 +31623,7 @@ MonoBehaviour:
     m_Recordable: 0
     m_PostExtrapolationMode: 1
     m_PreExtrapolationMode: 1
-    m_PostExtrapolationTime: 0
+    m_PostExtrapolationTime: Infinity
     m_PreExtrapolationTime: 0
     m_DisplayName: Idle
   m_Markers:
@@ -31578,7 +32302,7 @@ MonoBehaviour:
   m_Name: PrologueDialogueClip
   m_EditorClassIdentifier: Assembly-CSharp::UnseenSide.Cutscenes.PrologueDialogueClip
   speaker: RAKA
-  dialogue: Bu, saya juga ikut ketawa waktu itu. Saya takut kalau saya bela Memet, saya yang diincar.
+  dialogue: Bu, waktu Bima diejek di kelas, saya malah ikut ketawa. Saya takut gantian diejek.
   sequence: 13 / 37
 --- !u!114 &4881408106161722713
 MonoBehaviour:
@@ -31662,7 +32386,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -31788,13 +32530,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.3426463394223447
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -32010,7 +32788,7 @@ MonoBehaviour:
     m_Start: 185.56360917223503
     m_ClipIn: 0
     m_Asset: {fileID: 3001921518129774317}
-    m_Duration: 18.72169727674668
+    m_Duration: 24.636390827764956
     m_TimeScale: 1.07158465087864
     m_ParentTrack: {fileID: 5120888423630721337}
     m_EaseInDuration: 0
@@ -32019,7 +32797,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -33358,7 +34154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: 55fd8a06d324f4c4a9bc819a3a6f7128, type: 3}
+  m_Clip: {fileID: 8300000, guid: c7b884d992465b347b67be0e59f29954, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -33520,7 +34316,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -33604,7 +34418,7 @@ MonoBehaviour:
     m_Start: 137.59689338934237
     m_ClipIn: 0
     m_Asset: {fileID: 8896595871604362033}
-    m_Duration: 66.68841305963934
+    m_Duration: 72.60310661065762
     m_TimeScale: 1.0818093424286912
     m_ParentTrack: {fileID: 7005143024996903866}
     m_EaseInDuration: 0
@@ -33613,7 +34427,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -33688,7 +34520,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -33857,7 +34707,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: a825725d4b3b5ff4aa08b0f791a5080f, type: 3}
+  m_Clip: {fileID: 8300000, guid: dd95f4f24f0c88444826d36a9675ebdc, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -35017,7 +35867,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 201.86531
+        time: 208.9
         value: 0
         inSlope: 0
         outSlope: 0
@@ -35026,7 +35876,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.1253
+        time: 210.05
         value: 1
         inSlope: 0
         outSlope: 0
@@ -35035,7 +35885,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.28531
+        time: 210.2
         value: 1
         inSlope: 0
         outSlope: 0
@@ -35185,7 +36035,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 204.28531
+    m_StopTime: 210.2
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -35395,7 +36245,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 201.86531
+        time: 208.9
         value: 0
         inSlope: 0
         outSlope: 0
@@ -35404,7 +36254,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.1253
+        time: 210.05
         value: 1
         inSlope: 0
         outSlope: 0
@@ -35413,7 +36263,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 204.28531
+        time: 210.2
         value: 1
         inSlope: 0
         outSlope: 0
@@ -35552,7 +36402,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -35669,7 +36537,7 @@ MonoBehaviour:
     m_Start: 105.98696431910837
     m_ClipIn: 0
     m_Asset: {fileID: 8112340022100000003}
-    m_Duration: 98.29834212987336
+    m_Duration: 104.21303568089164
     m_TimeScale: 1.067163240967182
     m_ParentTrack: {fileID: 8184575638527431478}
     m_EaseInDuration: 0
@@ -35678,7 +36546,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -35753,7 +36639,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -35856,7 +36760,7 @@ MonoBehaviour:
     m_Start: 0
     m_ClipIn: 0
     m_Asset: {fileID: 2886894813778526294}
-    m_Duration: 204.28530644898052
+    m_Duration: 210.2
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8413144506733655937}
     m_EaseInDuration: 0
@@ -36015,7 +36919,25 @@ MonoBehaviour:
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36042,13 +36964,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.2632443194406857
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36075,7 +37033,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36141,13 +37117,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.34514024880823513
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36174,13 +37186,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.34792209211610725
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36207,13 +37255,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.34514024880823513
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36240,13 +37324,49 @@ MonoBehaviour:
     m_BlendOutDuration: 0.2552092747467185
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     m_MixOutCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -36297,7 +37417,7 @@ MonoBehaviour:
     m_Start: 101.68255159183562
     m_ClipIn: 0
     m_Asset: {fileID: 7480829663798090088}
-    m_Duration: 102.60275485714611
+    m_Duration: 108.51744840816438
     m_TimeScale: 1.061719248813129
     m_ParentTrack: {fileID: 8426319931472820330}
     m_EaseInDuration: 0
@@ -36306,7 +37426,25 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4

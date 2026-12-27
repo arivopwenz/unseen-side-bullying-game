@@ -46,7 +46,9 @@ namespace BullyingGame.Prologue
         {
             if (!ChapterSceneFlow.CanLoad("Cutscene perkenalan kelas")) return false;
             Pending = sequence;
-            return ChapterSceneFlow.Load("Cutscene perkenalan kelas");
+            if (!ChapterSceneFlow.Load("Cutscene perkenalan kelas")) return false;
+            Campaign.CampaignCheckpoint.SetProloguePart(sequence.ToString());
+            return true;
         }
 
         private IEnumerator Start()
@@ -75,6 +77,7 @@ namespace BullyingGame.Prologue
                     save.SetStoryFlag(InProgressFlag, false);
                     save.SaveGame();
                 }
+                Campaign.CampaignCheckpoint.SetProloguePart("");
                 Pending = Sequence.None;
             }
         }

@@ -2,7 +2,7 @@
   "chapters": [
     {
       "chapter": 2,
-      "title": "Chapter 2 • Luka yang Tak Terlihat",
+      "title": "Chapter 02 • Luka yang Tak Terlihat",
       "reflection": "Melindungi diri berarti mencari jarak dan pertolongan. Kita tidak harus membalas kekerasan untuk menunjukkan keberanian.",
       "nextScene": "Level03",
       "spawn": [
@@ -323,7 +323,7 @@
           "insight": "Saat dihadang di koridor, aku mencari jalan menuju Bu Lilis.",
           "order": [],
           "questions": [],
-          "scenePath": "Assets/_Game/Scenes/Levels/Level_02/cutscene/CS_L02_AncamanKoridor.unity",
+          "scenePath": "Assets/_Game/Scenes/Levels/Level_02/Cutscene/CS_L02_AncamanKoridor.unity",
           "choiceKey": "",
           "actionCard": false
         },
@@ -391,7 +391,7 @@
     },
     {
       "chapter": 3,
-      "title": "Chapter 3 • Di Balik Layar",
+      "title": "Chapter 03 • Di Balik Layar",
       "reflection": "Identitas dan hobi seseorang bukan alasan untuk mengejek. Dukungan yang baik menghargai pilihan, menjaga privasi, dan membantu mencari perlindungan.",
       "nextScene": "Level04",
       "spawn": [
@@ -796,7 +796,7 @@
     },
     {
       "chapter": 4,
-      "title": "Chapter 4 • Sisi yang Tersembunyi",
+      "title": "Chapter 04 • Sisi yang Tersembunyi",
       "reflection": "Memahami alasan seseorang berbuat salah tidak berarti membenarkannya. Fakta, perlindungan korban, dan perubahan perilaku harus berjalan bersama.",
       "nextScene": "Level05",
       "spawn": [
@@ -1175,7 +1175,7 @@
           "id": "L05-Q01",
           "pointId": "L05-Q01",
           "title": "Lihat perubahan suasana kelas",
-          "objective": "Sapa teman-teman dan lihat kegiatan kelas",
+          "objective": "Temui Vivi di kelas.",
           "position": {
             "x": 29,
             "y": 0.26,
@@ -1233,7 +1233,7 @@
           "id": "L05-Q02-station-a",
           "pointId": "L05-Q02-station-a",
           "title": "Pasang poster bersama Laura",
-          "objective": "Bawa poster ke papan dan tentukan tempat pemasangannya.",
+          "objective": "Temui Laura dan pasang poster di papan.",
           "position": {
             "x": 45,
             "y": 0,
@@ -1291,7 +1291,7 @@
           "id": "L05-Q02-station-c",
           "pointId": "L05-Q02-station-c",
           "title": "Rapikan jalur masuk",
-          "objective": "Atur barang bersama Pak Jaya supaya jalan ke pintu tetap terbuka.",
+          "objective": "Temui Pak Jaya dan rapikan jalan ke pintu.",
           "position": {
             "x": 25,
             "y": 0,
@@ -1364,7 +1364,7 @@
           "id": "L05-Q04",
           "pointId": "L05-Q04",
           "title": "Tindak lanjut BK: tindakan, bukan janji",
-          "objective": "Lihat perubahan yang benar-benar dilakukan",
+          "objective": "Temui Pak Damar dan tanyakan kabar Memet dan Raka.",
           "position": {
             "x": 47,
             "y": 0,
@@ -1373,14 +1373,16 @@
           "actor": "Pak Damar",
           "kind": "Talk",
           "lines": [
-            "Pak Damar: Aji, kelas terlihat lebih tenang. Tapi ini belum akhir pekerjaan.",
+            "Pak Damar: Aji. Kelas sudah lebih tenang, tapi jangan lengah. Pekerjaan kita belum selesai.",
             "Aji: Memet sama Raka beneran berubah, Pak?",
             "Pak Damar: Perilaku mereka dipantau. Mereka menjalankan tanggung jawab dan konseling. Kalau ada kejadian lagi, tetap laporkan.",
-            "Memet: Pak, saya ingin minta maaf. Tapi saya nggak mau bikin mereka makin nggak nyaman.",
-            "Pak Damar: Bagus kamu memikirkan itu. Kita tanyakan bentuk komunikasi yang mereka setujui. Kamu tidak boleh menuntut dimaafkan.",
+            "Memet: Pak, saya sudah minta maaf ke Aji dan Sikka. Ke Bima dan Radit belum. Saya takut mereka makin nggak nyaman.",
+            "Pak Damar: Bagus, kamu memikirkan perasaan mereka. Kita tanya dulu mereka mau bicara dengan cara apa. Jangan menuntut dimaafkan.",
             "Raka: Saya juga ikut salah. Saya mau nunjukin kalau saya berhenti ikut-ikutan.",
             "Aji: Aku senang kalian mau berubah. Yang penting itu terus dilakukan.",
-            "Pak Damar: Betul. Perubahan terlihat dari kebiasaan, bukan satu kalimat."
+            "Pak Damar: Betul. Saya lihat kebiasaannya, bukan janjinya.",
+            "Aji: Ternyata Pak Damar nggak segalak mukanya, ya.",
+            "Pak Damar: Saya galak sama perbuatannya, bukan sama kalian. Sudah, sana. Temui teman-temanmu."
           ],
           "afterLines": [],
           "insight": "Pak Damar membicarakan tindak lanjut yang bisa dilihat dalam keseharian.",
@@ -1388,10 +1390,10 @@
           "questions": [
             {
               "id": "",
-              "text": "Memet ingin meminta maaf. Apa langkah berikutnya?",
+              "text": "Memet belum meminta maaf kepada Bima dan Radit. Apa langkah berikutnya?",
               "options": [
-                "Guru menanyakan bentuk komunikasi yang korban setujui.",
-                "Paksa semua korban berkumpul dan menjawab."
+                "Guru menanyakan dulu cara bicara yang Bima dan Radit setujui.",
+                "Paksa Bima dan Radit datang dan langsung menjawab."
               ],
               "answer": 0,
               "feedback": "Periksa informasi dan pilih bantuan yang aman."
@@ -1405,7 +1407,7 @@
           "id": "L05-Q05",
           "pointId": "L05-Q05",
           "title": "Karya Sikka dan pilihan kebersamaan",
-          "objective": "Tanyakan apakah Sikka ingin memajang karyanya",
+          "objective": "Temui Sikka dan tanyakan soal karyanya.",
           "position": {
             "x": 37,
             "y": 0,

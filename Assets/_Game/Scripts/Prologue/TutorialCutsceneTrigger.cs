@@ -39,6 +39,8 @@ namespace BullyingGame.Prologue
             _isArmed = startArmed;
         }
 
+        private void Start() => Campaign.CampaignCheckpoint.SetProloguePart("Tutorial");
+
         /// <summary>
         /// Arms the trigger after Aji finishes talking to Bima.
         /// </summary>

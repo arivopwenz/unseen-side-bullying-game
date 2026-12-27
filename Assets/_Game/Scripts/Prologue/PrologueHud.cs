@@ -20,7 +20,8 @@ namespace BullyingGame.Prologue
         private PrologueFlow flow;
         private PrologueFlow.Territory[] territories;
         private Transform player, target;
-        private Text lesson, objective, prompt, badge, mapHint, mapBadge;
+        private Text lesson, prompt, badge, mapHint, mapBadge;
+        private TMPro.TMP_Text objective;
         private Image mapPlayer;
         private Transform pursuer;
         private RectTransform plan;
@@ -57,16 +58,16 @@ namespace BullyingGame.Prologue
             root.anchorMax = Vector2.one;
             root.sizeDelta = Vector2.zero;
             Vector2 topLeft = new Vector2(0, 1);
+            // Same layout as the later chapters: goal on top, map on the right, controls on the left.
             Vector2 topRight = Vector2.one;
             Vector2 top = new Vector2(.5f, 1);
 
-            bool onRight = gameObject.scene.name == "Tutorial";
-            BuildMinimap(root, circle, onRight);
-            mapHint = AddText(root, "", onRight ? topRight : topLeft, new Vector2(onRight ? -132 : 132, -260), new Vector2(230, 30), 20);
-            lesson = AddText(root, "", onRight ? topLeft : topRight, new Vector2(onRight ? 198 : -198, -115), new Vector2(340, 180), 27, TextAnchor.MiddleLeft);
-            objective = AddText(root, "", onRight ? topLeft : topRight, new Vector2(onRight ? 258 : -258, -48), new Vector2(466, 53), 24, onRight ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            BuildMinimap(root, circle);
+            mapHint = AddText(root, "", topRight, new Vector2(-132, -260), new Vector2(230, 30), 20);
+            lesson = AddText(root, "", topLeft, new Vector2(198, -115), new Vector2(340, 180), 27, TextAnchor.MiddleLeft);
+            objective = AddObjective(root);
             prompt = AddText(root, "", new Vector2(.5f, 0), new Vector2(0, 88), new Vector2(630, 56), 27);
-            badge = AddText(root, "", top, new Vector2(0, -37), new Vector2(520, 62), 25);
+            badge = AddText(root, "", top, new Vector2(0, -118), new Vector2(520, 62), 25);
             badge.color = Gold;
             BuildMap(root, circle, triangle);
         }
@@ -75,7 +76,7 @@ namespace BullyingGame.Prologue
         {
             player = actor;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(192)), true);
+            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(192)));
         }
 
         internal void SetMinimapTarget(Transform destination, Transform identity = null)
@@ -100,11 +101,30 @@ namespace BullyingGame.Prologue
 
         private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
 
-        private RectTransform BuildMinimap(RectTransform root, Sprite circle, bool onRight)
+        private static TMPro.TMP_Text AddObjective(RectTransform root)
+        {
+            var assets = Level03PresentationAssets.Load();
+            var bar = StoryOverlay.Rect(root, "Tujuan Quest", new Vector2(0, -44), new Vector2(870, 60));
+            bar.anchorMin = bar.anchorMax = new Vector2(.5f, 1);
+            var image = bar.gameObject.AddComponent<Image>();
+            image.sprite = assets?.ObjectiveBackground;
+            image.raycastTarget = false;
+            if (!image.sprite) image.color = PanelColor;
+            var text = StoryOverlay.Text(bar, "Tujuan", "", Vector2.zero, new Vector2(820, 54), 30);
+            if (assets?.ObjectiveFont) text.font = assets.ObjectiveFont;
+            text.alignment = TMPro.TextAlignmentOptions.Center;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 22;
+            text.fontSizeMax = 30;
+            bar.gameObject.SetActive(false);
+            return text;
+        }
+
+        private RectTransform BuildMinimap(RectTransform root, Sprite circle)
         {
             var center = Vector2.one * .5f;
-            var mini = AddImage(root, "Minimap", onRight ? Vector2.one : Vector2.up,
-                new Vector2(onRight ? -132 : 132, -132), Vector2.one * 218, new Color32(20,36,55,255), circle);
+            var mini = AddImage(root, "Minimap", Vector2.one,
+                new Vector2(-132, -132), Vector2.one * 218, new Color32(20,36,55,255), circle);
             AddImage(mini.transform, "Rim", center, Vector2.zero, Vector2.one * 208, new Color32(254,227,157,255), circle);
             var area = AddImage(mini.transform, "Area", center, Vector2.zero, Vector2.one * 202,
                 new Color32(91,148,131,255), circle);
@@ -238,7 +258,7 @@ namespace BullyingGame.Prologue
         internal void SetObjective(string text, Transform destination, bool gps)
         {
             objective.text = text;
-            objective.rectTransform.anchoredPosition = new Vector2(gameObject.scene.name == "Tutorial" ? 258 : -258, text == "Bicara dengan Bima" ? -224 : -48);
+            objective.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(text));
             SetMinimapTarget(destination);
             SetRoute(null);
             if (destination == null) lesson.gameObject.SetActive(false);

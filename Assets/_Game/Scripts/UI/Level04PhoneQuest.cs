@@ -30,8 +30,8 @@ namespace BullyingGame.UI
 
         private void Inbox()
         {
-            view.Page("HP AJI   /   GRUP KELAS", "Simpan bukti", "Pilih tiga bukti yang perlu dilihat Bu Ratna.",
-                "Semalam, setelah kiriman Memet muncul...", "Simpan bukti", CheckEvidence);
+            view.Page("HP AJI   /   GRUP KELAS", "Siapkan bukti", "Pilih tiga bagian dari chat semalam untuk ditunjukkan ke Bu Ratna.",
+                "Bima mengizinkan Bu Ratna melihat fotonya.", "Tandai bukti", CheckEvidence);
             string[] options =
             {
                 "Pesan pribadi\nIsi curhat teman",
@@ -63,7 +63,7 @@ namespace BullyingGame.UI
         {
             string caption = string.IsNullOrWhiteSpace(posts[0].Caption) ? "Memet mengajak teman sekelas mengejek Bima." : posts[0].Caption;
             view.Info("Memet menulis\n\n" + caption, Count + " / 3 bukti dipilih",
-                error ?? "Simpan di HP Aji. Jangan teruskan foto ke teman lain.", error != null);
+                error ?? "Cari foto Bima, tulisan Memet, dan apa yang terjadi setelahnya.", error != null);
         }
 
         private void CheckEvidence()
@@ -76,9 +76,9 @@ namespace BullyingGame.UI
                 EvidenceInfo("Cari foto, teks yang menyertainya, dan apa yang terjadi sesudahnya.");
             else
             {
-                view.Page("HP AJI   /   PRIBADI", "Bukti tersimpan", "Tunjukkan langsung kepada Bu Ratna di kantor guru.",
-                    "Hanya di HP Aji", "Temui guru", Finish);
-                view.Info("Foto editan Bima\nTeks dari Memet\nBima dan Radit keluar", "3 bukti tersimpan", "Tidak ada foto yang diteruskan.");
+                view.Page("HP AJI   /   PRIBADI", "Bukti siap", "Tunjukkan langsung kepada Bu Ratna di kantor guru.",
+                    "Hanya di HP Aji", "Tutup HP", Finish);
+                view.Info("Foto editan Bima\nTeks dari Memet\nBima dan Radit keluar", "3 bukti ditandai", "Tidak ada foto yang diteruskan.");
                 view.Receipt("Aku bisa cerita ke Bu Ratna tanpa bikin foto ini makin tersebar.");
             }
         }
@@ -172,7 +172,7 @@ namespace BullyingGame.UI
             view.Page(repair ? "HP MEMET   /   GRUP KELAS" : "AJI   /   BU RATNA", repair ? "Tulis pesan ke grup" : "Sampaikan laporan",
                 repair ? "Pilih satu per baris. Minta maaf, minta hapus, lalu cegah foto tersebar." :
                     "Pilih satu per baris. Minta bantuan, ceritakan kejadian, lalu sebutkan tempat dan waktunya.",
-                repair ? "3 kiriman ditarik. Sekarang tulis pesanmu." : "Bicara empat mata dengan Bu Ratna.",
+                repair ? "3 kiriman ditarik. Sekarang tulis pesanmu." : "Ceritakan ke Bu Ratna tanpa meneruskan foto.",
                 repair ? "Kirim ke grup" : "Ucapkan", Submit);
             for (int i = 0; i < choices.Length; i++)
             {

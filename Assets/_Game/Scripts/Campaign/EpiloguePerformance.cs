@@ -17,6 +17,7 @@ namespace BullyingGame.Campaign
         private readonly Dictionary<Transform, Pose> poses = new();
         private readonly Dictionary<Transform, UnityEngine.Pose> home = new();
         private Transform speaker, exhibitCamera;
+        private Renderer exhibit;
         private float elapsed;
 
         private sealed class Pose
@@ -35,6 +36,8 @@ namespace BullyingGame.Campaign
             director = GetComponent<CampaignChapterDirector>();
             player = director.Player.transform;
             foreach (Transform actor in transform.Find("Characters")) cast[actor.name] = actor;
+            var artwork = transform.Find("Properti misi/Karya Sikka");
+            if (artwork) exhibit = artwork.GetComponent<Renderer>();
         }
 
         internal Transform NearestFriend()
@@ -149,6 +152,7 @@ namespace BullyingGame.Campaign
                 foreach (var entry in cast.Values)
                     if (entry != focus && Blocks(entry, focus, dir, distance)) score -= 2;
                 if (player != focus && Blocks(player, focus, dir, distance)) score -= 2;
+                if (HiddenByExhibit(point, look)) score -= 2;
                 if (score <= bestScore) continue;
                 bestScore = score;
                 best = point;
@@ -156,6 +160,16 @@ namespace BullyingGame.Campaign
             best.y += .25f;
             conversation.transform.SetPositionAndRotation(best, Quaternion.LookRotation(look - best));
             conversation.gameObject.SetActive(true);
+        }
+
+        // The artwork has no collider, so the camera sweep cannot see it.
+        private bool HiddenByExhibit(Vector3 point, Vector3 look)
+        {
+            if (!exhibit || !exhibit.gameObject.activeInHierarchy) return false;
+            var board = exhibit.bounds;
+            if (board.SqrDistance(point) < .8f * .8f) return true;
+            board.Expand(.35f);
+            return board.IntersectRay(new Ray(point, look - point), out float hit) && hit < Vector3.Distance(point, look);
         }
 
         private static bool Blocks(Transform actor, Transform focus, Vector3 dir, float distance)

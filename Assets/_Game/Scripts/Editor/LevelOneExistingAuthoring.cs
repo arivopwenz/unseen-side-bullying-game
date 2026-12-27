@@ -68,7 +68,7 @@ namespace BullyingGame.EditorTools
         public static void PrepareCutscenes()
         {
             var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            foreach (var path in new[] { "Assets/_Game/Scenes/Levels/Level_01/Cutscene perkenalan kelas.unity", "Assets/_Game/Scenes/Levels/Level_01/BekalCutscene.unity" })
+            foreach (var path in new[] { "Assets/_Game/Scenes/Levels/Prologue/cutscene/Cutscene perkenalan kelas.unity", "Assets/_Game/Scenes/Levels/Level_01/cutscene/BekalCutscene.unity" })
             {
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
                 System.IO.Directory.CreateDirectory("Logs/BeforeLevelOneAdaptation");

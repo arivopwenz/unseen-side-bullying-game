@@ -755,29 +755,15 @@ namespace BullyingGame.LevelOne
 
             if (tutorialDialogue != null)
             {
-                hint = advanceHint;
-                if (hint != null && hint.TryGetComponent<Text>(out var legacyHint))
-                    legacyHint.text = StoryInput.NextHint;
-                if (hint != null && hint.TryGetComponent<TMP_Text>(out var tmpHint))
-                    tmpHint.text = StoryInput.NextHint;
-                if (hint == null)
-                {
-                    var label = Text(modal, "Lanjut dialog", StoryInput.NextHint, Vector2.zero, new Vector2(220, 50), 23);
-                    hint = label.gameObject;
-                    label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.78f, .13f);
-                    if (epilogue)
-                    {
-                        label.font = dialogueFont;
-                        label.alignment = TextAlignmentOptions.Center;
-                        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.75f, .085f);
-                        var bg = StoryOverlay.Rect(modal, "Latar lanjut", Vector2.zero, new Vector2(202, 50));
-                        bg.anchorMin = bg.anchorMax = label.rectTransform.anchorMin;
-                        bg.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Dialogue;
-                        label.transform.SetParent(bg, false);
-                        label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.one * .5f;
-                        hint = bg.gameObject;
-                    }
-                }
+                if (advanceHint != null) advanceHint.SetActive(false);
+                var bg = StoryOverlay.Rect(modal, "Latar lanjut", Vector2.zero, new Vector2(202, 50));
+                bg.anchorMin = bg.anchorMax = new Vector2(.75f, .085f);
+                bg.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Dialogue;
+                var label = Text(bg, "Lanjut dialog", StoryInput.NextHint, Vector2.zero, new Vector2(190, 46), 23);
+                var hintFont = dialogueFont != null ? dialogueFont : Level03PresentationAssets.Load()?.ObjectiveFont;
+                if (hintFont != null) label.font = hintFont;
+                label.alignment = TextAlignmentOptions.Center;
+                hint = bg.gameObject;
                 if (skippable)
                 {
                     skipButton = StoryOverlay.Button(modal, "Lewati adegan", Vector2.zero, new Vector2(215, 50), Finish);
@@ -1161,22 +1147,12 @@ namespace BullyingGame.LevelOne
             finished((!timed || remaining > 0f) && confirmed ? selected : -1, Mathf.Max(0, remaining));
         }
 
-        public void ShowDialogueQuestCard(string objectiveText, Action finished)
-            => ShowDialogueQuestCard(objectiveText, finished, null);
-
+        // Every quest opens with the same card animation.
         internal void ShowWordQuestIntro(string objective, Action finished)
         {
             var sprite = wordCardImage && wordCardImage.sprite ? wordCardImage.sprite : Level03PresentationAssets.Load()?.WordCard;
             if (sprite) ShowQuestIntro(sprite, objective, finished);
-            else ShowDialogueQuestCard(objective, finished);
-        }
-
-        internal void ShowDialogueQuestCard(string objectiveText, Action finished, float? holdSeconds)
-        {
-            if (wordCardArtwork != null && wordCardImage != null && wordCardImage.sprite != null)
-                ShowCardArtwork(wordCardArtwork, wordCardImage, finished, objectiveText,
-                    useRealTime: objectiveAtTop, holdSeconds: holdSeconds);
-            else ShowCard("Kartu Kata", objectiveText, finished);
+            else ShowCard("Kartu Kata", objective, finished);
         }
 
         public void ShowActionCard(string objectiveText, Action finished)
@@ -1367,7 +1343,7 @@ namespace BullyingGame.LevelOne
                         {
                             "Raka: Met, udahlah. Kayaknya kita keterlaluan.",
                             "Memet: Terserah!",
-                            "Raka: Ji, botolnya ada di atas tumpukan peti. Bekalnya ada di meja kelas 8B.",
+                            "Raka: Ji, botolnya ada di atas tumpukan peti. Bekalnya ada di meja kelas VIII B.",
                             "Memet: Rak! Kenapa kamu kasih tahu dia?!"
                         } : Array.Empty<string>();
                     var lines = new[] { "Aji: " + string.Join(" ", phrases) }.Concat(replies).ToArray();
@@ -1767,7 +1743,7 @@ namespace BullyingGame.LevelOne
             {
                 Select(StoryOverlay.Button(p, "Lanjut", new Vector2(-430, -270), new Vector2(240, 62), close));
                 StoryOverlay.Button(p, "Simpan", new Vector2(-145, -270), new Vector2(240, 62), saveAction);
-                StoryOverlay.Button(p, "Ulang Level 1", new Vector2(145, -270), new Vector2(240, 62), restart);
+                StoryOverlay.Button(p, "Mulai ulang", new Vector2(145, -270), new Vector2(240, 62), restart);
                 StoryOverlay.Button(p, "Menu Utama", new Vector2(430, -270), new Vector2(240, 62), returnToMenu);
                 if (openTutorial != null)
                     StoryOverlay.Button(p, "Panduan Kontrol", new Vector2(0, -355), new Vector2(300, 58), openTutorial);
@@ -1776,12 +1752,17 @@ namespace BullyingGame.LevelOne
             {
                 Select(StoryOverlay.Button(p, "Lanjut", new Vector2(-380, -345), new Vector2(260, 65), close));
                 StoryOverlay.Button(p, "Simpan", new Vector2(0, -345), new Vector2(260, 65), saveAction);
-                StoryOverlay.Button(p, "Ulang Level 1", new Vector2(380, -345), new Vector2(260, 65), restart);
+                StoryOverlay.Button(p, "Mulai ulang", new Vector2(380, -345), new Vector2(260, 65), restart);
             }
         }
         public void ConfirmRestart(Action yes, Action no, string message = "Progres pada bagian ini akan dimulai ulang.")
         {
-            var p = Modal("ULANG BAGIAN INI?");
+            // Cancel must return to the same puzzle, including the player's unfinished answer.
+            var previous = preserveQuestKataOnModal;
+            preserveQuestKataOnModal = true;
+            RectTransform p;
+            try { p = Modal("ULANG BAGIAN INI?"); }
+            finally { preserveQuestKataOnModal = previous; }
             Text(p, "Warning", message, Vector2.zero, new Vector2(1100, 200), 30);
             cancelModal = no;
             Select(StoryOverlay.Button(p, "Batal", new Vector2(-220, -345), new Vector2(260, 65), no));

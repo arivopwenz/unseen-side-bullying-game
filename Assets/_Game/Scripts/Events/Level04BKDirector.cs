@@ -16,7 +16,7 @@ namespace BullyingGame.Events
         [SerializeField] private Level03DialoguePresentation dialogue;
         [SerializeField] private QuestKataUIController cards;
         [SerializeField] private Level04PressureView pressure;
-        [SerializeField] private Transform memet, aji, teacher;
+        [SerializeField] private Transform memet, aji, teacher, counselor;
         [SerializeField] private Animator memetAnimator;
         [SerializeField] private CinemachineCamera breakdownCamera;
         [SerializeField] private WordCardData[] rounds;
@@ -63,7 +63,7 @@ namespace BullyingGame.Events
         {
             SetState(GameState.Quest);
             pressure.SetPressure(round / (float)rounds.Length, $"Respons Memet {round + 1}/{rounds.Length}");
-            view.ShowDialogueQuestCard("Isi tiga kotak dari kiri ke kanan, lalu pilih Ucapkan.", OpenRound, 3.15f);
+            view.ShowWordQuestIntro("Isi tiga kotak dari kiri ke kanan, lalu pilih Ucapkan.", OpenRound);
         }
 
         private void OpenRound()
@@ -84,7 +84,8 @@ namespace BullyingGame.Events
                     Line("Memet", data.Response),
                     Line("Aji", "Aku dengar kamu takut bakal ditertawakan juga. Aku tahu rasanya nunggu HP bunyi dan mikir, siapa lagi yang sudah lihat? Itu yang aku rasain sejak semalam."),
                     Line("Aji", "Aku mau dengar kamu, Met. Dan aku tetap minta satu hal. Tolong bantu kami hentikan fotonya beredar."),
-                    Line("Bu Ratna", "Kita berhenti dulu. Memet, kamu boleh ambil waktu. Ibu akan bantu urus kiriman itu bersama kalian.")
+                    Line("Pak Damar", "Kamu sudah mengaku, Memet. Sekarang jelaskan ke saya. Kenapa kamu tega menyebarkan foto temanmu?"),
+                    Line("Bu Ratna", "Sebentar, Pak. Memet, kamu boleh ambil waktu. Kami tetap di sini.")
                 }, ArmOutburst);
                 return;
             }
@@ -170,7 +171,9 @@ namespace BullyingGame.Events
             yield return new WaitForSecondsRealtime(6f);
             view.ShowCompanionGuidance("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
             yield return new WaitForSecondsRealtime(6f);
-            view.ShowCompanionGuidance("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Beni secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
+            view.ShowCompanionGuidance("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
+            yield return new WaitForSecondsRealtime(7f);
+            view.ShowCompanionGuidance("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
             yield return new WaitForSecondsRealtime(8f);
             view.HideGuidanceToast();
             PlayEnding();
@@ -195,6 +198,7 @@ namespace BullyingGame.Events
             view.ShowDialogueLines(lines, line =>
             {
                 Transform next = line.speakerName == "Bu Ratna" ? teacher :
+                    line.speakerName == "Pak Damar" && counselor ? counselor :
                     line.speakerName == "Aji" ? aji : framedPartner;
                 if (next != framedPartner)
                 {

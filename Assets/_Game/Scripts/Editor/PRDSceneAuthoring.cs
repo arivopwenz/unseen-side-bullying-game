@@ -109,7 +109,18 @@ namespace BullyingGame.EditorTools
         {
             var manager=UnityEngine.Object.FindAnyObjectByType<CutsceneManager>(FindObjectsInactive.Include);if(manager!=null)manager.gameObject.SetActive(true);
             var opening=UnityEngine.Object.FindAnyObjectByType<StoryOpeningDirector>(FindObjectsInactive.Include);opening.gameObject.SetActive(true);var director=Field<PlayableDirector>(opening,"timeline");
-            var timeline=ScriptableObject.CreateInstance<TimelineAsset>();string path=Art+"Opening0"+number+".playable";var existing=AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);if(existing!=null){timeline=existing;foreach(var t in timeline.GetOutputTracks().ToArray())timeline.DeleteTrack(t);}else AssetDatabase.CreateAsset(timeline,path);
+            string folder = number == 2 || number == 3 ? "Cutscene" : "cutscene";
+            string path = $"Assets/_Game/Scenes/Levels/Level_{number:00}/{folder}/Opening{number:00}.playable";
+            var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
+            if (timeline == null)
+            {
+                timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+                AssetDatabase.CreateAsset(timeline, path);
+            }
+            else
+            {
+                foreach (var oldTrack in timeline.GetOutputTracks().ToArray()) timeline.DeleteTrack(oldTrack);
+            }
             director.playableAsset=timeline;director.playOnAwake=false;var receiver=C<SignalReceiver>(director.gameObject);
             var signal=Load<SignalAsset>("OpeningSignal");if(signal==null){signal=ScriptableObject.CreateInstance<SignalAsset>();AssetDatabase.CreateAsset(signal,Art+"OpeningSignal.asset");}
             for(int i=receiver.Count()-1;i>=0;i--)receiver.RemoveAtIndex(i);

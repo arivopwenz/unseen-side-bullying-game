@@ -28,6 +28,10 @@ namespace BullyingGame.Campaign
         public string campaignId = "UNSEEN_SIDE";
         public int activeChapter = 1, unlockedChapter = 1;
         public bool complete;
+        // The next chapter was unlocked, but its playable opening has not been entered yet.
+        public bool libraryOpeningPending;
+        // Last Prologue part reached. Empty means there is nothing to resume.
+        public string prologuePart = "";
         public string exhibitChoice = "UNSET", reportChoice = "UNSET";
         public string[] completedStepIds = Array.Empty<string>();
         public string[] journal = Array.Empty<string>();
@@ -120,19 +124,56 @@ namespace BullyingGame.Campaign
         }
         const string ChapterTwoReport = "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.";
 
-        internal static bool ResetChapterTwoQuests()
+        internal const string ChapterThreePartOne = "L03/part1";
+        internal const string ChapterFourOffice = "L04/office";
+        internal const string ChapterFourConversation = "L04/conversation";
+
+        // The active story can move back on replay. Unlocks must never move back with it.
+        internal static void BeginChapter(CampaignProgress data, int chapter)
+        {
+            data.activeChapter = chapter;
+            data.unlockedChapter = Mathf.Max(chapter, data.unlockedChapter);
+            data.libraryOpeningPending = false;
+            data.chapters = data.chapters.Where(p => p.chapter != chapter).ToArray();
+            string prefix = $"L{chapter:00}";
+            data.completedStepIds = data.completedStepIds.Where(id => id == null ||
+                (!id.StartsWith(prefix + "/", StringComparison.Ordinal) &&
+                 !id.StartsWith(prefix + "-", StringComparison.Ordinal))).ToArray();
+            if (chapter == 2)
+                data.journal = data.journal.Where(entry => entry != ChapterTwoReport).ToArray();
+            if (chapter == 5)
+            {
+                data.complete = false;
+                data.exhibitChoice = "UNSET";
+            }
+        }
+
+        internal static bool BeginChapter(int chapter)
         {
             var data = Load();
             if (LastError != null) return false;
-            // Replay clears the chapter's quest history while retaining chapter unlocks.
-            data.chapters = data.chapters.Where(p => p.chapter != 2).ToArray();
-            data.completedStepIds = data.completedStepIds
-                .Where(id => id == null || !id.StartsWith("L02/", StringComparison.Ordinal)).ToArray();
-            data.journal = data.journal.Where(entry => entry != ChapterTwoReport).ToArray();
+            BeginChapter(data, chapter);
             return Write(data);
         }
 
-        internal const string ChapterThreePartOne = "L03/part1";
+        internal static bool SetProloguePart(string part)
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            if ((data.prologuePart ?? "") == part) return true;
+            data.prologuePart = part;
+            if (Write(data)) return true;
+            Debug.LogWarning(LastError);
+            return false;
+        }
+
+        internal static void MarkRoomEntry(string marker)
+        {
+            var data = Load();
+            if (LastError != null || data.activeChapter != 4 || data.completedStepIds.Contains(marker)) return;
+            data.completedStepIds = data.completedStepIds.Append(marker).ToArray();
+            if (!Write(data)) Debug.LogWarning(LastError);
+        }
 
         internal static bool AcceptChapterThreePartOne()
         {
@@ -149,8 +190,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            if (data.activeChapter >= 5) return true;
-            data.activeChapter = data.unlockedChapter = 5;
+            BeginChapter(data, 5);
             return Write(data);
         }
 
@@ -158,9 +198,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            if (data.activeChapter >= 4) return true;
-            data.activeChapter = 4;
-            data.unlockedChapter = Mathf.Max(4, data.unlockedChapter);
+            BeginChapter(data, 4);
             return Write(data);
         }
 
@@ -168,9 +206,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            if (data.completedStepIds.Contains("L02/report") && data.unlockedChapter >= 3) return true;
-            data.unlockedChapter = Mathf.Max(3, data.unlockedChapter);
-            data.activeChapter = Mathf.Max(3, data.activeChapter);
+            BeginChapter(data, 3);
             data.completedStepIds = data.completedStepIds.Union(new[] { "L02/report" }).ToArray();
             AddJournal(data, ChapterTwoReport);
             return Write(data);
@@ -180,8 +216,8 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            data.unlockedChapter = Mathf.Max(2, data.unlockedChapter);
-            if (data.activeChapter == 1) data.activeChapter = 2;
+            BeginChapter(data, 2);
+            data.libraryOpeningPending = true;
             if (!data.completedStepIds.Contains("L01/report"))
                 data.completedStepIds = data.completedStepIds.Concat(new[] { "L01/report" }).ToArray();
             AddJournal(data, "Bima • Observasi Aji: barang diambil di kantin. Botol dan bekal sudah dikembalikan.");

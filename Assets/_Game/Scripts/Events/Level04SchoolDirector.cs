@@ -10,6 +10,7 @@ using BullyingGame.UI.Transitions;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Timeline;
 
 namespace BullyingGame.Events
 {
@@ -28,7 +29,11 @@ namespace BullyingGame.Events
         [SerializeField] private CinemachineCamera gameplayCamera;
         [SerializeField] private GameObject sikka;
 
+        [Header("Pembukaan Chapter 4")]
+        [SerializeField] private TimelineAsset corridorOpening, enteringOffice, teacherGreeting;
+
         private PlayerInputHandler currentPlayer;
+        private Level04Opening opening;
         private bool awaitingReport, doorReached;
 
         private int dialogueOpened;
@@ -40,19 +45,31 @@ namespace BullyingGame.Events
             view.UseTutorialDialogue();
             view.EnableStoryQuestHud(aji.transform);
             SetState(GameState.Cinematic);
+            opening = gameObject.AddComponent<Level04Opening>();
+            opening.Prepare(view, reportingGroup, walk.Raka, gameplayCamera);
             yield return null;
             while (Campaign.ChapterClosingTransition.IsOpening ||
                    (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading))
                 yield return null;
+            currentPlayer.SetCursorLock(false);
+            yield return opening.Play(Level04Opening.Part.Corridor, corridorOpening);
             SetState(GameState.Quest);
-            Level04PhoneQuest.Evidence(VisitTeacher);
+            Level04PhoneQuest.Evidence(() => StartCoroutine(EnterOffice()));
+        }
+
+        private IEnumerator EnterOffice()
+        {
+            SetState(GameState.Cinematic);
+            currentPlayer.SetCursorLock(false);
+            yield return opening.Play(Level04Opening.Part.Door, enteringOffice);
+            VisitTeacher();
         }
 
         private void VisitTeacher()
         {
             awaitingReport = true;
             SetState(GameState.Playing);
-            view.ShowStoryObjective("Temui Bu Ratna di kantor guru", reportPoint);
+            view.ShowStoryObjective("Masuk ke kantor guru dan temui Bu Ratna", reportPoint);
         }
 
         private void LateUpdate()
@@ -70,10 +87,18 @@ namespace BullyingGame.Events
         {
             if (!CanReport || interactor != aji.gameObject) return;
             awaitingReport = false;
+            StartCoroutine(GreetTeacher());
+        }
+
+        private IEnumerator GreetTeacher()
+        {
+            SetState(GameState.Cinematic);
+            currentPlayer.SetCursorLock(false);
+            yield return opening.Play(Level04Opening.Part.Greeting, teacherGreeting);
             Talk(teacher, new[]
             {
-                "Aji: Bu, boleh minta waktu sebentar? Ada yang mau kami ceritakan. Tapi saya takut nanti malah makin ramai.",
-                "Bu Ratna: Boleh, Ji. Kita bicara di sini saja, ya. Ibu dengarkan. Apa yang terjadi?"
+                "Aji: Bu, kami mau cerita soal grup kelas. Boleh bicara sebentar?",
+                "Bu Ratna: Tentu, Ji. Pelan-pelan saja. Apa yang terjadi?"
             }, ChooseReport);
         }
 
@@ -82,11 +107,13 @@ namespace BullyingGame.Events
             SetState(GameState.Quest);
             Level04PhoneQuest.Report(() => Talk(teacher, new[]
             {
-                "Aji: Bu, kami mau melaporkan penyebaran foto tanpa izin di grup kelas semalam.",
-                "Aji: Memet mengirim foto editan kami. Bima sama Radit sampai keluar dari grup. Ini buktinya, Bu. Boleh Ibu saja yang lihat?",
-                "Bu Ratna: Boleh. Ibu sudah lihat. Simpan dulu HP-mu, ya. Kamu nggak perlu meneruskan foto itu ke siapa pun.",
-                "Bu Ratna: Terima kasih kalian sudah datang. Ibu akan bantu. Di ruang BK kita bisa bicara tanpa didengar orang-orang di koridor.",
-                "Bu Ratna: Raka, sampaikan ke Memet bahwa Ibu memanggilnya. Kami tunggu di depan ruang BK."
+                "Aji: Memet yang kirim fotonya, Bu. Setelah itu, Bima sama Radit keluar dari grup.",
+                "Aji: Ini foto Bima. Dia sudah bilang boleh saya tunjukkan ke Ibu saja. Foto Radit tetap saya tutup, ya, Bu.",
+                "Bu Ratna: Iya, Ji. Terima kasih sudah tanya dulu ke temanmu. Sekarang simpan HP-nya, ya.",
+                "Bu Ratna: Kita lanjut di ruang BK, yuk. Di sana lebih tenang. Ibu mau dengar cerita kalian satu per satu.",
+                "Radit: Ruang BK? Di sana ada Pak Damar, Bu. Beliau kan galak...",
+                "Bu Ratna: Pak Damar memang tegas, Dit. Justru karena beliau nggak mau ada murid yang disakiti.",
+                "Bu Ratna: Raka, tolong ajak Memet ke ruang BK. Ibu tunggu kalian di depan pintu, ya."
             }, () => StartCoroutine(SwitchPerspective())));
         }
 
@@ -95,6 +122,9 @@ namespace BullyingGame.Events
             SetState(GameState.Cinematic);
             yield return transition.Close();
             yield return new WaitForSecondsRealtime(TransitionHoldSeconds);
+            // A skipped greeting must not strand slower pupils in the doorway.
+            opening.Finish();
+            Destroy(opening);
             for (int i = 0; i < reportingGroup.Length; i++)
             {
                 var controller = reportingGroup[i].GetComponent<CharacterController>();
@@ -118,6 +148,7 @@ namespace BullyingGame.Events
             {
                 "Raka: Met, Bu Ratna memanggilmu. Katanya kita ditunggu di dekat ruang BK.",
                 "Memet: Aku? Kamu habis dari sana, Rak?",
+                "Memet: Ada Pak Damar juga? Habis aku, Rak.",
                 "Raka: Ayo. Aku antar sampai pintunya."
             }, () =>
             {

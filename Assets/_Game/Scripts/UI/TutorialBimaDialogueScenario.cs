@@ -45,7 +45,7 @@ namespace BullyingGame.UI
 
         [Header("Interaction Settings")]
         [SerializeField, Min(1f)] private float talkRange = 4.0f;
-        [SerializeField] private string approachHint = "Dekati Bima untuk bertanya arah ke Kelas VIII A";
+        [SerializeField] private string approachHint = "Dekati Bima untuk berangkat ke Kelas VIII A";
         [SerializeField] private string followObjectiveHint = "Menuju pintu Kelas VIII A untuk mengikuti Bima";
         [SerializeField] private string continueHint = "\n<size=15><i>(Tekan E / A / Enter untuk lanjut)</i></size>";
 
@@ -63,13 +63,48 @@ namespace BullyingGame.UI
         private bool _isDialogueOpen;
         private bool _completed;
         private bool _prevPlayerInputEnabled;
+        private RectTransform _nextHint;
+        private TMPro.TMP_Text _nextHintText;
 
         private void Awake()
         {
+            ApplyStoryStyle();
             if (dialogPanel != null) dialogPanel.SetActive(false);
             if (interactPromptText != null) interactPromptText.gameObject.SetActive(false);
             // Keep Bima's InteractionPrompt hidden until the final E / A tutorial step begins
             if (bimaInteractionPrompt != null) bimaInteractionPrompt.enabled = false;
+        }
+
+        // Same dark box and hint chip as the story dialogue in every chapter.
+        private void ApplyStoryStyle()
+        {
+            if (dialogPanel == null || dialogueText == null) return;
+            var box = dialogPanel.transform.Find("Canvas utama") as RectTransform;
+            if (box == null) return;
+            if (box.TryGetComponent<Image>(out var oldBackground)) oldBackground.enabled = false;
+            var panel = StoryOverlay.Rect(box, "Latar dialog", Vector2.zero, Vector2.zero);
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.SetAsFirstSibling();
+            var tile = panel.gameObject.AddComponent<WordResultTile>();
+            tile.Style = WordResultTile.TileStyle.Dialogue;
+            tile.raycastTarget = false;
+            dialogueText.fontSize = 27;
+            dialogueText.resizeTextForBestFit = true;
+            dialogueText.resizeTextMinSize = 18;
+            dialogueText.resizeTextMaxSize = 27;
+
+            _nextHint = StoryOverlay.Rect(box, "Latar lanjut", new Vector2(-101, -29), new Vector2(202, 50));
+            _nextHint.anchorMin = _nextHint.anchorMax = Vector2.right;
+            _nextHint.anchoredPosition = new Vector2(-101, -29);
+            var chip = _nextHint.gameObject.AddComponent<WordResultTile>();
+            chip.Style = WordResultTile.TileStyle.Dialogue;
+            chip.raycastTarget = false;
+            _nextHintText = StoryOverlay.Text(_nextHint, "Lanjut dialog", "", Vector2.zero, new Vector2(190, 46), 23);
+            _nextHintText.alignment = TMPro.TextAlignmentOptions.Center;
+            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
+            if (font) _nextHintText.font = font;
+            _nextHint.gameObject.SetActive(false);
         }
 
         private void OnDisable()
@@ -235,7 +270,13 @@ namespace BullyingGame.UI
             if (dialogueText != null)
             {
                 dialogueText.supportRichText = true;
-                dialogueText.text = page + (ready ? continueHint : "");
+                dialogueText.text = page + (ready && !_nextHint ? $"\n<size=15><i>{StoryInput.NextHint}</i></size>" : "");
+            }
+
+            if (_nextHint)
+            {
+                _nextHintText.text = StoryInput.NextHint;
+                _nextHint.gameObject.SetActive(ready);
             }
         }
 

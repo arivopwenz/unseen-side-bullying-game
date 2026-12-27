@@ -106,12 +106,16 @@ namespace BullyingGame.LevelOne
             if (IsDayTwo) BullyingGame.Audio.StoryMusic.FollowSearch(this);
             RefreshPrompts();
             LevelOneCheckpoint.UseDayTwo = IsDayTwo;
-            if (ChapterSceneFlow.ConsumeFreshLevelOneStart(gameObject.scene))
+            bool fresh = ChapterSceneFlow.ConsumeFreshLevelOneStart(gameObject.scene);
+            bool library = dayTwo != null && dayTwo.HasLibraryRoute;
+            Progress = fresh ? LevelOneCheckpoint.NewProgress() : library
+                ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
+                : LevelOneCheckpoint.Load(content.Steps.Length);
+            // A terminal save is history, never a new playable objective.
+            if (Progress.step >= content.Steps.Length)
                 Progress = LevelOneCheckpoint.NewProgress();
-            else
-                Progress = dayTwo != null && dayTwo.HasLibraryRoute
-                    ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
-                    : LevelOneCheckpoint.Load(content.Steps.Length);
+            if (fresh && !Campaign.CampaignCheckpoint.BeginChapter(1))
+                Debug.LogWarning(Campaign.CampaignCheckpoint.LastError, this);
             if (IsDayTwo && !Progress.gardenRoute)
             {
                 if (Progress.step >= 3 && Progress.step <= 5)
@@ -235,6 +239,7 @@ namespace BullyingGame.LevelOne
                 if (view.HasDialoguePages && StoryInput.TalkPressed) view.AdvanceDialogue();
                 return;
             }
+            if (Cinematics.CutsceneControls.Active != null) return;
             if (gameOverUI != null && gameOverUI.IsShowing) return;
             if (IsModal)
             {
@@ -489,7 +494,7 @@ namespace BullyingGame.LevelOne
             dayTwo.BeginStoryShot();
             void Open() => view.ShowDayTwoPuzzle(current.puzzle, Progress, () =>
             {
-                AddJournal($"Menurut Raka, botol Bima ada di atas tumpukan peti di {dayTwo.BottleSearchLocation}. Bekalnya ada di meja kelas 8B.");
+                AddJournal($"Menurut Raka, botol Bima ada di atas tumpukan peti di {dayTwo.BottleSearchLocation}. Bekalnya ada di meja kelas VIII B.");
                 Resolve(current);
             }, CloseModal, Save);
             view.ShowLines(new[]
@@ -756,7 +761,7 @@ namespace BullyingGame.LevelOne
             IsDayTwo && Step.id == "incident" && (Progress.bimaPackedLunch || dayTwo.HasLibraryRoute) ? dayTwo.CanteenObjective :
             IsDayTwo && Step.id == "words" ? "Susul Memet dan Raka." :
             IsDayTwo && Searching && !Progress.bottleTaken ? $"Cari botol Bima di {dayTwo.BottleSearchLocation}." :
-            IsDayTwo && Searching && Progress.bottleTaken ? "Hindari Memet dan ambil bekal di kelas 8B." :
+            IsDayTwo && Searching && Progress.bottleTaken ? "Hindari Memet dan ambil bekal di kelas VIII B." :
             IsDayTwo && Step.id == "return" && !Progress.safeZoneReached ? "Pergi ke tempat yang aman." :
             IsDayTwo && Step.id == "return" && Progress.safeZoneReached ? "Kembalikan botol dan bekal kepada Bima." :
             IsDayTwo && Step.id == "report" ? "Temui Bu Ratna bersama Bima." :

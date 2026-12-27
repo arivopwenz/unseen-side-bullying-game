@@ -8,17 +8,17 @@ namespace BullyingGame.UI
     internal sealed class ClassroomDuelView
     {
         private readonly GameObject root;
-        private readonly TMP_Text objective, clock, feedback, exitLabel;
+        private readonly TMP_Text objective, clock, feedback, exitLabel, countdown;
         private readonly RectTransform choices;
         private readonly TMP_Text[] answerLabels;
-        private readonly Image[] answerCards;
+        private readonly WordResultTile[] answerCards;
         private readonly RectTransform responseFill, dodgeCard;
-        private readonly TMP_Text dodgeLabel, dodgeHeading, dodgeInstruction;
-        private readonly WordResultTile dodgeSuccess;
-        private readonly DodgeTimingBar timingBar;
+        private readonly TMP_Text dodgeHeading, dodgeInstruction;
+        private readonly TMP_Text[] buttonLabels = new TMP_Text[3];
+        private readonly DodgeSequenceBar sequenceBar;
         private readonly RectTransform escapeCard;
         private readonly TMP_Text escapeLabel;
-        private readonly Image dodgeIcon, escapeIcon;
+        private readonly Image escapeIcon;
         private readonly DodgeTimerRing escapeRing;
         private readonly Image[] lifePips;
         private readonly DuelImpactGraphic impactGraphic;
@@ -83,6 +83,15 @@ namespace BullyingGame.UI
             feedback.fontSizeMin = 20;
             feedback.fontSizeMax = 28;
 
+            var ready = StoryOverlay.Rect(root.transform, "Hitung mundur", Vector2.down * 245, new Vector2(142, 134));
+            var tile = ready.gameObject.AddComponent<WordResultTile>();
+            tile.Style = WordResultTile.TileStyle.Continue;
+            tile.raycastTarget = false;
+            countdown = Text(ready, "Detik", Vector2.up * 4, new Vector2(120, 118), 88);
+            if (assets != null && assets.SpeakerFont != null) countdown.font = assets.SpeakerFont;
+            countdown.color = new Color32(14, 38, 78, 255);
+            ready.gameObject.SetActive(false);
+
             exitLabel = Text(root.transform, "Penanda pintu", Vector2.zero, new Vector2(186, 50), 24);
             exitLabel.color = gold;
             exitLabel.gameObject.SetActive(false);
@@ -91,27 +100,24 @@ namespace BullyingGame.UI
             var paper = dodgeCard.gameObject.AddComponent<WordResultTile>();
             paper.Style = WordResultTile.TileStyle.Paper;
             paper.raycastTarget = false;
-            var dial = StoryOverlay.Rect(dodgeCard, "Input", new Vector2(-336, 48), new Vector2(112, 112));
-            timingBar = StoryOverlay.Rect(dodgeCard, "Waktu hindar", new Vector2(0, -51), new Vector2(768, 74))
-                .gameObject.AddComponent<DodgeTimingBar>();
-            timingBar.raycastTarget = false;
-            dodgeLabel = Text(dial, "Tombol hindar", Vector2.zero, new Vector2(94, 80), 56);
-            dodgeIcon = KeyIcon(dial, Vector2.zero, new Vector2(98, 86));
-            dodgeSuccess = StoryOverlay.Rect(dial, "Berhasil", Vector2.zero, new Vector2(90, 90))
-                .gameObject.AddComponent<WordResultTile>();
-            dodgeSuccess.Style = WordResultTile.TileStyle.Badge;
-            dodgeSuccess.raycastTarget = false;
-            dodgeHeading = Text(dodgeCard, "Aksi", new Vector2(55, 72), new Vector2(668, 58), 40);
-            dodgeInstruction = Text(dodgeCard, "Kontrol", new Vector2(55, 22), new Vector2(668, 50), 32);
+            sequenceBar = StoryOverlay.Rect(dodgeCard, "Urutan dan waktu", Vector2.zero, dodgeCard.sizeDelta)
+                .gameObject.AddComponent<DodgeSequenceBar>();
+            sequenceBar.raycastTarget = false;
+            for (int i = 0; i < buttonLabels.Length; i++)
+            {
+                buttonLabels[i] = Text(dodgeCard, "Tombol " + (i + 1), Vector2.zero, new Vector2(96, 90), 52);
+                if (assets != null && assets.SpeakerFont != null) buttonLabels[i].font = assets.SpeakerFont;
+            }
+            dodgeHeading = Text(dodgeCard, "Aksi", new Vector2(-194, 53), new Vector2(390, 58), 39);
+            dodgeInstruction = Text(dodgeCard, "Kontrol", new Vector2(-194, -3), new Vector2(380, 52), 29);
             dodgeInstruction.color = new Color32(35, 76, 133, 255);
-            if (assets != null && assets.SpeakerFont != null)
-                dodgeHeading.font = dodgeLabel.font = assets.SpeakerFont;
+            if (assets != null && assets.SpeakerFont != null) dodgeHeading.font = assets.SpeakerFont;
             if (assets != null && assets.ObjectiveFont != null) dodgeInstruction.font = assets.ObjectiveFont;
             dodgeHeading.enableAutoSizing = dodgeInstruction.enableAutoSizing = true;
             dodgeHeading.fontSizeMin = 26;
-            dodgeHeading.fontSizeMax = 40;
-            dodgeInstruction.fontSizeMin = 22;
-            dodgeInstruction.fontSizeMax = 32;
+            dodgeHeading.fontSizeMax = 39;
+            dodgeInstruction.fontSizeMin = 20;
+            dodgeInstruction.fontSizeMax = 29;
             dodgeCard.gameObject.SetActive(false);
 
             impactRect = StoryOverlay.Rect(root.transform, "Benturan", Vector2.zero, new Vector2(150, 150));
@@ -127,16 +133,22 @@ namespace BullyingGame.UI
             escapeLabel.color = gold;
             escapeCard.gameObject.SetActive(false);
 
-            choices = Backdrop(root.transform, "Respons Raka", new Vector2(0, -210), new Vector2(1140, 270));
+            choices = StoryOverlay.Rect(root.transform, "Respons Raka", new Vector2(0, -210), new Vector2(1180, 290));
+            choices.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Dialogue;
             var question = Text(choices, "Raka", Vector2.up * 89, new Vector2(1090, 48), 30);
             question.text = "Raka menoleh. Apa respons Aji?";
             answerLabels = new TMP_Text[3];
-            answerCards = new Image[3];
+            answerCards = new WordResultTile[3];
             for (int i = 0; i < answerLabels.Length; i++)
             {
-                var card = Backdrop(choices, "Pilihan " + (i + 1), new Vector2((i - 1) * 355, 0), new Vector2(330, 92));
-                answerCards[i] = card.GetComponent<Image>();
-                answerLabels[i] = Text(card, "Jawaban", Vector2.zero, new Vector2(306, 84), 22);
+                var card = StoryOverlay.Rect(choices, "Pilihan " + (i + 1), new Vector2((i - 1) * 372, -4), new Vector2(350, 118));
+                answerCards[i] = card.gameObject.AddComponent<WordResultTile>();
+                answerCards[i].Style = WordResultTile.TileStyle.Paper;
+                answerLabels[i] = Text(card, "Jawaban", Vector2.up * 5, new Vector2(312, 78), 28);
+                answerLabels[i].enableAutoSizing = true;
+                answerLabels[i].fontSizeMin = 20;
+                answerLabels[i].fontSizeMax = 28;
+                answerLabels[i].color = new Color32(16, 39, 79, 255);
             }
             var bar = Backdrop(choices, "Waktu respons", Vector2.down * 92, new Vector2(420, 8));
             responseFill = StoryOverlay.Rect(bar, "Isi", Vector2.zero, new Vector2(420, 8));
@@ -149,6 +161,12 @@ namespace BullyingGame.UI
         }
 
         internal void Show(bool visible) => root.SetActive(visible);
+
+        internal void Countdown(int seconds)
+        {
+            countdown.transform.parent.gameObject.SetActive(seconds > 0);
+            countdown.text = seconds.ToString();
+        }
 
         internal void Status(float time, string goal, string action, bool cue)
         {
@@ -169,27 +187,34 @@ namespace BullyingGame.UI
 
         internal void HideDodgePrompt() => dodgeCard.gameObject.SetActive(false);
 
-        internal void DodgePrompt(string key, float marker, DodgeResult result, Sprite icon, bool gamepad)
+        internal void DodgePrompt(DodgeCombo combo, float timeLeft, bool gamepad)
         {
             dodgeCard.gameObject.SetActive(true);
-            bool success = result == DodgeResult.Success;
-            bool waiting = result == DodgeResult.Waiting;
-            bool inside = marker >= DodgeTiming.Start && marker <= DodgeTiming.End;
-            bool missed = !success && (!waiting || marker > DodgeTiming.End);
-            dodgeIcon.sprite = icon;
-            dodgeIcon.enabled = !success && icon != null;
-            dodgeSuccess.enabled = success;
-            dodgeLabel.enabled = !success && !dodgeIcon.enabled;
-            dodgeLabel.text = gamepad ? "Y" : key;
-            dodgeLabel.color = new Color32(14, 38, 78, 255);
-            dodgeHeading.text = success ? "Berhasil menghindar!" : missed ? DodgeTiming.MissReason(result) :
-                inside ? "Tekan sekarang!" : "Hindari pukulan Memet!";
-            dodgeHeading.color = success ? new Color32(14, 112, 83, 255) : missed ? new Color32(185, 51, 38, 255) :
-                inside ? new Color32(0, 102, 195, 255) : new Color32(14, 38, 78, 255);
-            string control = UnityEngine.InputSystem.Gamepad.current != null ? (key == "E" ? "Y / E" : "Y / G") : key;
-            dodgeInstruction.text = success ? "Tetap jaga jarak." :
-                $"Tekan <b>{control}</b> saat penanda di <color=#006AC8>zona biru</color>.";
-            timingBar.Show(marker, success, missed, inside);
+            bool success = combo.Result == DodgeResult.Success;
+            bool missed = combo.Result == DodgeResult.Late || combo.Result == DodgeResult.WrongKey;
+            dodgeHeading.text = combo.Result switch
+            {
+                DodgeResult.Success => "Berhasil menghindar!",
+                DodgeResult.WrongKey => "Kombinasi keliru!",
+                DodgeResult.Late => "Waktu habis!",
+                _ => "Hindari pukulan!"
+            };
+            dodgeHeading.color = success ? new Color32(14, 112, 83, 255) : missed ?
+                new Color32(185, 51, 38, 255) : DodgeSequenceBar.Navy;
+            dodgeInstruction.text = success ? "Tetap jaga jarak." : missed ? "Coba lagi saat diserang." : "Tekan kombinasi tombol!";
+            for (int i = 0; i < buttonLabels.Length; i++)
+            {
+                var label = buttonLabels[i];
+                bool visible = i < combo.Sequence.Length;
+                label.gameObject.SetActive(visible);
+                if (!visible) continue;
+                int index = DodgeCombo.Buttons.IndexOf(combo.Sequence[i]);
+                string key = gamepad ? DodgeCombo.Buttons : DodgeCombo.Keys;
+                label.text = key[index].ToString();
+                label.color = i == combo.Completed && !missed ? DodgeSequenceBar.Navy : Color.white;
+                label.rectTransform.anchoredPosition = new Vector2(DodgeSequenceBar.Center(i, combo.Sequence.Length), 27);
+            }
+            sequenceBar.Show(combo, timeLeft, gamepad);
         }
 
         internal void SetLives(int lives)
@@ -231,7 +256,7 @@ namespace BullyingGame.UI
             var rect = exitLabel.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(Mathf.Clamp(screen.x, .085f, .915f),
                 Mathf.Clamp(screen.y, .15f, .82f));
-            exitLabel.text = "◆ Pintu • " + Mathf.CeilToInt(distance) + " m";
+            exitLabel.text = "Pintu • " + Mathf.CeilToInt(distance) + " m";
         }
 
         internal void SetChoices(string[] answers)
@@ -245,8 +270,10 @@ namespace BullyingGame.UI
         {
             for (int i = 0; i < answerLabels.Length; i++)
             {
-                answerCards[i].color = i == selected ? gold : new Color32(40, 56, 78, 255);
-                answerLabels[i].color = i == selected ? new Color32(28, 31, 45, 255) : Color.white;
+                var style = i == selected ? WordResultTile.TileStyle.Continue : WordResultTile.TileStyle.Paper;
+                if (answerCards[i].Style == style) continue;
+                answerCards[i].Style = style;
+                answerCards[i].SetVerticesDirty();
             }
             responseFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(remaining) * 420f);
         }
@@ -272,48 +299,63 @@ namespace BullyingGame.UI
         {
             var text = StoryOverlay.Text(parent, name, "", position, size, pointSize);
             text.alignment = TextAlignmentOptions.Center;
+            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
+            if (font) text.font = font;
             return text;
         }
     }
 
     [RequireComponent(typeof(CanvasRenderer))]
-    internal sealed class DodgeTimingBar : MaskableGraphic
+    internal sealed class DodgeSequenceBar : MaskableGraphic
     {
-        private float marker;
-        private bool success, missed, inside;
+        internal static readonly Color32 Navy = new Color32(14, 38, 78, 255);
+        private static readonly Color32 Gold = new Color32(255, 211, 74, 255);
+        private static readonly Color32 Green = new Color32(14, 133, 94, 255);
+        private static readonly Color32 Red = new Color32(201, 62, 44, 255);
+        private DodgeCombo combo;
+        private float timeLeft;
+        private bool gamepad;
 
-        internal void Show(float position, bool hit, bool miss, bool inZone)
+        internal static float Center(int index, int count) => 194 + (index - (count - 1) * .5f) * 137;
+
+        internal void Show(DodgeCombo current, float time, bool pad)
         {
-            marker = position;
-            success = hit;
-            missed = miss;
-            inside = inZone;
+            combo = current;
+            timeLeft = time;
+            gamepad = pad;
             SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            float length = rectTransform.rect.width - 40;
-            float left = -length * .5f;
-            float zoneWidth = length * (DodgeTiming.End - DodgeTiming.Start);
-            float zoneCenter = left + length * DodgeTiming.Start + zoneWidth * .5f;
-            float x = left + length * marker;
-            Color32 navy = new Color32(12, 34, 69, 255);
-            Color32 accent = success ? new Color32(58, 225, 152, 255) :
-                missed ? new Color32(255, 100, 76, 255) : new Color32(255, 210, 49, 255);
-            RoundMesh.Round(mesh, 0, 0, length + 40, 58, 26, navy);
-            RoundMesh.Round(mesh, 0, 0, length + 24, 42, 20, new Color32(49, 69, 98, 255));
-            for (int i = 1; i < 20; i++)
-                RoundMesh.Round(mesh, left + i * length / 20, 0, 3, i % 5 == 0 ? 25 : 12, 1, new Color32(133, 156, 180, 255));
-            RoundMesh.Round(mesh, zoneCenter, 0, zoneWidth, 46, 7, new Color32(97, 225, 255, 255));
-            RoundMesh.Round(mesh, zoneCenter, 0, zoneWidth - 8, 38, 4,
-                inside ? new Color32(0, 168, 255, 255) : new Color32(0, 111, 242, 255));
-            for (int i = -2; i <= 2; i++)
-                RoundMesh.Round(mesh, zoneCenter + i * zoneWidth / 6, 0, 4, i == 0 ? 24 : 12, 2, new Color32(174, 240, 255, 255));
-            RoundMesh.Round(mesh, x, 0, 26, 82, 12, navy);
-            RoundMesh.Round(mesh, x, 0, 18, 74, 8, new Color32(255, 255, 255, 255));
-            RoundMesh.Round(mesh, x, 0, 11, 66, 5, accent);
+            if (combo == null) return;
+            int count = combo.Sequence.Length;
+            bool missed = combo.Result == DodgeResult.WrongKey || combo.Result == DodgeResult.Late;
+            for (int i = 0; i < count; i++)
+            {
+                float x = Center(i, count);
+                bool current = i == combo.Completed;
+                float size = current ? 104 : 92;
+                Color32 fill = i < combo.Completed ? Green : current ? (missed ? Red : Gold) : new Color32(64, 90, 123, 255);
+                RoundMesh.Round(mesh, x, 24, size, size, gamepad ? size / 2 : 20, Navy);
+                RoundMesh.Round(mesh, x, 27, size - 10, size - 10, gamepad ? (size - 10) / 2 : 16, fill);
+                if (i == count - 1) continue;
+                int tip = mesh.currentVertCount;
+                mesh.AddVert(new Vector2(x + 63, 15), Navy, Vector2.zero);
+                mesh.AddVert(new Vector2(x + 78, 26), Navy, Vector2.zero);
+                mesh.AddVert(new Vector2(x + 63, 37), Navy, Vector2.zero);
+                mesh.AddTriangle(tip, tip + 1, tip + 2);
+            }
+
+            RoundMesh.Round(mesh, 0, -66, 766, 32, 16, Navy);
+            float width = 754 * timeLeft;
+            if (width > 0)
+            {
+                Color32 tint = combo.Result == DodgeResult.Success ? Green :
+                    missed || timeLeft < .22f ? Red : new Color32(44, 184, 255, 255);
+                RoundMesh.Round(mesh, (width - 754) * .5f, -66, width, 20, Mathf.Min(width / 2, 10), tint);
+            }
         }
     }
 

@@ -209,11 +209,11 @@ namespace BullyingGame.Camera
             Vector3 headGuest = Eye(visitor);
             if (fixedShoulder)
             {
-                // Put the listener at the edge of the frame and leave the target visible above the puzzle.
-                Vector3 behind = aji.root.position - toward * .85f +
+                // Step far enough aside that the listener's hair and headband stay at the edge, and leave the target visible above the puzzle.
+                Vector3 behind = aji.root.position - toward * 1.0f +
                     Vector3.up * (headAji.y - aji.root.position.y + .10f);
-                Vector3 right = behind + side * .60f;
-                Vector3 left = behind - side * .60f;
+                Vector3 right = behind + side * 1.02f;
+                Vector3 left = behind - side * 1.02f;
                 Vector3 target = headGuest - Vector3.up * .17f;
                 if (shoulderSide == 0f)
                     shoulderSide = HasClearView(right, headGuest) || !HasClearView(left, headGuest) ? 1f : -1f;

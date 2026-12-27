@@ -95,6 +95,11 @@ namespace BullyingGame.LevelOne
         static LevelOneSaveData NewProgress(bool dayTwo) => new LevelOneSaveData { version = dayTwo ? 4 : 1 };
         internal static LevelOneSaveData NewLibraryProgress() => NewProgress(true);
         public static bool HasDayTwoProgress => Load(int.MaxValue, true).step > 0;
+        internal static bool CanResumeDayTwo()
+        {
+            var progress = Load(int.MaxValue, true);
+            return progress.step > 0 || progress.recessSeen || progress.bimaPackedLunch;
+        }
         public static bool ResetDayTwo() => Write(NewProgress(true), true);
         public static bool Write(LevelOneSaveData data) => Write(data, UseDayTwo);
         public static bool WriteLibraryTrial(LevelOneSaveData data) => Write(data, true, true);

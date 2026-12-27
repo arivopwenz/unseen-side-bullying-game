@@ -1,6 +1,25 @@
 # Inspeksi cutscene Level 01 sampai epilog
 
-Pemeriksaan mencakup 27 scene di `Assets/_Game/Scenes/Levels/Level_01` sampai `Level_05`, termasuk scene pratinjau dan versi lama. Nama scene di bawah mengikuti nama file di proyek. Epilog memakai `Level05`.
+## Lokasi scene dan Timeline
+
+Semua jalur berikut dimulai dari `Assets/_Game/Scenes/Levels/`. Angka mencakup subfolder serta versi alternatif. Nama scene ditulis tanpa ekstensi `.unity`.
+
+| Folder | Scene | Timeline | Nama scene |
+| --- | ---: | ---: | --- |
+| `Prologue/cutscene` | 3 | 6 | Prologue, Prologue Keluar Mobil, Cutscene perkenalan kelas |
+| `Level_01/cutscene` | 2 | 7 | BekalCutscene, BekalKembali |
+| `Level_02/Cutscene` | 6 | 10 | Level02_Cutscene Pembukaan, Level02_Cutscene Perpustakaan, Level02_Cutscene Aji vs Memet, Chapter02_Istirahat 2, CS_L02_AncamanKoridor, scene_lvl2/cutscene_lvl2 |
+| `Level_03/Cutscene` | 1 | 6 | Cutscene Pulang sekolah |
+| `Level_04/cutscene` | 5 | 12 | Cutscene Level04_RuangBK, Cutscene Level04_RuangBK Ending, CS_L04_IntakeBK, CS_L04_BKMemet, Ingatan/Ingatan Memet 3D |
+| `Level_05/cutscene` | 2 | 4 | CS_L05_IntroKelasAman, CS_L05_Penutup |
+
+Ada 18 scene cutscene dalam Build Settings. `Ingatan Memet 3D` hanya untuk pratinjau. Beberapa cutscene dimainkan langsung di scene interaktif. Misalnya, untuk mengedit pembukaan Chapter 4, buka `Level04_PanggilanBK` dan pilih Timeline di `Level_04/cutscene/Pembukaan`. Untuk mengedit dialog kelas Prolog, buka `Cutscene perkenalan kelas` dan pilih `MasukKelas`.
+
+Timeline kampanye bernama `CS_*.asset` disimpan bersama scene masing-masing. Template bersama `TL_ChapterOpening.playable` tetap di `Assets/_Game/Art/Prototype`. Canvas bersama tetap di `Assets/_Game/Resources/CutsceneDialogueCanvas.prefab`.
+
+## Catatan pengujian sebelumnya
+
+Pemeriksaan alur di bawah mencakup Level 01 sampai epilog. Hasil Play Mode berasal dari pengujian sebelum penataan folder.
 
 ## Jalur yang dimainkan
 
@@ -16,7 +35,7 @@ Pemeriksaan mencakup 27 scene di `Assets/_Game/Scenes/Levels/Level_01` sampai `L
 
 - **Level 01**. Saat scene penyerahan dimuat bersama Level01, `ChapterOneClosing` kini menyerahkan kendali ke `LevelOneDayTwoFlow`. Sebelumnya skrip lama menulis `L01/report` sebelum laporan berlangsung.
 - **Level 02**. Pilihan Lanjut dengan nama logis `Level02` membuka bagian 1 agar checkpoint bisa menentukan kapan pembuka diputar. Director lama di perpustakaan dengan 11 kamera tak terikat dinonaktifkan. Director `Perpustakaan Membaca` tetap aktif. `Memet Sampai` tersedia di bagian 1. `Chapter02_Istirahat 2`, `CS_L02_AncamanKoridor`, `scene_lvl2/cutscene_lvl2` dan aset `Intro Kelas - Tugas Perpustakaan` berada di luar urutan utama yang diperiksa.
-- **Level 03**. `Level03_RumahMemet First Meet`, `Level03_02_RakaBercerita` dan `Level03_02_Penutup` tidak berisi klip. Kamera rumah dijalankan oleh `MemetHomeOpening`. Cerita dan percakapan terakhir Raka memakai presentasi dialog yang tersedia. Tidak ada animasi baru yang ditambahkan ke ketiga aset kosong itu.
+- **Level 03**. Kamera rumah dijalankan oleh `MemetHomeOpening`. Saat pemeriksaan folder, `Level03_02_RakaBercerita` sudah berisi 19 klip dengan durasi sekitar 23 detik. `Level03_RumahMemet First Meet` dan `Level03_02_Penutup` masih berdurasi nol.
 - **Level 04**. `TL04_Memet_Masuk_BK` kosong. Adegan berjalan memakai `Level04CorridorWalk` lalu cutscene masuk BK. `Ingatan Memet 3D` berfungsi sebagai pratinjau terpisah. Kilas balik ada dalam penutup BK. `Level04`, `CS_L04_IntakeBK`, `CS_L04_BKMemet` dan aset terpisah `Ruang BK - Ending` adalah versi alternatif. Nama logis `Level04` sekarang menuju panggilan BK. Penutup baru masuk Build Settings tanpa menggeser indeks lama.
 - **Epilog**. Kamera kelas dipindah ke dalam ruangan. Posisi aktor di Timeline dipertahankan, karakter memakai pose berdiri dan animasi saat diam. Pak Jaya memakai mesh bertekstur dengan pose berdiri statis. Pak Damar memakai rig Pak Beni yang tersedia di proyek. Keduanya ditempatkan di titik interaksi gameplay. Cutscene kelas dan gerbang berfokus pada murid dan Bu Ratna.
 

@@ -45,7 +45,7 @@ namespace BullyingGame.UI
 
             if (Style == TileStyle.Dialogue)
             {
-                Round(0, 0, rect.width, rect.height, Mathf.Min(39, rect.height / 2), new Color32(12, 31, 61, 207));
+                Round(0, 0, rect.width, rect.height, Mathf.Min(39, rect.height / 2), new Color32(12, 31, 61, 236));
                 return;
             }
             if (Style != TileStyle.Badge)

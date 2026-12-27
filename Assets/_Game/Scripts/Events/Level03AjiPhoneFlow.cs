@@ -91,7 +91,7 @@ namespace BullyingGame.Events
             from.raycastTarget = count.raycastTarget = false;
             notice.gameObject.SetActive(false);
             yield return Level03PhoneExchange.Fade(curtain, 0f, .72f);
-            yield return new WaitForSecondsRealtime(.58f);
+            yield return new WaitForSeconds(.58f);
             phase = Phase.Notification;
             view.SetGameplayVisible(true);
             view.SetTopStoryObjective("Buka pesan baru di grup kelas.");
@@ -223,7 +223,7 @@ namespace BullyingGame.Events
             if (text != null) Body(message).text = text;
             closeup.Tap(.6f);
             yield return Level03PhoneEffects.Reveal(message);
-            yield return new WaitForSecondsRealtime(text?.Length < 30 ? 2.3f : 3.5f);
+            yield return new WaitForSeconds(text?.Length < 30 ? 2.3f : 3.5f);
         }
 
         private IEnumerator ShowDeparture(GameObject departure, float top)
@@ -231,7 +231,7 @@ namespace BullyingGame.Events
             Move(departure, top);
             ShowNotification("Grup kelas", departure.GetComponent<TMP_Text>().text, leaveChime);
             yield return Level03PhoneEffects.Reveal(departure);
-            yield return new WaitForSecondsRealtime(1.8f);
+            yield return new WaitForSeconds(1.8f);
             notification.SetActive(false);
         }
 

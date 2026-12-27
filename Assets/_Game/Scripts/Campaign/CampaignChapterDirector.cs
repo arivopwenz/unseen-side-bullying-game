@@ -101,6 +101,12 @@ namespace BullyingGame.Campaign
                     progress.actionPresented = progress.hasPosition = false;
                 }
             }
+            // An interrupted final screen can leave a terminal index without a completed story.
+            if (content.chapter == 5 && !data.complete && progress.step >= content.steps.Length)
+            {
+                CampaignCheckpoint.BeginChapter(data, 5);
+                progress = CampaignCheckpoint.Chapter(data, 5);
+            }
             progress.step = Mathf.Clamp(progress.step, 0, content.steps.Length);
             var quests = content.steps.Select(step => step.quest).ToArray();
             QuestManager.Instance.RestoreProgress(null, quests);
@@ -147,6 +153,8 @@ namespace BullyingGame.Campaign
         {
             if (!Ready || loading || ChapterClosingTransition.IsOpening ||
                 StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount) return;
+            bool cutscene = Cinematics.CutsceneControls.Active != null;
+            if (cutscene && GameStateManager.Instance.CurrentState == GameState.Paused) return;
             if (modal)
             {
                 if (view.IsQuestKataOpen && input.Movement.Pause.WasPressedThisFrame())
@@ -156,7 +164,7 @@ namespace BullyingGame.Campaign
                     return;
                 }
                 if (StoryInput.TalkPressed) { view.AdvanceDialogue(); return; }
-                if ((!view.HasDialoguePages && back.WasPressedThisFrame()) || input.Movement.Pause.WasPressedThisFrame()) view.CancelModal();
+                if ((!view.HasDialoguePages && back.WasPressedThisFrame()) || (!cutscene && input.Movement.Pause.WasPressedThisFrame())) view.CancelModal();
                 view.ScrollJournal(scroll.ReadValue<float>() * Time.unscaledDeltaTime);
                 return;
             }
@@ -296,8 +304,8 @@ namespace BullyingGame.Campaign
             if (Step == null || progress.step != index || !modal) return;
             if (Step.kind == CampaignTaskKind.DialogueEncounter)
             {
-                view.ShowDialogueQuestCard("Pilih ucapan Aji untuk membantu Radit mengambil kembali kacamatanya.",
-                    () => EncounterQuestion(index, 0, 3));
+                view.ShowQuestIntro(null, "Pilih ucapan Aji untuk membantu Radit mengambil kembali kacamatanya.",
+                    () => EncounterQuestion(index, 0, 3), chooseResponse: true);
                 return;
             }
             if (Step.words != null)
@@ -673,6 +681,14 @@ namespace BullyingGame.Campaign
                     if (modalControls[i] != null) modalControls[i].enabled = controlStates[i];
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
+        void ConfirmChapterRestart(Action cancel)
+        {
+            view.ConfirmRestart(() =>
+            {
+                if (ChapterSceneFlow.StartChapter(gameObject.scene.name)) loading = true;
+                else SaveError(cancel);
+            }, cancel, "Misi di bagian ini akan dimulai dari awal. Bagian lain tetap terbuka.");
+        }
         void Pause()
         {
             SetModal(GameState.Paused);
@@ -683,8 +699,7 @@ namespace BullyingGame.Campaign
                 Pause();
             }
             view.ShowPause(CloseModal, () => { if (Save()) CloseModal(); else SaveError(Pause); },
-                () => view.ConfirmRestart(() => LeaveFor(gameObject.scene.name), Pause,
-                    "Bagian ini akan dimuat kembali dari checkpoint."),
+                () => ConfirmChapterRestart(Pause),
                 () => LeaveFor("01_MainMenu"));
         }
         void Journal()
@@ -713,7 +728,7 @@ namespace BullyingGame.Campaign
                 if (Save() && ChapterSceneFlow.Load(scene)) loading = true;
             }
             view.ShowPauseOverQuestKata(Resume, () => { if (Save()) Resume(); },
-                () => LeaveFor(gameObject.scene.name), () => LeaveFor("01_MainMenu"));
+                () => ConfirmChapterRestart(Resume), () => LeaveFor("01_MainMenu"));
         }
         void SaveError(Action retry) => view.ShowOptions("Progres belum tersimpan", CampaignCheckpoint.LastError ??
             "Coba simpan kembali.", new[] { "Coba lagi" }, _ => retry());
@@ -768,8 +783,8 @@ namespace BullyingGame.Campaign
             var cc = player.GetComponent<CharacterController>();
             cc.enabled = false; player.transform.position = destination; cc.enabled = true;
         }
-        void OnApplicationQuit() { if (Ready) Save(); }
-        void OnApplicationPause(bool paused) { if (paused && Ready) Save(); }
+        void OnApplicationQuit() { if (Ready && !loading) Save(); }
+        void OnApplicationPause(bool paused) { if (paused && Ready && !loading) Save(); }
         void OnDisable()
         {
             device?.Dispose(); device = null;

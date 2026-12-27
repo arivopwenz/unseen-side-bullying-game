@@ -157,6 +157,7 @@ namespace BullyingGame.UI
         public int ChapterCount => chapterEntries != null ? chapterEntries.Count : 0;
         public ChapterEntry CurrentChapter => IsValidIndex(_selectedIndex) ? chapterEntries[_selectedIndex] : null;
 
+        private Button backButton;
         private int _selectedIndex;
         private bool _hasInitialized;
         private bool _isTransitioning;
@@ -219,7 +220,8 @@ namespace BullyingGame.UI
 
         private void Update()
         {
-            if (!isActiveAndEnabled || !gameObject.activeInHierarchy || _isLoadingScene || ChapterCount == 0)
+            if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount ||
+                !isActiveAndEnabled || !gameObject.activeInHierarchy || _isLoadingScene || ChapterCount == 0)
             {
                 return;
             }
@@ -304,7 +306,8 @@ namespace BullyingGame.UI
 
         public void ConfirmChapter()
         {
-            if (_isLoadingScene || _lastConfirmationFrame == Time.frameCount || !IsValidIndex(_selectedIndex))
+            if (StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount ||
+                _isLoadingScene || _lastConfirmationFrame == Time.frameCount || !IsValidIndex(_selectedIndex))
             {
                 return;
             }
@@ -325,31 +328,43 @@ namespace BullyingGame.UI
                 return;
             }
 
+            var data = CampaignCheckpoint.Load();
+            string resume = ChapterSceneFlow.ResumeScene(data, entry.sceneName);
+            bool explore = entry.sceneName == "Level05" && data.complete &&
+                Array.Exists(data.chapters, p => p.chapter == 5 && p.step > 0 && string.IsNullOrEmpty(p.stepId));
+            if (resume == null && !explore)
+            {
+                Launch(entry, null);
+                return;
+            }
+
+            var focus = EventSystem.current?.currentSelectedGameObject;
+            StoryOverlay.Show(entry.chapterTitle, explore
+                ? "Kamu sudah menamatkan cerita. Mau mengulang misi atau menjelajahi sekolah?"
+                : "Masih ada misi yang belum selesai. Kalau mulai ulang, progres bagian ini akan diganti. Bagian lain tetap terbuka.",
+                explore ? new[] { "Mulai ulang", "Jelajahi sekolah", "Batal" }
+                        : new[] { "Lanjutkan", "Mulai ulang", "Batal" }, choice =>
+                {
+                    StoryOverlay.Current?.Dismiss();
+                    if (choice == 2) return;
+                    Launch(entry, explore ? (choice == 1 ? entry.sceneName : null) : (choice == 0 ? resume : null));
+                }, () => EventSystem.current?.SetSelectedGameObject(focus));
+        }
+
+        private void Launch(ChapterEntry entry, string checkpoint)
+        {
             _isLoadingScene = true;
             UIAudio.Confirm();
-            onChapterConfirmed?.Invoke(entry);
-
-            if (entry.sceneName == ChapterSceneFlow.LevelOneSceneName)
+            bool started = checkpoint != null ? ChapterSceneFlow.Resume(checkpoint) : ChapterSceneFlow.StartChapter(entry.sceneName);
+            if (started)
             {
-                if (ChapterSceneFlow.PlayLevelOneFromBeginning()) return;
-            }
-            else if (entry.sceneName == LevelOne.LibraryStoryScenes.OpeningScene ||
-                     entry.sceneName == LevelOne.LibraryStoryScenes.TrialScene)
-            {
-                if (LevelOne.LibraryStoryScenes.PlayFromBeginning()) return;
-            }
-            else if (LevelLoader.Instance != null)
-            {
-                LevelLoader.Instance.LoadScene(entry.sceneName);
+                onChapterConfirmed?.Invoke(entry);
                 return;
             }
-            else if (ChapterSceneFlow.Load(entry.sceneName))
-            {
-                return;
-            }
-
             _isLoadingScene = false;
-            Debug.LogWarning($"[ChapterCarousel] Gagal memuat scene '{entry.sceneName}'. Input diaktifkan kembali.");
+            StoryOverlay.Show("Belum bisa membuka bagian ini",
+                CampaignCheckpoint.LastError ?? "Coba pilih bagian ini lagi.", new[] { "Kembali" },
+                _ => StoryOverlay.Current?.Dismiss());
         }
 
         public void RefreshChapterInfo()
@@ -457,7 +472,7 @@ namespace BullyingGame.UI
         }
 
         internal bool HandlesButton(Button button) =>
-            button == previousButton || button == nextButton || button == confirmButton;
+            button == previousButton || button == nextButton || button == confirmButton || button == backButton;
 
         internal void PlayPointerHover(PointerEventData eventData)
         {
@@ -513,7 +528,46 @@ namespace BullyingGame.UI
             {
                 confirmButton.onClick.RemoveListener(ConfirmChapter);
                 confirmButton.onClick.AddListener(ConfirmChapter);
+                StyleConfirmButton();
             }
+        }
+
+        private void StyleConfirmButton()
+        {
+            var rect = (RectTransform)confirmButton.transform;
+            rect.sizeDelta = new Vector2(290, 84);
+            var back = StoryOverlay.Rect(rect.parent, "BackButton", rect.anchoredPosition + new Vector2(-320, 0), rect.sizeDelta);
+            back.anchorMin = rect.anchorMin;
+            back.anchorMax = rect.anchorMax;
+            back.gameObject.AddComponent<Image>();
+            backButton = back.gameObject.AddComponent<Button>();
+            backButton.onClick.AddListener(RequestBack);
+            back.gameObject.AddComponent<UICornerSelectIndicator>();
+            Dress(confirmButton, WordResultTile.TileStyle.Continue, "Mainkan");
+            Dress(backButton, WordResultTile.TileStyle.Paper, "Kembali");
+        }
+
+        private static void Dress(Button button, WordResultTile.TileStyle style, string caption)
+        {
+            foreach (Transform child in button.transform)
+                if (child.GetComponent<TMP_Text>() || child.GetComponent<Text>()) child.gameObject.SetActive(false);
+            if (button.image) button.image.enabled = false;
+            var face = StoryOverlay.Rect(button.transform, "Kartu", Vector2.zero, Vector2.zero);
+            face.anchorMin = Vector2.zero;
+            face.anchorMax = Vector2.one;
+            face.SetAsFirstSibling();
+            var tile = face.gameObject.AddComponent<WordResultTile>();
+            tile.Style = style;
+            button.targetGraphic = tile;
+            var colors = ColorBlock.defaultColorBlock;
+            colors.disabledColor = new Color(.62f, .66f, .74f, .85f);
+            button.colors = colors;
+            var label = StoryOverlay.Text(button.transform, "Tulisan", caption, new Vector2(0, 5), new Vector2(260, 60), 34);
+            var font = Level03PresentationAssets.Load()?.SpeakerFont;
+            if (font) label.font = font;
+            label.color = new Color32(16, 39, 79, 255);
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
         }
 
         private void RefreshUnlockStates()

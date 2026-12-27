@@ -104,7 +104,7 @@ namespace BullyingGame.Audio
             "MasukKelas_Level01" => time < 30 ? Theme.Calm : Theme.Trouble,
             "Istirahat" when scene == "Cutscene perkenalan kelas" => time switch
             {
-                < 11.45 => Theme.Recess, < 22 => Theme.Trouble, < 36 => Theme.Threat, _ => Theme.Hope
+                < 15.65 => Theme.Recess, < 26.2 => Theme.Trouble, < 40.2 => Theme.Threat, _ => Theme.Hope
             },
             "Istirahat" => Theme.Recess,
             "Pulang Bersama" => time < 25 ? Theme.Home : Theme.Hope,

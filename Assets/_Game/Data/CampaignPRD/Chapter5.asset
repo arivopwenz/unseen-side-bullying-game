@@ -20,7 +20,7 @@ MonoBehaviour:
   steps:
   - id: L05-Q01
     title: Sapa Vivi
-    objective: Sapa teman-teman dan lihat kegiatan kelas
+    objective: Temui Vivi di kelas.
     actor: Vivi
     pointId: L05-Q01
     insight: Beberapa minggu kemudian, teman-teman berkumpul untuk menyiapkan proyek kelas.
@@ -68,7 +68,7 @@ MonoBehaviour:
     actionCard: 0
   - id: L05-Q02-station-a
     title: Pasang poster bersama Laura
-    objective: Bawa poster ke papan dan tentukan tempat pemasangannya.
+    objective: Temui Laura dan pasang poster di papan.
     actor: Laura
     pointId: L05-Q02-station-a
     insight: Bersama Laura, aku memasang poster di bagian papan yang mudah dibaca.
@@ -93,7 +93,7 @@ MonoBehaviour:
     actionCard: 1
   - id: L05-Q02-station-b
     title: Susun pesan kelas
-    objective: Dengarkan dulu, lalu temani temanmu dan hubungi guru.
+    objective: Temui Fatimah dan susun pesan kelas.
     actor: Fatimah
     pointId: L05-Q02-station-b
     insight: Kami merangkai pesan tentang mendengar, menemani, dan mencari bantuan.
@@ -113,7 +113,7 @@ MonoBehaviour:
     actionCard: 1
   - id: L05-Q02-station-c
     title: Rapikan jalur masuk
-    objective: Atur barang bersama Pak Jaya supaya jalan ke pintu tetap terbuka.
+    objective: Temui Pak Jaya dan rapikan jalan ke pintu.
     actor: Pak Jaya
     pointId: L05-Q02-station-c
     insight: Kami memindahkan barang ke tepi agar jalan menuju pintu tetap lapang.
@@ -146,7 +146,7 @@ MonoBehaviour:
     actionCard: 1
   - id: L05-Q03
     title: Buat janji kelas
-    objective: Susun tiga janji untuk menjaga kelas tetap aman.
+    objective: Temui Bu Ratna dan susun tiga janji kelas.
     actor: Bu Ratna
     pointId: L05-Q03
     insight: Kami menyusun kesepakatan untuk menjaga kelas bersama.
@@ -171,30 +171,32 @@ MonoBehaviour:
     actionCard: 0
   - id: L05-Q04
     title: Bicara dengan Pak Damar
-    objective: Lihat perubahan yang benar-benar dilakukan
+    objective: Temui Pak Damar dan tanyakan kabar Memet dan Raka.
     actor: Pak Damar
     pointId: L05-Q04
     insight: Pak Damar membicarakan tindak lanjut yang bisa dilihat dalam keseharian.
     scenePath: 
     lines:
-    - 'Pak Damar: Aji, kelas terlihat lebih tenang. Tapi ini belum akhir pekerjaan.'
+    - 'Pak Damar: Aji. Kelas sudah lebih tenang, tapi jangan lengah. Pekerjaan kita belum selesai.'
     - 'Aji: Memet sama Raka beneran berubah, Pak?'
     - 'Pak Damar: Perilaku mereka dipantau. Mereka menjalankan tanggung jawab dan konseling. Kalau ada kejadian lagi, tetap laporkan.'
-    - 'Memet: Pak, saya ingin minta maaf. Tapi saya nggak mau bikin mereka makin nggak nyaman.'
-    - 'Pak Damar: Bagus kamu memikirkan itu. Kita tanyakan bentuk komunikasi yang mereka setujui. Kamu tidak boleh menuntut dimaafkan.'
+    - 'Memet: Pak, saya sudah minta maaf ke Aji dan Sikka. Ke Bima dan Radit belum. Saya takut mereka makin nggak nyaman.'
+    - 'Pak Damar: Bagus, kamu memikirkan perasaan mereka. Kita tanya dulu mereka mau bicara dengan cara apa. Jangan menuntut dimaafkan.'
     - 'Raka: Saya juga ikut salah. Saya mau nunjukin kalau saya berhenti ikut-ikutan.'
     - 'Aji: Aku senang kalian mau berubah. Yang penting itu terus dilakukan.'
-    - 'Pak Damar: Betul. Perubahan terlihat dari kebiasaan, bukan satu kalimat.'
+    - 'Pak Damar: Betul. Saya lihat kebiasaannya, bukan janjinya.'
+    - 'Aji: Ternyata Pak Damar nggak segalak mukanya, ya.'
+    - 'Pak Damar: Saya galak sama perbuatannya, bukan sama kalian. Sudah, sana. Temui teman-temanmu.'
     afterLines: []
     kind: 0
     words: {fileID: 0}
     questions:
     - id: 
-      text: Memet ingin meminta maaf. Apa langkah berikutnya?
+      text: Memet belum meminta maaf kepada Bima dan Radit. Apa langkah berikutnya?
       feedback: Periksa informasi dan pilih bantuan yang aman.
       options:
-      - Guru menanyakan bentuk komunikasi yang korban setujui.
-      - Paksa semua korban berkumpul dan menjawab.
+      - Guru menanyakan dulu cara bicara yang Bima dan Radit setujui.
+      - Paksa Bima dan Radit datang dan langsung menjawab.
       answer: 0
     order: []
     position: {x: 47, y: 0.112225376, z: 12}
@@ -203,7 +205,7 @@ MonoBehaviour:
     actionCard: 0
   - id: L05-Q05
     title: Tanya Sikka
-    objective: Tanyakan apakah Sikka ingin memajang karyanya
+    objective: Temui Sikka dan tanyakan soal karyanya.
     actor: Sikka
     pointId: L05-Q05
     insight: Sikka menentukan kembali bagaimana ia ingin berbagi karya hari ini.
@@ -234,7 +236,7 @@ MonoBehaviour:
     actionCard: 0
   - id: L05-Q06
     title: Tutup dengan pesan untuk kelas
-    objective: Ajak sekelas saling mendengarkan dan membantu.
+    objective: Temui Bu Ratna dan rangkai pesan untuk kelas.
     actor: Bu Ratna
     pointId: L05-Q06
     insight: Kami merangkai pesan terakhir untuk teman-teman sekelas.
@@ -263,7 +265,7 @@ MonoBehaviour:
     actionCard: 0
   - id: L05-Q07
     title: Pulang lewat gerbang
-    objective: Sapa teman jika mau, lalu pulang lewat gerbang.
+    objective: Pulang lewat gerbang sekolah.
     actor: Aji
     pointId: L05-Q07
     insight: Saat pulang, aku mengingat orang-orang yang sekarang tahu ke mana mereka bisa mencari bantuan.

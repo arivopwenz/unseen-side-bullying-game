@@ -335,6 +335,10 @@ namespace BullyingGame.Events
             yield return cutsceneTransition.Close();
             if (director) director.Stop();
             finished();
+            // Cut to the conversation while covered. A blend from the flashback passes through the actors' heads.
+            yield return null;
+            var output = UnityEngine.Camera.main;
+            if (output != null && output.TryGetComponent<Unity.Cinemachine.CinemachineBrain>(out var brain)) brain.ActiveBlend = null;
             yield return cutsceneTransition.Reveal();
         }
 
@@ -390,13 +394,14 @@ namespace BullyingGame.Events
             stage = Stage.Finished;
             SetModal(GameState.Result);
             aji.SetCursorLock(false);
-            Campaign.ChapterClosingTransition.Play("Chapter 3 • Bagian 2 selesai",
-                () => ChapterSceneFlow.CanLoad(Level04SchoolDirector.SceneName) &&
-                      Campaign.CampaignCheckpoint.AcceptChapterThree() &&
-                      ChapterSceneFlow.Load(Level04SchoolDirector.SceneName),
-                () => view.ShowCard("Perpindahan tertunda", "Chapter 4 belum bisa dibuka.", Finish),
-                "Aji, Raka, Bima, Radit, dan Fatimah siap menemui Bu Ratna.",
-                Campaign.CampaignCheckpoint.AcceptChapterThree);
+            Campaign.ChapterClosingTransition.PlaySummary(3, choice => Campaign.CampaignCheckpoint.AcceptChapterThree() && choice switch
+            {
+                ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
+                // Replay this half only. Chapter 4 stays unlocked.
+                ChapterChoice.Replay => Campaign.CampaignCheckpoint.BeginChapter(3) &&
+                    Campaign.CampaignCheckpoint.AcceptChapterThreePartOne() && ChapterSceneFlow.Load(SceneName),
+                _ => ChapterSceneFlow.Load(Level04SchoolDirector.SceneName)
+            }, part: 2);
         }
     }
 }

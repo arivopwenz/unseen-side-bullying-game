@@ -161,6 +161,7 @@ namespace BullyingGame.Events
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (opening != null)
             {
                 if (Campaign.ChapterClosingTransition.IsOpening ||

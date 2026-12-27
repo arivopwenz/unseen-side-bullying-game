@@ -20,7 +20,8 @@ namespace BullyingGame.UI
         [SerializeField] private ControlTutorialController controlTutorial;
         [Header("Input")]
         [SerializeField] private InputActionReference pauseAction;
-        private bool isPaused,actionWasEnabled,timelineWasPlaying;
+        private bool isPaused,actionWasEnabled,timelineWasPlaying,cutscenePaused;
+        private GameObject previousSelection;
         private GameState previousState;
         private PlayableDirector pausedDirector;
         private BullyingGame.Cinematics.VideoCutscenePlayer pausedVideo;
@@ -64,8 +65,9 @@ namespace BullyingGame.UI
         private void PausePressed(InputAction.CallbackContext context)
         {
             var level = FindFirstObjectByType<BullyingGame.LevelOne.LevelOneDirector>();
-            if (level != null && level.isActiveAndEnabled) return;
-            if (FindAnyObjectByType<BullyingGame.Campaign.CampaignChapterDirector>() != null) return;
+            bool cutscene = Cinematics.CutsceneControls.Active != null;
+            if (!cutscene && level != null && level.isActiveAndEnabled) return;
+            if (!cutscene && FindAnyObjectByType<BullyingGame.Campaign.CampaignChapterDirector>() != null) return;
             if (!isPaused && FindAnyObjectByType<GameOverUIController>() is { IsShowing: true }) return;
             if(StoryOverlay.DismissedFrame==Time.frameCount)return;
             if(StoryOverlay.Current!=null){StoryOverlay.Current.Dismiss();return;}
@@ -89,12 +91,16 @@ namespace BullyingGame.UI
                 FindFirstObjectByType<LevelOne.LibraryStoryScenes>()?.ActiveTimeline != null;
             bool classroomQte = states.CurrentState == GameState.QTE &&
                 FindFirstObjectByType<BullyingGame.Events.ClassroomDuel>() != null;
-            if (authoredView != null && !libraryMovie && !classroomQte && states.CurrentState != GameState.Playing &&
+            cutscenePaused = states.CurrentState == GameState.Cinematic && Cinematics.CutsceneControls.Active != null;
+            bool phoneChat = states.CurrentState == GameState.Cinematic &&
+                FindAnyObjectByType<BullyingGame.Events.Level03AjiAftermath>() != null;
+            if (authoredView != null && !cutscenePaused && !phoneChat && !libraryMovie && !classroomQte && states.CurrentState != GameState.Playing &&
                 states.CurrentState != GameState.Quest &&
                 !(controlTutorial != null && states.CurrentState == GameState.Cinematic &&
                     CutsceneManager.Instance != null && CutsceneManager.Instance.CurrentDirector != null)) return;
             isPaused=true;previousState=states.CurrentState;previousTimeScale=Time.timeScale;
             previousCursorLock=Cursor.lockState;previousCursorVisible=Cursor.visible;
+            previousSelection=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
             pausedDirector=!libraryMovie && CutsceneManager.Instance!=null ? CutsceneManager.Instance.CurrentDirector : null;
             timelineWasPlaying=pausedDirector!=null && pausedDirector.state==PlayState.Playing;
             if(timelineWasPlaying) pausedDirector.Pause();
@@ -102,6 +108,7 @@ namespace BullyingGame.UI
             if(pausedVideo!=null && pausedVideo.IsRunning) pausedVideo.PauseVideo();
             pausedPuzzle = FindFirstObjectByType<QuestKataUIController>();
             if (pausedPuzzle != null && pausedPuzzle.IsOpen) pausedPuzzle.SetExternalPause(true);
+            if (cutscenePaused) Cinematics.CutsceneControls.Freeze(true);
             Time.timeScale=0;states.SetState(GameState.Paused);
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             RefreshTutorialButtonState();
@@ -114,9 +121,15 @@ namespace BullyingGame.UI
             if(!isPaused) return;
             if(controlTutorial!=null && controlTutorial.IsReferenceOpen) controlTutorial.CloseReferenceTutorialImmediate();
             isPaused=false;Time.timeScale=previousTimeScale;
+            if (cutscenePaused) Cinematics.CutsceneControls.Freeze(false);
+            cutscenePaused = false;
             authoredView?.Hide();
             if(pausePanel!=null) pausePanel.SetActive(false);
             Cursor.lockState=previousCursorLock;Cursor.visible=previousCursorVisible;
+            // Keyboard and gamepad players return to the button they were on.
+            if(previousSelection!=null && previousSelection.activeInHierarchy)
+                UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(previousSelection);
+            previousSelection=null;
             if(GameStateManager.Instance!=null && GameStateManager.Instance.CurrentState==GameState.Paused)
                 GameStateManager.Instance.SetState(previousState);
             if(timelineWasPlaying && pausedDirector!=null && CutsceneManager.Instance!=null &&
@@ -156,7 +169,8 @@ namespace BullyingGame.UI
         public void RestartLevel()
         {
             ResumeGame();Time.timeScale=1;
-            var timeline = FindFirstObjectByType<LevelOne.LibraryStoryScenes>()?.ActiveTimeline;
+            var timeline = Cinematics.CutsceneControls.Active;
+            if (timeline == null) timeline = FindFirstObjectByType<LevelOne.LibraryStoryScenes>()?.ActiveTimeline;
             if (timeline != null)
             {
                 timeline.time = 0;

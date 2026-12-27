@@ -48,7 +48,7 @@ namespace BullyingGame.UI
 
         private void Update()
         {
-            if (!_isInChapterMenu)
+            if (!_isInChapterMenu || StoryOverlay.Current != null || StoryOverlay.DismissedFrame == Time.frameCount)
             {
                 return;
             }

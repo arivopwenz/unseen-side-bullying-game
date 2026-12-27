@@ -1,5 +1,22 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9121027504693568786
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 67c2cd15cc0c75448a5856593c15ac99, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
 --- !u!114 &-8308739983680563655
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -108,17 +125,17 @@ MonoBehaviour:
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
-  m_Muted: 1
+  m_Muted: 0
   m_CustomPlayableFullTypename: 
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
   m_Clips:
   - m_Version: 1
-    m_Start: 2.595
+    m_Start: 2.6
     m_ClipIn: 0
     m_Asset: {fileID: 2144664809158852577}
-    m_Duration: 5.955918367346939
+    m_Duration: 5.9036736488342285
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8109073641871902318}
     m_EaseInDuration: 0
@@ -182,12 +199,12 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 09-KakakSMA
+    m_DisplayName: 01-KakakSMA
   - m_Version: 1
-    m_Start: 9.084999999999999
+    m_Start: 9.1
     m_ClipIn: 0
     m_Asset: {fileID: 6044764018380995943}
-    m_Duration: 4.675918367346939
+    m_Duration: 3.500408172607422
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8109073641871902318}
     m_EaseInDuration: 0
@@ -251,12 +268,12 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 10-AnakSebelah
+    m_DisplayName: 02-Raka
   - m_Version: 1
-    m_Start: 15.135
+    m_Start: 18.35
     m_ClipIn: 0
     m_Asset: {fileID: 6471840316802583500}
-    m_Duration: 6.191020408163265
+    m_Duration: 3.4220407009124756
     m_TimeScale: 1
     m_ParentTrack: {fileID: -8109073641871902318}
     m_EaseInDuration: 0
@@ -320,7 +337,76 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: 11-Raka
+    m_DisplayName: 04-Raka
+  - m_Version: 1
+    m_Start: 13.6
+    m_ClipIn: 0
+    m_Asset: {fileID: -9121027504693568786}
+    m_Duration: 4.4669389724731445
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -8109073641871902318}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: 03-KakakSMA
   m_Markers:
     m_Objects: []
   m_TrackProperties:
@@ -760,7 +846,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: 78a98b6958a9e99469a0c82326aff67f, type: 3}
+  m_Clip: {fileID: 8300000, guid: 135fd2e9a28477f468a6b2cf301c426d, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -893,7 +979,7 @@ MonoBehaviour:
     m_Start: 9.05
     m_ClipIn: 0
     m_Asset: {fileID: -2052699433373032052}
-    m_Duration: 5
+    m_Duration: 4.399999999999999
     m_TimeScale: 1
     m_ParentTrack: {fileID: 3978446233568375693}
     m_EaseInDuration: 0
@@ -959,10 +1045,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: "RAKA \u2022 Kami cuma mau lewat, Kak. Tolong jangan halangi kami."
   - m_Version: 1
-    m_Start: 14.28
+    m_Start: 13.55
     m_ClipIn: 0
     m_Asset: {fileID: -1574908458092061984}
-    m_Duration: 3.450000000000001
+    m_Duration: 4.599999999999998
     m_TimeScale: 1
     m_ParentTrack: {fileID: 3978446233568375693}
     m_EaseInDuration: 0
@@ -1028,10 +1114,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: "KAKAK SMA \u2022 Wah, Raka berani juga! Kok tanganmu gemetar?"
   - m_Version: 1
-    m_Start: 17.9
+    m_Start: 18.3
     m_ClipIn: 0
     m_Asset: {fileID: -5995732865123214601}
-    m_Duration: 4.75
+    m_Duration: 4
     m_TimeScale: 1
     m_ParentTrack: {fileID: 3978446233568375693}
     m_EaseInDuration: 0
@@ -1702,7 +1788,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: 875ba4f304c78d340a26589d471b2828, type: 3}
+  m_Clip: {fileID: 8300000, guid: 00b2e2a972bac61458375fcf64772102, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:
@@ -1719,7 +1805,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
   m_Name: AudioPlayableAsset
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: d1a21a9fa2e03ea45b848cdee955f338, type: 3}
+  m_Clip: {fileID: 8300000, guid: d38c54b160cf7694b83b779982eb084b, type: 3}
   m_Loop: 0
   m_bufferingTime: 0.45
   m_ClipProperties:

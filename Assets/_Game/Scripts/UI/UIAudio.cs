@@ -30,6 +30,8 @@ namespace BullyingGame.UI
             instance = Instantiate(Resources.Load<GameObject>("UIAudio")).GetComponent<UIAudio>();
             DontDestroyOnLoad(instance.gameObject);
             instance.source = instance.GetComponent<AudioSource>();
+            // Menus stay audible while a paused cutscene is silent.
+            instance.source.ignoreListenerPause = true;
             instance.UpdateBindings();
         }
 

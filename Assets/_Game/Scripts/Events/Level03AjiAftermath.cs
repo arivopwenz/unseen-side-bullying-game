@@ -61,10 +61,10 @@ namespace BullyingGame.Events
 
         private IEnumerator ShowMemetThenFatimahNotice(TMP_Text draft)
         {
-            yield return new WaitForSecondsRealtime(1.25f);
+            yield return new WaitForSeconds(1.25f);
             Chime();
             yield return Level03PhoneEffects.Reveal(memetMessage);
-            yield return new WaitForSecondsRealtime(3.2f);
+            yield return new WaitForSeconds(3.2f);
             view.SetGameplayVisible(false);
             memetMessage.SetActive(false);
             draft.fontSize = 31;
@@ -76,7 +76,7 @@ namespace BullyingGame.Events
             yield return Level03PresentationAssets.Monologue(view, "Aji", "Bima… Radit…", 1.9f);
             yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku juga marah. Tapi kalau aku balas sekarang, apa malah makin parah?", 4.4f);
             yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku harus gimana…", 2.1f);
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSeconds(1.2f);
             closeup.ReturnToPhone();
             memetMessage.SetActive(true);
             effects.SetPressure(Color.clear, 0f);
@@ -104,7 +104,7 @@ namespace BullyingGame.Events
             yield return ReceiveThread("Fatimah", fatimah,
                 "Ji, kamu nggak apa-apa? Aku lihat yang Memet kirim tadi.",
                 "Aku nggak terusin fotonya. Aku juga udah tanya kabar Bima sama Radit.");
-            yield return new WaitForSecondsRealtime(3.8f);
+            yield return new WaitForSeconds(3.8f);
             yield return ReceiveThread("Fatimah", fatimah,
                 "Kayaknya kita nggak bisa diam terus, Ji. Kamu nggak harus hadapi ini sendirian.",
                 "Kalau kamu mau, besok aku temani cerita ke Bu Ratna.", "Balas Fatimah");
@@ -183,7 +183,7 @@ namespace BullyingGame.Events
         private IEnumerator NotifyRaka()
         {
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
-            yield return new WaitForSecondsRealtime(4.5f);
+            yield return new WaitForSeconds(4.5f);
             Chime();
             SetAction("Baca pesan Raka");
         }
@@ -204,7 +204,7 @@ namespace BullyingGame.Events
 
         private IEnumerator NotifyAnonymous()
         {
-            yield return new WaitForSecondsRealtime(5.5f);
+            yield return new WaitForSeconds(5.5f);
             Chime();
             SetAction("Baca pesan baru");
         }
@@ -226,14 +226,14 @@ namespace BullyingGame.Events
             view?.SetGameplayVisible(false);
             action.gameObject.SetActive(false);
             closeup.TapSend();
-            yield return new WaitForSecondsRealtime(.3f);
+            yield return new WaitForSeconds(.3f);
             GameStateManager.Instance?.SetState(GameState.Result);
-            ChapterClosingTransition.Play("Chapter 3 • Bagian 1 selesai",
-                () => ChapterSceneFlow.Load(Level03PartTwoDirector.SceneName), () =>
-                {
-                    stage = Stage.Anonymous;
-                    SetAction("Coba pindah lagi");
-                }, saveForMenu: CampaignCheckpoint.AcceptChapterThreePartOne);
+            ChapterClosingTransition.PlaySummary(3, choice => CampaignCheckpoint.AcceptChapterThreePartOne() && choice switch
+            {
+                ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
+                ChapterChoice.Replay => ChapterSceneFlow.StartChapter(ChapterSceneFlow.LevelThreeOpening),
+                _ => ChapterSceneFlow.Load(Level03PartTwoDirector.SceneName)
+            }, part: 1);
         }
 
         private IEnumerator ReceiveThread(string name, Sprite avatar, string message, string followup = null, string next = null)
@@ -249,13 +249,13 @@ namespace BullyingGame.Events
             reply.transform.parent.gameObject.SetActive(false);
             privateThread.SetActive(true);
             status.text = name + " sedang mengetik…";
-            yield return new WaitForSecondsRealtime(2.8f);
+            yield return new WaitForSeconds(2.8f);
             firstMessage.text = message;
             Chime();
             yield return Level03PhoneEffects.Reveal(first);
             if (followup != null)
             {
-                yield return new WaitForSecondsRealtime(5f);
+                yield return new WaitForSeconds(5f);
                 secondMessage.text = followup;
                 Chime();
                 yield return Level03PhoneEffects.Reveal(second);
@@ -263,12 +263,12 @@ namespace BullyingGame.Events
             status.text = "Dibaca";
             if (next != null)
             {
-                yield return new WaitForSecondsRealtime(3.4f);
+                yield return new WaitForSeconds(3.4f);
                 SetAction(next);
             }
             else if (stage == Stage.Anonymous)
             {
-                yield return new WaitForSecondsRealtime(9f);
+                yield return new WaitForSeconds(9f);
                 yield return EndChapter();
             }
         }

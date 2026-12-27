@@ -141,11 +141,12 @@ namespace BullyingGame.Prologue
             {
                 speaker = source?.speaker,
                 portrait = source?.portrait,
-                text = pages[pageIndex] + (showHint ? "\n\n" + StoryInput.NextHint : "")
+                text = pages[pageIndex] + (showHint && dialogueCanvas == null ? "\n\n" + StoryInput.NextHint : "")
             };
             if (dialogueCanvas != null)
             {
                 dialogueCanvas.ShowLine(this, line);
+                dialogueCanvas.ShowNextHint(showHint);
                 return;
             }
             teksDialogue.text = line?.text ?? "";

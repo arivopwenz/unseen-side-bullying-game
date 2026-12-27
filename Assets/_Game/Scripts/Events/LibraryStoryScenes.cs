@@ -5,6 +5,7 @@ using BullyingGame.UI;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
+using UnityEngine.Timeline;
 
 namespace BullyingGame.LevelOne
 {
@@ -16,8 +17,8 @@ namespace BullyingGame.LevelOne
         internal const string OpeningScene = "Level02_Cutscene Pembukaan";
         internal const string TrialScene = "Level02_bagian1";
         private const string ClassroomScene = "Level02_Cutscene Aji vs Memet";
-        // Leave the first physical exchange to the playable duel.
-        private const double ClassroomHandoffTime = 45.52;
+        private const string DuelSignal = "Mulai Duel";
+        private bool duelReady;
         private static Scene duelWithClassroomIntro, classroomFallback, duelFallback;
 
         private enum Sequence { Opening, Library, Classroom }
@@ -91,7 +92,7 @@ namespace BullyingGame.LevelOne
                     duelWithClassroomIntro = classroomFallback = duelFallback = default;
                     if (!LevelOneCheckpoint.WriteLibraryTrial(progress))
                         Debug.LogError("Checkpoint Chapter 2 gagal direset saat pembuka dimuat.");
-                    if (!Campaign.CampaignCheckpoint.ResetChapterTwoQuests())
+                    if (!Campaign.CampaignCheckpoint.BeginChapter(2))
                         Debug.LogError("Progres misi Chapter 2 gagal direset: " + Campaign.CampaignCheckpoint.LastError);
                 }
 
@@ -133,7 +134,25 @@ namespace BullyingGame.LevelOne
             if (timelineAvailable)
             {
                 GameStateManager.Instance?.SetState(GameState.Cinematic);
-                timeline.extrapolationMode = DirectorWrapMode.None;
+                bool classroom = sequence == Sequence.Classroom;
+                timeline.extrapolationMode = classroom ? DirectorWrapMode.Hold : DirectorWrapMode.None;
+                if (classroom && timeline.playableAsset is TimelineAsset asset && asset.markerTrack != null)
+                {
+                    var signal = asset.markerTrack.GetMarkers().OfType<SignalEmitter>()
+                        .FirstOrDefault(marker => marker.asset && marker.asset.name == DuelSignal);
+                    if (signal != null)
+                    {
+                        var receiver = timeline.GetComponent<SignalReceiver>();
+                        if (!receiver) receiver = timeline.gameObject.AddComponent<SignalReceiver>();
+                        var reaction = receiver.GetReaction(signal.asset);
+                        if (reaction == null)
+                        {
+                            reaction = new UnityEngine.Events.UnityEvent();
+                            receiver.AddReaction(signal.asset, reaction);
+                        }
+                        reaction.AddListener(() => duelReady = true);
+                    }
+                }
                 // The pause canvas freezes game time. Keep the graph alive so resuming
                 // the scene cannot accidentally complete this checkpoint.
                 ActiveTimeline = timeline;
@@ -141,10 +160,11 @@ namespace BullyingGame.LevelOne
                 timeline.time = 0;
                 timeline.Play();
                 yield return null;
+                // Keep the final pose under the loading wipe. A missing marker falls back to clip end.
                 while (timeline != null && timeline.state == PlayState.Playing &&
-                       (sequence != Sequence.Classroom || timeline.time < ClassroomHandoffTime))
+                       (!classroom || (!duelReady && timeline.time < timeline.duration - .001)))
                     yield return null;
-                if (sequence == Sequence.Classroom && timeline != null && timeline.state == PlayState.Playing)
+                if (classroom && timeline != null && timeline.state == PlayState.Playing)
                     timeline.Pause();
                 ActiveTimeline = null;
             }

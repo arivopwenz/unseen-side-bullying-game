@@ -64,12 +64,13 @@ namespace BullyingGame.EditorTools
                 list.arraySize = values.Length;
                 for (int i = 0; i < values.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             });
-        static T Asset<T>(string name) where T : ScriptableObject
+        static T Asset<T>(string name, string folder = DataFolder) where T : ScriptableObject
         {
-            var asset = AssetDatabase.LoadAssetAtPath<T>(DataFolder + name + ".asset");
+            var path = Path.Combine(folder, name + ".asset").Replace('\\', '/');
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null) return asset;
             asset = ScriptableObject.CreateInstance<T>();
-            AssetDatabase.CreateAsset(asset, DataFolder + name + ".asset");
+            AssetDatabase.CreateAsset(asset, path);
             return asset;
         }
         static Vector3 Ground(Vector3 position)
@@ -612,7 +613,7 @@ namespace BullyingGame.EditorTools
                 virtualCamera.transform.LookAt(center + Vector3.up * 1.2f);
                 virtualCamera.Lens.FieldOfView = 48;
                 cameraRoot.transform.rotation = virtualCamera.transform.rotation;
-                var timeline = Asset<TimelineAsset>("CS_" + step.id);
+                var timeline = Asset<TimelineAsset>("CS_" + step.id, Path.GetDirectoryName(step.scenePath));
                 foreach (var track in timeline.GetRootTracks().ToArray()) timeline.DeleteTrack(track);
                 var trackCamera = timeline.CreateTrack<CinemachineTrack>(null, "Cinemachine");
                 var shot = trackCamera.CreateClip<CinemachineShot>();

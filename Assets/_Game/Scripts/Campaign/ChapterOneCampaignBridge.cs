@@ -19,7 +19,7 @@ namespace BullyingGame.Campaign
             GameStateManager.Instance.SetState(GameState.Result);
             var view = GetComponent<LevelOneView>();
             view.SetGameplayVisible(false);
-            ChapterClosingTransition.PlaySummary(view.RatnaPortrait, choice =>
+            ChapterClosingTransition.PlaySummary(1, choice =>
             {
                 var destination = choice switch
                 {

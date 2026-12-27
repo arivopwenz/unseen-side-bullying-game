@@ -14,26 +14,38 @@ using UnityEngine.Playables;
 
 namespace BullyingGame.Events
 {
-    internal enum DodgeResult { Waiting, Early, Late, WrongKey, Success }
+    internal enum DodgeResult { Waiting, Late, WrongKey, Success }
 
-    internal static class DodgeTiming
+    internal sealed class DodgeCombo
     {
-        internal const float Start = .50f;
-        internal const float End = .84f;
+        // The keyboard mirrors the four face buttons, leaving WASD free.
+        internal const string Buttons = "XAYB";
+        internal const string Keys = "JKIL";
+        private static readonly string[] Pairs = { "XA", "YB" };
+        private static readonly string[] Triples = { "XAY", "YBX", "AXB", "BYA" };
+        private int pairIndex, tripleIndex;
+        internal string Sequence { get; private set; }
+        internal int Completed { get; private set; }
+        internal DodgeResult Result { get; private set; }
 
-        internal static DodgeResult Evaluate(float marker, bool correctKey)
+        internal void Begin(bool finalPhase)
         {
-            if (!correctKey) return DodgeResult.WrongKey;
-            if (marker < Start) return DodgeResult.Early;
-            return marker <= End ? DodgeResult.Success : DodgeResult.Late;
+            Sequence = finalPhase ? Triples[tripleIndex++ % Triples.Length] : Pairs[pairIndex++ % Pairs.Length];
+            Completed = 0;
+            Result = DodgeResult.Waiting;
         }
 
-        internal static string MissReason(DodgeResult result) => result switch
+        internal void Press(char button)
         {
-            DodgeResult.Early => "Terlalu cepat!",
-            DodgeResult.WrongKey => "Tombol keliru!",
-            _ => "Terlambat!"
-        };
+            if (Result != DodgeResult.Waiting) return;
+            if (button != Sequence[Completed]) Result = DodgeResult.WrongKey;
+            else if (++Completed == Sequence.Length) Result = DodgeResult.Success;
+        }
+
+        internal void Expire()
+        {
+            if (Result == DodgeResult.Waiting) Result = DodgeResult.Late;
+        }
     }
 
     internal sealed class ClassroomDuel : MonoBehaviour
@@ -83,7 +95,7 @@ namespace BullyingGame.Events
         [SerializeField] private RuntimeAnimatorController ajiDuelController, memetDuelController;
         [SerializeField, Range(1f, 2f)] private float reactionAssist = 1f;
         [Header("Ikon tombol QTE")]
-        [SerializeField] private Sprite spaceIcon, eIcon, gIcon, gamepadAIcon, gamepadYIcon;
+        [SerializeField] private Sprite spaceIcon, gamepadAIcon;
         [SerializeField] private Sprite heartIcon;
         [SerializeField] private GameOverUIController actionFailure;
         [SerializeField, Min(1)] private int maxLives = 4;
@@ -92,10 +104,10 @@ namespace BullyingGame.Events
         private enum Phase { Intro, Approach, Cue, Recovery, Push, Grab, GrabRelease, Response, Frustration, Ending, Report, Reporting, Complete, GameOver }
         private Phase phase;
         private GameInputActions input;
-        private InputAction dodgeE, dodgeG, dodgeY;
-        private InputDevice lastControlDevice;
-        private int dodgeKeyIndex;
-        private bool UsesGamepad => lastControlDevice is Gamepad || Keyboard.current == null && Gamepad.current != null;
+        private readonly InputActionMap dodgeActions = new InputActionMap("CH2 Dodge");
+        private readonly DodgeCombo combo = new DodgeCombo();
+        private ActiveInputDeviceTracker devices;
+        private bool UsesGamepad => Gamepad.current != null && (devices.Device == null || devices.Device is Gamepad);
         private ClassroomDuelView view;
         private PlayableGraph rakaGraph, fatimahGraph;
         private static readonly int PunchSpeed = Animator.StringToHash("PunchSpeed");
@@ -108,8 +120,8 @@ namespace BullyingGame.Events
         private Vector3 pushStart, pushEnd, pushAjiMotion;
         private int dodgeSide;
         private bool pushCompleted, retryFallback, defeatedInGrab;
-        private DodgeResult cueResult;
-        private float cueMarker;
+        private const float CueFeedback = .32f;
+        private bool cueResolved;
         private float remaining = RoundDuration, beat, dodge, stagger, response;
         private Vector2 mouseChoice;
         private Vector3 dodgeDirection, walkVelocity;
@@ -142,13 +154,12 @@ namespace BullyingGame.Events
             input = new GameInputActions();
             input.Movement.Enable();
             input.QTE.Enable();
-            // Keep dodge separate from Interact (X) and escape from a grab (A).
-            dodgeE = new InputAction("Duel dodge E", InputActionType.Button, "<Keyboard>/e");
-            dodgeG = new InputAction("Duel dodge G", InputActionType.Button, "<Keyboard>/g");
-            dodgeY = new InputAction("Duel dodge Y", InputActionType.Button, "<Gamepad>/buttonNorth");
-            dodgeE.Enable();
-            dodgeG.Enable();
-            dodgeY.Enable();
+            devices = new ActiveInputDeviceTracker();
+            BindDodge(0, "buttonWest");
+            BindDodge(1, "buttonSouth");
+            BindDodge(2, "buttonNorth");
+            BindDodge(3, "buttonEast");
+            dodgeActions.Enable();
             dialogue.SetVisible(false);
             view = new ClassroomDuelView(transform, maxLives, heartIcon);
             lives = maxLives;
@@ -160,20 +171,37 @@ namespace BullyingGame.Events
             Cursor.visible = false;
         }
 
+        private void BindDodge(int index, string gamepadControl)
+        {
+            char button = DodgeCombo.Buttons[index];
+            var action = dodgeActions.AddAction(button.ToString(), InputActionType.Button);
+            action.AddBinding("<Gamepad>/" + gamepadControl);
+            action.AddBinding("<Keyboard>/" + DodgeCombo.Keys[index]);
+            action.performed += _ =>
+            {
+                // Read presses in event order, including fast taps between rendered frames.
+                if (phase == Phase.Cue && !paused && Time.timeScale > 0f && !(pauseMenu && pauseMenu.IsPaused))
+                    combo.Press(button);
+            };
+        }
+
         private IEnumerator Start()
         {
-            while (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading)
-                yield return null;
-            SetState(GameState.Cinematic);
+            // Stage the actors and shoulder camera before the loading wipe uncovers the classroom.
             bool introPlayed = LibraryStoryScenes.ConsumeClassroomIntro(gameObject.scene);
-            if (!introPlayed && LibraryStoryScenes.TryStartDuelIntro(gameObject.scene)) yield break;
-            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             PlaceAji(ajiStart);
             memet.transform.SetPositionAndRotation(memetStart.position, memetStart.rotation);
             ajiAnimator.SetFloat(Speed, 0f);
             ajiAnimator.SetBool(Grounded, true);
             memet.applyRootMotion = false;
             memet.runtimeAnimatorController = memetDuelController;
+            if (introPlayed) SetMemetPose("Bouncing Fight Idle");
+            shots.Update(ClassroomDuelShots.Shot.Duel, 0f);
+            while (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading)
+                yield return null;
+            SetState(GameState.Cinematic);
+            if (!introPlayed && LibraryStoryScenes.TryStartDuelIntro(gameObject.scene)) yield break;
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             yield return null;
             if (!introPlayed)
             {
@@ -185,7 +213,7 @@ namespace BullyingGame.Events
             if (assets != null && assets.ActionCard != null)
             {
                 var intro = new WordPuzzleIntro(transform, assets.ActionCard, assets.SpeakerFont, assets.ObjectiveFont,
-                    "Hindari pukulan Memet!\nTekan sekali saat penanda di <color=#65D9FF>zona biru</color>.\n<color=#FFD34A>Gamepad Y  /  Keyboard E atau G</color>\nTemui Fatimah di pintu.", actionCard: true);
+                    "Hindari pukulan Memet.\nTekan kombinasi tombol sebelum waktu habis.\n<color=#FFD34A>Ikuti huruf yang muncul di layar. Urutannya selalu berubah.</color>\nSaat Fatimah datang, dekati pintu.", actionCard: true);
                 try { yield return intro.Play(); }
                 finally { intro.Dispose(); }
             }
@@ -193,8 +221,19 @@ namespace BullyingGame.Events
             walkController = ajiAnimator.runtimeAnimatorController;
             ajiAnimator.runtimeAnimatorController = ajiDuelController;
             StopAji();
+            shot = ClassroomDuelShots.Shot.Duel;
+            SetMemetPose("Bouncing Fight Idle");
             view.Show(true);
-            BeginApproach(.8f);
+            // Keep the round clock and hit detection idle until the player can see the arena.
+            view.Status(remaining, "Bersiap untuk menghindar", "", false);
+            for (int count = 2; count > 0; count--)
+            {
+                view.Countdown(count);
+                yield return new WaitForSeconds(1f);
+            }
+            view.Countdown(0);
+            bufferedAdvance = false;
+            BeginApproach(.35f);
             SetState(GameState.Playing);
         }
 
@@ -210,10 +249,6 @@ namespace BullyingGame.Events
                 }
                 if (paused) return;
             }
-            lastControlDevice = dodgeY.activeControl?.device ?? dodgeG.activeControl?.device ??
-                StoryInput.Talk.activeControl?.device ?? input.QTE.Tap.activeControl?.device ??
-                input.Movement.Jump.activeControl?.device ??
-                input.Movement.Interact.activeControl?.device ?? input.Movement.Move.activeControl?.device ?? lastControlDevice;
             if (chestOffsetApplied && ajiChest != null)
             {
                 ajiChest.localRotation = ajiChestRest;
@@ -331,17 +366,19 @@ namespace BullyingGame.Events
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 move = right * axis.x + forward * axis.y;
             stagger = Mathf.Max(0f, stagger - dt);
-            // Judge the marker that was actually drawn, before UpdateMemet advances the clock.
-            if (phase == Phase.Cue && cueResult == DodgeResult.Waiting)
+            if (phase == Phase.Cue && !cueResolved)
             {
-                bool pad = dodgeY.WasPressedThisFrame();
-                bool e = dodgeE.WasPressedThisFrame();
-                bool g = dodgeG.WasPressedThisFrame();
-                if (pad || e || g)
+                if (beat - dt <= CueFeedback) combo.Expire();
+                if (combo.Result != DodgeResult.Waiting)
                 {
-                    bool correct = pad || (e != g && (dodgeKeyIndex == 0 ? e : g));
-                    cueResult = DodgeTiming.Evaluate(cueMarker, correct);
-                    if (cueResult == DodgeResult.Success)
+                    cueResolved = true;
+                    // Bring the punch to contact in sync with the last key and the dodge animation.
+                    if (beat > CueFeedback + dt)
+                    {
+                        memet.SetFloat(PunchSpeed, PunchClipLength * .5f * beat / (cueDuration * CueFeedback));
+                        beat = CueFeedback;
+                    }
+                    if (combo.Result == DodgeResult.Success)
                     {
                         dodge = DodgeDuration;
                         dodgeDirection = actor.right * dodgeSide;
@@ -428,7 +465,6 @@ namespace BullyingGame.Events
             }
             if (phase == Phase.Cue)
             {
-                ShowDodgePrompt();
                 if (beat <= 0f)
                 {
                     ResolveBeat();
@@ -446,6 +482,7 @@ namespace BullyingGame.Events
                         pattern++;
                     }
                 }
+                else ShowDodgePrompt();
                 dodge = Mathf.Max(0f, dodge - dt);
                 return;
             }
@@ -474,13 +511,13 @@ namespace BullyingGame.Events
         private void BeginCue()
         {
             phase = Phase.Cue;
-            cueResult = DodgeResult.Waiting;
+            combo.Begin(remaining <= FrustrationTime);
+            cueResolved = false;
             dodgeSide = (pattern + cueIndex) % 2 == 0 ? 1 : -1;
-            float seconds = remaining > 50f ? 1.7f : remaining > 20f ? 1.42f : 1.2f;
-            cueDuration = (cueIndex == 0 ? seconds : seconds - .16f) * reactionAssist;
+            float seconds = combo.Sequence.Length == 3 ? 2.6f : remaining > 50f ? 2.4f : 2f;
+            cueDuration = seconds * reactionAssist + CueFeedback;
             beat = cueDuration;
             shot = ClassroomDuelShots.Shot.Dodge;
-            dodgeKeyIndex = (pattern + cueIndex) % 2;
             ShowDodgePrompt();
             string state = dodgeSide > 0 ? "Cross Right" : "Cross Left";
             memet.SetFloat(PunchSpeed, PunchClipLength * .5f / beat);
@@ -489,7 +526,8 @@ namespace BullyingGame.Events
 
         private void ResolveBeat()
         {
-            if (cueResult == DodgeResult.Success)
+            combo.Expire();
+            if (combo.Result == DodgeResult.Success)
             {
                 consecutiveHits = 0;
                 streak = Mathf.Min(streak + 1, 2);
@@ -497,10 +535,9 @@ namespace BullyingGame.Events
             }
             else
             {
-                // Once the timing bar opens, the result is final even if a previous dodge
-                // left Aji outside the normal approach range during a combo.
                 consecutiveHits++;
-                TakeHit(DodgeTiming.MissReason(cueResult) + " Aji terkena pukulan.", consecutiveHits >= 2);
+                string reason = combo.Result == DodgeResult.WrongKey ? "Kombinasi keliru!" : "Waktu habis!";
+                TakeHit(reason + " Aji terkena pukulan.", consecutiveHits >= 2);
             }
         }
 
@@ -617,12 +654,8 @@ namespace BullyingGame.Events
 
         private void ShowDodgePrompt()
         {
-            if (cueResult == DodgeResult.Waiting)
-                cueMarker = Mathf.Clamp01(1f - beat / cueDuration);
-            string key = dodgeKeyIndex == 0 ? "E" : "G";
-            bool gamepad = UsesGamepad || (lastControlDevice == null && Gamepad.current != null);
-            Sprite icon = gamepad ? gamepadYIcon : dodgeKeyIndex == 0 ? eIcon : gIcon;
-            view.DodgePrompt(key, cueMarker, cueResult, icon, gamepad);
+            float timeLeft = Mathf.Clamp01((beat - CueFeedback) / (cueDuration - CueFeedback));
+            view.DodgePrompt(combo, timeLeft, UsesGamepad);
         }
 
         private void ShowEscapePrompt(float elapsed)
@@ -694,7 +727,7 @@ namespace BullyingGame.Events
             SetMemetPose("Bouncing Fight Idle");
             SetState(GameState.Quest);
             view.Status(remaining, "Minta bantuan Raka.", UsesGamepad ? "Gerakkan stik • [A] Pilih" : "Geser mouse atau tekan arah • [E] Pilih", false);
-            view.SetChoices(new[] { "Rak, tolong bantu. Met, maaf soal bukunya.", "Aku perlu menjauh dulu.", "Kamu yang mulai, Met." });
+            view.SetChoices(new[] { "Rak, tolong bantu. Met, kita berhenti dulu.", "Aku perlu menjauh dulu.", "Kamu yang mulai, Met." });
             view.Highlight(selected, 1f);
         }
 
@@ -763,7 +796,7 @@ namespace BullyingGame.Events
                 }
                 string hint = defeatedInGrab
                     ? "Saat Memet mencengkeram Aji, tekan A atau Spasi berulang kali untuk melepaskan diri."
-                    : "Tekan Y atau tombol keyboard yang muncul sekali saja, saat penanda berada di zona biru.";
+                    : "Tekan kombinasi tombol sebelum waktu habis.";
                 retryFallback = !actionFailure || !actionFailure.TryShow(QuestFailureType.Action,
                     QuestFailureReason.AttemptsExhausted, RetryDuel, hint);
                 if (retryFallback)
@@ -898,7 +931,7 @@ namespace BullyingGame.Events
             phase = Phase.Complete;
             SetState(GameState.Result);
             bool saved = Campaign.CampaignCheckpoint.AcceptChapterTwo();
-            Campaign.ChapterClosingTransition.PlaySummary(dialogue.RatnaPortrait, choice =>
+            Campaign.ChapterClosingTransition.PlaySummary(2, choice =>
             {
                 if (!saved && !Campaign.CampaignCheckpoint.AcceptChapterTwo()) return false;
                 saved = true;
@@ -908,7 +941,7 @@ namespace BullyingGame.Events
                     ChapterChoice.Replay => LibraryStoryScenes.PlayFromBeginning(),
                     _ => ChapterSceneFlow.Load(endingScene)
                 };
-            }, radit: true);
+            });
         }
 
         private IEnumerator PlayFrustration()
@@ -945,8 +978,7 @@ namespace BullyingGame.Events
                 {
                     bufferedAdvance = false;
                     dialogue.ShowLine(speaker, page);
-                    advanceHint.text = UsesGamepad ? "A untuk lanjut" : "E untuk lanjut";
-                    advanceHint.gameObject.SetActive(ready);
+                    dialogue.ShowNextHint(ready);
                 }, () => bufferedAdvance, minimumDuration);
             dialogue.SetVisible(false);
         }
@@ -1078,9 +1110,8 @@ namespace BullyingGame.Events
 
         private void OnDestroy()
         {
-            dodgeE?.Dispose();
-            dodgeG?.Dispose();
-            dodgeY?.Dispose();
+            devices?.Dispose();
+            dodgeActions.Dispose();
             input?.QTE.Disable();
             input?.Movement.Disable();
             input?.Dispose();

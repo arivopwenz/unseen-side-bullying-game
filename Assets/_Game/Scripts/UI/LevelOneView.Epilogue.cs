@@ -18,7 +18,6 @@ namespace BullyingGame.LevelOne
         {
             epilogue = actors;
             Level03PresentationAssets.ConfigureScreenPrompt(this);
-            if (tutorialDialogue) tutorialDialogue.PrepareEpilogue(speakerFont);
             trackerPanel.gameObject.SetActive(false);
             actionPanel.gameObject.SetActive(false);
             promptBackdrop.gameObject.SetActive(false);
@@ -30,6 +29,7 @@ namespace BullyingGame.LevelOne
             SetGameplayVisible(false);
             var cues = subtitles.GetClips().OrderBy(c => c.start).ToArray();
             bool done = false;
+            Cinematics.CutsceneControls.OwnControls = director;
             modal = StoryOverlay.Rect(canvas, "Kontrol cutscene", Vector2.zero, Vector2.zero);
             modal.anchorMin = Vector2.zero;
             modal.anchorMax = Vector2.one;
