@@ -11,11 +11,14 @@ namespace BullyingGame.Audio
     [RequireComponent(typeof(AudioSource))]
     internal sealed class StoryMusic : MonoBehaviour
     {
-        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope, School, Sunlight }
+        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope, School, Sunlight, Fight }
         [Header("Cutscenes")]
         [SerializeField] private AudioClip recess, mischief, trouble, threat, home, hope;
         [Header("Gameplay")]
-        [SerializeField] private AudioClip chase, quiz, school, sunlight;
+        [SerializeField] private AudioClip chase, quiz, school, sunlight, fight;
+
+        // The threat recording fades in from near silence for its first seconds.
+        private const float ThreatIntro = 9f;
 
         private static StoryMusic current;
         private AudioSource lead, tail;
@@ -113,7 +116,8 @@ namespace BullyingGame.Audio
             "Intro Bu Guru beri tugas" => time < 25.82 ? Theme.Calm : time < 40 ? Theme.Trouble : Theme.Threat,
             "Cutscene Level02 Istirahat 2" => time < 21.8 ? Theme.Recess : time < 40 ? Theme.Trouble : Theme.Threat,
             "Perpustakaan Membaca" => time < 9.38 ? Theme.Calm : time < 25 ? Theme.Home : Theme.Threat,
-            "Memet Sampai" or "Aji vs Memet" or "CS_L02-Q06-warning" => Theme.Threat,
+            "Aji vs Memet" => time < 24.9 ? Theme.Threat : Theme.Fight,
+            "Memet Sampai" or "CS_L02-Q06-warning" => Theme.Threat,
             "Memet Pulang ke Rumah" => time < 14 ? Theme.Trouble : time < 63 ? Theme.Home : Theme.Hope,
             "Ruang BK" or "Ruang BK - Ending" => time < 20 ? Theme.Threat : Theme.Home,
             "Ruang BK - Satu Bangku" => time switch
@@ -137,9 +141,10 @@ namespace BullyingGame.Audio
             Theme.Recess => (recess, .15f),
             Theme.Mischief => (mischief, .105f),
             Theme.Trouble => (trouble, .16f),
-            Theme.Threat => (threat, .25f),
+            Theme.Threat => (threat, .62f),
             Theme.Home => (home, .30f),
             Theme.Hope => (hope, .29f),
+            Theme.Fight => (fight ? fight : threat, .32f),
             Theme.School => (school ? school : calm, .15f),
             Theme.Sunlight => (sunlight ? sunlight : calm, .15f),
             _ => (null, 0f)
@@ -208,6 +213,7 @@ namespace BullyingGame.Audio
                     if (clip) lead.Play();
                 }
             }
+            if (lead.clip && lead.clip == threat && lead.time < ThreatIntro) lead.time = ThreatIntro;
             float dt = Time.unscaledDeltaTime;
             lead.volume = Mathf.MoveTowards(lead.volume, gain, dt * .35f);
             if (!tail.clip) return;

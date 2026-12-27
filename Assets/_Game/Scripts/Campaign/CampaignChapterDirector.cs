@@ -320,14 +320,14 @@ namespace BullyingGame.Campaign
                 {
                     if (progress.step != index) return;
                     if (success) Commit(index);
-                    else view.ShowOptions("Adegan gagal dimuat", "Progres berada sebelum adegan. Coba lagi.",
+                    else view.ShowNotice("Adegan gagal dimuat", "Progres berada sebelum adegan. Coba lagi.",
                         new[] { "Coba lagi", "Kembali" }, option => { if (option == 0) RunTask(index); else CloseModal(); }, CloseModal);
                 }));
                 return;
             }
             if (Step.kind == CampaignTaskKind.Evade)
             {
-                view.ShowOptions("Menuju tempat aman", "Jaga jarak dari Memet. Tiga ancaman ditandai sebelum terjadi. " +
+                view.ShowNotice("Menuju tempat aman", "Jaga jarak dari Memet. Tiga ancaman ditandai sebelum terjadi. " +
                     "Dua peringatan mengulang latihan. [" + dodgeLabel + "] Menghindar.",
                     new[] { "Mulai", "Mode mudah", "Kembali" }, option =>
                     {
@@ -730,7 +730,7 @@ namespace BullyingGame.Campaign
             view.ShowPauseOverQuestKata(Resume, () => { if (Save()) Resume(); },
                 () => ConfirmChapterRestart(Resume), () => LeaveFor("01_MainMenu"));
         }
-        void SaveError(Action retry) => view.ShowOptions("Progres belum tersimpan", CampaignCheckpoint.LastError ??
+        void SaveError(Action retry) => view.ShowNotice("Progres belum tersimpan", CampaignCheckpoint.LastError ??
             "Coba simpan kembali.", new[] { "Coba lagi" }, _ => retry());
         void ChapterResult()
         {
@@ -760,7 +760,7 @@ namespace BullyingGame.Campaign
             {
                 prepared = false;
                 if (saveFailed) SaveError(ChapterResult);
-                else view.ShowOptions("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
+                else view.ShowNotice("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
                     new[] { "Coba lagi" }, _ => ChapterResult());
             }, content.reflection, SaveResult, last: end);
         }

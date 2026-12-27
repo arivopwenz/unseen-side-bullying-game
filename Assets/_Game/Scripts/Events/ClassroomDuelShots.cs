@@ -5,7 +5,7 @@ namespace BullyingGame.Events
 {
     internal sealed class ClassroomDuelShots
     {
-        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, Knockdown, Ending, Report }
+        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, FatimahEntry, Knockdown, Ending, Report }
 
         private readonly CinemachineCamera camera;
         private readonly Transform aji, memet, raka, fatimah, reportStart, buRatna;
@@ -14,6 +14,19 @@ namespace BullyingGame.Events
         private float impactTime;
         private Vector3 shakeOffset;
         private Quaternion shakeRotation = Quaternion.identity;
+
+        private Vector3 entryDoor, entryEye;
+        private float entryPush;
+
+        // Follow a run through the doorway from inside the classroom.
+        internal void FrameEntry(Vector3 door, Vector3 eye)
+        {
+            entryDoor = door;
+            entryEye = eye;
+            entryPush = 0f;
+        }
+
+        internal void PushEntry(float amount) => entryPush = Mathf.Clamp01(amount);
 
         internal void Impact() => impactTime = .24f;
         private readonly RaycastHit[] blockers = new RaycastHit[24];
@@ -87,6 +100,12 @@ namespace BullyingGame.Events
                     position = focus + Flat(fatimah.forward).normalized * 1.65f + right * .42f + Vector3.up * .12f;
                     fov = 47f;
                     break;
+                case Shot.FatimahEntry when fatimah != null:
+                    Vector3 face = fatimah.position + Vector3.up * 1.2f;
+                    focus = Vector3.Lerp(entryDoor + Vector3.up * 1.2f, face, .35f + .65f * entryPush);
+                    position = Vector3.Lerp(entryEye, face + (entryEye - face).normalized * 2.05f, entryPush);
+                    fov = Mathf.Lerp(50f, 44f, entryPush);
+                    break;
                 case Shot.Knockdown:
                     focus = aji.position + Vector3.up * .43f;
                     position = focus + right * 1.92f - forward * .55f + Vector3.up * 1.28f;
@@ -109,7 +128,8 @@ namespace BullyingGame.Events
                     fov = 48f;
                     break;
             }
-            position = ClearShot(focus, position);
+            // The door leaf swings through this shot; its eye is already placed in open floor.
+            if (shot != Shot.FatimahEntry) position = ClearShot(focus, position);
             var rig = camera.transform;
             float blend = initialized ? Blend(5.8f, dt) : 1f;
             initialized = true;

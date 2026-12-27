@@ -80,7 +80,7 @@ static class PrologueMapSessionQA
                 case 2: InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Select));phase++;break;
                 case 3:
                     if(!open || EventSystem.current?.currentSelectedGameObject==null)return;
-                    if(!EventSystem.current.currentSelectedGameObject.GetComponentInChildren<Text>().text.Contains("Kantin"))throw new Exception("Wrong map focus.");
+                    if(!EventSystem.current.currentSelectedGameObject.name.Contains("Kantin"))throw new Exception("Wrong map focus.");
                     InputSystem.QueueStateEvent(pad,new GamepadState());phase++;wait=2;break;
                 case 4: InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));phase++;break;
                 case 5:

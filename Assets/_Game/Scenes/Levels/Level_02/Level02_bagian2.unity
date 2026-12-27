@@ -11080,8 +11080,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 165231165}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.087076955, y: -0.6238518, z: 0.07023073, w: 0.7734949}
-  m_LocalPosition: {x: 24.960001, y: 1.95, z: 27.286459}
+  m_LocalRotation: {x: -0.046985656, y: 0.9195559, z: -0.1159893, w: -0.37249935}
+  m_LocalPosition: {x: 22.675, y: 2.1222, z: 29.87546}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26614,8 +26614,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 428202650}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.57864046, z: -0, w: 0.81558275}
-  m_LocalPosition: {x: 32.5, y: 0.2621944, z: 23.95}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 32.75, y: 0.05, z: 19.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -30973,6 +30973,37 @@ VideoPlayer:
   m_WaitForFirstFrame: 1
   m_FrameReadyEventEnabled: 0
   m_VideoShaders: []
+--- !u!1 &531227313
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 531227314}
+  m_Layer: 0
+  m_Name: Fatimah - Titik Menepi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &531227314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531227313}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.5257311, z: -0, w: 0.85065085}
+  m_LocalPosition: {x: 31.2, y: 0.2621944, z: 24.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 945310356}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &533589303
 GameObject:
   m_ObjectHideFlags: 0
@@ -50709,7 +50740,9 @@ MonoBehaviour:
   fatimah: {fileID: 428202651}
   fatimahEntry: {fileID: 1764661649}
   fatimahStop: {fileID: 1812588085}
-  fatimahWalk: {fileID: -203655887218126122, guid: eb70a05b359508649ac1574e973518a3, type: 3}
+  fatimahAside: {fileID: 531227314}
+  fatimahRun: {fileID: -203655887218126122, guid: f7333c31b4c9ea84faff6af918a16d6c, type: 3}
+  fatimahPanic: {fileID: -203655887218126122, guid: 27319e094d0691a44accc065126f3e4b, type: 3}
   ajiDuelController: {fileID: 9100000, guid: c97f130dbe069a3449a2da4014a7ac4d, type: 2}
   memetDuelController: {fileID: 9100000, guid: 153b36ede9885464185a4047c96bde9e, type: 2}
   reactionAssist: 1
@@ -50741,6 +50774,7 @@ Transform:
   - {fileID: 1764661649}
   - {fileID: 1812588085}
   - {fileID: 1179751584}
+  - {fileID: 531227314}
   m_Father: {fileID: 2039154112}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &946019564
@@ -90235,8 +90269,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1764661648}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.57864046, z: -0, w: 0.81558275}
-  m_LocalPosition: {x: 32.5, y: 0.2621944, z: 23.95}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 32.75, y: 0.05, z: 19.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -92911,8 +92945,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1812588084}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.57864046, z: -0, w: 0.81558275}
-  m_LocalPosition: {x: 31.7, y: 0.2621944, z: 24.4}
+  m_LocalRotation: {x: -0, y: -0.5257311, z: -0, w: 0.85065085}
+  m_LocalPosition: {x: 32.65, y: 0.26, z: 24.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -112458,23 +112492,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 490e5ace2a72d68428b4985db69d99b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.SchoolFieldGuide
-  player: {fileID: 1291150313}
-  sequence: {fileID: 2052575594}
-  targets:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!114 &2052575598
 MonoBehaviour:
   m_ObjectHideFlags: 0

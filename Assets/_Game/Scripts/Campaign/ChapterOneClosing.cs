@@ -60,7 +60,7 @@ namespace BullyingGame.Campaign
             Cursor.lockState = CursorLockMode.None;
             if (EventSystem.current == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            view.ShowOptions("Transisi belum berhasil", "Coba lagi untuk menyimpan progres dan membuka Level 02.",
+            view.ShowNotice("Transisi belum berhasil", "Coba lagi untuk menyimpan progres dan membuka Level 02.",
                 new[] { "Coba lagi" }, _ => { finished = false; Finish(); });
         }
 

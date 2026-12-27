@@ -143,7 +143,11 @@ namespace BullyingGame.LevelOne
         internal void EnableQuestDirection(Transform player, float radius, bool includeMap = false)
         {
             questMap = hud.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
-            if (includeMap) questMap.InitializeMinimap(hud, player);
+            if (includeMap)
+            {
+                questMap.InitializeMinimap(hud, player);
+                questMap.SetMapObjective(() => questMessage ? questMessage.text : "");
+            }
             else questMap.InitializeDirection(hud, player, radius);
         }
 
@@ -288,6 +292,7 @@ namespace BullyingGame.LevelOne
             questLayer.sizeDelta = Vector2.zero;
             questMap = questLayer.gameObject.AddComponent<BullyingGame.Prologue.PrologueHud>();
             var minimap = questMap.InitializeMinimap(questLayer, actor);
+            questMap.SetMapObjective(() => questMessage ? questMessage.text : "");
             var background = questObjectiveBackground ? questObjectiveBackground : Level03PresentationAssets.Load()?.ObjectiveBackground;
             if (background)
             {
@@ -905,6 +910,16 @@ namespace BullyingGame.LevelOne
                 promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(interaction));
             }
             saveText.text = saveWarning;
+        }
+
+        /// <summary>Confirmations and short notices, on the same card as the main menu.</summary>
+        public void ShowNotice(string heading, string body, string[] options, Action<int> picked, Action back = null)
+        {
+            HideModal();
+            hud.gameObject.SetActive(false);
+            modal = DialogCard.Backdrop(canvas, "Modal");
+            cancelModal = back;
+            DialogCard.Build(modal, heading, body, options, picked);
         }
 
         public void ShowOptions(string heading, string body, string[] options, Action<int> picked, Action back = null)
@@ -1765,13 +1780,12 @@ namespace BullyingGame.LevelOne
             // Cancel must return to the same puzzle, including the player's unfinished answer.
             var previous = preserveQuestKataOnModal;
             preserveQuestKataOnModal = true;
-            RectTransform p;
-            try { p = Modal("ULANG BAGIAN INI?"); }
+            try
+            {
+                ShowNotice("Ulang bagian ini?", message, new[] { "Batal", "Ulang" },
+                    index => (index == 0 ? no : yes)?.Invoke(), no);
+            }
             finally { preserveQuestKataOnModal = previous; }
-            Text(p, "Warning", message, Vector2.zero, new Vector2(1100, 200), 30);
-            cancelModal = no;
-            Select(StoryOverlay.Button(p, "Batal", new Vector2(-220, -345), new Vector2(260, 65), no));
-            StoryOverlay.Button(p, "Ulang", new Vector2(220, -345), new Vector2(260, 65), yes);
         }
     }
 }

@@ -210,6 +210,7 @@ namespace BullyingGame.UI
             SnapAllCardsImmediate(_selectedIndex);
             ApplyChapterInfoImmediate(_selectedIndex);
             UpdateNavigationButtons();
+            FocusMainButton();
         }
 
         private void OnDisable()
@@ -1037,6 +1038,39 @@ namespace BullyingGame.UI
                 ChapterEntry current = CurrentChapter;
                 confirmButton.interactable = current != null && current.isUnlocked;
             }
+
+            LinkButtons();
+
+            // A button that just became unavailable must not keep the focus.
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected != null && selected.TryGetComponent<Button>(out var button) && HandlesButton(button) &&
+                (button == confirmButton || button == backButton || !button.interactable))
+                FocusMainButton();
+        }
+
+        // Left to right on screen: arrows, Kembali, Mainkan. Up/down stays with the chapter list.
+        private void LinkButtons()
+        {
+            if (backButton == null) return;
+            Button Usable(Button button) => button != null && button.interactable ? button : null;
+            var arrow = Usable(nextButton) ?? Usable(previousButton);
+            Link(nextButton, null, backButton);
+            Link(previousButton, null, backButton);
+            Link(backButton, arrow, Usable(confirmButton));
+            Link(confirmButton, backButton, null);
+        }
+
+        private static void Link(Button button, Selectable left, Selectable right)
+        {
+            if (button != null)
+                button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = left, selectOnRight = right };
+        }
+
+        // Locked chapters cannot be played, so Kembali takes the focus there.
+        private void FocusMainButton()
+        {
+            var target = confirmButton != null && confirmButton.interactable ? confirmButton : backButton;
+            if (target != null) EventSystem.current?.SetSelectedGameObject(target.gameObject);
         }
 
         #endregion

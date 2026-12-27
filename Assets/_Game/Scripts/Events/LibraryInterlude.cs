@@ -16,8 +16,9 @@ namespace BullyingGame.LevelOne
         private readonly CinemachineCamera camera;
         private readonly CinemachineBrain brain;
         private PlayableGraph graph;
+        private readonly AudioSource voice;
         private string line;
-        private bool dark;
+        private bool dark, voicePaused;
 
         internal LibraryInterlude(PrologueDialoguePanel panel)
         {
@@ -28,6 +29,8 @@ namespace BullyingGame.LevelOne
             rig.SetActive(false);
             camera = rig.AddComponent<CinemachineCamera>();
             camera.Priority = 1500;
+            voice = rig.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
             graph = PlayableGraph.Create(rig.name);
         }
 
@@ -46,17 +49,33 @@ namespace BullyingGame.LevelOne
             camera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(target - position));
         }
 
-        internal void Line(string speaker, string text)
+        // Call every frame while the line is on screen, so its recording follows the pause menu.
+        internal void Line(int recording, string speaker, string text)
         {
+            bool pause = Time.timeScale == 0f;
+            if (pause != voicePaused)
+            {
+                voicePaused = pause;
+                if (pause) voice.Pause();
+                else voice.UnPause();
+            }
             if (line == text) return;
             line = text;
-            panel.Show(speaker, text, "", 1f);
+            voice.Stop();
+            voice.clip = recording > 0 ? Resources.Load<AudioClip>($"Voice/Level02Library/{recording:00}-{speaker}") : null;
+            panel.Show(speaker, text, "", 1f, voice.clip ? voice.clip.length : 0f);
+            if (voice.clip) voice.Play();
         }
 
-        internal IEnumerator Say(string speaker, string text, float duration)
+        internal IEnumerator Say(int recording, string speaker, string text, float duration)
         {
-            Line(speaker, text);
-            yield return new WaitForSeconds(duration);
+            Line(recording, speaker, text);
+            if (voice.clip) duration = Mathf.Max(duration, voice.clip.length + .2f);
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                Line(recording, speaker, text);
+                yield return null;
+            }
         }
 
         internal IEnumerator Darken()

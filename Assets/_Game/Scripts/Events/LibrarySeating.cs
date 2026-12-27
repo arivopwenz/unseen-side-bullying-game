@@ -290,8 +290,8 @@ namespace BullyingGame.LevelOne
                     rakaRoot.SetPositionAndRotation(center - right * .52f - forward * .36f, facing * Quaternion.Euler(0, 24f * turn, 0));
                     var aim = center + Vector3.up * 1.05f;
                     shot.Frame(aim + forward * (3.55f - .11f * t) + right * .42f + Vector3.up * .21f, aim, 43f);
-                    if (t < 3.1f) shot.Line("Raka", "Met, bukumu masih di meja Radit, kan?");
-                    else shot.Line("Memet", "Biar dia yang bawa ke kelas. Ayo, Rak!");
+                    if (t < 3.1f) shot.Line(1, "Raka", "Met, bukumu masih di meja Radit, kan?");
+                    else shot.Line(2, "Memet", "Biar dia yang bawa ke kelas. Ayo, Rak!");
                     yield return null;
                 }
                 yield return shot.Darken();
@@ -335,18 +335,18 @@ namespace BullyingGame.LevelOne
                 studyAjiHead = activeAji.GetBoneTransform(HumanBodyBones.Head);
                 studyRaditHead = raditAnimator.GetBoneTransform(HumanBodyBones.Head);
                 studyTime = 0f;
-                yield return shot.Say("Radit", "Ji, kalau rangkuman Memet nggak aku kerjain, dia marah lagi nggak, ya?", 4.6f);
-                yield return shot.Say("Aji", "Kamu selesain punyamu aja, Dit. Nanti kita balikin bukunya bareng.", 4.3f);
+                yield return shot.Say(3, "Radit", "Ji, kalau rangkuman Memet nggak aku kerjain, dia marah lagi nggak, ya?", 4.6f);
+                yield return shot.Say(4, "Aji", "Kamu selesain punyamu aja, Dit. Nanti kita balikin bukunya bareng.", 4.3f);
                 yield return shot.Darken();
                 shot.Frame(middle + Vector3.up * 2.36f + forward * 1.32f,
                     middle + Vector3.up * .8f + forward * .48f, 52f);
                 shot.Reveal();
-                yield return shot.Say("Perpustakaan", "Beberapa menit kemudian…", 2f);
+                yield return shot.Say(0, "Perpustakaan", "Beberapa menit kemudian…", 2f);
                 yield return shot.Darken();
                 shot.Frame(aim + forward * 2.42f + right * .64f + Vector3.up * .45f, aim, 46f);
                 shot.Reveal();
-                yield return shot.Say("Radit", "Nah, selesai juga. Punyamu udah, Ji?", 2.9f);
-                yield return shot.Say("Aji", "Udah. Yuk, balik ke kelas. Kita kumpulin ke Bu Ratna.", 3.8f);
+                yield return shot.Say(5, "Radit", "Nah, selesai juga. Punyamu udah, Ji?", 2.9f);
+                yield return shot.Say(6, "Aji", "Udah. Yuk, balik ke kelas. Kita kumpulin ke Bu Ratna.", 3.8f);
                 yield return shot.Darken();
             }
             finally

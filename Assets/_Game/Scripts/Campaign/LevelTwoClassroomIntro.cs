@@ -55,6 +55,7 @@ namespace BullyingGame.Campaign
             hud.sizeDelta = Vector2.zero;
             map = hud.gameObject.AddComponent<PrologueHud>();
             map.InitializeMinimap(hud, player);
+            map.SetMapObjective(() => objective.text);
             objective = LevelOne.LevelOneView.CreateTopObjective(hud, Level03PresentationAssets.Load()?.ObjectiveBackground);
             var marker = new GameObject("Penanda objective Level02");
             marker.transform.SetParent(transform, false);

@@ -156,7 +156,7 @@ namespace BullyingGame.EditorTools
             var journals=C<MissionJournal>(sequence.gameObject);Edit(journals,s=>{var entries=source.missions.SelectMany(m=>m.steps.Where(st=>!string.IsNullOrEmpty(st.journal)).Select(st=>new{m,st})).ToArray();var p=s.FindProperty("entries");p.arraySize=entries.Length;for(int i=0;i<entries.Length;i++){var e=entries[i];var v=p.GetArrayElementAtIndex(i);v.FindPropertyRelative("quest").objectReferenceValue=Load<QuestData>("Quest_"+e.m.id);v.FindPropertyRelative("objectiveId").stringValue=e.st.id;v.FindPropertyRelative("caseId").stringValue=e.st.caseId??"Sekolah";v.FindPropertyRelative("status").stringValue=e.st.status??"Pengamatan dan catatan";v.FindPropertyRelative("text").stringValue=e.st.journal;}});
             var navigators=UnityEngine.Object.FindObjectsByType<MissionNavigationHint>(FindObjectsInactive.Include,FindObjectsSortMode.None);var actors=cast.Values.Select(g=>(UnityEngine.Object)g.GetComponent<MissionDialogueNPC>()).ToArray();
             foreach(var nav in navigators){Refs(nav,"characters",actors);Ref(nav,"notebook",null);Ref(nav,"companion",null);}
-            var guide=C<SchoolFieldGuide>(sequence.gameObject);Ref(guide,"sequence",sequence);Ref(guide,"player",player.transform);Refs(guide,"targets",actors);
+            C<SchoolFieldGuide>(sequence.gameObject);
             var companion=C<SchoolCompanion>(cast["Sari"]);Ref(companion,"sequence",sequence);Ref(companion,"player",player.transform);Ref(companion,"teacher",cast["BuRatih"].transform);Ref(companion,"orientation",Load<QuestData>("Quest_M01"));Ref(companion,"report",Load<QuestData>("Quest_M12"));
             cast["Sari"].transform.position=chapter==1?new Vector3(-20,.05f,15):new Vector3(-1,.05f,6);
             cast["FollowUp"].SetActive(chapter==5);cast["Koridor"].SetActive(true);
@@ -257,7 +257,7 @@ namespace BullyingGame.EditorTools
                 foreach(var text in button.GetComponentsInChildren<TMP_Text>(true))if(text.transform.parent==button.transform){var r=text.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.pivot=new Vector2(.5f,.5f);r.anchoredPosition=Vector2.zero;r.sizeDelta=new Vector2(-20,-8);}
             foreach(var text in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
-                if(text.text.Contains("Space QTE")||text.text.Contains("tiga perspektif"))text.text="J jurnal · M peta · Esc jeda";
+                if(text.text.Contains("Space QTE")||text.text.Contains("tiga perspektif"))text.text="J jurnal · Esc jeda";
                 if(text.name=="QuestHeading")text.text="MISI";
                 if(text.text=="Lewati pembukaan")text.text="Lewati adegan";
                 if(text.text=="QUEST • PILIH TANGGAPAN")text.text="REFLEKSI • PILIH TANGGAPAN";

@@ -10,19 +10,17 @@ namespace BullyingGame.Prologue
     public sealed class PrologueHud : MonoBehaviour
     {
         [SerializeField] private Canvas canvas;
-        [SerializeField] private Vector2 mapMin = new Vector2(-93, -55);
-        [SerializeField] private Vector2 mapMax = new Vector2(48, 33);
 
         private static readonly Color Gold = new Color32(255, 212, 91, 255);
-        private static readonly Color Muted = new Color32(170, 185, 183, 255);
         private static readonly Color PanelColor = new Color32(22, 30, 32, 246);
         private readonly List<Object> runtimeAssets = new List<Object>();
         private PrologueFlow flow;
         private PrologueFlow.Territory[] territories;
         private Transform player, target;
-        private Text lesson, prompt, badge, mapHint, mapBadge;
-        private TMPro.TMP_Text objective;
-        private Image mapPlayer;
+        private Text lesson, prompt, badge;
+        private TMPro.TMP_Text objective, mapHint, mapBadge;
+        private SchoolMapCard mapCard;
+        private SchoolMapView levelMap;
         private Transform pursuer;
         private RectTransform plan;
         private Image arrow;
@@ -40,8 +38,8 @@ namespace BullyingGame.Prologue
         private Button[] buttons;
         private Button closeButton;
         private string walk, jump, sprint, interact;
-        private Text[] buttonLabels;
-        private Image[] pins;
+        private TMPro.TMP_Text[] mapStates;
+        private Image[] pins, marks;
         private float badgeUntil;
         private Font font;
 
@@ -52,31 +50,66 @@ namespace BullyingGame.Prologue
             player = actor;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Sprite circle = MakeSprite(Minimap.MakeCircleTexture(96));
-            Sprite triangle = MakeSprite(Minimap.MakeTriangleTexture(64));
             RectTransform root = AddRect(canvas.transform, "Prologue HUD", new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
             root.sizeDelta = Vector2.zero;
             Vector2 topLeft = new Vector2(0, 1);
             // Same layout as the later chapters: goal on top, map on the right, controls on the left.
-            Vector2 topRight = Vector2.one;
             Vector2 top = new Vector2(.5f, 1);
 
             BuildMinimap(root, circle);
-            mapHint = AddText(root, "", topRight, new Vector2(-132, -260), new Vector2(230, 30), 20);
+            mapHint = AddMapHint(root);
             lesson = AddText(root, "", topLeft, new Vector2(198, -115), new Vector2(340, 180), 27, TextAnchor.MiddleLeft);
             objective = AddObjective(root);
             prompt = AddText(root, "", new Vector2(.5f, 0), new Vector2(0, 88), new Vector2(630, 56), 27);
             badge = AddText(root, "", top, new Vector2(0, -118), new Vector2(520, 62), 25);
             badge.color = Gold;
-            BuildMap(root, circle, triangle);
+            BuildMap(root, circle);
         }
 
         internal RectTransform InitializeMinimap(RectTransform parent, Transform actor)
         {
             player = actor;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return BuildMinimap(parent, MakeSprite(Minimap.MakeCircleTexture(192)));
+            var circle = MakeSprite(Minimap.MakeCircleTexture(192));
+            var minimap = BuildMinimap(parent, circle);
+            if (plan != null)
+            {
+                levelMap = gameObject.AddComponent<SchoolMapView>();
+                levelMap.Initialize(this, AddMapHint(parent), circle);
+            }
+            return minimap;
+        }
+
+        /// <summary>The goal text that the enlarged map repeats next to the plan.</summary>
+        internal void SetMapObjective(System.Func<string> text)
+        {
+            if (levelMap) levelMap.Objective = text;
+        }
+
+        internal Transform Player => player;
+        internal Transform Target => target;
+        internal Transform Pursuer => pursuer;
+        internal Vector2 PursuerFacing => markers.enemyFacing;
+        internal Vector2 SchoolOffset => schoolOffset;
+        internal Vector3[] RouteCorners => routeCorners;
+        internal int RouteCount => routeCount;
+        internal static string MapHint(string key) => $"[{key}]  Perbesar peta";
+
+        private static TMPro.TMP_Text AddMapHint(RectTransform root)
+        {
+            var hint = StoryOverlay.Text(root, "Petunjuk peta", "", new Vector2(-132, -260), new Vector2(256, 32), 22);
+            hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = Vector2.one;
+            hint.alignment = TMPro.TextAlignmentOptions.Center;
+            hint.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 16;
+            hint.fontSizeMax = 22;
+            hint.raycastTarget = false;
+            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
+            if (font) hint.font = font;
+            return hint;
         }
 
         internal void SetMinimapTarget(Transform destination, Transform identity = null)
@@ -129,10 +162,13 @@ namespace BullyingGame.Prologue
             var area = AddImage(mini.transform, "Area", center, Vector2.zero, Vector2.one * 202,
                 new Color32(91,148,131,255), circle);
             area.gameObject.AddComponent<Mask>();
-            var paving = GameObject.Find("TanahPaving");
-            if (paving != null)
+            // The paving has a different size in some scenes, so the school itself is the reference.
+            var school = GameObject.Find("AreaSekolah");
+            var paving = school != null ? null : GameObject.Find("TanahPaving");
+            if (school != null || paving != null)
             {
-                schoolOffset = Flat(paving.transform.position) - new Vector2(-4.39f, -5.35f);
+                schoolOffset = school != null ? Flat(school.transform.position) - new Vector2(-5.6f, -2.6f)
+                    : Flat(paving.transform.position) - new Vector2(-4.39f, -5.35f);
                 plan = AddRect(area.transform, "School plan", center, Vector2.zero, Vector2.one * 1000);
                 plan.gameObject.AddComponent<SchoolMapGraphic>().raycastTarget = false;
             }
@@ -243,7 +279,7 @@ namespace BullyingGame.Prologue
             jump = $"[{jumpKey}]  Lompat";
             sprint = $"[{sprintKey}]  Lari";
             interact = interaction + (StoryInput.InteractKey == StoryInput.TalkKey ? "Interaksi" : $"Objek   [{StoryInput.TalkKey}] Bicara");
-            mapHint.text = $"[{mapKey}]  GPS";
+            mapHint.text = MapHint(mapKey);
         }
 
         private static string Control(string label, bool done) => done ? "<color=#aedab6>" + label + "</color>" : label;
@@ -277,23 +313,32 @@ namespace BullyingGame.Prologue
             map.SetActive(visible);
             if (!visible) return;
             int count = 0;
-            Button first = null;
+            Button first = null, last = null;
             for (int i = 0; i < territories.Length; i++)
             {
                 bool visited = flow.IsVisited(i);
+                bool selectable = flow.CanSelect(i) && !visited;
                 if (visited) count++;
-                bool selectable = flow.CanSelect(i);
-                buttonLabels[i].text = territories[i].name + (visited ? "  •  Dikunjungi" :
-                    selectable ? "  •  Pilih tujuan" : "  •  Terkunci");
-                buttonLabels[i].color = selectable ? Color.white : Muted;
-                buttons[i].interactable = selectable && !visited;
-                if (first == null && buttons[i].interactable) first = buttons[i];
-                pins[i].gameObject.SetActive(selectable);
-                pins[i].color = visited ? new Color32(158, 226, 185, 255) : Gold;
+                bool open = selectable || flow.CanExplore(i);
+                mapStates[i].text = visited ? "Dikunjungi" : selectable ? "Pilih tujuan" : open ? "Belum dikunjungi" : "Terkunci";
+                pins[i].color = marks[i].color = visited ? Visited : open ? Gold : Locked;
+                var colors = ColorBlock.defaultColorBlock;
+                colors.disabledColor = visited ? Visited : open ? Color.white : Locked;
+                buttons[i].colors = colors;
+                buttons[i].interactable = selectable;
+                if (!selectable) continue;
+                if (first == null) first = buttons[i];
+                Link(buttons[i], last, closeButton);
+                if (last != null) Link(last, last.navigation.selectOnUp, buttons[i]);
+                last = buttons[i];
             }
-            mapBadge.text = $"Penjelajah Sekolah  {count}/{territories.Length}";
+            Link(closeButton, last, null);
+            mapBadge.text = $"Penjelajah Sekolah {count}/{territories.Length}";
             (first != null ? first : closeButton).Select();
         }
+
+        private static void Link(Button button, Selectable up, Selectable down) =>
+            button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down };
 
         private void LateUpdate()
         {
@@ -340,57 +385,41 @@ namespace BullyingGame.Prologue
                 GroundMarker.SyncGuide(arrow.transform);
             }
             if (changed && markers) markers.SetVerticesDirty();
-            if (map != null && map.activeSelf)
-            {
-                mapPlayer.rectTransform.anchoredPosition = MapPosition(player.position);
-                mapPlayer.rectTransform.localRotation = Quaternion.Euler(0, 0, -player.eulerAngles.y);
-            }
+            if (map != null && map.activeSelf) mapCard.Track(origin, schoolOffset, yaw, goal, routeCount);
         }
 
-        private void BuildMap(Transform root, Sprite circle, Sprite triangle)
+        private static readonly Color Visited = new Color32(158, 226, 185, 255);
+        private static readonly Color Locked = new Color32(205, 212, 220, 255);
+
+        // The list numbers match the dots on the plan.
+        private void BuildMap(RectTransform root, Sprite circle)
         {
-            Vector2 center = Vector2.one * .5f;
-            var overlay = AddImage(root, "Peta / GPS", center, Vector2.zero, Vector2.zero, new Color32(5, 10, 12, 198));
-            overlay.rectTransform.anchorMin = Vector2.zero;
-            overlay.rectTransform.anchorMax = Vector2.one;
-            overlay.rectTransform.sizeDelta = Vector2.zero;
-            overlay.raycastTarget = true;
+            var overlay = DialogCard.Backdrop(root, "Peta / GPS");
             map = overlay.gameObject;
-            var panel = AddImage(map.transform, "Panel", center, Vector2.zero, new Vector2(960, 515), PanelColor);
-            AddText(panel.transform, "Peta Sekolah", new Vector2(0, 1), new Vector2(150, -50), new Vector2(244, 45), 34, TextAnchor.MiddleLeft);
-            closeButton = AddButton(panel.transform, "Tutup", new Vector2(372, 201), new Vector2(154, 45), () => flow.CloseMap());
-            var layout = AddImage(panel.transform, "Lokasi", center, new Vector2(-212, -32), new Vector2(440, 350),
-                new Color32(41, 64, 59, 255));
-            mapMin = schoolOffset + new Vector2(-83, -52);
-            mapMax = schoolOffset + new Vector2(72, 48);
-            var overview = AddRect(layout.transform, "School plan", center, MapPosition(new Vector3(schoolOffset.x, 0, schoolOffset.y)), Vector2.one * 1000);
-            overview.localScale = new Vector3(370f / (mapMax.x - mapMin.x), 280f / (mapMax.y - mapMin.y), 1) / SchoolMapGraphic.Scale;
-            overview.gameObject.AddComponent<SchoolMapGraphic>().raycastTarget = false;
-            AddText(layout.transform, "N", new Vector2(.5f, 1), new Vector2(0, -17), new Vector2(30, 22), 18);
+            mapCard = new SchoolMapCard(overlay, circle, routeCorners);
+            const float column = SchoolMapCard.Column, width = SchoolMapCard.Width;
+            mapBadge = DialogCard.Label(mapCard.Card, "Penjelajah", "", mapCard.Title, 30);
+            SchoolMapCard.Put(mapBadge, new Vector2(column, 288), width, TMPro.TextAlignmentOptions.Center);
             buttons = new Button[territories.Length];
-            buttonLabels = new Text[territories.Length];
+            mapStates = new TMPro.TMP_Text[territories.Length];
             pins = new Image[territories.Length];
+            marks = new Image[territories.Length];
             for (int i = 0; i < territories.Length; i++)
             {
                 int index = i;
-                buttons[i] = AddButton(panel.transform, territories[i].name,
-                    new Vector2(225, 117 - i * Mathf.Min(54, 315f / Mathf.Max(1, territories.Length - 1))),
-                    new Vector2(395, Mathf.Min(46, 278f / Mathf.Max(1, territories.Length - 1))), () => flow.SelectTerritory(index));
-                buttonLabels[i] = buttons[i].GetComponentInChildren<Text>();
-                pins[i] = AddImage(layout.transform, territories[i].name, center, MapPosition(territories[i].arrival.position),
-                    new Vector2(17, 17), Gold, circle);
-                AddText(pins[i].transform, territories[i].name, center, new Vector2(0, -19), new Vector2(135, 24), 16);
+                string number = (i + 1).ToString(), room = territories[i].name;
+                buttons[i] = DialogCard.Tile(mapCard.Card, room, false, new Vector2(column, 216 - i * 84), new Vector2(width, 72),
+                    () => flow.SelectTerritory(index));
+                var tile = (RectTransform)buttons[i].transform;
+                marks[i] = mapCard.Dot(tile, number, new Vector2(-width / 2 + 46, 4));
+                SchoolMapCard.Put(DialogCard.Label(tile, "Nama", room, mapCard.Title, 26), new Vector2(-56, 4), 156, TMPro.TextAlignmentOptions.Left);
+                mapStates[i] = DialogCard.Label(tile, "Status", "", mapCard.Small, 23);
+                SchoolMapCard.Put(mapStates[i], new Vector2(106, 4), 172, TMPro.TextAlignmentOptions.Right);
+                pins[i] = mapCard.Pin(number, room, Flat(territories[i].arrival.position) - schoolOffset);
             }
-            mapBadge = AddText(panel.transform, "", center, new Vector2(225, -211), new Vector2(390, 33), 21);
-            mapBadge.color = Gold;
-            mapPlayer = AddImage(layout.transform, "Aji", center, Vector2.zero, new Vector2(24, 24), Color.white, triangle);
+            closeButton = mapCard.CloseButton(() => flow.CloseMap());
             map.SetActive(false);
         }
-
-
-        private Vector2 MapPosition(Vector3 point) => new Vector2(
-            Mathf.Lerp(-185, 185, Mathf.InverseLerp(mapMin.x, mapMax.x, point.x)),
-            Mathf.Lerp(-140, 140, Mathf.InverseLerp(mapMin.y, mapMax.y, point.z)));
 
         private Sprite MakeSprite(Texture2D texture)
         {
@@ -412,7 +441,7 @@ namespace BullyingGame.Prologue
             foreach (var asset in runtimeAssets) Destroy(asset);
         }
 
-        private static RectTransform AddRect(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
+        internal static RectTransform AddRect(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
@@ -422,7 +451,7 @@ namespace BullyingGame.Prologue
             return rect;
         }
 
-        private static Image AddImage(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
+        internal static Image AddImage(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
         {
             var image = AddRect(parent, name, anchor, position, size).gameObject.AddComponent<Image>();
             image.color = color;
@@ -444,18 +473,6 @@ namespace BullyingGame.Prologue
             var shadow = text.gameObject.AddComponent<Shadow>();
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
             return text;
-        }
-
-        private Button AddButton(Transform parent, string label, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction click)
-        {
-            var image = AddImage(parent, label, Vector2.one * .5f, position, size, new Color32(57, 78, 74, 255));
-            image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.gameObject.AddComponent<BullyingGame.UI.UICornerSelectIndicator>();
-            button.onClick.AddListener(click);
-            AddText(button.transform, label, Vector2.one * .5f, Vector2.zero, size, 22);
-            return button;
         }
     }
 }

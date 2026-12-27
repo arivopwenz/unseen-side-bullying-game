@@ -124,6 +124,13 @@ namespace BullyingGame.UI
             RefreshVisualImmediate();
         }
 
+        internal void SetFocusColor(Color color)
+        {
+            focusedColor = color;
+            outlineColor = Color.clear;
+            RefreshVisualImmediate();
+        }
+
         public void ClearOverrideState()
         {
             _hasOverride = false;

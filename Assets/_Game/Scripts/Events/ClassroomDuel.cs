@@ -61,8 +61,11 @@ namespace BullyingGame.Events
         private const float WalkDeceleration = 5.2f;
         private const float FrustrationTime = 20f;
         private const float FrustrationDuration = 1.2f;
+        private const float FatimahTime = 10f;
+        private const float FatimahSpeed = 3.5f;
         private const float PunchClipLength = 2.4f;
         private const float KnockdownDuration = 2.15f;
+        private const float KnockdownFloor = .75f;
         private const float EscapeDuration = 4.5f;
         private const float GrabApproachDuration = .42f;
         private const float ClashContactTime = .36f;
@@ -89,8 +92,8 @@ namespace BullyingGame.Events
         [SerializeField] private PrologueDialogueCanvas dialogue;
         [SerializeField] private AnimationClip rakaMove;
         [SerializeField] private Animator fatimah;
-        [SerializeField] private Transform fatimahEntry, fatimahStop;
-        [SerializeField] private AnimationClip fatimahWalk;
+        [SerializeField] private Transform fatimahEntry, fatimahStop, fatimahAside;
+        [SerializeField] private AnimationClip fatimahRun, fatimahPanic;
         [Header("Animator khusus duel")]
         [SerializeField] private RuntimeAnimatorController ajiDuelController, memetDuelController;
         [SerializeField, Range(1f, 2f)] private float reactionAssist = 1f;
@@ -128,7 +131,6 @@ namespace BullyingGame.Events
         private int pattern, streak, selected, beatsLeft, cueIndex;
         private bool calledRaka, askedRaka, exitPrompt, safeEnding, bufferedAdvance, paused, fatimahArrived;
         private PauseMenuUI pauseMenu;
-        private float fatimahShotTime;
         private int lives, escapePresses;
         private bool grabAttempted, frustrationPlayed;
         private LevelOneView reportView;
@@ -147,9 +149,12 @@ namespace BullyingGame.Events
         private bool chestOffsetApplied;
         private string feedback;
         private float feedbackTime;
+        private float ajiStride, memetStride;
+        private DuelSound sound;
 
         private void Awake()
         {
+            sound = new DuelSound(gameObject);
             pauseMenu = FindFirstObjectByType<PauseMenuUI>();
             input = new GameInputActions();
             input.Movement.Enable();
@@ -201,7 +206,8 @@ namespace BullyingGame.Events
                 yield return null;
             SetState(GameState.Cinematic);
             if (!introPlayed && LibraryStoryScenes.TryStartDuelIntro(gameObject.scene)) yield break;
-            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
+            BullyingGame.Audio.StoryMusic.SetTheme(introPlayed
+                ? BullyingGame.Audio.StoryMusic.Theme.Fight : BullyingGame.Audio.StoryMusic.Theme.Threat);
             yield return null;
             if (!introPlayed)
             {
@@ -224,6 +230,7 @@ namespace BullyingGame.Events
             shot = ClassroomDuelShots.Shot.Duel;
             SetMemetPose("Bouncing Fight Idle");
             view.Show(true);
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Fight);
             // Keep the round clock and hit detection idle until the player can see the arena.
             view.Status(remaining, "Bersiap untuk menghindar", "", false);
             for (int count = 2; count > 0; count--)
@@ -245,6 +252,7 @@ namespace BullyingGame.Events
                 if (paused != menuPaused)
                 {
                     paused = menuPaused;
+                    sound.Pause(paused);
                     ajiAnimator.speed = memet.speed = paused ? 0f : 1f;
                 }
                 if (paused) return;
@@ -274,6 +282,7 @@ namespace BullyingGame.Events
             if (pauseMenu == null && input.Movement.Pause.WasPressedThisFrame())
             {
                 paused = !paused;
+                sound.Pause(paused);
                 ajiAnimator.speed = memet.speed = paused ? 0f : 1f;
                 SetState(paused ? GameState.Paused : phase == Phase.Response ? GameState.Quest :
                     phase == Phase.Grab || phase == Phase.GrabRelease ? GameState.QTE : GameState.Playing);
@@ -302,9 +311,17 @@ namespace BullyingGame.Events
             if (remaining <= 0f && phase != Phase.Cue && stagger <= 0f) { Finish(false); return; }
             hitTime = Mathf.Max(0f, hitTime - dt);
             feedbackTime -= dt;
-            fatimahShotTime = Mathf.Max(0f, fatimahShotTime - dt);
-            if (remaining <= 10f && !fatimahArrived && fatimah != null)
-                StartCoroutine(BringFatimahIn());
+            if (remaining <= FatimahTime && !fatimahArrived && fatimah != null)
+            {
+                // Hold the clock until the current exchange ends, so nobody is mid-swing when she runs in.
+                remaining = FatimahTime;
+                if ((phase == Phase.Approach || phase == Phase.Recovery) && beatsLeft == 0 &&
+                    stagger <= 0f && dodge <= 0f && ajiPoseTime <= 0f)
+                {
+                    StartCoroutine(BringFatimahIn());
+                    return;
+                }
+            }
             if (phase == Phase.Grab)
             {
                 UpdateGrab(dt);
@@ -372,6 +389,7 @@ namespace BullyingGame.Events
                 if (combo.Result != DodgeResult.Waiting)
                 {
                     cueResolved = true;
+                    sound.Play(dodgeSide > 0 ? "Swing1" : "Swing2", .8f);
                     // Bring the punch to contact in sync with the last key and the dodge animation.
                     if (beat > CueFeedback + dt)
                     {
@@ -382,6 +400,7 @@ namespace BullyingGame.Events
                     {
                         dodge = DodgeDuration;
                         dodgeDirection = actor.right * dodgeSide;
+                        sound.Step(.6f, 1.12f);
                         SetAjiPose(dodgeSide > 0 ? "Dodge Cross Right" : "Dodge Cross Left", DodgeDuration);
                     }
                 }
@@ -412,6 +431,7 @@ namespace BullyingGame.Events
                 Mathf.Max(safeSpot.position.z, ajiStart.position.z) + 2.4f);
             Vector3 before = actor.position;
             aji.Move(proposed - before + Vector3.down * (dt * 3f));
+            if (dodge <= 0f && sound.Walked(ref ajiStride, Flat(actor.position - before).magnitude, .62f)) sound.Step(.42f);
             UpdateAjiLocomotion(actor.InverseTransformDirection(Flat(actor.position - before)) / dt);
             // Keep the active dodge window available for the encounter this frame.
             if (phase != Phase.Cue) dodge = Mathf.Max(0f, dodge - dt);
@@ -446,6 +466,7 @@ namespace BullyingGame.Events
                     else
                     {
                         actor.position += motion;
+                        if (sound.Walked(ref memetStride, motion.magnitude, .66f)) sound.Step(.34f, .86f);
                         SetMemetPose("Walk");
                     }
                     return;
@@ -551,6 +572,8 @@ namespace BullyingGame.Events
             hitDirection = Flat(aji.transform.position - memet.transform.position).normalized;
             stagger = heavy ? .93f : .68f;
             SetAjiPose(heavy ? "Receive Punch To The Face" : "Hit Reaction", stagger);
+            if (phase == Phase.GrabRelease) sound.Play("Push", .9f);
+            else sound.Play(heavy || lives == 0 ? "HitHeavy" : "Hit", 1f);
             shots.Impact();
             view.SetLives(lives);
             Feedback(message);
@@ -596,6 +619,7 @@ namespace BullyingGame.Events
             float timer = Mathf.Clamp01((escapeTime - GrabApproachDuration) / (EscapeDuration * reactionAssist));
             if (previous < GrabApproachDuration && escapeTime >= GrabApproachDuration)
             {
+                sound.Play("Grab", 1f);
                 SetAjiPose("Push Contest", EscapeDuration * reactionAssist);
                 SetMemetPose("Push Contest");
             }
@@ -604,7 +628,11 @@ namespace BullyingGame.Events
                 float effort = Mathf.Sin((escapeTime - GrabApproachDuration) * 8f);
                 ajiAnimator.SetFloat(PushEffort, .47f + effort * .08f);
                 memet.SetFloat(PushEffort, .47f - effort * .08f);
-                if (timer < 1f && input.QTE.Tap.WasPressedThisFrame()) escapePresses++;
+                if (timer < 1f && input.QTE.Tap.WasPressedThisFrame())
+                {
+                    escapePresses++;
+                    sound.Play("Tug", .75f, escapePresses % 2 == 0 ? .94f : 1.06f);
+                }
             }
 
             view.Status(remaining, "Dorong balik Memet", "Tekan berulang sebelum kursor selesai berputar.", true);
@@ -630,6 +658,7 @@ namespace BullyingGame.Events
             {
                 if (escapeWon)
                 {
+                    sound.Play("Push", .9f);
                     SetMemetPose("Step Back", true);
                     Feedback("Aji berhasil mendorong Memet dan lepas.");
                 }
@@ -696,7 +725,11 @@ namespace BullyingGame.Events
         {
             float previous = pushTime;
             pushTime += dt;
-            if (previous < PushContact && pushTime >= PushContact) SetMemetPose("Step Back", true);
+            if (previous < PushContact && pushTime >= PushContact)
+            {
+                sound.Play("Push", .8f);
+                SetMemetPose("Step Back", true);
+            }
             float fraction = Mathf.Clamp01((pushTime - PushContact) / (PushDuration - PushContact));
             memet.transform.position = Vector3.Lerp(pushStart, pushEnd, Mathf.SmoothStep(0f, 1f, fraction));
             if (previous < PushContact) aji.Move(pushAjiMotion * Mathf.Min(dt, PushContact - previous));
@@ -766,6 +799,7 @@ namespace BullyingGame.Events
             if (lives > 0) view.Show(false);
             else view.HideBattlePrompts();
             SetState(GameState.Cinematic);
+            if (lives > 0) BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             StartCoroutine(EndScene());
         }
 
@@ -783,7 +817,9 @@ namespace BullyingGame.Events
                 hitTime = 0f;
                 view.Impact(null, 0f);
                 SetAjiPose("Stunned", KnockdownDuration);
-                yield return new WaitForSeconds(KnockdownDuration - HitDuration);
+                yield return new WaitForSeconds(KnockdownFloor);
+                sound.Play("Fall", 1f);
+                yield return new WaitForSeconds(KnockdownDuration - HitDuration - KnockdownFloor);
                 phase = Phase.GameOver;
                 BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.None);
                 SetState(GameState.GameOver);
@@ -821,6 +857,7 @@ namespace BullyingGame.Events
             SetMemetPose("Intro Idle");
             memet.transform.SetPositionAndRotation(memetEnding.position, memetEnding.rotation);
             raka.transform.SetPositionAndRotation(rakaEnding.position, rakaEnding.rotation);
+            StandFatimahAside();
 
             shots.Cut();
             yield return Say("Aji", "Iya, Rak. Aku mau ke ruang guru dulu. Bu Ratna perlu tahu apa yang terjadi.");
@@ -956,6 +993,7 @@ namespace BullyingGame.Events
             view.Show(false);
             SetState(GameState.Cinematic);
             SetMemetPose("Frustration Swing", true);
+            sound.Play("Swing2", .7f, .9f);
             yield return Say("Memet", "Udah, Ji! Kenapa semua jadi nyalahin aku?!", FrustrationDuration);
 
             view.Show(true);
@@ -983,35 +1021,157 @@ namespace BullyingGame.Events
             dialogue.SetVisible(false);
         }
 
+        // Fatimah hears the fight from the corridor, bursts through the door and shouts for Aji.
         private IEnumerator BringFatimahIn()
         {
             fatimahArrived = true;
-            var actor = fatimah.transform;
-            Vector3 start = fatimahEntry.position;
-            Vector3 end = fatimahStop.position;
-            actor.SetPositionAndRotation(start, Quaternion.LookRotation(Flat(end - start)));
-            fatimah.gameObject.SetActive(true);
-            if (fatimahWalk != null)
-            {
-                fatimah.applyRootMotion = false;
-                fatimahGraph = PlayableGraph.Create("Fatimah enters classroom");
-                var output = AnimationPlayableOutput.Create(fatimahGraph, "Fatimah", fatimah);
-                output.SetSourcePlayable(AnimationClipPlayable.Create(fatimahGraph, fatimahWalk));
-                fatimahGraph.Play();
-            }
+            phase = Phase.Frustration;
+            hitTime = 0f;
+            memetRecoveryTime = 0f;
+            StopAji();
+            SetMemetPose("Bouncing Fight Idle");
+            view.HideDodgePrompt();
+            view.TrackExit(null, 0f);
+            view.Show(false);
+            SetState(GameState.Cinematic);
 
-            const float duration = 1.28f;
-            for (float time = 0; time < duration; time += paused ? 0f : Time.deltaTime)
+            var actor = fatimah.transform;
+            Vector3 start = fatimahEntry.position, end = FatimahStop(start), run = Flat(end - start);
+            Vector3 door = classroomDoor.DoorwayPosition;
+            door.y = end.y;
+            actor.SetPositionAndRotation(start, Quaternion.LookRotation(run));
+            fatimah.applyRootMotion = false;
+            fatimah.gameObject.SetActive(true);
+            var face = fatimah.GetComponentInChildren<NPC.FaceController>(true);
+            if (face) face.SetMood(NPC.FaceMood.Kaget);
+            var moves = PlayFatimah();
+
+            shot = ClassroomDuelShots.Shot.FatimahEntry;
+            shots.FrameEntry(door, FatimahEye(end, run.normalized));
+            shots.Cut();
+            classroomDoor.Open();
+
+            float distance = run.magnitude, travelled = 0f, stride = 0f, speed = FatimahSpeed;
+            bool shouted = false;
+            while (travelled < distance)
             {
-                actor.position = Vector3.Lerp(start, end, Mathf.SmoothStep(0f, 1f, time / duration));
+                // Brake over the last half metre instead of stopping dead.
+                speed = Mathf.Lerp(1.1f, FatimahSpeed, Mathf.Clamp01((distance - travelled) / .55f));
+                float step = Mathf.Min(speed * Time.deltaTime, distance - travelled);
+                travelled += step;
+                Vector3 position = start + run.normalized * travelled;
+                // The classroom floor sits one step above the corridor.
+                float inside = Vector3.Dot(position - door, run.normalized);
+                position.y = Mathf.Lerp(start.y, end.y, Mathf.SmoothStep(0f, 1f, (inside + .75f) / .5f));
+                actor.position = position;
+                if (sound.Walked(ref stride, step, .95f)) sound.Step(Mathf.Lerp(.5f, 1f, travelled / distance), 1.08f);
+                if (!shouted && inside > -.2f)
+                {
+                    shouted = true;
+                    ShoutFatimah();
+                }
+                shots.PushEntry(Mathf.SmoothStep(0f, 1f, inside / 1.6f));
                 yield return null;
             }
-            actor.position = end;
-            var facing = Flat(aji.transform.position - end);
-            if (facing.sqrMagnitude > .02f) actor.rotation = Quaternion.LookRotation(facing);
+            if (!shouted) ShoutFatimah();
+
+            var from = actor.rotation;
+            var toAji = Flat(aji.transform.position - actor.position);
+            var facing = toAji.sqrMagnitude > .02f ? Quaternion.LookRotation(toAji) : from;
+            // Stay readable from the camera even when Aji is far to one side.
+            facing = Quaternion.RotateTowards(from, facing, 32f);
+            if (moves.IsValid()) moves.GetInput(1).Play();
+            bufferedAdvance = false;
+            for (float t = 0f; t < .4f || (sound.Speaking && !bufferedAdvance); t += Time.deltaTime)
+            {
+                float blend = Mathf.SmoothStep(0f, 1f, t / .3f);
+                actor.rotation = Quaternion.Slerp(from, facing, blend);
+                if (moves.IsValid())
+                {
+                    moves.SetInputWeight(0, 1f - blend);
+                    moves.SetInputWeight(1, blend);
+                }
+                shots.PushEntry(1f);
+                yield return null;
+            }
+            sound.StopVoice();
+            dialogue.SetVisible(false);
+            if (face) face.SetMood(NPC.FaceMood.Takut);
+
+            view.Show(true);
+            shots.Cut();
+            BeginApproach(.9f);
+            Feedback("Fatimah menunggu di pintu!");
+            SetState(GameState.Playing);
+        }
+
+        private void ShoutFatimah()
+        {
+            float seconds = sound.Speak("Voice/Level02Duel/01-Fatimah");
+            dialogue.ShowLine("Fatimah", "AJI! Sini, cepat! Lewat pintu ini!", seconds);
+            dialogue.ShowNextHint(false);
+        }
+
+        // Leave room when Aji or Memet already stands near the door.
+        private Vector3 FatimahStop(Vector3 start)
+        {
+            Vector3 end = fatimahStop.position, back = Flat(start - end).normalized;
+            for (int i = 0; i < 6 && (HorizontalDistance(end, aji.transform.position) < .95f ||
+                HorizontalDistance(end, memet.transform.position) < .95f); i++)
+                end += back * .15f;
+            return end;
+        }
+
+        // Use the side of the doorway that Aji and Memet are not blocking.
+        private Vector3 FatimahEye(Vector3 stop, Vector3 inward)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, inward);
+            Vector3 best = stop;
+            float clearance = -1f;
+            foreach (float side in new[] { -.95f, .15f, -2.1f })
+            {
+                Vector3 eye = stop + inward * 2.75f + right * side + Vector3.up * 1.5f;
+                float room = Mathf.Min(SightDistance(aji.transform.position, eye, stop), SightDistance(memet.transform.position, eye, stop));
+                if (room <= clearance + .15f) continue;
+                clearance = room;
+                best = eye;
+            }
+            return best;
+        }
+
+        private static float SightDistance(Vector3 point, Vector3 eye, Vector3 target)
+        {
+            Vector3 line = Flat(target - eye), offset = Flat(point - eye);
+            float along = Mathf.Clamp01(Vector3.Dot(offset, line) / line.sqrMagnitude);
+            return (offset - line * along).magnitude;
+        }
+
+        private AnimationMixerPlayable PlayFatimah()
+        {
+            if (fatimahRun == null || fatimahPanic == null) return default;
+            fatimahGraph = PlayableGraph.Create("Fatimah runs into the classroom");
+            var mixer = AnimationMixerPlayable.Create(fatimahGraph, 2);
+            var run = AnimationClipPlayable.Create(fatimahGraph, fatimahRun);
+            var panic = AnimationClipPlayable.Create(fatimahGraph, fatimahPanic);
+            // Held until she stops, so both hands fly up with the shout.
+            panic.SetTime(1.5f);
+            panic.SetSpeed(.85f);
+            panic.Pause();
+            fatimahGraph.Connect(run, 0, mixer, 0);
+            fatimahGraph.Connect(panic, 0, mixer, 1);
+            mixer.SetInputWeight(0, 1f);
+            AnimationPlayableOutput.Create(fatimahGraph, "Fatimah", fatimah).SetSourcePlayable(mixer);
+            fatimahGraph.Play();
+            return mixer;
+        }
+
+        private void StandFatimahAside()
+        {
+            if (!fatimahArrived || fatimah == null) return;
             if (fatimahGraph.IsValid()) fatimahGraph.Destroy();
-            fatimahShotTime = 1.2f;
-            Feedback("Fatimah: Ji, lewat sini!");
+            var face = fatimah.GetComponentInChildren<NPC.FaceController>(true);
+            if (face) face.ClearMood();
+            fatimah.transform.SetPositionAndRotation(fatimahAside.position, fatimahAside.rotation);
         }
 
         private IEnumerator MoveRakaIn(float duration, float distance)
@@ -1052,9 +1212,7 @@ namespace BullyingGame.Events
                 chestOffsetApplied = true;
             }
             view.Impact(impact > 0f ? aji.transform.position + Vector3.up * .95f : (Vector3?)null, impact);
-            var activeShot = fatimahShotTime > 0f && phase == Phase.Recovery ?
-                ClassroomDuelShots.Shot.Fatimah : shot;
-            shots.Update(activeShot, Time.unscaledDeltaTime);
+            shots.Update(shot, Time.unscaledDeltaTime);
         }
 
         private void PlaceAji(Transform marker)

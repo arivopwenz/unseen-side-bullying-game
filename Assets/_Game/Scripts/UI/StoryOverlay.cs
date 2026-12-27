@@ -17,28 +17,23 @@ namespace BullyingGame.UI
         private InputAction cancel;
         public static StoryOverlay Show(string title, string body, string[] labels, Action<int> clicked, Action onDismiss = null)
         {
+            var view = Open(onDismiss);
+            var card = DialogCard.Build((RectTransform)view.transform, title, body, labels, clicked);
+            view.Content = card.Content;
+            view.Body = card.Body;
+            return view;
+        }
+
+        /// <summary>An empty dimmed screen for a card that lays out its own content.</summary>
+        internal static StoryOverlay Open(Action onDismiss = null)
+        {
             if (Current != null) Current.Dismiss();
             var root = new GameObject("StoryOverlay", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StoryOverlay));
             var view = root.GetComponent<StoryOverlay>();
             view.Activate(onDismiss);
             var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 500;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight = .5f;
-            var dim = Rect(root.transform,"Backdrop",Vector2.zero,new Vector2(4000,3000)); dim.gameObject.AddComponent<Image>().color = new Color(.015f,.025f,.04f,.8f);
-            var panel = Rect(root.transform,"Panel",Vector2.zero,new Vector2(1180,850)); panel.gameObject.AddComponent<Image>().color = new Color(.035f,.07f,.09f,1);
-            Text(panel,"Title",title,new Vector2(0,358),new Vector2(1080,65),34);
-            var viewport = Rect(panel,"Viewport",new Vector2(0,10),new Vector2(1080,610)); viewport.gameObject.AddComponent<Image>().color = Color.clear; viewport.gameObject.AddComponent<RectMask2D>();
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped;
-            view.Content = Rect(viewport,"Content",Vector2.zero,new Vector2(1080,610)); view.Content.anchorMin = new Vector2(0,1); view.Content.anchorMax = new Vector2(1,1); view.Content.pivot = new Vector2(.5f,1); view.Content.anchoredPosition = Vector2.zero; view.Content.sizeDelta = new Vector2(0,610);
-            view.Body = Text(view.Content,"Body",body,Vector2.zero,new Vector2(1060,610),26 * PlayerPrefs.GetFloat("Story.TextScale",1));
-            var br = view.Body.rectTransform; br.anchorMin = new Vector2(0,1); br.anchorMax = new Vector2(1,1); br.pivot = new Vector2(.5f,1); br.anchoredPosition = Vector2.zero; br.sizeDelta = new Vector2(-20,610);
-            view.Body.ForceMeshUpdate(); float height = Mathf.Max(610,view.Body.preferredHeight+20); br.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height); view.Content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height);
-            scroll.viewport = viewport; scroll.content = view.Content;
-            for (int i=0; i<labels.Length; i++)
-            {
-                int index = i; float width = Mathf.Min(250,1040f / labels.Length);
-                var button = Button(panel, labels[i], new Vector2((i-(labels.Length-1)*.5f)*(width+10),-355), new Vector2(width,66),()=>clicked?.Invoke(index));
-                if(i==0) EventSystem.current?.SetSelectedGameObject(button.gameObject);
-            }
+            DialogCard.Backdrop(root.transform);
             return view;
         }
 

@@ -182,7 +182,7 @@ namespace BullyingGame.Events
         private void PlayEnding()
         {
             if (ChapterSceneFlow.Load(Level04RoomCutscene.EndingSceneName)) return;
-            view.ShowOptions("Perpindahan tertunda", "Penutup ruang BK belum bisa dibuka.",
+            view.ShowNotice("Perpindahan tertunda", "Penutup ruang BK belum bisa dibuka.",
                 new[] { "Coba lagi", "Menu utama" }, choice =>
                 {
                     if (choice == 0) PlayEnding();

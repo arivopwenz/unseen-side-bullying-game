@@ -146,15 +146,21 @@ namespace BullyingGame.UI
 
     internal sealed class MapMarkers : MapGraphic
     {
-        internal readonly Vector3[] corners = new Vector3[48];
+        internal Vector3[] corners = new Vector3[48];
+        // The enlarged map shows true positions instead of keeping pins inside the round minimap.
+        internal bool whole;
+        // A legend shows a single symbol in its centre.
+        internal enum Symbol { All, Player, Goal, Pursuer }
+        internal Symbol only;
         internal int count;
         internal Vector2 origin;
         internal Vector2? goal, enemy;
         internal Vector2 enemyFacing;
         internal float yaw;
 
-        static Vector2 Pin(Vector2 offset)
+        Vector2 Pin(Vector2 offset)
         {
+            if (whole) return offset * SchoolMapGraphic.Scale;
             Vector2 direction = offset.sqrMagnitude < .001f ? Vector2.up : offset.normalized;
             return direction * Mathf.Clamp(offset.magnitude * SchoolMapGraphic.Scale, 34, direction.y > .96f ? 70 : 81);
         }
@@ -163,20 +169,23 @@ namespace BullyingGame.UI
         {
             mesh = vh;
             mesh.Clear();
+            if (only == Symbol.Goal || only == Symbol.Pursuer)
+            {
+                if (only == Symbol.Goal) GoalMark(Vector2.zero);
+                else PursuerMark(Vector2.zero);
+                mesh = null;
+                return;
+            }
             if (goal.HasValue)
             {
                 Route(7, Ink);
                 Route(3.5f, Gold);
-                var pin = Pin(goal.Value);
-                Diamond(pin, 17, Ink);
-                Diamond(pin, 13.5f, Gold);
-                Stroke(pin + Vector2.up*7, pin - Vector2.up*2, 3.6f, Ink);
-                Disc(pin - Vector2.up*6, 2, Ink);
+                GoalMark(Pin(goal.Value));
             }
             if (enemy.HasValue)
             {
                 var pin = Pin(enemy.Value);
-                if (goal.HasValue && (pin - Pin(goal.Value)).sqrMagnitude < 30*30)
+                if (!whole && goal.HasValue && (pin - Pin(goal.Value)).sqrMagnitude < 30*30)
                     pin = pin.normalized * (Pin(goal.Value).magnitude > 53 ? 30 : 72);
                 if (enemyFacing != Vector2.zero)
                 {
@@ -186,11 +195,7 @@ namespace BullyingGame.UI
                     Quad(tip - enemyFacing * 3, pin + enemyFacing * 11 + side * 6,
                         pin + enemyFacing * 6, pin + enemyFacing * 11 - side * 6, Gold);
                 }
-                Disc(pin, 14, Ink);
-                Disc(pin, 11.5f, new Color32(221,48,65,255));
-                // Angry eyes distinguish the pursuer even without colour.
-                Stroke(pin + new Vector2(-8,4), pin + new Vector2(-1,0), 3.5f, Color.white);
-                Stroke(pin + new Vector2(8,4), pin + new Vector2(1,0), 3.5f, Color.white);
+                PursuerMark(pin);
             }
             Vector2 up = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             Vector2 left = Vector2.Perpendicular(up);
@@ -200,6 +205,23 @@ namespace BullyingGame.UI
             mesh = null;
             void Dart(float r, Color32 tint) =>
                 Quad(up*r, (-left*.78f - up*.83f)*r, -up*.5f*r, (left*.78f - up*.83f)*r, tint);
+        }
+
+        void GoalMark(Vector2 pin)
+        {
+            Diamond(pin, 17, Ink);
+            Diamond(pin, 13.5f, Gold);
+            Stroke(pin + Vector2.up*7, pin - Vector2.up*2, 3.6f, Ink);
+            Disc(pin - Vector2.up*6, 2, Ink);
+        }
+
+        void PursuerMark(Vector2 pin)
+        {
+            Disc(pin, 14, Ink);
+            Disc(pin, 11.5f, new Color32(221,48,65,255));
+            // Angry eyes distinguish the pursuer even without colour.
+            Stroke(pin + new Vector2(-8,4), pin + new Vector2(-1,0), 3.5f, Color.white);
+            Stroke(pin + new Vector2(8,4), pin + new Vector2(1,0), 3.5f, Color.white);
         }
 
         void Diamond(Vector2 p, float r, Color32 tint) =>
@@ -213,7 +235,7 @@ namespace BullyingGame.UI
                 Vector2 point = i == count ? goal.Value : new Vector2(corners[i].x, corners[i].z) - origin;
                 point *= SchoolMapGraphic.Scale;
                 Stroke(previous, point, width, tint);
-                if (point.sqrMagnitude > 110 * 110) break;
+                if (!whole && point.sqrMagnitude > 110 * 110) break;
                 previous = point;
             }
         }

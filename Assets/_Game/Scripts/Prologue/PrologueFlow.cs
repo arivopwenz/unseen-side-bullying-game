@@ -41,7 +41,7 @@ namespace BullyingGame.Prologue
         private static readonly HashSet<int> Visited = new HashSet<int>();
         private readonly HashSet<PrologueDialogueActor> introduced = new HashSet<PrologueDialogueActor>();
         private GameInputActions input;
-        private readonly InputAction mapAction = new InputAction("School map", InputActionType.Button);
+        private readonly InputAction mapAction = SchoolMapView.CreateAction();
         private readonly InputAction closeMap = new InputAction("Close map", InputActionType.Button);
         private ActiveInputDeviceTracker devices;
         private string interactLabel;
@@ -73,7 +73,6 @@ namespace BullyingGame.Prologue
             doors = player.GetComponent<InteractionDetector>();
             input = new GameInputActions();
             input.Movement.Enable();
-            mapAction.AddBinding("<Keyboard>/m");
             mapAction.AddBinding("<Gamepad>/select");
             closeMap.AddBinding("<Keyboard>/escape");
             closeMap.AddBinding("<Gamepad>/buttonEast");
@@ -120,7 +119,7 @@ namespace BullyingGame.Prologue
             }
 
             if (stage != Stage.Movement && stage != Stage.SpeakToBima &&
-                (mapAction.WasPressedThisFrame() || (mapOpen && closeMap.WasPressedThisFrame())))
+                (MapPressed() || (mapOpen && closeMap.WasPressedThisFrame())))
             {
                 ShowMap(!mapOpen);
                 return;
@@ -151,11 +150,8 @@ namespace BullyingGame.Prologue
                     break;
             }
 
-            if (stage == Stage.Teacher || stage == Stage.Classmates)
-            {
-                for (int i = 2; i < territories.Length; i++)
-                    if (!Visited.Contains(i) && Arrived(i)) Visit(i);
-            }
+            for (int i = 0; i < territories.Length; i++)
+                if (CanExplore(i) && !Visited.Contains(i) && Arrived(i)) Visit(i);
 
             UpdateGuide();
             UpdateGps();
@@ -166,6 +162,10 @@ namespace BullyingGame.Prologue
             hud.SetPrompt(target != null ? key + target.GetPromptText() : "");
             if (talk ? StoryInput.TalkPressed : interact) target?.Interact(player.gameObject);
         }
+
+        // While a destination can be picked, D-pad up moves through the list instead of closing the map.
+        private bool MapPressed() => mapAction.WasPressedThisFrame() &&
+            !(mapOpen && stage is (Stage.SelectCanteen or Stage.SelectClass) && mapAction.activeControl?.name == "up");
 
         private void UpdateMovementLesson()
         {
@@ -281,9 +281,9 @@ namespace BullyingGame.Prologue
                 Stage.Movement => "",
                 Stage.SpeakToBima => "Bicara dengan Bima",
                 Stage.FollowBima => "Ikuti Bima ke arah Kantin",
-                Stage.SelectCanteen => "Buka GPS dan pilih Kantin",
+                Stage.SelectCanteen => "Buka peta dan pilih Kantin",
                 Stage.GoToCanteen => "Pergi ke Kantin",
-                Stage.SelectClass => "Buka GPS dan pilih Kelas VIII A",
+                Stage.SelectClass => "Buka peta dan pilih Kelas VIII A",
                 Stage.GoToClass => "Pergi ke Kelas VIII A",
                 Stage.Teacher => "Temui Bu Ratna",
                 Stage.Classmates => $"Berkenalan dengan teman kelas  {introduced.Count}/{requiredClassmates}",
@@ -345,6 +345,7 @@ namespace BullyingGame.Prologue
                 guide.SetPath(guidePath);
         }
 
+        internal bool MapOpen => mapOpen;
         internal void CloseMap() { if (mapOpen) ShowMap(false); }
 
         private void RefreshBindings()
@@ -368,6 +369,8 @@ namespace BullyingGame.Prologue
         }
 
         internal bool IsVisited(int index) => Visited.Contains(index);
+        // The introduction starts in class, so the canteen and the classroom count there too.
+        internal bool CanExplore(int index) => stage == Stage.Classmates || (stage == Stage.Teacher && index >= 2);
         internal bool CanSelect(int index) =>
             Visited.Contains(index) || (index == 0 && stage == Stage.SelectCanteen) ||
             (index == 1 && stage == Stage.SelectClass);

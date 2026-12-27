@@ -69,6 +69,8 @@ namespace BullyingGame.UI
             if (!cutscene && level != null && level.isActiveAndEnabled) return;
             if (!cutscene && FindAnyObjectByType<BullyingGame.Campaign.CampaignChapterDirector>() != null) return;
             if (!isPaused && FindAnyObjectByType<GameOverUIController>() is { IsShowing: true }) return;
+            // Escape closes the enlarged prologue map instead of pausing behind it.
+            if (!isPaused && FindAnyObjectByType<BullyingGame.Prologue.PrologueFlow>() is { MapOpen: true }) return;
             if(StoryOverlay.DismissedFrame==Time.frameCount)return;
             if(StoryOverlay.Current!=null){StoryOverlay.Current.Dismiss();return;}
             if (authoredView != null && authoredView.TryCloseTutorial()) return;

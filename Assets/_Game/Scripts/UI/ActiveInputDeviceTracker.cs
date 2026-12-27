@@ -91,6 +91,8 @@ namespace BullyingGame.UI
                 case "select": return playStation ? "Share / Create" : xbox ? "View" : "Select";
                 case "leftShoulder": return playStation ? "L1" : xbox ? "LB" : "Bahu kiri";
                 case "rightShoulder": return playStation ? "R1" : xbox ? "RB" : "Bahu kanan";
+                case "up":
+                case "dpad/up": return "D-pad atas";
                 case "leftStick": return "Stik kiri";
                 case "rightStick":
                 case "rightStick/y": return "Stik kanan";
