@@ -66,12 +66,18 @@ namespace BullyingGame.Events
         private const float PunchClipLength = 2.4f;
         private const float KnockdownDuration = 2.15f;
         private const float KnockdownFloor = .75f;
-        private const float EscapeDuration = 4.5f;
-        private const float GrabApproachDuration = .42f;
+        private const float EscapeDuration = 7f;
+        // The first punches come slowly, so there is time to find the keys.
+        private const float FirstCue = 5.2f, CueQuickening = .9f;
+        private const float GrabApproachDuration = .55f;
+        // Feet far enough apart that only the hands meet.
+        private const float PalmDistance = .97f;
         private const float ClashContactTime = .36f;
         private const float ClashReleaseDuration = .94f;
         private const int EscapePresses = 12;
         private const float HitDuration = .38f;
+        // Measured from the end of the push: Memet touches the floor, then sits still.
+        private const float FallContact = .27f, FallSettle = 1f, FallLift = .13f;
         private static readonly int Speed = Animator.StringToHash("Speed");
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int MoveX = Animator.StringToHash("Move X");
@@ -92,7 +98,8 @@ namespace BullyingGame.Events
         [SerializeField] private PrologueDialogueCanvas dialogue;
         [SerializeField] private AnimationClip rakaMove;
         [SerializeField] private Animator fatimah;
-        [SerializeField] private Transform fatimahEntry, fatimahStop, fatimahAside;
+        [SerializeField] private Transform fatimahEntry, fatimahStop;
+        [SerializeField] private RuntimeAnimatorController fatimahWalk;
         [SerializeField] private AnimationClip fatimahRun, fatimahPanic;
         [Header("Animator khusus duel")]
         [SerializeField] private RuntimeAnimatorController ajiDuelController, memetDuelController;
@@ -129,10 +136,12 @@ namespace BullyingGame.Events
         private Vector2 mouseChoice;
         private Vector3 dodgeDirection, walkVelocity;
         private int pattern, streak, selected, beatsLeft, cueIndex;
-        private bool calledRaka, askedRaka, exitPrompt, safeEnding, bufferedAdvance, paused, fatimahArrived;
+        private bool calledRaka, askedRaka, exitPrompt, bufferedAdvance, paused, fatimahArrived;
         private PauseMenuUI pauseMenu;
-        private int lives, escapePresses;
-        private bool grabAttempted, frustrationPlayed;
+        private int lives, escapePresses, cues;
+        private bool frustrationPlayed, punchThrown;
+        private float punchTime;
+        private NPC.Level03SchoolFollower fatimahFollower;
         private LevelOneView reportView;
         private PlayerMovement reportMovement;
         private PlayerInputHandler reportInput;
@@ -170,6 +179,10 @@ namespace BullyingGame.Events
             lives = maxLives;
             if (ajiAnimator.isHuman)
                 ajiChest = ajiAnimator.GetBoneTransform(HumanBodyBones.Chest) ?? ajiAnimator.GetBoneTransform(HumanBodyBones.Spine);
+            ajiPalms = new PalmPushPose(ajiAnimator.transform);
+            // Memet's model hides its bones to run lighter; only this fight needs them.
+            if (!memet.hasTransformHierarchy) AnimatorUtility.DeoptimizeTransformHierarchy(memet.gameObject);
+            memetPalms = new PalmPushPose(memet.transform);
             shots = new ClassroomDuelShots(duelCamera, aji.transform, memet.transform,
                 raka != null ? raka.transform : memet.transform, fatimah != null ? fatimah.transform : null, ajiStart.forward, reportStart, buRatna);
             Cursor.lockState = CursorLockMode.Locked;
@@ -298,6 +311,16 @@ namespace BullyingGame.Events
                 return;
             }
 
+            // The last struggle has no round clock, only its own ring.
+            if (phase == Phase.Grab || phase == Phase.GrabRelease)
+            {
+                hitTime = Mathf.Max(0f, hitTime - dt);
+                feedbackTime -= dt;
+                if (phase == Phase.Grab) UpdateGrab(dt);
+                else UpdateGrabRelease(dt);
+                return;
+            }
+
             remaining = Mathf.Max(0f, remaining - dt);
             if (!frustrationPlayed && remaining <= FrustrationTime)
             {
@@ -308,7 +331,6 @@ namespace BullyingGame.Events
                     return;
                 }
             }
-            if (remaining <= 0f && phase != Phase.Cue && stagger <= 0f) { Finish(false); return; }
             hitTime = Mathf.Max(0f, hitTime - dt);
             feedbackTime -= dt;
             if (remaining <= FatimahTime && !fatimahArrived && fatimah != null)
@@ -322,9 +344,9 @@ namespace BullyingGame.Events
                     return;
                 }
             }
-            if (phase == Phase.Grab)
+            if (remaining <= 0f && phase != Phase.Cue && stagger <= 0f)
             {
-                UpdateGrab(dt);
+                StartCoroutine(FinalStruggle());
                 return;
             }
             if (phase == Phase.Push)
@@ -333,18 +355,17 @@ namespace BullyingGame.Events
                 view.Status(remaining, "Ambil jarak dari Memet.", "Memet mundur.", false);
                 return;
             }
-            if (phase == Phase.GrabRelease)
-            {
-                UpdateGrabRelease(dt);
-                return;
-            }
             MoveAji(dt);
 
             bool interact = input.Movement.Interact.WasPressedThisFrame();
             if (remaining <= 10f)
             {
                 exitPrompt = phase != Phase.Cue && stagger <= 0f && HorizontalDistance(aji.transform.position, safeSpot.position) <= 1.1f;
-                if (exitPrompt && interact) { Finish(true); return; }
+                if (exitPrompt && interact)
+                {
+                    StartCoroutine(FinalStruggle());
+                    return;
+                }
             }
             if (!askedRaka && (remaining <= 25f || (remaining <= 38f && pushCompleted)) &&
                 phase != Phase.Cue && beatsLeft == 0 && dodge <= 0f && ajiPoseTime <= 0f)
@@ -364,11 +385,12 @@ namespace BullyingGame.Events
                 HorizontalDistance(aji.transform.position, safeSpot.position));
             string goal = remaining <= 10f ? "Temui Fatimah dekat pintu." :
                 remaining <= FrustrationTime ? "Bertahan sambil mendekati pintu." : "Jaga jarak dari Memet.";
-            string action = exitPrompt ? $"[{StoryInput.InteractKey}] Keluar" :
-                phase == Phase.Cue ? "" :
-                CanPush() ? $"[{StoryInput.InteractKey}] Dorong ringan • Dua hindaran bersih" :
+            bool push = !exitPrompt && CanPush();
+            string action = exitPrompt || push || phase == Phase.Cue ? "" :
                 feedbackTime > 0f ? feedback : "Gerak untuk jaga jarak";
-            view.Status(remaining, goal, action, exitPrompt || phase == Phase.Cue);
+            view.Status(remaining, goal, action, false);
+            if (exitPrompt) view.ShowExit();
+            else if (push) view.ShowPush();
         }
 
         private void MoveAji(float dt)
@@ -393,7 +415,9 @@ namespace BullyingGame.Events
                     // Bring the punch to contact in sync with the last key and the dodge animation.
                     if (beat > CueFeedback + dt)
                     {
-                        memet.SetFloat(PunchSpeed, PunchClipLength * .5f * beat / (cueDuration * CueFeedback));
+                        float left = Mathf.Min(1f, beat / punchTime);
+                        if (!punchThrown) ThrowPunch();
+                        memet.SetFloat(PunchSpeed, PunchClipLength * .5f * left / CueFeedback);
                         beat = CueFeedback;
                     }
                     if (combo.Result == DodgeResult.Success)
@@ -475,8 +499,6 @@ namespace BullyingGame.Events
                 SetMemetPose("Bouncing Fight Idle");
                 if (beat <= 0f)
                 {
-                    if (!grabAttempted && remaining <= 19f && remaining > 7f && TryBeginGrab(direction))
-                        return;
                     beatsLeft = remaining > 50f ? 1 : remaining > 20f ? (pattern % 2 == 0 ? 1 : 2) :
                         (pattern % 3 == 2 ? 3 : 2);
                     cueIndex = 0;
@@ -503,7 +525,11 @@ namespace BullyingGame.Events
                         pattern++;
                     }
                 }
-                else ShowDodgePrompt();
+                else
+                {
+                    if (!punchThrown && beat <= punchTime) ThrowPunch();
+                    ShowDodgePrompt();
+                }
                 dodge = Mathf.Max(0f, dodge - dt);
                 return;
             }
@@ -536,13 +562,22 @@ namespace BullyingGame.Events
             cueResolved = false;
             dodgeSide = (pattern + cueIndex) % 2 == 0 ? 1 : -1;
             float seconds = combo.Sequence.Length == 3 ? 2.6f : remaining > 50f ? 2.4f : 2f;
-            cueDuration = seconds * reactionAssist + CueFeedback;
+            punchTime = seconds * reactionAssist + CueFeedback;
+            // Extra time is spent before the swing, so the punch itself never turns into slow motion.
+            cueDuration = Mathf.Max(seconds, FirstCue - CueQuickening * cues++) * reactionAssist + CueFeedback;
             beat = cueDuration;
+            punchThrown = false;
             shot = ClassroomDuelShots.Shot.Dodge;
             ShowDodgePrompt();
-            string state = dodgeSide > 0 ? "Cross Right" : "Cross Left";
-            memet.SetFloat(PunchSpeed, PunchClipLength * .5f / beat);
-            SetMemetPose(state, true);
+            if (beat <= punchTime) ThrowPunch();
+            else SetMemetPose("Bouncing Fight Idle");
+        }
+
+        private void ThrowPunch()
+        {
+            punchThrown = true;
+            memet.SetFloat(PunchSpeed, PunchClipLength * .5f / punchTime);
+            SetMemetPose(dodgeSide > 0 ? "Cross Right" : "Cross Left", true);
         }
 
         private void ResolveBeat()
@@ -577,37 +612,55 @@ namespace BullyingGame.Events
             shots.Impact();
             view.SetLives(lives);
             Feedback(message);
-            if (lives == 0 && !deferEnding) Finish(false);
+            if (lives == 0 && !deferEnding) Finish();
         }
 
-        private bool TryBeginGrab(Vector3 direction)
+        // Fatimah is at the door. Memet grabs Aji one last time, and pushing free ends the fight.
+        private IEnumerator FinalStruggle()
         {
-            if (direction.sqrMagnitude < .06f || stagger > 0f || ajiPoseTime > 0f) return false;
+            phase = Phase.Ending;
+            hitTime = 0f;
+            memetRecoveryTime = 0f;
+            StopAji();
+            SetMemetPose("Bouncing Fight Idle");
+            view.HideDodgePrompt();
+            view.TrackExit(null, 0f);
+            view.Impact(null, 0f);
+            view.Show(false);
+            SetState(GameState.Cinematic);
+            if (fatimahArrived) yield return Say("Fatimah", "Ayo, Ji! Kita cari Bu Ratna.");
+            StageStruggle();
+            yield return Say("Memet", "Mau ke mana, Ji? Urusan kita belum selesai!");
+            BeginGrab();
+        }
 
-            Vector3 close = direction.normalized * Mathf.Max(0f, direction.magnitude - .76f);
-            Vector3 chest = memet.transform.position + Vector3.up * .68f;
-            foreach (var obstacle in Physics.SphereCastAll(chest, .18f, direction.normalized,
-                         close.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (!obstacle.transform.IsChildOf(memet.transform) && !obstacle.transform.IsChildOf(aji.transform))
-                    return false;
-            }
+        // The cut to Memet hides the step to the open floor beside the door.
+        private void StageStruggle()
+        {
+            PlaceAji(ajiEnding);
+            memet.transform.SetPositionAndRotation(memetEnding.position, memetEnding.rotation);
+            shots.Align(memetEnding.position - ajiEnding.position);
+            shots.Cut();
+        }
 
-            grabAttempted = true;
+        private void BeginGrab()
+        {
             phase = Phase.Grab;
             shot = ClassroomDuelShots.Shot.Grab;
+            SetFace(aji, NPC.FaceMood.Panik);
+            SetFace(memet, NPC.FaceMood.Marah);
             grabOrigin = memet.transform.position;
-            grabTarget = grabOrigin + close;
+            Vector3 toAji = Flat(aji.transform.position - grabOrigin);
+            grabTarget = grabOrigin + toAji.normalized * Mathf.Max(0f, toAji.magnitude - PalmDistance);
             escapeTime = 0f;
             escapePresses = 0;
             dodge = 0f;
             StopAji();
             SetMemetPose("Walk");
-            view.TrackExit(null, 0f);
+            view.Show(true);
             SetState(GameState.QTE);
-            view.Status(remaining, "Lepaskan pegangan Memet", "Tekan berulang sebelum jarum mencapai batas.", true);
+            view.Status(-1f, "Dorong Memet supaya lepas!", "", false);
             ShowEscapePrompt(0f);
-            return true;
         }
 
         private void UpdateGrab(float dt)
@@ -635,7 +688,7 @@ namespace BullyingGame.Events
                 }
             }
 
-            view.Status(remaining, "Dorong balik Memet", "Tekan berulang sebelum kursor selesai berputar.", true);
+            view.Status(-1f, "Dorong Memet supaya lepas!", "", false);
             ShowEscapePrompt(timer);
             if (escapePresses < EscapePresses && timer < 1f) return;
 
@@ -659,8 +712,8 @@ namespace BullyingGame.Events
                 if (escapeWon)
                 {
                     sound.Play("Push", .9f);
-                    SetMemetPose("Step Back", true);
-                    Feedback("Aji berhasil mendorong Memet dan lepas.");
+                    SetMemetPose("Fall", true);
+                    SetFace(memet, NPC.FaceMood.Kaget);
                 }
                 else TakeHit("Aji terdorong mundur dan kehilangan satu nyawa.", deferEnding: true);
             }
@@ -671,14 +724,13 @@ namespace BullyingGame.Events
             if (escapeWon) memet.transform.position += step;
             else aji.Move(step);
 
-            view.Status(remaining, "Ambil jarak.", feedback, false);
-            if (releaseTime < ClashReleaseDuration) return;
-            if (lives == 0) { Finish(false); return; }
+            view.Status(-1f, escapeWon ? "Aji lepas!" : "Belum lepas!", escapeWon ? "" : feedback, false);
+            if (releaseTime < (escapeWon ? ClashReleaseDuration : ClashReleaseDuration + .9f)) return;
+            if (lives == 0 || escapeWon) { Finish(); return; }
+            // Still held: try again from the same spot.
             SetMemetPose("Bouncing Fight Idle");
-            phase = Phase.Recovery;
-            shot = ClassroomDuelShots.Shot.Duel;
-            beat = 1.15f;
-            SetState(GameState.Playing);
+            StageStruggle();
+            BeginGrab();
         }
 
         private void ShowDodgePrompt()
@@ -689,7 +741,7 @@ namespace BullyingGame.Events
 
         private void ShowEscapePrompt(float elapsed)
         {
-            view.EscapePrompt(UsesGamepad ? "A" : "SPASI", escapePresses, EscapePresses, elapsed,
+            view.EscapePrompt(UsesGamepad ? "A" : "Spasi", escapePresses, EscapePresses, elapsed,
                 UsesGamepad ? gamepadAIcon : spaceIcon);
         }
 
@@ -706,7 +758,9 @@ namespace BullyingGame.Events
             pushStart = memet.transform.position;
             Vector3 away = Flat(pushStart - aji.transform.position).normalized;
             pushEnd = pushStart + away * ClearMemetPushDistance(pushStart, away, .78f);
-            pushAjiMotion = away * .82f;
+            // Stop at arm's length: closer than this and their heads meet before their hands do.
+            float gap = HorizontalDistance(pushStart, aji.transform.position) - PalmDistance;
+            pushAjiMotion = away * Mathf.Clamp(gap / PushContact, -1.6f, 3.2f);
             SetAjiPose("Push", PushDuration);
         }
 
@@ -784,22 +838,26 @@ namespace BullyingGame.Events
             SetState(GameState.Playing);
         }
 
-        private void Finish(bool reachedExit)
+        // Either Aji is down, or he has pushed free and Memet is on the floor.
+        private void Finish()
         {
-            if (phase == Phase.Grab) memet.transform.position = grabOrigin;
             phase = Phase.Ending;
-            shot = lives == 0 ? ClassroomDuelShots.Shot.Knockdown : ClassroomDuelShots.Shot.Ending;
+            shot = lives == 0 ? ClassroomDuelShots.Shot.Knockdown : ClassroomDuelShots.Shot.Fallen;
             view.HideDodgePrompt();
             view.EscapePrompt(null, 0, 0, 0f);
-            if (lives > 0) view.Impact(null, 0f);
-            safeEnding = reachedExit || (calledRaka && lives > 0);
-            if (lives > 0) StopAji();
-            SetMemetPose("Bouncing Fight Idle");
             view.TrackExit(null, 0f);
-            if (lives > 0) view.Show(false);
-            else view.HideBattlePrompts();
+            if (lives > 0)
+            {
+                view.Impact(null, 0f);
+                view.Show(false);
+                BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
+            }
+            else
+            {
+                SetMemetPose("Bouncing Fight Idle");
+                view.HideBattlePrompts();
+            }
             SetState(GameState.Cinematic);
-            if (lives > 0) BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
             StartCoroutine(EndScene());
         }
 
@@ -843,24 +901,39 @@ namespace BullyingGame.Events
                 yield break;
             }
             hitTime = 0f;
-            yield return MoveRakaIn(1f, .9f);
-            if (fatimahArrived)
-                yield return Say("Fatimah", "Ji, lewat sini. Kita cari bantuan.");
-            yield return Say("Raka", safeEnding ? "Udah, kita berhenti dulu. Aji, aku bantu." : "Cukup! Mundur dulu, kalian berdua.");
-            if (safeEnding) yield return Say("Aji", "Aku nggak mau kita ribut terus, Met. Kita berhenti dulu.");
-            yield return Say("Memet", safeEnding ? "Aku masih kesal. Aku mau sendiri dulu." : "Nanti kita omongin lagi.");
-            yield return Say("Raka", "Ji, pulang nanti bareng aku dan Radit, ya.");
-            PlaceAji(ajiEnding);
+            StopAji();
+            // Out of the fight stance, so he talks with his arms down.
             ajiAnimator.runtimeAnimatorController = walkController;
             ajiAnimator.SetBool(Grounded, true);
             ajiAnimator.SetFloat(Speed, 0f);
-            SetMemetPose("Intro Idle");
-            memet.transform.SetPositionAndRotation(memetEnding.position, memetEnding.rotation);
-            raka.transform.SetPositionAndRotation(rakaEnding.position, rakaEnding.rotation);
-            StandFatimahAside();
+            SetFace(aji, NPC.FaceMood.Khawatir);
+            SetFace(raka, NPC.FaceMood.Khawatir);
+            SetFace(fatimah, NPC.FaceMood.Khawatir);
+            // The clip is already running; the thump lands with it.
+            Vector3 floor = memet.transform.position;
+            for (float t = 0f; t < FallContact; t += Time.deltaTime)
+            {
+                // Sitting, the body reaches lower than the feet did.
+                memet.transform.position = floor + Vector3.up * (FallLift * Mathf.Clamp01(t / FallContact));
+                yield return null;
+            }
+            memet.transform.position = floor + Vector3.up * FallLift;
+            sound.Play("Fall", .8f);
+            yield return new WaitForSeconds(FallSettle);
 
-            shots.Cut();
-            yield return Say("Aji", "Iya, Rak. Aku mau ke ruang guru dulu. Bu Ratna perlu tahu apa yang terjadi.");
+            // Raka stays with Memet, as he does in the next chapter. Aji and Fatimah go for help.
+            Vector3 beside = rakaEnding.position;
+            raka.transform.position = beside + Flat(beside - memet.transform.position).normalized * 1.3f;
+            yield return MoveRakaTo(beside, .8f);
+            raka.transform.rotation = Quaternion.LookRotation(Flat(memet.transform.position - beside));
+            yield return Say("Raka", calledRaka ? "Udah, Met. Cukup! Biar aku temani kamu di sini." : "Cukup, Met! Kamu nggak apa-apa?");
+            SetFace(memet, NPC.FaceMood.Marah);
+            yield return Say("Memet", "Nggak usah ikut campur, Rak. Aku nggak apa-apa.");
+            yield return Say("Aji", "Aku nggak mau berantem, Met. Aku cuma mau lepas.");
+            yield return Say("Fatimah", "Ji, ayo! Kita harus lapor ke Bu Ratna sekarang.");
+            yield return Say("Aji", "Ayo, Fat. Bu Ratna harus tahu.");
+
+            BringFatimahAlong();
 
             BeginReportWalk();
             var from = aji.transform.rotation;
@@ -888,10 +961,9 @@ namespace BullyingGame.Events
             reportView.EnableStoryQuestHud(aji.transform, Level03PresentationAssets.Load()?.ObjectiveBackground);
             Level03PresentationAssets.ConfigureScreenPrompt(reportView);
             phase = Phase.Report;
-            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             SetState(GameState.Playing);
             reportView.SetGameplayVisible(true);
-            GuideReport(classroomExit, "Keluar kelas untuk menemui Bu Ratna.");
+            GuideReport(classroomExit, "Bergegas keluar kelas bersama Fatimah.");
         }
 
         private void GuideReport(Transform target, string objective)
@@ -920,8 +992,8 @@ namespace BullyingGame.Events
             bool outsideClass = CrossedDoor(position, classroomDoor, classroomExit, reportTarget != classroomExit);
             bool inOffice = CrossedDoor(position, officeDoor, officeEntrance, reportTarget == buRatna);
             if (inOffice) GuideReport(buRatna, "Dekati Bu Ratna dan laporkan kejadian tadi.");
-            else if (outsideClass) GuideReport(officeEntrance, "Pergi ke ruang guru untuk menemui Bu Ratna.");
-            else GuideReport(classroomExit, "Keluar kelas untuk menemui Bu Ratna.");
+            else if (outsideClass) GuideReport(officeEntrance, "Bergegas ke ruang guru bersama Fatimah.");
+            else GuideReport(classroomExit, "Bergegas keluar kelas bersama Fatimah.");
 
             Vector3 toTeacher = Flat(buRatna.position - position);
             if (inOffice && toTeacher.sqrMagnitude > .001f)
@@ -944,7 +1016,15 @@ namespace BullyingGame.Events
             ajiAnimator.SetFloat(Speed, 0f);
             shot = ClassroomDuelShots.Shot.Report;
             shots.Cut();
+            // Cut to the conversation; a blend would sweep the camera across their heads.
+            var brain = CinemachineBrain.GetActiveBrain(0);
+            var blend = brain ? brain.DefaultBlend : default;
+            if (brain) brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
             duelCamera.enabled = true;
+            BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
+            PlaceAjiBeforeTeacher();
+            PlaceFatimahAsWitness();
+            SetFace(buRatna, NPC.FaceMood.Khawatir);
             var heading = Flat(buRatna.position - aji.transform.position);
             if (heading.sqrMagnitude < .001f) heading = reportStart.forward;
             var from = aji.transform.rotation;
@@ -958,11 +1038,16 @@ namespace BullyingGame.Events
             }
             aji.transform.rotation = Quaternion.LookRotation(heading);
             buRatna.rotation = Quaternion.LookRotation(-heading);
+            if (brain) brain.DefaultBlend = blend;
             yield return Say("Aji", "Bu, tadi Memet mengambil kacamata Radit dan memaksa Radit mengerjakan tugasnya.");
-            yield return Say("Aji", "Kacamatanya sudah saya kembalikan. Tapi di kelas saya dan Memet bertengkar.");
-            yield return Say("Bu Ratna", "Terima kasih sudah cerita, Ji. Kamu dan Radit aman sekarang?");
-            yield return Say("Aji", "Iya, Bu. Raka sudah melerai kami. Saya khawatir Memet mengganggu Radit lagi.");
-            yield return Say("Bu Ratna", "Ibu akan menemui Radit dan bicara dengan Memet secara terpisah. Ibu juga akan mendampingi kalian saat pulang.");
+            yield return Say("Aji", "Kacamatanya sudah saya kembalikan. Tapi Memet marah, lalu kami bertengkar di kelas.");
+            yield return Say("Fatimah", "Saya lihat sendiri, Bu. Memet memegangi Aji. Aji mendorong supaya lepas, terus Memet jatuh.");
+            yield return Say("Bu Ratna", "Terima kasih kalian langsung cerita. Kalian berdua aman? Memet bagaimana?");
+            yield return Say("Aji", "Kami aman, Bu. Memet ditemani Raka di kelas. Saya khawatir dia mengganggu Radit lagi.");
+            SetFace(buRatna, NPC.FaceMood.Tegas);
+            SetFace(aji, NPC.FaceMood.Lega);
+            SetFace(fatimah, NPC.FaceMood.Lega);
+            yield return Say("Bu Ratna", "Ibu akan lihat keadaan Memet dulu, lalu bicara dengan dia dan Radit secara terpisah. Ibu juga akan mendampingi kalian saat pulang.");
             yield return Say("Bu Ratna", "Kalau temanmu diancam, jangan membalas. Ajak dia ke tempat aman dan segera panggil guru.");
 
             phase = Phase.Complete;
@@ -1004,12 +1089,21 @@ namespace BullyingGame.Events
         private IEnumerator Say(string speaker, string line, float minimumDuration = 0f)
         {
             bufferedAdvance = false;
-            shot = phase == Phase.Reporting ? ClassroomDuelShots.Shot.Report : speaker switch
+            if (phase == Phase.Reporting)
+            {
+                // The first line shows where everyone stands; after that the camera faces whoever speaks.
+                var next = !reportOpened ? ClassroomDuelShots.Shot.Report :
+                    speaker == "Bu Ratna" ? ClassroomDuelShots.Shot.Teacher : ClassroomDuelShots.Shot.Witnesses;
+                if (next != shot) shots.Cut();
+                shot = next;
+                reportOpened = true;
+            }
+            else shot = speaker switch
             {
                 "Aji" => ClassroomDuelShots.Shot.Aji,
-                "Memet" => ClassroomDuelShots.Shot.Memet,
+                "Memet" => memetPose == "Fall" ? ClassroomDuelShots.Shot.Fallen : ClassroomDuelShots.Shot.Memet,
                 "Fatimah" => ClassroomDuelShots.Shot.Fatimah,
-                _ => ClassroomDuelShots.Shot.Raka
+                _ => memetPose == "Fall" ? ClassroomDuelShots.Shot.Beside : ClassroomDuelShots.Shot.Raka
             };
             foreach (string page in DialogueReading.Pages(line))
                 yield return DialogueReading.ReadPage(page, ready =>
@@ -1165,13 +1259,69 @@ namespace BullyingGame.Events
             return mixer;
         }
 
-        private void StandFatimahAside()
+        private void BringFatimahAlong()
         {
             if (!fatimahArrived || fatimah == null) return;
             if (fatimahGraph.IsValid()) fatimahGraph.Destroy();
-            var face = fatimah.GetComponentInChildren<NPC.FaceController>(true);
-            if (face) face.ClearMood();
-            fatimah.transform.SetPositionAndRotation(fatimahAside.position, fatimahAside.rotation);
+            if (fatimahWalk) fatimah.runtimeAnimatorController = fatimahWalk;
+            var agent = fatimah.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (!agent) agent = fatimah.gameObject.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = .3f;
+            agent.speed = 6.2f;
+            agent.acceleration = 15f;
+            agent.angularSpeed = 420f;
+            agent.stoppingDistance = .5f;
+            fatimahFollower = fatimah.gameObject.AddComponent<NPC.Level03SchoolFollower>();
+            fatimahFollower.Follow(aji.transform, new Vector3(.75f, 0f, -1.15f));
+        }
+
+        // She saw it happen, so she stands with Aji while he tells Bu Ratna.
+        // The player may start the report from behind the desk. During the cut, stand Aji on the open side.
+        private void PlaceAjiBeforeTeacher()
+        {
+            Vector3 wanted = buRatna.position + Flat(reportStart.position - buRatna.position).normalized * 1.55f;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out var floor, 1f, UnityEngine.AI.NavMesh.AllAreas)) return;
+            aji.enabled = false;
+            aji.transform.position = new Vector3(floor.position.x, aji.transform.position.y, floor.position.z);
+            aji.enabled = true;
+        }
+
+        private void PlaceFatimahAsWitness()
+        {
+            if (!fatimahFollower) return;
+            fatimahFollower.enabled = false;
+            fatimah.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+            fatimah.SetFloat(Speed, 0f);
+            Vector3 toTeacher = Flat(buRatna.position - aji.transform.position).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, toTeacher);
+            // Away from the camera, so nobody hides anybody.
+            if (Vector3.Dot(side, shots.ReportSide) > 0f) side = -side;
+            // Take the first place beside Aji that is open floor, not the inside of a desk.
+            Vector3 spot = aji.transform.position + side * .85f, start = fatimah.transform.position;
+            float nearest = float.MaxValue;
+            foreach (var offset in new[] { side * .85f + toTeacher * .1f, side * .8f - toTeacher * .4f,
+                side * .6f - toTeacher * .75f, -toTeacher * 1f, -side * .8f - toTeacher * .5f })
+            {
+                Vector3 wanted = aji.transform.position + offset;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out var floor, 1f, UnityEngine.AI.NavMesh.AllAreas) ||
+                    HorizontalDistance(floor.position, aji.transform.position) < .7f) continue;
+                float miss = HorizontalDistance(floor.position, wanted);
+                if (miss >= nearest - .1f) continue;
+                nearest = miss;
+                spot = floor.position;
+            }
+            if (nearest == float.MaxValue) spot = start;
+            spot.y = buRatna.position.y;
+            fatimah.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(Flat(buRatna.position - spot)));
+        }
+
+        private bool reportOpened;
+
+        private static void SetFace(Component actor, NPC.FaceMood mood)
+        {
+            if (!actor) return;
+            // Aji carries a second, hidden model with a face of its own.
+            foreach (var face in actor.GetComponentsInChildren<NPC.FaceController>(true)) face.SetMood(mood);
         }
 
         private IEnumerator MoveRakaIn(float duration, float distance)
@@ -1180,8 +1330,13 @@ namespace BullyingGame.Events
             Vector3 start = raka.transform.position;
             Vector3 direction = Flat(Vector3.Lerp(aji.transform.position, memet.transform.position, .5f) - start);
             if (direction.sqrMagnitude < .1f) yield break;
-            raka.transform.rotation = Quaternion.LookRotation(direction);
-            Vector3 end = start + direction.normalized * Mathf.Min(distance, direction.magnitude * .45f);
+            yield return MoveRakaTo(start + direction.normalized * Mathf.Min(distance, direction.magnitude * .45f), duration);
+        }
+
+        private IEnumerator MoveRakaTo(Vector3 end, float duration)
+        {
+            Vector3 start = raka.transform.position;
+            raka.transform.rotation = Quaternion.LookRotation(Flat(end - start));
             if (rakaMove != null)
             {
                 raka.applyRootMotion = false;
@@ -1211,6 +1366,7 @@ namespace BullyingGame.Events
                 ajiChest.rotation = Quaternion.AngleAxis(jolt, axis) * ajiChest.rotation;
                 chestOffsetApplied = true;
             }
+            PushPalms();
             view.Impact(impact > 0f ? aji.transform.position + Vector3.up * .95f : (Vector3?)null, impact);
             shots.Update(shot, Time.unscaledDeltaTime);
         }
@@ -1237,6 +1393,35 @@ namespace BullyingGame.Events
             ajiAnimator.SetFloat(MoveX, 0f);
             ajiAnimator.SetFloat(MoveZ, 0f);
             SetAjiPose("Locomotion");
+        }
+
+        private PalmPushPose ajiPalms, memetPalms;
+        private float palmShift;
+
+        // Palm against palm while they struggle. The hands part once somebody has been pushed away.
+        private void PushPalms()
+        {
+            bool holding = phase == Phase.Grab && escapeTime >= GrabApproachDuration - .12f ||
+                phase == Phase.GrabRelease && releaseTime < ClashContactTime ||
+                phase == Phase.Push && pushTime > .1f && pushTime < PushContact;
+            float dt = Time.deltaTime;
+            // The one who pushed follows through with straight arms; the other lets go at once.
+            bool ajiPushed = phase != Phase.GrabRelease || escapeWon;
+            ajiPalms.Weight = Mathf.MoveTowards(ajiPalms.Weight, holding ? 1f : 0f, dt / (holding ? .16f : ajiPushed ? .5f : .12f));
+            memetPalms.Weight = Mathf.MoveTowards(memetPalms.Weight, holding ? 1f : 0f, dt / (holding ? .16f : ajiPushed ? .12f : .5f));
+            if (ajiPalms.Weight <= 0f && memetPalms.Weight <= 0f) { palmShift = 0f; return; }
+
+            float goal = phase == Phase.Push ? .1f : phase == Phase.GrabRelease ? (escapeWon ? .1f : -.1f)
+                : Mathf.Lerp(-.05f, .06f, escapePresses / (float)EscapePresses) + Mathf.Sin(escapeTime * 8f) * .018f;
+            palmShift = Mathf.Lerp(palmShift, goal, 1f - Mathf.Exp(-12f * dt));
+            Vector3 from = aji.transform.position, to = memet.transform.position;
+            Vector3 forward = Flat(to - from).normalized;
+            Vector3 meeting = Vector3.Lerp(from, to, .5f) + forward * palmShift;
+            meeting.y = Mathf.Lerp(from.y, to.y, .5f) + .98f;
+            // Whoever is winning leans in and the other tips back, so the heads never close in on each other.
+            float lean = palmShift * 90f;
+            ajiPalms.Apply(meeting, forward, 3f + lean);
+            memetPalms.Apply(meeting, -forward, 3f - lean);
         }
 
         private void SetAjiPose(string state, float duration = 0f)

@@ -13,7 +13,7 @@ namespace BullyingGame.EditorTools
     /// Berkas .wajah (dibuat Tools/WajahKarakter/export.py) menjadi salinan mesh karakter yang bisa berkedip dan berekspresi.
     /// FBX, rig, dan animasi aslinya tidak diubah.
     /// </summary>
-    [ScriptedImporter(6, "wajah")]
+    [ScriptedImporter(9, "wajah")]
     public sealed class FaceImporter : ScriptedImporter
     {
         private const string Root = "Assets/_Game/Art/Characters/";
@@ -92,6 +92,7 @@ namespace BullyingGame.EditorTools
                 mesh = Repose(mesh, original, pose, out float miss);
                 if (miss > .002f) ctx.LogImportWarning($"{ctx.assetPath}: kepala pada pose meleset {miss:P2} dari tinggi badan");
             }
+            mesh = Slim(mesh);
             ctx.AddObjectToAsset("mesh", mesh);
             ctx.SetMainObject(mesh);
 
@@ -398,11 +399,146 @@ namespace BullyingGame.EditorTools
             return mesh;
         }
 
-        private static BoneWeight Blend(BoneWeight a, BoneWeight b)
+        // Model AI punya 280-400 ribu segitiga; di atas batas ini badannya disederhanakan. Naikkan BodyBudget bila badan terlihat kasar.
+        private const int HeavyMesh = 150000, BodyBudget = 60000;
+
+        /// <summary>Menyederhanakan badan. Bagian depan wajah dan isi mulut tidak diubah.</summary>
+        private static Mesh Slim(Mesh mesh)
+        {
+            var triangles = mesh.GetTriangles(0);
+            if (triangles.Length / 3 <= HeavyMesh) return mesh;
+            int count = mesh.vertexCount, shapes = mesh.blendShapeCount;
+            Vector3[] points = mesh.vertices, normals = mesh.normals;
+            var tangents = mesh.tangents;
+            var uv = mesh.uv;
+            var weights = mesh.boneWeights;
+            var moves = new Vector3[shapes][];
+            var turns = new Vector3[shapes][];
+            var expressive = new bool[count];
+            for (int s = 0; s < shapes; s++)
+            {
+                mesh.GetBlendShapeFrameVertices(s, 0, moves[s] = new Vector3[count], turns[s] = new Vector3[count], null);
+                for (int i = 0; i < count; i++) expressive[i] |= moves[s][i] != Vector3.zero;
+            }
+
+            // Hidung, kacamata, dan kulit yang diam di antara titik ekspresi ikut dikunci supaya teksturnya tidak bergeser.
+            var area = new Bounds();
+            bool any = false;
+            foreach (int i in triangles)
+            {
+                if (!expressive[i]) continue;
+                if (any) area.Encapsulate(points[i]); else { area = new Bounds(points[i], Vector3.zero); any = true; }
+            }
+            var face = new List<int>();
+            var body = new List<int>();
+            for (int t = 0; t < triangles.Length; t += 3)
+            {
+                bool keep = expressive[triangles[t]] || expressive[triangles[t + 1]] || expressive[triangles[t + 2]] ||
+                    any && area.Contains(points[triangles[t]]) && area.Contains(points[triangles[t + 1]]) && area.Contains(points[triangles[t + 2]]);
+                var list = keep ? face : body;
+                list.Add(triangles[t]); list.Add(triangles[t + 1]); list.Add(triangles[t + 2]);
+            }
+
+            var work = new Mesh { indexFormat = IndexFormat.UInt32, vertices = points, normals = normals, uv = uv };
+            work.SetTriangles(body, 0);
+            MeshLodUtility.GenerateMeshLods(work, -1);
+            int level = 0;
+            while (level < work.lodCount - 1 && work.GetLod(0, level).indexCount / 3 > BodyBudget) level++;
+            var light = work.GetIndices(0, level, true);
+            DestroyImmediate(work);
+
+            // Tepi badan kini punya lebih sedikit titik daripada tepi wajah: titik wajah yang kehilangan pasangan
+            // ditempelkan ke rusuk tepi badan terdekat supaya tidak ada celah.
+            var rim = new HashSet<Vector3>();
+            var facePoints = new HashSet<Vector3>();
+            foreach (int i in face) facePoints.Add(points[i]);
+            foreach (int i in body) if (facePoints.Contains(points[i])) rim.Add(points[i]);
+            var kept = new HashSet<Vector3>();
+            var edges = new Dictionary<(Vector3, Vector3), (int a, int b, int uses)>();
+            for (int t = 0; t < light.Length; t += 3)
+                for (int e = 0; e < 3; e++)
+                {
+                    int a = light[t + e], b = light[t + (e + 1) % 3];
+                    Vector3 p = points[a], q = points[b];
+                    if (!rim.Contains(p)) continue;
+                    kept.Add(p);
+                    if (!rim.Contains(q)) continue;
+                    var key = edges.ContainsKey((q, p)) ? (q, p) : (p, q);
+                    edges.TryGetValue(key, out var edge);
+                    edges[key] = (a, b, edge.uses + 1);
+                }
+            var open = new List<(int a, int b)>();
+            foreach (var edge in edges.Values) if (edge.uses == 1) open.Add((edge.a, edge.b));
+            var snapped = new Dictionary<Vector3, (Vector3 at, int a, int b, float t)>();
+            foreach (var p in rim)
+            {
+                if (kept.Contains(p)) continue;
+                float nearest = float.MaxValue;
+                foreach (var (a, b) in open)
+                {
+                    Vector3 from = points[a], along = points[b] - from;
+                    float t = Mathf.Clamp01(Vector3.Dot(p - from, along) / Mathf.Max(along.sqrMagnitude, 1e-20f));
+                    var at = from + along * t;
+                    float d = (at - p).sqrMagnitude;
+                    if (d < nearest) { nearest = d; snapped[p] = (at, a, b, t); }
+                }
+            }
+            var moved = (Vector3[])points.Clone();
+            foreach (int i in new HashSet<int>(face))
+            {
+                if (expressive[i] || !snapped.TryGetValue(points[i], out var snap)) continue;
+                moved[i] = snap.at;
+                if (weights.Length == count) weights[i] = Blend(weights[snap.a], weights[snap.b], snap.t);
+            }
+
+            // Buang titik yang tidak dipakai lagi.
+            var index = new Dictionary<int, int>();
+            var order = new List<int>();
+            int Use(int i) { if (!index.TryGetValue(i, out int n)) { index[i] = n = order.Count; order.Add(i); } return n; }
+            var skin = new List<int>(light.Length + face.Count);
+            foreach (int i in light) skin.Add(Use(i));
+            foreach (int i in face) skin.Add(Use(i));
+            var mouth = new List<int>();
+            foreach (int i in mesh.GetTriangles(1)) mouth.Add(Use(i));
+            T[] Pick<T>(T[] from)
+            {
+                if (from.Length != count) return Array.Empty<T>();
+                var to = new T[order.Count];
+                for (int i = 0; i < to.Length; i++) to[i] = from[order[i]];
+                return to;
+            }
+
+            var bounds = mesh.bounds;
+            var names = new string[shapes];
+            for (int s = 0; s < shapes; s++) names[s] = mesh.GetBlendShapeName(s);
+            // Salinan, bukan mesh baru: rig "Optimize Game Objects" (Raka) mencari tulangnya lewat nama yang tersimpan di mesh.
+            var slim = Instantiate(mesh);
+            slim.name = mesh.name;
+            slim.ClearBlendShapes();
+            slim.SetTriangles(Array.Empty<int>(), 0);
+            slim.SetTriangles(Array.Empty<int>(), 1);
+            slim.SetVertices(Pick(moved));
+            slim.indexFormat = order.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            slim.normals = Pick(normals);
+            slim.tangents = Pick(tangents);
+            slim.uv = Pick(uv);
+            if (weights.Length == count) slim.boneWeights = Pick(weights);
+            slim.subMeshCount = 2;
+            slim.SetTriangles(skin, 0, false);
+            slim.SetTriangles(mouth, 1, false);
+            slim.bounds = bounds;
+            for (int s = 0; s < shapes; s++) slim.AddBlendShapeFrame(names[s], 100f, Pick(moves[s]), Pick(turns[s]), null);
+            DestroyImmediate(mesh);
+            return slim;
+        }
+
+        private static BoneWeight Blend(BoneWeight a, BoneWeight b, float t = .5f)
         {
             var sum = new Dictionary<int, float>(8);
-            void Add(int bone, float weight) { if (weight <= 0f) return; sum.TryGetValue(bone, out float w); sum[bone] = w + weight * .5f; }
+            float share = 1f - t;
+            void Add(int bone, float weight) { if (weight <= 0f || share <= 0f) return; sum.TryGetValue(bone, out float w); sum[bone] = w + weight * share; }
             Add(a.boneIndex0, a.weight0); Add(a.boneIndex1, a.weight1); Add(a.boneIndex2, a.weight2); Add(a.boneIndex3, a.weight3);
+            share = t;
             Add(b.boneIndex0, b.weight0); Add(b.boneIndex1, b.weight1); Add(b.boneIndex2, b.weight2); Add(b.boneIndex3, b.weight3);
             var list = new List<KeyValuePair<int, float>>(sum);
             list.Sort((x, y) => y.Value.CompareTo(x.Value));

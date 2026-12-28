@@ -17,6 +17,22 @@ MonoBehaviour:
   m_bufferingTime: 0.45
   m_ClipProperties:
     volume: 1
+--- !u!114 &-9187543491777125459
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
+  m_Name: CinemachineShot
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
+  DisplayName: 
+  VirtualCamera:
+    exposedName: d0a0a6582959e9542aecaf8cfab93e25
+    defaultValue: {fileID: 0}
 --- !u!114 &-9127483511203201937
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -19173,22 +19189,6 @@ MonoBehaviour:
   m_Loop: 1
   m_Version: 1
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
---- !u!114 &-1345321242419273227
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
-  m_Name: CinemachineShot
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
-  DisplayName: 
-  VirtualCamera:
-    exposedName: BKFinal21
-    defaultValue: {fileID: 0}
 --- !u!114 &-1276321412403085820
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -29871,7 +29871,7 @@ MonoBehaviour:
     m_Start: 92.05366358653117
     m_ClipIn: 0
     m_Asset: {fileID: -3653949191280028919}
-    m_Duration: 5.6390910793179785
+    m_Duration: 5.636336413468825
     m_TimeScale: 1
     m_ParentTrack: {fileID: 2080689066909808412}
     m_EaseInDuration: 0
@@ -29936,75 +29936,6 @@ MonoBehaviour:
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: 20 BU RATNA
-  - m_Version: 1
-    m_Start: 97.69275466584915
-    m_ClipIn: 0
-    m_Asset: {fileID: -1345321242419273227}
-    m_Duration: 4.739796925986468
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 2080689066909808412}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: -1
-    m_BlendOutDuration: -1
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: 21 RAKA
   - m_Version: 1
     m_Start: 102.43255159183562
     m_ClipIn: 0
@@ -30474,7 +30405,7 @@ MonoBehaviour:
     m_Start: 143.42149521564608
     m_ClipIn: 0
     m_Asset: {fileID: 7433787209384779863}
-    m_Duration: 5.016608678003649
+    m_Duration: 3.2785047843539132
     m_TimeScale: 1
     m_ParentTrack: {fileID: 2080689066909808412}
     m_EaseInDuration: 0
@@ -30522,10 +30453,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: 28 Di pintu
   - m_Version: 1
-    m_Start: 148.43810389364972
+    m_Start: 148.44
     m_ClipIn: 0
     m_Asset: {fileID: 2307447230593022727}
-    m_Duration: 3.7910511356079155
+    m_Duration: 3.7891550292576426
     m_TimeScale: 1
     m_ParentTrack: {fileID: 2080689066909808412}
     m_EaseInDuration: 0
@@ -31208,6 +31139,144 @@ MonoBehaviour:
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
     m_DisplayName: 39 PAK DAMAR
+  - m_Version: 1
+    m_Start: 97.69
+    m_ClipIn: 0
+    m_Asset: {fileID: 6641562186406494019}
+    m_Duration: 4.742551591835621
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 2080689066909808412}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: 18 RAKA
+  - m_Version: 1
+    m_Start: 146.7
+    m_ClipIn: 0
+    m_Asset: {fileID: -9187543491777125459}
+    m_Duration: 1.740000000000009
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 2080689066909808412}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: 29 Sikka mendekat
   m_Markers:
     m_Objects: []
   TrackPriority: 0
@@ -33532,11 +33601,11 @@ MonoBehaviour:
     m_Start: 35.78091836734681
     m_ClipIn: 60.594348352027886
     m_Asset: {fileID: -4721020048419214995}
-    m_Duration: 168.50438808163491
+    m_Duration: 77.6190816326532
     m_TimeScale: 1.1181053134159076
     m_ParentTrack: {fileID: 5499763175598949316}
     m_EaseInDuration: 0
-    m_EaseOutDuration: 0
+    m_EaseOutDuration: 1.1
     m_BlendInDuration: -1
     m_BlendOutDuration: -1
     m_MixInCurve:
@@ -34142,6 +34211,22 @@ MonoBehaviour:
   m_Loop: 1
   m_Version: 1
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &6641562186406494019
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
+  m_Name: CinemachineShot
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
+  DisplayName: 
+  VirtualCamera:
+    exposedName: 2b401ee4edf4b9849aeff4e09d864815
+    defaultValue: {fileID: 0}
 --- !u!114 &6855525764927212325
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -34802,7 +34887,7 @@ MonoBehaviour:
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
-  m_Muted: 1
+  m_Muted: 0
   m_CustomPlayableFullTypename: 
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 5120888423630721337}

@@ -112,7 +112,7 @@ namespace BullyingGame.NPC
             },
             ["Memet Pulang ke Rumah"] = new()
             {
-                ["Memet"] = new[] { (0f, Marah), (10.8f, Kecewa), (14.2f, Kaget), (15.1f, Mengejek), (26.5f, Netral), (32f, Marah), (44.8f, Kecewa), (54f, Netral), (63.6f, Khawatir), (66.3f, Sedih), (73.2f, Senyum), (77.5f, Lega), (83.6f, Netral), (98.3f, Kecewa), (101f, Senyum) },
+                ["Memet"] = new[] { (0f, Marah), (10.8f, Kecewa), (14.2f, Kaget), (15.1f, Mengejek), (26.5f, Netral), (32f, Marah), (44.8f, Kecewa), (54f, Netral), (63.6f, Khawatir), (66.3f, Sedih), (73.2f, Senyum), (77.5f, Lega), (98.3f, Kecewa), (101f, Senyum) },
                 ["Raka"] = new[] { (0f, Khawatir), (14.2f, Kecewa), (26.4f, Tegas), (32.1f, Kaget), (33f, Khawatir), (40.8f, Tegas), (49f, Sedih), (64f, Netral), (66.4f, Khawatir), (73.4f, Senyum), (89.3f, Khawatir) }
             },
             ["Berani Bercerita"] = new()
@@ -145,7 +145,7 @@ namespace BullyingGame.NPC
             },
             ["Ruang BK - Satu Bangku"] = new()
             {
-                ["Memet"] = new[] { (0f, Sedih), (11.4f, Khawatir), (17.9f, Sedih), (27.7f, Takut), (35.8f, Kecewa), (44.1f, Khawatir), (47.1f, Takut), (53.2f, Sedih), (69f, Netral), (107f, Khawatir), (119.8f, Lega), (124.9f, Sedih), (140.8f, Khawatir), (145.4f, Kaget), (146.6f, Khawatir), (160.2f, Kecewa), (170f, Sedih), (189f, Netral), (201f, Lega) },
+                ["Memet"] = new[] { (0f, Sedih), (11.4f, Khawatir), (17.9f, Sedih), (27.7f, Takut), (35.8f, Kecewa), (44.1f, Khawatir), (47.1f, Takut), (53.2f, Sedih), (69f, Netral), (107f, Khawatir), (119.8f, Lega), (124.9f, Sedih), (140.8f, Khawatir), (145.4f, Kaget), (146.6f, Khawatir), (160.2f, Kecewa), (170f, Sedih), (189f, Lega) },
                 ["Ayah"] = new[] { (44f, Kecewa), (47f, Marah) },
                 ["Ibu"] = new[] { (35.8f, Netral) },
                 ["Aji"] = new[] { (0f, Khawatir), (69f, Netral), (125f, Sedih), (135f, Netral), (156.5f, Kaget), (157.5f, Khawatir), (193f, Senyum) },
@@ -168,7 +168,9 @@ namespace BullyingGame.NPC
                 ["Fatimah"] = new[] { (26.6f, Senyum) },
                 ["Radit"] = new[] { (30.5f, Senyum) },
                 ["Sikka"] = new[] { (0f, Netral), (34.1f, Senyum), (39.1f, Lega) },
-                ["Bima"] = new[] { (39f, Senyum) }
+                ["Bima"] = new[] { (39f, Senyum) },
+                ["Memet"] = new[] { (0f, Lega) },
+                ["Raka"] = new[] { (0f, Senyum) }
             },
             ["CS_L05-Q07"] = new()
             {
@@ -176,8 +178,8 @@ namespace BullyingGame.NPC
                 ["Bima"] = new[] { (13f, Senyum) },
                 ["Sikka"] = new[] { (13f, Lega) },
                 ["Radit"] = new[] { (13f, Senyum) },
-                ["Memet"] = new[] { (18f, Lega) },
-                ["Raka"] = new[] { (18f, Senyum) }
+                ["Memet"] = new[] { (0f, Lega), (18f, Senyum) },
+                ["Raka"] = new[] { (0f, Senyum) }
             }
         };
 

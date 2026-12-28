@@ -42,7 +42,7 @@ namespace BullyingGame.NPC
         private readonly List<(PlayableDirector director, AnimationTrack track)> tracks = new();
         private readonly List<PlayableDirector> scripted = new();
         private FaceMood? beat;
-        private bool openEyes, openMouth, acted;
+        private bool openEyes, openMouth, acted, slantedBrows;
         private float nextBlink, blinkStart = -1f, nextMoodCheck;
         private FaceMood mood, bodyMood;
         private FaceMood? forced;
@@ -87,6 +87,7 @@ namespace BullyingGame.NPC
                 index[i] = mesh ? mesh.GetBlendShapeIndex(((Shape)i).ToString()) : -1;
                 applied[i] = float.NaN;
             }
+            slantedBrows = mesh && mesh.name == "Memet";
             openEyes = index[(int)Shape.MataBuka] >= 0;
             openMouth = face.sharedMesh && index[(int)Shape.MulutTutup] >= 0 && face.GetBlendShapeWeight(index[(int)Shape.MulutTutup]) > 50f;
             nextBlink = UnityEngine.Random.Range(.4f, 4f);
@@ -232,6 +233,12 @@ namespace BullyingGame.NPC
                 case FaceMood.Lega: Want(Shape.Senyum, 1.4f); Want(Shape.AlisSedih, .9f); Eyelids(.15f); break;
                 case FaceMood.Tegas: Want(Shape.AlisNaik, .8f); Want(Shape.AlisMarah, .45f); Want(Shape.MataLebar, .4f); Want(Shape.Senyum, .5f); break;   // menasihati dengan ramah
                 case FaceMood.Tidur: Eyelids(1f); break;
+            }
+            // Alis Memet di tekstur sudah menukik marah; tanpa ini ia tampak marah juga saat lega, sedih atau tersenyum.
+            if (slantedBrows && mood is FaceMood.Senyum or FaceMood.Senang or FaceMood.Lega or FaceMood.Sedih or FaceMood.Khawatir or FaceMood.Takut or FaceMood.Panik or FaceMood.Kecewa)
+            {
+                Want(Shape.AlisSedih, Mathf.Clamp(target[(int)Shape.AlisSedih] + 1.1f, 1.9f, 2.4f));
+                Want(Shape.AlisNaik, Mathf.Max(target[(int)Shape.AlisNaik], .7f));
             }
         }
 

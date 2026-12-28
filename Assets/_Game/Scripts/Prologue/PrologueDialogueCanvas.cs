@@ -168,47 +168,24 @@ namespace BullyingGame.Prologue
             RenderPortrait(name, FindPortrait(null, name));
         }
 
+        // The solved sentence reads like any other line; only a green tag marks it as the player's own work.
         internal void ShowCorrectSentence(string[] phrases)
         {
-            string sentence = string.Join(" ", phrases);
-            ShowLine("Aji", sentence);
-            if (!canvasUtama || !teksDialogue || phrases.Length == 0) return;
-
+            ShowLine("Aji", string.Join(" ", phrases));
+            if (!canvasUtama || phrases.Length == 0) return;
             if (correctSentence == null)
             {
-                correctSentence = StoryOverlay.Rect(canvasUtama.transform, "Rangkaian benar", Vector2.zero, Vector2.zero);
-                correctSentence.anchorMin = Vector2.zero;
-                correctSentence.anchorMax = Vector2.one;
-                correctSentence.SetAsFirstSibling();
-                var panel = correctSentence.gameObject.AddComponent<Image>();
-                panel.color = new Color32(15, 29, 61, 247);
-                panel.raycastTarget = false;
-
-                void AddLabel(string name, Vector2 min, Vector2 max, int size, Color color)
-                {
-                    var rect = StoryOverlay.Rect(correctSentence, name, Vector2.zero, Vector2.zero);
-                    rect.anchorMin = min;
-                    rect.anchorMax = max;
-                    var label = rect.gameObject.AddComponent<Text>();
-                    label.font = teksDialogue.font;
-                    label.fontSize = size;
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 14;
-                    label.resizeTextMaxSize = size;
-                    label.alignment = TextAnchor.MiddleLeft;
-                    label.color = color;
-                    label.raycastTarget = false;
-                }
-
-                AddLabel("Rangkaianmu benar", new Vector2(.31f, .72f), new Vector2(.94f, .97f), 19,
-                    new Color32(255, 235, 166, 255));
-                correctSentence.GetChild(0).GetComponent<Text>().text = "RANGKAIANMU BENAR";
-                AddLabel("Nasihat Aji", new Vector2(.13f, .22f), new Vector2(.95f, .72f), 24,
-                    new Color32(255, 209, 73, 255));
+                correctSentence = StoryOverlay.Rect(canvasUtama.transform, "Rangkaian benar", new Vector2(-172, 0), new Vector2(292, 56));
+                correctSentence.anchorMin = correctSentence.anchorMax = Vector2.one;
+                var tag = correctSentence.gameObject.AddComponent<WordResultTile>();
+                tag.Style = WordResultTile.TileStyle.Correct;
+                tag.raycastTarget = false;
+                var label = StoryOverlay.Text(correctSentence, "Tulisan", "Rangkaianmu benar", new Vector2(20, 0), new Vector2(212, 40), 23);
+                label.alignment = TextAlignmentOptions.Center;
+                label.color = Color.white;
+                var font = Level03PresentationAssets.Load()?.SpeakerFont;
+                if (font) label.font = font;
             }
-            var body = correctSentence.GetChild(1).GetComponent<Text>();
-            body.text = string.Join("\n", phrases);
-            teksDialogue.gameObject.SetActive(false);
             correctSentence.gameObject.SetActive(true);
         }
 

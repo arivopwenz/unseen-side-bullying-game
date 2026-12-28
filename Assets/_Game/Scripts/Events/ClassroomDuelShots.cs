@@ -5,7 +5,7 @@ namespace BullyingGame.Events
 {
     internal sealed class ClassroomDuelShots
     {
-        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, FatimahEntry, Knockdown, Ending, Report }
+        internal enum Shot { Duel, Aji, Memet, Dodge, Push, Grab, Raka, Fatimah, FatimahEntry, Knockdown, Fallen, Beside, Report, Witnesses, Teacher }
 
         private readonly CinemachineCamera camera;
         private readonly Transform aji, memet, raka, fatimah, reportStart, buRatna;
@@ -17,6 +17,7 @@ namespace BullyingGame.Events
 
         private Vector3 entryDoor, entryEye;
         private float entryPush;
+        private Vector3 witnessEye;
 
         // Follow a run through the doorway from inside the classroom.
         internal void FrameEntry(Vector3 door, Vector3 eye)
@@ -45,6 +46,76 @@ namespace BullyingGame.Events
         }
 
         internal Vector3 MovementForward => duelForward;
+        // Side of the Aji and Bu Ratna pair that the report camera films from.
+        internal Vector3 ReportSide
+        {
+            get
+            {
+                var axis = Flat(buRatna.position - aji.position).normalized;
+                var angle = -reportStart.forward;
+                return Mathf.Abs(Vector3.Dot(axis, angle)) > .9f
+                    ? (angle + Vector3.Cross(Vector3.up, axis)).normalized : angle;
+            }
+        }
+
+        // Square to the line between Aji and Bu Ratna, on the report camera's side.
+        private Vector3 ReportAcross
+        {
+            get
+            {
+                var across = Vector3.Cross(Vector3.up, Flat(buRatna.position - aji.position).normalized);
+                return Vector3.Dot(across, ReportSide) < 0f ? -across : across;
+            }
+        }
+
+        // Desks decide where Fatimah can stand, so look for the angle that shows both faces side by side.
+        private Vector3 WitnessEye(Vector3 focus)
+        {
+            Vector3 toTeacher = Flat(buRatna.position - aji.position).normalized, best = focus + toTeacher;
+            float bestScore = float.MinValue;
+            var props = new System.Collections.Generic.List<Bounds>();
+            foreach (var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                var size = renderer.bounds.size;
+                if (renderer.enabled && Mathf.Max(size.x, size.y, size.z) < 2.6f && renderer.bounds.SqrDistance(focus) < 9f)
+                    props.Add(renderer.bounds);
+            }
+            foreach (float angle in new[] { 30f, -30f, 50f, -50f, 72f, -72f, 90f, -90f })
+            foreach (float height in new[] { .2f, .65f })
+            {
+                Vector3 eye = ClearShot(focus, focus + Quaternion.Euler(0f, angle, 0f) * toTeacher * 2.25f + Vector3.up * height);
+                Vector3 toFatimah = Flat(fatimah.position - eye), toAji = Flat(aji.position - eye);
+                float score = Mathf.Min(Vector3.Angle(toFatimah, toAji), 24f) - Mathf.Abs(angle) * .12f
+                    - Mathf.Max(0f, 2f - Vector3.Distance(eye, focus)) * 14f
+                    - (Flat(buRatna.position - eye).magnitude < 1.05f ? 30f : 0f) - height * 6f
+                    - Blocked(props, eye, focus);
+                if (score <= bestScore) continue;
+                bestScore = score;
+                best = eye;
+            }
+            return best;
+        }
+
+        // Computers and folders have no colliders, so test what the lens would actually see.
+        private static float Blocked(System.Collections.Generic.List<Bounds> props, Vector3 eye, Vector3 focus)
+        {
+            Vector3 look = focus - eye;
+            float cost = 0f;
+            foreach (float turn in new[] { -26f, -13f, 0f, 13f, 26f })
+            {
+                var ray = new Ray(eye, Quaternion.Euler(0f, turn, 0f) * look);
+                foreach (var prop in props)
+                    if (prop.Contains(eye) || prop.IntersectRay(ray, out float distance) && distance < look.magnitude - .2f)
+                    {
+                        cost += Mathf.Abs(turn) < 20f ? 18f : 10f;
+                        break;
+                    }
+            }
+            return cost;
+        }
+
+        // Point the shoulder shots along a staged pair instead of the last fight direction.
+        internal void Align(Vector3 direction) => duelForward = Flat(direction).normalized;
 
         internal void Cut() => initialized = false;
 
@@ -82,8 +153,9 @@ namespace BullyingGame.Events
                     fov = 48f;
                     break;
                 case Shot.Grab:
-                    position = focus + right * 1.9f - forward * .65f + Vector3.up * .27f;
-                    fov = 44f;
+                    // Square to the pair, so neither head hides the other.
+                    position = focus + right * 2.75f + forward * .1f + Vector3.up * .2f;
+                    fov = 46f;
                     break;
                 case Shot.Dodge:
                     focus += forward * .16f;
@@ -113,19 +185,39 @@ namespace BullyingGame.Events
                     break;
                 case Shot.Report:
                     focus = (aji.position + buRatna.position) * .5f + Vector3.up * 1.28f;
-                    var axis = Flat(buRatna.position - aji.position).normalized;
-                    var angle = -reportStart.forward;
-                    if (Mathf.Abs(Vector3.Dot(axis, angle)) > .9f)
-                        angle = (angle + Vector3.Cross(Vector3.up, axis)).normalized;
-                    position = focus + angle * 2.45f + Vector3.up * .44f;
+                    // A little wider than a two-shot, because Fatimah stands with them.
+                    position = focus + ReportSide * 2.7f + Vector3.up * .5f;
+                    fov = 50f;
+                    break;
+                case Shot.Fallen:
+                    // Low enough for a boy sitting on the floor, with room for Raka behind him.
+                    focus = memet.position + Vector3.up * .58f;
+                    position = focus - forward * 1.5f + right * 1.95f + Vector3.up * .5f;
+                    fov = 48f;
+                    break;
+                case Shot.Beside:
+                    // Raka stands over Memet: from the side, so Memet's head stays clear of Raka's face.
+                    focus = Vector3.Lerp(memet.position, raka.position, .7f) + Vector3.up * 1.12f;
+                    position = focus - forward * 1.05f + right * 2.25f + Vector3.up * .35f;
                     fov = 46f;
                     break;
-                case Shot.Ending:
-                    Vector3 towardMemet = Flat(memet.position - aji.position).normalized;
-                    Vector3 side = Vector3.Cross(Vector3.up, towardMemet);
-                    focus = (aji.position + memet.position + raka.position) / 3f + Vector3.up * .93f;
-                    position = focus + side * 3.05f + towardMemet * .73f + Vector3.up * .70f;
-                    fov = 48f;
+                case Shot.Witnesses when fatimah != null && fatimah.gameObject.activeInHierarchy:
+                    // Aji and Fatimah as Bu Ratna sees them.
+                    focus = Vector3.Lerp(aji.position, fatimah.position, .5f) + Vector3.up * 1.27f;
+                    // Nobody moves while they talk, so one search per cut is enough.
+                    if (!initialized) witnessEye = WitnessEye(focus);
+                    position = witnessEye;
+                    fov = 54f;
+                    break;
+                case Shot.Witnesses:
+                    focus = aji.position + Vector3.up * 1.3f;
+                    position = focus + Flat(buRatna.position - aji.position).normalized * 1.6f + ReportAcross * .9f + Vector3.up * .15f;
+                    fov = 45f;
+                    break;
+                case Shot.Teacher:
+                    focus = buRatna.position + Vector3.up * 1.36f;
+                    position = focus + Flat(aji.position - buRatna.position).normalized * 1.3f + ReportAcross * 1.15f + Vector3.up * .1f;
+                    fov = 45f;
                     break;
             }
             // The door leaf swings through this shot; its eye is already placed in open floor.

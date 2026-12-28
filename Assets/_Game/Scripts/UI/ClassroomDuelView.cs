@@ -18,8 +18,12 @@ namespace BullyingGame.UI
         private readonly DodgeSequenceBar sequenceBar;
         private readonly RectTransform escapeCard;
         private readonly TMP_Text escapeLabel;
-        private readonly Image escapeIcon;
+        private readonly Image escapeIcon, escapeAction;
         private readonly DodgeTimerRing escapeRing;
+        private readonly PushBar escapeBar;
+        private readonly KeyHint pushHint, exitHint;
+        private int shownPresses;
+        private float pressKick;
         private readonly Image[] lifePips;
         private readonly DuelImpactGraphic impactGraphic;
         private readonly RectTransform impactRect;
@@ -125,13 +129,31 @@ namespace BullyingGame.UI
             impactGraphic.raycastTarget = false;
             impactRect.gameObject.SetActive(false);
 
-            escapeCard = StoryOverlay.Rect(root.transform, "QTE Lepas Pegangan", new Vector2(0, -148), new Vector2(124, 124));
-            escapeRing = escapeCard.gameObject.AddComponent<DodgeTimerRing>();
+            escapeCard = StoryOverlay.Rect(root.transform, "QTE Lepas Pegangan", new Vector2(0, -330), new Vector2(560, 280));
+            // The key to tap, then what it does inside the time ring. The bar fills with every press.
+            escapeRing = StoryOverlay.Rect(escapeCard, "Sisa waktu", new Vector2(132, 34), new Vector2(188, 188))
+                .gameObject.AddComponent<DodgeTimerRing>();
             escapeRing.raycastTarget = false;
-            escapeIcon = KeyIcon(escapeCard, new Vector2(-25, -81), new Vector2(31, 31));
-            escapeLabel = Text(escapeCard, "Tombol dan jumlah tekanan", Vector2.down * 81, new Vector2(90, 32), 18);
+            escapeIcon = KeyIcon(escapeCard, new Vector2(-118, 34), new Vector2(270, 104));
+            escapeLabel = Text(escapeCard, "Nama tombol", new Vector2(-118, 34), new Vector2(240, 80), 44);
             escapeLabel.color = gold;
+            escapeAction = KeyIcon(escapeCard, new Vector2(132, 34), new Vector2(124, 96));
+            escapeAction.sprite = assets != null ? assets.PushIcon : null;
+            escapeAction.enabled = escapeAction.sprite;
+            escapeBar = StoryOverlay.Rect(escapeCard, "Tenaga dorong", new Vector2(0, -98), new Vector2(460, 36))
+                .gameObject.AddComponent<PushBar>();
+            escapeBar.raycastTarget = false;
             escapeCard.gameObject.SetActive(false);
+
+            pushHint = KeyHint.Push(root.transform, 88);
+            exitHint = KeyHint.Exit(root.transform, 88);
+            foreach (var hint in new[] { pushHint, exitHint })
+            {
+                var rect = (RectTransform)hint.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+                rect.anchoredPosition = new Vector2(0, 104);
+                hint.gameObject.SetActive(false);
+            }
 
             choices = StoryOverlay.Rect(root.transform, "Respons Raka", new Vector2(0, -210), new Vector2(1180, 290));
             choices.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Dialogue;
@@ -170,15 +192,24 @@ namespace BullyingGame.UI
 
         internal void Status(float time, string goal, string action, bool cue)
         {
-            clock.text = Mathf.CeilToInt(time).ToString("00") + " dtk";
+            pushHint.gameObject.SetActive(false);
+            exitHint.gameObject.SetActive(false);
+            // A negative time hides the clock while the round is on hold.
+            clock.text = time < 0f ? "" : Mathf.CeilToInt(time).ToString("00") + " dtk";
             objective.text = goal;
             feedback.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(action));
             feedback.text = action;
             feedback.color = cue ? gold : Color.white;
         }
 
+        // Call after Status, which clears both.
+        internal void ShowPush() => pushHint.gameObject.SetActive(true);
+        internal void ShowExit() => exitHint.gameObject.SetActive(true);
+
         internal void HideBattlePrompts()
         {
+            pushHint.gameObject.SetActive(false);
+            exitHint.gameObject.SetActive(false);
             clock.transform.parent.gameObject.SetActive(false);
             feedback.transform.parent.gameObject.SetActive(false);
             choices.gameObject.SetActive(false);
@@ -229,9 +260,16 @@ namespace BullyingGame.UI
             if (key == null) return;
             escapeIcon.sprite = icon;
             escapeIcon.enabled = icon != null;
-            escapeLabel.rectTransform.anchoredPosition = new Vector2(icon != null ? 22 : 0, -81);
-            escapeLabel.text = icon != null ? $"{presses}/{required}" : $"[{key}] {presses}/{required}";
+            escapeLabel.text = icon != null ? "" : key;
+            if (presses > shownPresses) pressKick = 1f;
+            shownPresses = presses;
+            pressKick = Mathf.MoveTowards(pressKick, 0f, Time.unscaledDeltaTime * 7f);
+            // The key keeps tapping by itself, so it reads as "press again and again".
+            float tap = Mathf.Abs(Mathf.Sin(Time.unscaledTime * 11f));
+            escapeIcon.rectTransform.localScale = Vector3.one * (1f - .13f * tap);
+            escapeAction.rectTransform.localScale = Vector3.one * (1f + .16f * pressKick);
             escapeRing.EscapeTime(elapsed);
+            escapeBar.Fill(presses / (float)required);
         }
 
         internal void Impact(Vector3? point, float strength)
@@ -410,6 +448,31 @@ namespace BullyingGame.UI
                 mesh.AddTriangle(start, start + 1, start + 2);
                 mesh.AddTriangle(start, start + 2, start + 3);
             }
+        }
+    }
+
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class PushBar : MaskableGraphic
+    {
+        private float amount;
+
+        internal void Fill(float value)
+        {
+            value = Mathf.Clamp01(value);
+            if (Mathf.Approximately(value, amount)) return;
+            amount = value;
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            float w = rectTransform.rect.width, h = rectTransform.rect.height, inner = w - 12, tall = h - 12;
+            RoundMesh.Round(mesh, 0, 0, w, h, h / 2, new Color32(18, 42, 80, 255));
+            RoundMesh.Round(mesh, 0, 0, inner, tall, tall / 2, new Color32(64, 90, 123, 255));
+            float width = inner * amount;
+            if (width > 0f)
+                RoundMesh.Round(mesh, (width - inner) * .5f, 0, width, tall, Mathf.Min(width, tall) / 2, new Color32(255, 211, 74, 255));
         }
     }
 

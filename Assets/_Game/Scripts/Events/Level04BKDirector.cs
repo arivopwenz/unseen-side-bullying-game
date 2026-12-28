@@ -160,7 +160,7 @@ namespace BullyingGame.Events
             ready = false;
             pressure.SetPressure(1f, "");
             memetAnimator.CrossFadeInFixedTime(Outburst, .12f);
-            view.ShowCompanionGuidance("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 3.5f);
+            view.ShowSubtitle("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 3.5f);
             StartCoroutine(BreakDown());
         }
 
@@ -173,15 +173,15 @@ namespace BullyingGame.Events
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             yield return new WaitForSecondsRealtime(1.7f);
             pressure.SetPressure(0f, "");
-            view.ShowCompanionGuidance("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
+            view.ShowSubtitle("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
             yield return new WaitForSecondsRealtime(5.6f);
-            view.ShowCompanionGuidance("Memet", "Aku yang kirim fotonya, Ji. Aku lihat Bima keluar. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
+            view.ShowSubtitle("Memet", "Aku yang kirim fotonya, Ji. Aku lihat Bima keluar. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
             yield return new WaitForSecondsRealtime(6f);
-            view.ShowCompanionGuidance("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
+            view.ShowSubtitle("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
             yield return new WaitForSecondsRealtime(6f);
-            view.ShowCompanionGuidance("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
+            view.ShowSubtitle("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
             yield return new WaitForSecondsRealtime(7f);
-            view.ShowCompanionGuidance("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
+            view.ShowSubtitle("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
             yield return new WaitForSecondsRealtime(8f);
             view.HideGuidanceToast();
             PlayEnding();

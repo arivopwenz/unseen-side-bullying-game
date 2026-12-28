@@ -18,6 +18,7 @@ namespace UnseenSide.Cutscenes
         public TMP_Text dialogueLabel;
         public TMP_Text sequenceLabel;
         public UnityEngine.UI.Image speakerAccent;
+        private Transform plate;
         public void Show(string speaker, string line, string sequence, float alpha, float seconds = 0f)
         {
             if (sceneDialogue && sceneDialogue.IsConfigured)
@@ -30,6 +31,9 @@ namespace UnseenSide.Cutscenes
             visibility.alpha = alpha;
             visibility.interactable = false;
             visibility.blocksRaycasts = false;
+            // Narration has no speaker, so it needs no name plate.
+            if (!plate && dialogueLabel) plate = dialogueLabel.transform.parent.Find("Canvas");
+            if (plate) plate.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
             if (speakerLabel) speakerLabel.text = BullyingGame.Prologue.PrologueDialogueCanvas.SpeakerName(speaker);
             if (dialogueLabel) dialogueLabel.text = line;
             BullyingGame.NPC.FaceController.Speak(speaker, line, seconds);

@@ -13,17 +13,30 @@ namespace BullyingGame.UI
         private TMP_Text keyName;
         private string shownKey;
         private float size, held;
-        private bool jump;
-        private string Key => jump ? StoryInput.JumpKey : StoryInput.TalkKey;
+        private System.Func<string> source = () => StoryInput.TalkKey;
+        private bool wide;
+        private string Key => source();
 
         internal static KeyHint Next(Transform parent, float size) => Create(parent, "Lanjut dialog", size, false);
         internal static KeyHint Skip(Transform parent, float size) => Create(parent, "Lewati", size, true);
 
         internal static KeyHint Jump(Transform parent, float size)
         {
-            var hint = Create(parent, "Lompat", size, false);
-            hint.jump = true;
-            hint.action.sprite = Level03PresentationAssets.Load()?.JumpIcon;
+            return Action(parent, "Lompat", size, () => StoryInput.JumpKey, Level03PresentationAssets.Load()?.JumpIcon);
+        }
+
+        internal static KeyHint Push(Transform parent, float size) =>
+            Action(parent, "Dorong", size, () => StoryInput.InteractKey, Level03PresentationAssets.Load()?.PushIcon);
+
+        internal static KeyHint Exit(Transform parent, float size) =>
+            Action(parent, "Keluar", size, () => StoryInput.InteractKey, Level03PresentationAssets.Load()?.ExitIcon);
+
+        private static KeyHint Action(Transform parent, string name, float size, System.Func<string> key, Sprite icon)
+        {
+            var hint = Create(parent, name, size, false);
+            hint.source = key;
+            hint.wide = true;
+            hint.action.sprite = icon;
             hint.action.rectTransform.sizeDelta = new Vector2(size * 1.5f, size * 1.28f);
             hint.Refresh();
             return hint;
@@ -157,11 +170,11 @@ namespace BullyingGame.UI
             if (ring) return;
             // The space bar is much wider than a letter key.
             float keyWidth = key.enabled ? size * key.sprite.rect.width / key.sprite.rect.height : size;
-            float iconWidth = action.rectTransform.sizeDelta.x, width = keyWidth + size * (jump ? .2f : .04f) + iconWidth;
+            float iconWidth = action.rectTransform.sizeDelta.x, width = keyWidth + size * (wide ? .2f : .04f) + iconWidth;
             ((RectTransform)transform).sizeDelta = new Vector2(width, size);
             key.rectTransform.sizeDelta = new Vector2(keyWidth, size);
             key.rectTransform.anchoredPosition = keyName.rectTransform.anchoredPosition = new Vector2((keyWidth - width) * .5f, 0);
-            action.rectTransform.anchoredPosition = new Vector2((width - iconWidth) * .5f, jump ? size * .1f : 0);
+            action.rectTransform.anchoredPosition = new Vector2((width - iconWidth) * .5f, wide ? size * .1f : 0);
         }
     }
 }

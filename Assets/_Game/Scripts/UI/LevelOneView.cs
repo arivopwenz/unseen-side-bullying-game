@@ -573,6 +573,46 @@ namespace BullyingGame.LevelOne
 
         internal bool GuidanceShowing => guidanceRoutine != null;
 
+        private UnseenSide.Cutscenes.PrologueDialoguePanel subtitles;
+
+        // Timed lines in a cinematic moment look like the timeline cutscenes, not like the talking box.
+        internal void ShowSubtitle(string speaker, string message, float duration)
+        {
+            if (string.IsNullOrWhiteSpace(message)) return;
+            if (modal != null && modal.gameObject.activeSelf) return;
+            if (!subtitles)
+            {
+                subtitles = Instantiate(Resources.Load<UnseenSide.Cutscenes.PrologueDialoguePanel>("CutsceneDialogueCanvas"), transform);
+                // Stay above the phone and the red pressure screen.
+                subtitles.GetComponent<Canvas>().sortingOrder = 460;
+            }
+            HideGuidanceToast();
+            guidanceRoutine = StartCoroutine(PlaySubtitle(speaker ?? "", message, Mathf.Max(1f, duration), ++dialogueVersion));
+        }
+
+        private IEnumerator PlaySubtitle(string speaker, string message, float duration, int version)
+        {
+            var pages = DialogueReading.Pages(message);
+            float total = DialogueReading.TotalSeconds(pages);
+            var screen = subtitles.GetComponent<Canvas>();
+            foreach (string page in pages)
+            {
+                float length = duration * DialogueReading.Seconds(page) / total;
+                subtitles.Show(speaker, page, null, 0f, length);
+                // Same fades as PrologueDialogueMixer.
+                for (float time = 0f; time < length; time += DialogueReading.IsPaused ? 0f : Time.unscaledDeltaTime)
+                {
+                    if (dialogueVersion != version || (modal != null && modal.gameObject.activeSelf)) break;
+                    screen.enabled = !DialogueReading.IsPaused;
+                    subtitles.visibility.alpha = Mathf.Clamp01(time / .12f) * Mathf.Clamp01((length - time) / .18f);
+                    yield return null;
+                }
+                if (dialogueVersion != version || (modal != null && modal.gameObject.activeSelf)) break;
+            }
+            subtitles.Hide();
+            guidanceRoutine = null;
+        }
+
         private KeyHint jumpHint;
         internal void ShowJumpHint(bool visible)
         {
@@ -591,6 +631,7 @@ namespace BullyingGame.LevelOne
         {
             if (guidanceRoutine != null) { StopCoroutine(guidanceRoutine); guidanceRoutine = null; }
             if (guidancePanel != null) guidancePanel.gameObject.SetActive(false);
+            if (subtitles) subtitles.Hide();
             if (tutorialDialogue != null && (modal == null || !modal.gameObject.activeSelf))
                 tutorialDialogue.SetVisible(false);
         }

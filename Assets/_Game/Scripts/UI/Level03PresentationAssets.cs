@@ -32,6 +32,9 @@ namespace BullyingGame.UI
         [SerializeField] private Sprite nextIcon;
         [SerializeField] private Sprite skipIcon, skipButton, holdRing, holdRingFill;
         [SerializeField] private Sprite jumpIcon, spaceKey, gamepadJumpKey;
+        [SerializeField] private Sprite pushIcon, exitIcon;
+        internal Sprite PushIcon => pushIcon;
+        internal Sprite ExitIcon => exitIcon;
         internal Sprite JumpIcon => jumpIcon;
         internal Sprite NextIcon => nextIcon;
         internal Sprite SkipIcon => skipIcon;
@@ -109,7 +112,7 @@ namespace BullyingGame.UI
 
         internal static IEnumerator Monologue(LevelOneView view, string speaker, string line, float seconds)
         {
-            view.ShowCompanionGuidance(speaker, line, seconds);
+            view.ShowSubtitle(speaker, line, seconds);
             yield return new WaitForSeconds(seconds);
             view.HideGuidanceToast();
         }

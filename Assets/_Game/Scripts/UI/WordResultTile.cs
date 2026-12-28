@@ -29,7 +29,7 @@ namespace BullyingGame.UI
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class WordResultTile : MaskableGraphic
     {
-        internal enum TileStyle { CheckedPaper, Continue, Paper, Badge, Dialogue }
+        internal enum TileStyle { CheckedPaper, Continue, Paper, Badge, Dialogue, Correct }
         internal TileStyle Style { get; set; }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -48,6 +48,16 @@ namespace BullyingGame.UI
                 Round(0, 0, rect.width, rect.height, Mathf.Min(39, rect.height / 2), new Color32(12, 31, 61, 236));
                 return;
             }
+            if (Style == TileStyle.Correct)
+            {
+                float w = rect.width, h = rect.height, x = -w / 2 + h * .56f;
+                var white = new Color32(255, 255, 255, 255);
+                Round(0, 0, w, h, h / 2, navy);
+                Round(0, 0, w - 8, h - 8, h / 2 - 4, new Color32(21, 143, 101, 255));
+                Stroke(new Vector2(x - 11, 1), new Vector2(x - 2, -8), 3.5f, white);
+                Stroke(new Vector2(x - 6, -8), new Vector2(x + 13, 11), 3.5f, white);
+                return;
+            }
             if (Style != TileStyle.Badge)
             {
                 float w = rect.width, h = rect.height;
@@ -59,19 +69,19 @@ namespace BullyingGame.UI
 
             float badgeX = Style == TileStyle.Badge ? 0 : -rect.width / 2 + 87;
             Round(badgeX, 4, 82, 82, 41, gold);
-            void Stroke(Vector2 a, Vector2 b)
+            void Stroke(Vector2 a, Vector2 b, float half, Color32 tint)
             {
-                var n = Vector2.Perpendicular(b - a).normalized * 7;
+                var n = Vector2.Perpendicular(b - a).normalized * half;
                 int i = mesh.currentVertCount;
-                mesh.AddVert(a - n, navy, Vector2.zero);
-                mesh.AddVert(a + n, navy, Vector2.zero);
-                mesh.AddVert(b + n, navy, Vector2.zero);
-                mesh.AddVert(b - n, navy, Vector2.zero);
+                mesh.AddVert(a - n, tint, Vector2.zero);
+                mesh.AddVert(a + n, tint, Vector2.zero);
+                mesh.AddVert(b + n, tint, Vector2.zero);
+                mesh.AddVert(b - n, tint, Vector2.zero);
                 mesh.AddTriangle(i, i + 1, i + 2);
                 mesh.AddTriangle(i, i + 2, i + 3);
             }
-            Stroke(new Vector2(badgeX - 22, 6), new Vector2(badgeX - 3, -13));
-            Stroke(new Vector2(badgeX - 12, -13), new Vector2(badgeX + 22, 21));
+            Stroke(new Vector2(badgeX - 22, 6), new Vector2(badgeX - 3, -13), 7, navy);
+            Stroke(new Vector2(badgeX - 12, -13), new Vector2(badgeX + 22, 21), 7, navy);
         }
     }
 }

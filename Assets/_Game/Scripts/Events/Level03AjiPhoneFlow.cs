@@ -161,8 +161,9 @@ namespace BullyingGame.Events
         private IEnumerator ReactToPhoto()
         {
             lastReactedPhoto = photo;
-            previous.interactable = false;
-            next.interactable = false;
+            // The thought is written where these buttons are.
+            previous.gameObject.SetActive(false);
+            next.gameObject.SetActive(false);
             string thought = photo switch
             {
                 0 => "Kemarin bekalnya diambil. Sekarang foto Bima mau dijadiin stiker?",
@@ -170,6 +171,8 @@ namespace BullyingGame.Events
                 _ => "Lho… itu aku waktu jatuh. Kok dia masih nyimpen fotonya?"
             };
             yield return Level03PresentationAssets.Monologue(view, "Aji", thought, 4.2f);
+            previous.gameObject.SetActive(true);
+            next.gameObject.SetActive(true);
             previous.interactable = photo > 0;
             next.interactable = true;
             Focus(next);

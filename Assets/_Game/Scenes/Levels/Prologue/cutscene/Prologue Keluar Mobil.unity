@@ -11781,6 +11781,81 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &226140419
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 226140420}
+  - component: {fileID: 226140421}
+  m_Layer: 0
+  m_Name: Aji menjawab salam
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &226140420
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226140419}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.007033035, y: 0.8433192, z: -0.011039653, w: -0.5372536}
+  m_LocalPosition: {x: -341.59, y: -5.5299997, z: 30.770004}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1987751550}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &226140421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226140419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 0
+    m_Value: 0
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 20241001
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 1
+  Lens:
+    FieldOfView: 46
+    OrthographicSize: 5
+    NearClipPlane: 0.3
+    FarClipPlane: 1000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &226231928
 Mesh:
   m_ObjectHideFlags: 0
@@ -107151,6 +107226,81 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1867610490}
   m_Mesh: {fileID: -772257034582746370, guid: ee9f4340d77413e48ab1b59ae10abb27, type: 3}
+--- !u!1 &1868007099
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1868007100}
+  - component: {fileID: 1868007101}
+  m_Layer: 0
+  m_Name: Aji berpamitan
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1868007100
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868007099}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.007292038, y: 0.76599514, z: -0.008690312, w: -0.64274627}
+  m_LocalPosition: {x: -341.14, y: -5.5299997, z: 30.350006}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1987751550}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1868007101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868007099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 0
+    m_Value: 0
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 20241001
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 1
+  Lens:
+    FieldOfView: 42
+    OrthographicSize: 5
+    NearClipPlane: 0.3
+    FarClipPlane: 1000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1 &1868900099 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7157309607397930224, guid: 48c99d6b6ba3c7a4a9cf859f46345e70, type: 3}
@@ -115041,6 +115191,8 @@ Transform:
   - {fileID: 151511542}
   - {fileID: 50824070}
   - {fileID: 1050179559}
+  - {fileID: 226140420}
+  - {fileID: 1868007100}
   - {fileID: 1037175558}
   - {fileID: 332641402}
   - {fileID: 1213609248}
@@ -115559,6 +115711,7 @@ PlayableDirector:
     - 7e905d9e20a33a142b44f03b1e219118: {fileID: 1990163639}
     - 5059180089c07a142bccca8efa21218e: {fileID: 1875710100}
     - d517397fb6e8ea149b1e867891368d5a: {fileID: 35029639}
+    - ac256b19974150a419f869891570a9c7: {fileID: 1050179560}
     - acb772e91d08c0f48950d88946271b55: {fileID: 179607232}
     - 02992b88866338e4ab4a80d4374e324a: {fileID: 179607232}
     - 897f008278ad99445a61181fbd47f976: {fileID: 692767599}
@@ -115567,6 +115720,8 @@ PlayableDirector:
     - db890e2c816722e4fa328d5bf59939fe: {fileID: 1303790726}
     - 620c7b0d73a27d14baf15aa46130ef18: {fileID: 35029639}
     - 66704989e33b90747834d0a62bb87543: {fileID: 0}
+    - 8fbde3c5ecae1bc4cb5e05d5aba9a000: {fileID: 226140421}
+    - 199833f88a6760f488cc02652a5c8794: {fileID: 1868007101}
     - 86865c0bdaff226499a219f5128b35b8: {fileID: 1990163639}
     - 630e8b3e95c14da4fb8ac760ff841ad3: {fileID: 0}
     - 86ee0db0686b3af40bd411e7ecb89e2b: {fileID: 624017173}
@@ -115594,6 +115749,7 @@ PlayableDirector:
     - ca9118a23b463e2439c82c58f5cf8c13: {fileID: 692767599}
     - c40234ebf75271545a93468a57fc09b3: {fileID: 1115970225}
     - e820db576f90c4a47bf7efc5986b082b: {fileID: 0}
+    - aa5f9f9671e59cf4faa39df8034b51bb: {fileID: 1050179560}
     - 8e57d2766b58f444eb5f0f3ec7e0e0d6: {fileID: 1050179560}
     - 10d4d1ce3d80ce3499a5f607ecbddf59: {fileID: 1037175559}
     - 58ba325a1919459438a9ef1a0f86b123: {fileID: 1655879933}
