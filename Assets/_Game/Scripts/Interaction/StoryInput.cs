@@ -16,7 +16,7 @@ namespace BullyingGame
         internal static bool InteractPressed => Interact.WasPressedThisFrame();
         internal static string TalkKey { get; private set; }
         internal static string InteractKey { get; private set; }
-        internal static string NextHint { get; private set; }
+        internal static string JumpKey { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
@@ -35,7 +35,7 @@ namespace BullyingGame
         {
             TalkKey = InputPromptResolver.Label(Talk, devices.Device);
             InteractKey = InputPromptResolver.Label(Interact, devices.Device);
-            NextHint = $"[{TalkKey}] Lanjut";
+            JumpKey = InputPromptResolver.Label(actions.Movement.Jump, devices.Device);
         }
 
         private static void Shutdown()

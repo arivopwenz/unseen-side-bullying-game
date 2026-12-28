@@ -50,6 +50,8 @@ namespace BullyingGame.Campaign
                     if (graphics != null) graphics.ApplyGraphicsMode();
                 timeline.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
                 timeline.extrapolationMode = DirectorWrapMode.Hold;
+                if (timeline.playableAsset.name is "CS_L05-Q01" or "CS_L05-Q07")
+                    Cinematics.TimelineCast.PrepareStandalone(timeline);
                 timeline.time = 0;
                 var subtitles = (timeline.playableAsset as TimelineAsset)?.GetOutputTracks()
                     .OfType<PrologueDialogueTrack>().FirstOrDefault();

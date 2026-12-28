@@ -183,7 +183,7 @@ namespace BullyingGame.Campaign
                 yield return DialogueReading.ReadPage(page, ready =>
                 {
                     dialogue.ShowLine(speaker, page);
-                    prompt.text = ready ? StoryInput.NextHint : "";
+                    dialogue.ShowNextHint(ready);
                 }, Pressed);
         }
 

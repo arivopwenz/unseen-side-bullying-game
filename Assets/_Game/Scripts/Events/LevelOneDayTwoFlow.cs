@@ -243,7 +243,7 @@ namespace BullyingGame.LevelOne
             : director.Point("Bench").transform.position;
         public string CanteenObjective => libraryRoute?.Length > 0 ? "Ikuti Radit menuju perpustakaan." : InterviewStudent != null
             ? $"Tanya {StudentName} tentang perundungan ({director.Progress.corridorInterviews}/2). Bima menunggu di koridor."
-            : waitingForGuidance ? "Kembali mengikuti Bima." : "Ikuti Bima menuju kantin.";
+            : "Ikuti Bima menuju kantin.";
         [SerializeField] private SwingDoor classroomExit;
         [SerializeField] private SwingDoor reportClassroomDoor;
         [SerializeField] private LevelOneIncidentProps incidentProps;
@@ -333,8 +333,68 @@ namespace BullyingGame.LevelOne
             return defaultTarget != null ? defaultTarget.transform.position : Vector3.zero;
         }
 
+        // Memet's shouts while he chases Aji: Resources/Voice/Level01Chase/NN-Memet.
+        private const string ChaseVoice = "Voice/Level01Chase/";
+        private static readonly (string clip, string line)[] ChaseShouts =
+        {
+            ("03-Memet", "Woy, awas kau, Ji!"),
+            ("02-Memet", "Woy! Tunggu dulu, Ji!"),
+            ("04-Memet", "Jangan lari, Ji! Sini kau!")
+        };
+        private AudioSource chaseVoice;
+        private float nextShout;
+        private int shout;
+
+        private float ShoutFrom(Transform speaker, string clip, bool cinematic = false)
+        {
+            var sound = Resources.Load<AudioClip>(ChaseVoice + clip);
+            if (sound == null) return 0f;
+            if (chaseVoice == null)
+            {
+                chaseVoice = new GameObject("Suara Kejar Memet").AddComponent<AudioSource>();
+                chaseVoice.playOnAwake = false;
+                chaseVoice.dopplerLevel = 0f;
+                chaseVoice.rolloffMode = AudioRolloffMode.Linear;
+                chaseVoice.minDistance = 4f;
+                chaseVoice.maxDistance = 32f;
+            }
+            chaseVoice.transform.SetParent(speaker, false);
+            chaseVoice.transform.localPosition = Vector3.up * 1.2f;
+            // The intro shot can be far from Aji, where the listener may still be.
+            chaseVoice.spatialBlend = cinematic ? 0f : .8f;
+            chaseVoice.Stop();
+            chaseVoice.clip = sound;
+            chaseVoice.Play();
+            return sound.length;
+        }
+
+        // Memet's run clip covers about 2.5 m per second; step faster so the feet do not slide.
+        private Animator pursuerBody;
+        private void MatchPursuerStride(NavMeshAgent pursuer, bool chasing)
+        {
+            if (pursuer == null) return;
+            if (pursuerBody == null) pursuerBody = pursuer.GetComponentInChildren<Animator>();
+            if (pursuerBody == null) return;
+            float moving = pursuer.velocity.magnitude;
+            float stride = chasing && moving > 2.8f ? Mathf.Clamp(moving / 2.5f, 1f, 1.8f) : 1f;
+            pursuerBody.speed = Mathf.MoveTowards(pursuerBody.speed, stride, Time.deltaTime * 2f);
+        }
+
+        private void ShoutWhileChasing(Transform memet, float distance)
+        {
+            if (Time.time < nextShout || distance > 26f || (chaseVoice != null && chaseVoice.isPlaying)) return;
+            var (clip, line) = ChaseShouts[shout++ % ChaseShouts.Length];
+            float length = ShoutFrom(memet, clip);
+            nextShout = Time.time + Mathf.Max(2f, length) + Random.Range(5f, 8f);
+            // A hint on screen matters more than the subtitle.
+            var view = director.LibraryView;
+            if (view != null && !view.GuidanceShowing) view.ShowCompanionGuidance("Memet", line, Mathf.Max(1.6f, length));
+            else BullyingGame.NPC.FaceController.Speak("Memet", line, Mathf.Max(1.6f, length));
+        }
+
         internal void StartChaseGrace()
         {
+            nextShout = Time.time + chaseStartGrace + .8f;
             chaseGraceUntil = Time.time + chaseStartGrace;
             memetRetreating = false;
         }
@@ -1311,6 +1371,7 @@ namespace BullyingGame.LevelOne
             }
             var pursuer = incidentProps.Pursuer;
             bool chaseShouldRun = director.Progress.bottleTaken && !director.Progress.safeZoneReached && !director.Progress.returned;
+            MatchPursuerStride(pursuer, chaseShouldRun);
             if (chaseShouldRun && pursuer != null && pursuer.isActiveAndEnabled && pursuer.isOnNavMesh)
             {
                 bool inGrace = Time.time < chaseGraceUntil;
@@ -1332,6 +1393,7 @@ namespace BullyingGame.LevelOne
                         pursuer.stoppingDistance = .15f;
                         pursuer.SetDestination(director.Player.transform.position);
                         float distToPlayer = Vector3.Distance(pursuer.transform.position, director.Player.transform.position);
+                        ShoutWhileChasing(pursuer.transform, distToPlayer);
                         if (distToPlayer < catchRadius && HasClearCatchLine(pursuer.transform.position, director.Player.transform.position))
                         {
                             pursuer.ResetPath();
@@ -1373,10 +1435,14 @@ namespace BullyingGame.LevelOne
                 {
                     bottleSearchTimer = 0f;
                     bottleHintShown = false;
-                    jumpHintShown = false;
                 }
                 lastStep = step;
             }
+            // The jump key stays on screen near the crates until the bottle is within reach.
+            jumpHintShown = step == "bottle" && target != null && !director.IsModal && !director.Progress.bottleTaken &&
+                director.Nearest == null &&
+                Vector3.Distance(director.Player.transform.position, target.transform.position) <= (jumpHintShown ? 7.5f : 6.5f);
+            director.LibraryView?.ShowJumpHint(jumpHintShown && !director.LibraryView.GuidanceShowing);
             if (director.IsModal || target == null)
             {
                 if (bima.isOnNavMesh) bima.isStopped = true;
@@ -1401,11 +1467,6 @@ namespace BullyingGame.LevelOne
                     bottleHintShown = true;
                     if (distToBottle > bottleRevealDistance)
                         director.LibraryView?.ShowCompanionGuidance("Aji", $"Coba cek tumpukan peti di {bottleSearchLocation}.", 4f);
-                }
-                if (!jumpHintShown && distToBottle <= 6.5f)
-                {
-                    jumpHintShown = true;
-                    director.LibraryView?.ShowCompanionGuidance("Kontrol", "Gunakan [Spasi] / [A] untuk melompat dari satu pijakan ke pijakan berikutnya.", 4f);
                 }
             }
 
@@ -1692,22 +1753,24 @@ namespace BullyingGame.LevelOne
                 view.HideGuidanceToast();
                 view.SetGameplayVisible(false);
                 view.Caption("Raka", "Met, udahlah. Jangan bikin masalah lagi.");
+                ShoutFrom(raka, "01-Raka", true);
                 bool called = false;
-                for (float t = 0; t < 3.9f; t += Time.unscaledDeltaTime)
+                for (float t = 0; t < 5.6f; t += Time.unscaledDeltaTime)
                 {
-                    float push = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.15f, 3.25f, t));
+                    float push = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.4f, 4.6f, t));
                     var position = Vector3.Lerp(start, end, push);
                     var aim = Vector3.Lerp(focus, close, push);
                     rig.transform.SetPositionAndRotation(position, Quaternion.LookRotation(aim - position));
-                    if (t < 3.55f)
+                    if (t < 5.25f)
                         memet.rotation = Quaternion.Slerp(facing, callRotation,
-                            Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.45f, 2.15f, t)));
-                    if (!called && t >= 1.95f)
+                            Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.75f, 3.4f, t)));
+                    if (!called && t >= 3.3f)
                     {
                         called = true;
-                        view.Caption("Memet", "Ji, tunggu dulu!");
+                        view.Caption("Memet", "Woy! Tunggu dulu, Ji!");
+                        ShoutFrom(memet, "02-Memet", true);
                     }
-                    if (!chaseFirstStep && t >= 3.55f && pursuer.isActiveAndEnabled && pursuer.isOnNavMesh)
+                    if (!chaseFirstStep && t >= 5.25f && pursuer.isActiveAndEnabled && pursuer.isOnNavMesh)
                     {
                         chaseFirstStep = true;
                         pursuer.speed = chaseSpeedBeforeLunch;
@@ -1807,6 +1870,10 @@ namespace BullyingGame.LevelOne
                 yield break;
             }
             if (bima.isOnNavMesh) bima.isStopped = true;
+
+            // The school floor is switched off below, so Aji has to be standing on it first.
+            for (float wait = 0f; !director.PlayerGrounded && wait < 1.5f; wait += Time.unscaledDeltaTime)
+                yield return null;
 
             using var wipe = new SpiralPuzzleWipe(transform);
             yield return wipe.Close();

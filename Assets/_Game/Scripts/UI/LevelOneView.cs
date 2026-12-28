@@ -571,6 +571,22 @@ namespace BullyingGame.LevelOne
                 () => { guidancePanel.gameObject.SetActive(false); BullyingGame.NPC.FaceController.Silence(); }));
         }
 
+        internal bool GuidanceShowing => guidanceRoutine != null;
+
+        private KeyHint jumpHint;
+        internal void ShowJumpHint(bool visible)
+        {
+            if (!jumpHint)
+            {
+                if (!visible || hud == null) return;
+                jumpHint = KeyHint.Jump(hud, 50);
+                var rect = (RectTransform)jumpHint.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+                rect.anchoredPosition = new Vector2(0, 118);
+            }
+            if (jumpHint.gameObject.activeSelf != visible) jumpHint.gameObject.SetActive(visible);
+        }
+
         public void HideGuidanceToast()
         {
             if (guidanceRoutine != null) { StopCoroutine(guidanceRoutine); guidanceRoutine = null; }
@@ -677,6 +693,7 @@ namespace BullyingGame.LevelOne
                 questKataUI.ClosePuzzle();
             puzzleVisible = false;
             advanceDialogue = null;
+            BullyingGame.NPC.FaceController.Silence();
             if (epilogue) epilogue.EndTalk();
             HasDialoguePages = false;
             if (readingRoutine != null) StopCoroutine(readingRoutine);
@@ -765,18 +782,15 @@ namespace BullyingGame.LevelOne
             if (tutorialDialogue != null)
             {
                 if (advanceHint != null) advanceHint.SetActive(false);
-                var bg = StoryOverlay.Rect(modal, "Latar lanjut", Vector2.zero, new Vector2(202, 50));
-                bg.anchorMin = bg.anchorMax = new Vector2(.75f, .085f);
-                bg.gameObject.AddComponent<WordResultTile>().Style = WordResultTile.TileStyle.Dialogue;
-                var label = Text(bg, "Lanjut dialog", StoryInput.NextHint, Vector2.zero, new Vector2(190, 46), 23);
-                var hintFont = dialogueFont != null ? dialogueFont : Level03PresentationAssets.Load()?.ObjectiveFont;
-                if (hintFont != null) label.font = hintFont;
-                label.alignment = TextAlignmentOptions.Center;
-                hint = bg.gameObject;
+                var nextHint = (RectTransform)KeyHint.Next(modal, 54).transform;
+                nextHint.anchorMin = nextHint.anchorMax = new Vector2(.75f, .085f);
+                hint = nextHint.gameObject;
                 if (skippable)
                 {
                     skipButton = StoryOverlay.Button(modal, "Lewati adegan", Vector2.zero, new Vector2(215, 50), Finish);
-                    AnchorDialogueButton(skipButton, -125);
+                    KeyHint.Dress(skipButton, 64, false);
+                    AnchorDialogueButton(skipButton, -70);
+                    ((RectTransform)skipButton.transform).anchoredPosition += new Vector2(0, 16);
                 }
             }
             else
@@ -801,13 +815,15 @@ namespace BullyingGame.LevelOne
                 counter = Text(panel, "Page", "", Vector2.zero, new Vector2(160, 44), 22);
                 counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = Vector2.zero;
                 counter.rectTransform.anchoredPosition = new Vector2(115, 34);
-                var next = StoryOverlay.Button(panel, StoryInput.NextHint, Vector2.zero, new Vector2(180, 50), AdvanceDialogue);
+                var next = StoryOverlay.Button(panel, "Lanjut", Vector2.zero, new Vector2(180, 50), AdvanceDialogue);
+                KeyHint.Dress(next, 50, true);
                 AnchorDialogueButton(next, -122);
                 hint = next.gameObject;
                 if (skippable)
                 {
                     skipButton = StoryOverlay.Button(panel, "Lewati adegan", Vector2.zero, new Vector2(215, 50), Finish);
-                    AnchorDialogueButton(skipButton, -335);
+                    KeyHint.Dress(skipButton, 54, false);
+                    AnchorDialogueButton(skipButton, -250);
                 }
             }
 
@@ -1450,6 +1466,7 @@ namespace BullyingGame.LevelOne
             if (tutorialDialogue != null) { HideModal(); tutorialDialogue.ShowLine(speaker, line); return; }
             var panel = BottomPanel(125);
             Text(panel, "Dialog", speaker + "  •  " + line, Vector2.zero, new Vector2(1160, 110), 31);
+            BullyingGame.NPC.FaceController.Speak(speaker, line);
         }
 
         IEnumerator WordAttempt(WordCardData data, Action completed)

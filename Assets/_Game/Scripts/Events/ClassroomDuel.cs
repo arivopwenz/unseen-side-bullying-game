@@ -286,7 +286,7 @@ namespace BullyingGame.Events
                 ajiAnimator.speed = memet.speed = paused ? 0f : 1f;
                 SetState(paused ? GameState.Paused : phase == Phase.Response ? GameState.Quest :
                     phase == Phase.Grab || phase == Phase.GrabRelease ? GameState.QTE : GameState.Playing);
-                if (paused) view.Status(remaining, "Dijeda", "[Esc] Lanjut", false);
+                if (paused) view.Status(remaining, "Dijeda", $"[{InputPromptResolver.Label(input.Movement.Pause, devices.Device)}] Lanjut", false);
             }
             if (paused) return;
 

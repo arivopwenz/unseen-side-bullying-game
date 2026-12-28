@@ -51,6 +51,7 @@ namespace BullyingGame.Events
             if (available)
             {
                 if (director.state == PlayState.Playing) director.Pause();
+                Cinematics.TimelineCast.PrepareStandalone(director);
                 director.timeUpdateMode = DirectorUpdateMode.GameTime;
                 director.extrapolationMode = DirectorWrapMode.Hold;
                 director.time = 0d;

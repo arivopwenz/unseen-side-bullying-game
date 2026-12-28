@@ -46,7 +46,8 @@ namespace BullyingGame.Prologue
         private RawImage familyBanner;
         private TMP_Text familyName;
         private RectTransform correctSentence;
-        private TMP_Text fallbackName, nextHint;
+        private TMP_Text fallbackName;
+        private KeyHint nextHint;
 
         // One readable dialogue box for every chapter.
         private void ApplyStoryStyle(TMP_FontAsset font)
@@ -86,18 +87,11 @@ namespace BullyingGame.Prologue
             if (!nextHint)
             {
                 if (!visible) return;
-                var chip = StoryOverlay.Rect(transform, "Latar lanjut", Vector2.zero, new Vector2(202, 50));
-                chip.anchorMin = chip.anchorMax = new Vector2(.75f, .085f);
-                var tile = chip.gameObject.AddComponent<WordResultTile>();
-                tile.Style = WordResultTile.TileStyle.Dialogue;
-                tile.raycastTarget = false;
-                nextHint = StoryOverlay.Text(chip, "Lanjut dialog", "", Vector2.zero, new Vector2(190, 46), 23);
-                nextHint.alignment = TextAlignmentOptions.Center;
-                var font = Level03PresentationAssets.Load()?.ObjectiveFont;
-                if (font) nextHint.font = font;
+                nextHint = KeyHint.Next(transform, 54);
+                var rect = (RectTransform)nextHint.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.75f, .085f);
             }
-            nextHint.text = StoryInput.NextHint;
-            nextHint.transform.parent.gameObject.SetActive(visible);
+            nextHint.gameObject.SetActive(visible);
         }
 
         internal void SetFamilyPortraits(Texture2D father, Texture2D mother, Shader shader, TMP_FontAsset font)
@@ -138,7 +132,12 @@ namespace BullyingGame.Prologue
         internal void SetVisible(bool visible)
         {
             if (correctSentence != null) correctSentence.gameObject.SetActive(false);
-            if (!visible) { ShowNextHint(false); BullyingGame.NPC.FaceController.Silence(); }
+            if (!visible)
+            {
+                ShowNextHint(false);
+                // Hidden again every frame during a cutscene: only a box that was really open may end the speech.
+                if (canvasUtama == null || canvasUtama.activeSelf) BullyingGame.NPC.FaceController.Silence();
+            }
             if (canvasUtama != null) canvasUtama.SetActive(visible);
             if (imageKarakter != null) imageKarakter.gameObject.SetActive(visible);
             if (teksDialogue != null) teksDialogue.gameObject.SetActive(visible);

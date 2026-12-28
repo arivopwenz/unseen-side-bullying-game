@@ -86,6 +86,9 @@ namespace BullyingGame.LevelOne
             }
         }
         bool[] controlStates;
+        BullyingGame.Player.PlayerMovement playerBody;
+        bool talkQueued, interactQueued;
+        internal bool PlayerGrounded => playerBody == null || playerBody.IsGrounded;
         float lastProgress;
         int dismissedFrame;
         SwingDoor cachedNearbyDoor;
@@ -104,6 +107,7 @@ namespace BullyingGame.LevelOne
         void Start()
         {
             if (IsDayTwo) BullyingGame.Audio.StoryMusic.FollowSearch(this);
+            if (player != null) playerBody = player.GetComponent<BullyingGame.Player.PlayerMovement>();
             RefreshPrompts();
             LevelOneCheckpoint.UseDayTwo = IsDayTwo;
             bool fresh = ChapterSceneFlow.ConsumeFreshLevelOneStart(gameObject.scene);
@@ -269,8 +273,12 @@ namespace BullyingGame.LevelOne
             if (cardOne.WasPressedThisFrame()) selectedCard = 0;
             if (cardTwo.WasPressedThisFrame() && cards.Count > 1) selectedCard = 1;
             if (cardThree.WasPressedThisFrame() && cards.Count > 2) selectedCard = 2;
-            bool talk = StoryInput.TalkPressed;
-            bool interact = input.Movement.Interact.WasPressedThisFrame();
+            // Remember a press made mid-jump and use it on landing, so a scene never starts with Aji in the air.
+            talkQueued |= StoryInput.TalkPressed;
+            interactQueued |= input.Movement.Interact.WasPressedThisFrame();
+            bool talk = talkQueued && PlayerGrounded;
+            bool interact = interactQueued && PlayerGrounded;
+            if (PlayerGrounded) talkQueued = interactQueued = false;
             if (talk || interact)
             {
                 if (dayTwo != null && dayTwo.LibraryActive && !string.IsNullOrEmpty(dayTwo.LibraryPrompt))
@@ -860,6 +868,7 @@ namespace BullyingGame.LevelOne
                 for (int i = 0; i < modalControls.Length; i++) if (modalControls[i] != null) modalControls[i].enabled = false;
             }
             IsModal = true;
+            talkQueued = interactQueued = false;
             Time.timeScale = state == GameState.Paused ? 0f : 1f;
             GameStateManager.Instance.SetState(state);
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;

@@ -35,6 +35,7 @@ namespace BullyingGame.Dialogue
         private void Awake()
         {
             if (voiceAudioSource == null) voiceAudioSource = GetComponent<AudioSource>();
+            if (continueButton != null) BullyingGame.UI.KeyHint.Dress(continueButton, 56, true);
         }
 
         private void Start()

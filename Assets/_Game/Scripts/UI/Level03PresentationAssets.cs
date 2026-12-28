@@ -28,6 +28,25 @@ namespace BullyingGame.UI
         internal TMP_FontAsset ObjectiveFont => objectiveFont;
         internal Sprite GamepadTalkIcon => gamepadTalkIcon;
         internal Sprite WordCard => wordCard;
+        [Header("Petunjuk lanjut dan lewati")]
+        [SerializeField] private Sprite nextIcon;
+        [SerializeField] private Sprite skipIcon, skipButton, holdRing, holdRingFill;
+        [SerializeField] private Sprite jumpIcon, spaceKey, gamepadJumpKey;
+        internal Sprite JumpIcon => jumpIcon;
+        internal Sprite NextIcon => nextIcon;
+        internal Sprite SkipIcon => skipIcon;
+        internal Sprite SkipButton => skipButton;
+        internal Sprite HoldRing => holdRing;
+        internal Sprite HoldRingFill => holdRingFill;
+        internal Sprite KeyIcon(string key) => key?.ToUpperInvariant() switch
+        {
+            "E" => interactIcon,
+            "A" => gamepadTalkIcon,
+            "X" => gamepadInteractIcon,
+            "Y" => gamepadJumpKey,
+            "SPACE" or "SPASI" => spaceKey,
+            _ => null
+        };
         internal Sprite ActionCard => actionCard;
         internal TMP_FontAsset SpeakerFont => speakerFont;
 

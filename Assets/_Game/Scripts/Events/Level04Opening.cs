@@ -34,7 +34,7 @@ namespace BullyingGame.Events
         private int line = -1;
         private string speaker;
         private TimelineClip[] cues;
-        private TMP_Text prompt;
+        private KeyHint prompt;
         private CanvasGroup location;
         private int teacherIdle;
         private PrologueDialoguePanel subtitles;
@@ -81,18 +81,14 @@ namespace BullyingGame.Events
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            var rect = StoryOverlay.Rect(overlay.transform, "Lewati", new Vector2(-187,-64), new Vector2(314,60));
-            rect.anchorMin = rect.anchorMax = Vector2.one;
-            var bg = rect.gameObject.AddComponent<Level04PhonePanel>();
-            bg.color = new Color32(20,43,78,215);
+            prompt = KeyHint.Skip(overlay.transform, 100);
+            var rect = (RectTransform)prompt.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-36, -28);
             var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = bg;
+            prompt.Clickable(button);
             button.onClick.AddListener(() => skip = true);
-            prompt = StoryOverlay.Text(rect, "Petunjuk", "", Vector2.zero, rect.sizeDelta, 28);
             var art = Level03PresentationAssets.Load();
-            if (art && art.ObjectiveFont) prompt.font = art.ObjectiveFont;
-            prompt.alignment = TextAlignmentOptions.Center;
-            prompt.color = Level04PhoneView.Gold;
             var place = StoryOverlay.Rect(overlay.transform, "Lokasi", new Vector2(303,112), new Vector2(490,80));
             place.anchorMin = place.anchorMax = Vector2.zero;
             location = place.gameObject.AddComponent<CanvasGroup>();
@@ -117,6 +113,8 @@ namespace BullyingGame.Events
             if (timeline)
             {
                 director.playableAsset = timeline;
+                foreach (var face in FindObjectsByType<NPC.FaceController>(FindObjectsInactive.Include))
+                    face.WatchTimeline(director);
                 foreach (var track in timeline.GetOutputTracks())
                 {
                     if (track is PrologueDialogueTrack)
@@ -137,8 +135,7 @@ namespace BullyingGame.Events
             StoryMusic.SetTheme(StoryMusic.Theme.Calm);
             float held = 0;
             bool armed = false;
-            string skipHint = $"Tahan [{StoryInput.TalkKey}]   Lewati";
-            prompt.text = skipHint;
+            prompt.Hold(0);
             if (timeline && cues != null && cues.Length >= (segment == Part.Corridor ? 9 : segment == Part.Door ? 3 : 1))
             {
                 director.time = 0;
@@ -158,8 +155,7 @@ namespace BullyingGame.Events
                     if (director.state == PlayState.Paused) director.Resume();
                     if (!StoryInput.Talk.IsPressed()) { armed = true; held = 0; }
                     else if (armed) held += Time.deltaTime;
-                    if (held > .08f) prompt.text = $"Lewati   {Mathf.Min(100, Mathf.RoundToInt(held * 125))}%";
-                    else prompt.text = skipHint;
+                    prompt.Hold(held / .8f);
                     if (held > .8f) break;
                     Sample((float)director.time);
                     yield return null;

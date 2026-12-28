@@ -6,7 +6,7 @@ using UnityEngine.Timeline;
 
 namespace BullyingGame.NPC
 {
-    public enum FaceMood { Netral, Senyum, Senang, Marah, Sedih, Takut, Kaget, Tidur }
+    public enum FaceMood { Netral, Senyum, Senang, Marah, Sedih, Takut, Kaget, Tidur, Panik, Khawatir, Mengejek, Kecewa, Lega, Tegas }
 
     /// <summary>
     /// Menghidupkan wajah karakter: berkedip sendiri, mulut mengikuti huruf dialognya, dan ekspresi mengikuti
@@ -40,7 +40,9 @@ namespace BullyingGame.NPC
         private SkinnedMeshRenderer face;
         private Animator animator;
         private readonly List<(PlayableDirector director, AnimationTrack track)> tracks = new();
-        private bool openEyes, openMouth;
+        private readonly List<PlayableDirector> scripted = new();
+        private FaceMood? beat;
+        private bool openEyes, openMouth, acted;
         private float nextBlink, blinkStart = -1f, nextMoodCheck;
         private FaceMood mood, bodyMood;
         private FaceMood? forced;
@@ -54,6 +56,7 @@ namespace BullyingGame.NPC
             speaker = name;
             line = text;
             lineStart = Time.time;
+            FaceScript.OnLine(text);
             // Kalimat batin: mulut tetap diam.
             thinking = name.IndexOf("batin", StringComparison.OrdinalIgnoreCase) >= 0 ||
                        name.IndexOf("dalam hati", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -61,14 +64,14 @@ namespace BullyingGame.NPC
             linePace = seconds > .5f ? Mathf.Clamp(text.Length / (seconds * .85f), 9f, 19f) : LettersPerSecond;
         }
 
-        public static void Silence() { speaker = ""; line = ""; }
+        public static void Silence() { speaker = ""; line = ""; FaceScript.OnSilence(); }
 
         /// <summary>Memaksa satu ekspresi dari skrip atau event; ClearMood mengembalikannya ke otomatis.</summary>
         public void SetMood(FaceMood value) => forced = value;
         public void ClearMood() => forced = null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Silence();
+        private static void ResetStatics() { Silence(); FaceScript.Clear(); }
 
         private void Awake()
         {
@@ -91,14 +94,26 @@ namespace BullyingGame.NPC
 
         private void OnEnable()
         {
+            nextMoodCheck = 0f;
+            beat = null;
             tracks.Clear();
-            if (!animator) return;
+            scripted.Clear();
             foreach (var director in FindObjectsByType<PlayableDirector>(FindObjectsInactive.Include))
             {
                 if (director.playableAsset is not TimelineAsset timeline) continue;
+                WatchTimeline(director);
+                if (!animator) continue;
                 foreach (var track in timeline.GetOutputTracks())
                     if (track is AnimationTrack animation && Bound(director.GetGenericBinding(track))) tracks.Add((director, animation));
             }
+        }
+
+        // The corridor director is created after the cast has been enabled.
+        internal void WatchTimeline(PlayableDirector director)
+        {
+            if (director.gameObject.scene == gameObject.scene && director.playableAsset &&
+                FaceScript.Knows(director.playableAsset.name) && !scripted.Contains(director))
+                scripted.Add(director);
         }
 
         private bool Bound(UnityEngine.Object target) =>
@@ -109,12 +124,16 @@ namespace BullyingGame.NPC
             if (!face.isVisible) return;
             if (Time.time >= nextMoodCheck)
             {
-                nextMoodCheck = Time.time + .2f;
+                nextMoodCheck = Time.time + .1f;
                 bodyMood = MoodOfBody();
+                beat = MoodOfBeat();
             }
             bool mine = IsSpeaker();
-            mood = forced ?? (bodyMood == FaceMood.Netral && mine ? MoodOfLine(line) : bodyMood);
-            if (mood == FaceMood.Netral) mood = restingMood;
+            var directed = beat ?? FaceScript.OfLine(speakerNames);                    // naskah adegan mengalahkan tebakan
+            acted = forced == null && directed != null;
+            directed = forced ?? directed;
+            mood = directed ?? (bodyMood == FaceMood.Netral && mine ? MoodOfLine(line) : bodyMood);
+            if (directed == null && mood == FaceMood.Netral) mood = restingMood;
 
             Array.Clear(target, 0, target.Length);
             ApplyMood();
@@ -142,6 +161,7 @@ namespace BullyingGame.NPC
                     case Shape.MataSenyum: w = smileEyes; break;
                     case Shape.MataLebar: w *= 1f - blink; break;
                     case Shape.MataBuka: w = Mathf.Clamp01(1f - Mathf.Max(left, right) - smileEyes); break;
+                    case Shape.Senyum: w = Mathf.Min(w, 1.7f - (mine ? 1.1f : .8f) * talk); break;     // sudut bibir robek bila keduanya penuh
                     case Shape.Cemberut: w *= 1f - .7f * talk; break;
                     case Shape.MulutTutup: w = openMouth ? 1f - Mathf.Clamp01(talk) : value[i]; break;
                 }
@@ -167,7 +187,8 @@ namespace BullyingGame.NPC
             if (t >= 1f)
             {
                 blinkStart = -1f;
-                nextBlink = UnityEngine.Random.value < .15f ? .12f : UnityEngine.Random.Range(2f, 5.5f);
+                nextBlink = UnityEngine.Random.value < .15f ? .12f : mood is FaceMood.Panik or FaceMood.Takut
+                    ? UnityEngine.Random.Range(.7f, 1.8f) : UnityEngine.Random.Range(2f, 5.5f);
                 return 0f;
             }
             return t < .35f ? Mathf.SmoothStep(0f, 1f, t / .35f) : Mathf.SmoothStep(1f, 0f, (t - .5f) / .5f);
@@ -177,6 +198,7 @@ namespace BullyingGame.NPC
 
         private void ApplyMood()
         {
+            if (acted) { ApplyActedMood(); return; }
             switch (mood)
             {
                 case FaceMood.Senyum: Want(Shape.Senyum, .7f); Want(Shape.AlisNaik, .15f); break;
@@ -186,8 +208,34 @@ namespace BullyingGame.NPC
                 case FaceMood.Takut: Want(Shape.AlisSedih, .9f); Want(Shape.MataLebar, .6f); Want(Shape.MulutE, .25f); break;
                 case FaceMood.Kaget: Want(Shape.MataLebar, 1f); Want(Shape.AlisNaik, 1f); Want(Shape.MulutO, .6f); break;
                 case FaceMood.Tidur: Want(Shape.Kedip_L, 1f); Want(Shape.Kedip_R, 1f); break;
+                default: ApplyActedMood(); break;
             }
         }
+
+        // Pose untuk adegan bernaskah: sengaja melewati 100% supaya terbaca dari jarak kamera cutscene.
+        private void ApplyActedMood()
+        {
+            switch (mood)
+            {
+                case FaceMood.Senyum: Want(Shape.Senyum, 1.6f); Want(Shape.AlisNaik, .4f); break;
+                case FaceMood.Senang: Want(Shape.Senyum, 1.3f); Want(Shape.MataSenyum, 1f); Want(Shape.AlisNaik, .7f); Want(Shape.MulutA, .55f); break;
+                case FaceMood.Marah: Want(Shape.AlisMarah, 1.6f); Want(Shape.Cemberut, 1.3f); Eyelids(.2f); break;
+                case FaceMood.Sedih: Want(Shape.AlisSedih, 1.6f); Want(Shape.Cemberut, 1.5f); Eyelids(.35f); break;
+                case FaceMood.Takut: Want(Shape.AlisSedih, 1.5f); Want(Shape.AlisNaik, .4f); Want(Shape.MataLebar, .9f); Want(Shape.Cemberut, .8f); Want(Shape.MulutE, .35f); break;
+                case FaceMood.Kaget: Want(Shape.MataLebar, 1.4f); Want(Shape.AlisNaik, 1.5f); Want(Shape.MulutO, .9f); break;
+                case FaceMood.Panik:
+                    Want(Shape.AlisSedih, 1.7f); Want(Shape.AlisNaik, .6f); Want(Shape.MataLebar, 1.3f); Want(Shape.Cemberut, 1.1f); Want(Shape.MulutA, .25f);
+                    Want(Shape.MulutE, .6f + .12f * Mathf.Sin(Time.time * 17f)); break;                    // bibir gemetar
+                case FaceMood.Khawatir: Want(Shape.AlisSedih, 1.4f); Want(Shape.AlisNaik, .3f); Want(Shape.Cemberut, .9f); Want(Shape.MataLebar, .3f); break;
+                case FaceMood.Mengejek: Want(Shape.Senyum, 1.6f); Want(Shape.AlisMarah, 1.1f); Eyelids(.35f); break;
+                case FaceMood.Kecewa: Want(Shape.AlisSedih, 1.1f); Want(Shape.Cemberut, 1.6f); Eyelids(.5f); break;
+                case FaceMood.Lega: Want(Shape.Senyum, 1.4f); Want(Shape.AlisSedih, .9f); Eyelids(.15f); break;
+                case FaceMood.Tegas: Want(Shape.AlisNaik, .8f); Want(Shape.AlisMarah, .45f); Want(Shape.MataLebar, .4f); Want(Shape.Senyum, .5f); break;   // menasihati dengan ramah
+                case FaceMood.Tidur: Eyelids(1f); break;
+            }
+        }
+
+        private void Eyelids(float amount) { Want(Shape.Kedip_L, amount); Want(Shape.Kedip_R, amount); }
 
         private void ApplySpeech()
         {
@@ -204,9 +252,10 @@ namespace BullyingGame.NPC
                 else { a = Mathf.Max(a, .12f); continue; }
                 break;
             }
-            Want(Shape.MulutA, a);
-            Want(Shape.MulutO, o);
-            Want(Shape.MulutE, e);
+            float wide = acted ? 1.3f : 1f;                              // adegan Level 1: mulut harus terbaca dari kamera
+            Want(Shape.MulutA, a * wide);
+            Want(Shape.MulutO, o * wide);
+            Want(Shape.MulutE, e * wide);
         }
 
         private bool IsSpeaker()
@@ -217,6 +266,14 @@ namespace BullyingGame.NPC
             foreach (string own in speakerNames)
                 if (name.Equals(own.AsSpan(), StringComparison.OrdinalIgnoreCase)) return true;
             return false;
+        }
+
+        private FaceMood? MoodOfBeat()
+        {
+            foreach (var director in scripted)
+                if (director && director.playableAsset && director.state == PlayState.Playing &&
+                    FaceScript.OfTimeline(director.playableAsset.name, director.time, speakerNames, gameObject.scene.name) is { } found) return found;
+            return null;
         }
 
         private FaceMood MoodOfBody()

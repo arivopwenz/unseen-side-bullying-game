@@ -684,7 +684,11 @@ namespace BullyingGame.Events
                 // Keep automatic progression at the same time even when E is available immediately.
                 if (PlayerAccessibility.InstantText) remaining += readTime;
                 yield return DialogueReading.ReadPage(page,
-                    ready => SetSubtitle(prefix + page + (ready ? "\n" + StoryInput.NextHint : "")),
+                    ready =>
+                    {
+                        SetSubtitle(prefix + page);
+                        BullyingGame.UI.KeyHint.Under(subtitleText, ready);
+                    },
                     () =>
                     {
                         remaining -= Time.deltaTime;
@@ -770,7 +774,12 @@ namespace BullyingGame.Events
             }
         }
 
-        private void SetSubtitle(string s) { if (subtitleText != null) subtitleText.text = s; }
+        private void SetSubtitle(string s)
+        {
+            if (subtitleText == null) return;
+            subtitleText.text = s;
+            BullyingGame.UI.KeyHint.Under(subtitleText, false);
+        }
         private void SetPrompt(string s) { if (promptText != null) promptText.text = s; }
 
         private void PlayBellSound()

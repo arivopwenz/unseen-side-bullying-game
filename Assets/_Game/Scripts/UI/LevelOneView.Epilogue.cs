@@ -34,10 +34,10 @@ namespace BullyingGame.LevelOne
             modal.anchorMin = Vector2.zero;
             modal.anchorMax = Vector2.one;
             var skip = StoryOverlay.Button(modal, "Lewati", Vector2.zero, new Vector2(155, 60), () => done = true);
-            StyleEpilogueButton(skip);
+            KeyHint.Dress(skip, 84, false);
             var rect = (RectTransform)skip.transform;
             rect.anchorMin = rect.anchorMax = Vector2.one;
-            rect.anchoredPosition = new Vector2(-115, -68);
+            rect.anchoredPosition = new Vector2(-84, -72);
             cancelModal = () => done = true;
             dialogueOpenedFrame = Time.frameCount;
             advanceDialogue = () =>

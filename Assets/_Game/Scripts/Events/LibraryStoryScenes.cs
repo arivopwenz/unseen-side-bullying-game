@@ -116,10 +116,6 @@ namespace BullyingGame.LevelOne
 
         private IEnumerator Play(Scene scene, LevelOneSaveData progress, Sequence sequence, string duelScene)
         {
-            while (Campaign.ChapterClosingTransition.IsOpening ||
-                   (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading))
-                yield return null;
-
             string timelineName = sequence switch
             {
                 Sequence.Opening => "Intro Bu Guru beri tugas",
@@ -131,11 +127,10 @@ namespace BullyingGame.LevelOne
                 .FirstOrDefault(candidate => candidate.isActiveAndEnabled &&
                     candidate.playableAsset != null && candidate.playableAsset.name == timelineName);
             bool timelineAvailable = timeline != null && timeline.duration > 0 && !double.IsInfinity(timeline.duration);
+            bool classroom = sequence == Sequence.Classroom;
             if (timelineAvailable)
             {
-                GameStateManager.Instance?.SetState(GameState.Cinematic);
-                bool classroom = sequence == Sequence.Classroom;
-                timeline.extrapolationMode = classroom ? DirectorWrapMode.Hold : DirectorWrapMode.None;
+                timeline.extrapolationMode = DirectorWrapMode.Hold;
                 if (classroom && timeline.playableAsset is TimelineAsset asset && asset.markerTrack != null)
                 {
                     var signal = asset.markerTrack.GetMarkers().OfType<SignalEmitter>()
@@ -155,16 +150,26 @@ namespace BullyingGame.LevelOne
                 }
                 // The pause canvas freezes game time. Keep the graph alive so resuming
                 // the scene cannot accidentally complete this checkpoint.
-                ActiveTimeline = timeline;
                 timeline.timeUpdateMode = DirectorUpdateMode.GameTime;
+                Cinematics.TimelineCast.PrepareStandalone(timeline);
                 timeline.time = 0;
+                timeline.Evaluate();
+            }
+            while (Campaign.ChapterClosingTransition.IsOpening ||
+                   (LoadingScreenController.Instance != null && LoadingScreenController.Instance.IsLoading))
+                yield return null;
+
+            if (timelineAvailable)
+            {
+                GameStateManager.Instance?.SetState(GameState.Cinematic);
+                ActiveTimeline = timeline;
                 timeline.Play();
                 yield return null;
                 // Keep the final pose under the loading wipe. A missing marker falls back to clip end.
                 while (timeline != null && timeline.state == PlayState.Playing &&
-                       (!classroom || (!duelReady && timeline.time < timeline.duration - .001)))
+                       timeline.time < timeline.duration - .001 && (!classroom || !duelReady))
                     yield return null;
-                if (classroom && timeline != null && timeline.state == PlayState.Playing)
+                if (timeline != null && timeline.state == PlayState.Playing)
                     timeline.Pause();
                 ActiveTimeline = null;
             }

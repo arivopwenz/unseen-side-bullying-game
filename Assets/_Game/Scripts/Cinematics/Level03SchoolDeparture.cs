@@ -16,6 +16,7 @@ namespace BullyingGame.Cinematics
             bool available = director.playableAsset && director.duration > 0 && !double.IsInfinity(director.duration);
             if (available)
             {
+                TimelineCast.PrepareStandalone(director);
                 director.timeUpdateMode = DirectorUpdateMode.GameTime;
                 director.extrapolationMode = DirectorWrapMode.Hold;
                 director.time = 0;

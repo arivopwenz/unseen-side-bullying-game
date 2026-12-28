@@ -43,6 +43,9 @@ namespace BullyingGame.Player
         private bool hasGroundedParam;
 
         private bool jumpRequested;
+        private Coroutine landing;
+
+        internal bool IsGrounded => characterController == null || !characterController.enabled || characterController.isGrounded;
 
         private void Awake()
         {
@@ -68,6 +71,35 @@ namespace BullyingGame.Player
             moveInput = Vector2.zero;
             isSprinting = false;
             jumpRequested = false;
+
+            // A dialogue or cutscene can take control mid-jump. Without this the
+            // player would hang in the air until movement is enabled again.
+            if (!IsGrounded && gameObject.activeInHierarchy && gameObject.scene.isLoaded)
+                landing = StartCoroutine(Land());
+        }
+
+        private void OnEnable()
+        {
+            if (landing != null) StopCoroutine(landing);
+            landing = null;
+        }
+
+        private System.Collections.IEnumerator Land()
+        {
+            Vector3 expected = transform.position;
+            for (float time = 0f; time < 3f && !IsGrounded; time += Time.deltaTime)
+            {
+                if (Time.deltaTime <= 0f) { yield return null; continue; }      // paused: keep the jump as it is
+                // Another script has started placing the player: leave it in charge.
+                if ((transform.position - expected).sqrMagnitude > .0025f) break;
+                verticalVelocity = Mathf.Min(verticalVelocity, 0f) + gravity * Time.deltaTime;
+                characterController.Move(Vector3.up * (verticalVelocity * Time.deltaTime));
+                expected = transform.position;
+                yield return null;
+            }
+            verticalVelocity = -2f;
+            if (animator != null && hasGroundedParam) animator.SetBool(groundedBoolName, true);
+            landing = null;
         }
 
 

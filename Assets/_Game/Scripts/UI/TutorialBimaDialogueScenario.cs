@@ -63,8 +63,7 @@ namespace BullyingGame.UI
         private bool _isDialogueOpen;
         private bool _completed;
         private bool _prevPlayerInputEnabled;
-        private RectTransform _nextHint;
-        private TMPro.TMP_Text _nextHintText;
+        private KeyHint _nextHint;
 
         private void Awake()
         {
@@ -94,16 +93,10 @@ namespace BullyingGame.UI
             dialogueText.resizeTextMinSize = 18;
             dialogueText.resizeTextMaxSize = 27;
 
-            _nextHint = StoryOverlay.Rect(box, "Latar lanjut", new Vector2(-101, -29), new Vector2(202, 50));
-            _nextHint.anchorMin = _nextHint.anchorMax = Vector2.right;
-            _nextHint.anchoredPosition = new Vector2(-101, -29);
-            var chip = _nextHint.gameObject.AddComponent<WordResultTile>();
-            chip.Style = WordResultTile.TileStyle.Dialogue;
-            chip.raycastTarget = false;
-            _nextHintText = StoryOverlay.Text(_nextHint, "Lanjut dialog", "", Vector2.zero, new Vector2(190, 46), 23);
-            _nextHintText.alignment = TMPro.TextAlignmentOptions.Center;
-            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
-            if (font) _nextHintText.font = font;
+            _nextHint = KeyHint.Next(box, 54);
+            var hintRect = (RectTransform)_nextHint.transform;
+            hintRect.anchorMin = hintRect.anchorMax = Vector2.right;
+            hintRect.anchoredPosition = new Vector2(-60, -31);
             _nextHint.gameObject.SetActive(false);
         }
 
@@ -272,12 +265,12 @@ namespace BullyingGame.UI
             if (dialogueText != null)
             {
                 dialogueText.supportRichText = true;
-                dialogueText.text = page + (ready && !_nextHint ? $"\n<size=15><i>{StoryInput.NextHint}</i></size>" : "");
+                dialogueText.text = page;
+                if (!_nextHint) KeyHint.Under(dialogueText, ready);
             }
 
             if (_nextHint)
             {
-                _nextHintText.text = StoryInput.NextHint;
                 _nextHint.gameObject.SetActive(ready);
             }
         }

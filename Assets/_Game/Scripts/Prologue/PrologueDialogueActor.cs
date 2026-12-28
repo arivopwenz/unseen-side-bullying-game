@@ -141,7 +141,7 @@ namespace BullyingGame.Prologue
             {
                 speaker = source?.speaker,
                 portrait = source?.portrait,
-                text = pages[pageIndex] + (showHint && dialogueCanvas == null ? "\n\n" + StoryInput.NextHint : "")
+                text = pages[pageIndex]
             };
             if (dialogueCanvas != null)
             {
@@ -150,6 +150,7 @@ namespace BullyingGame.Prologue
                 return;
             }
             teksDialogue.text = line?.text ?? "";
+            BullyingGame.UI.KeyHint.Under(teksDialogue, showHint);
             if (namaKarakter != null)
                 namaKarakter.text = string.IsNullOrWhiteSpace(line?.speaker) ? DisplayName : line.speaker;
             if (portrait != null)

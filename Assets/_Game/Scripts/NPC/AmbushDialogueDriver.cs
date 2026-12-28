@@ -80,6 +80,7 @@ namespace BullyingGame.NPC
             advanceRequested = false;
             pageReady = false;
             if (subtitleText != null) subtitleText.text = "";
+            BullyingGame.UI.KeyHint.Under(subtitleText, false);
         }
 
         private IEnumerator PlaySet(int from, int count)
@@ -104,13 +105,15 @@ namespace BullyingGame.NPC
                         advanceRequested = false;
                         pageReady = ready;
                         if (subtitleText != null)
-                            subtitleText.text = prefix + page + (ready ? "\n" + StoryInput.NextHint : "");
+                            subtitleText.text = prefix + page;
+                        BullyingGame.UI.KeyHint.Under(subtitleText, ready);
                     }, waitForKeyAdvance ? () => StoryInput.TalkPressed || advanceRequested : null,
                         waitForKeyAdvance ? 0f : (voiceLen > 0f ? voiceLen + .25f : lineDisplayTime) / pages.Length);
                 }
             }
             pageReady = false;
             if (subtitleText != null) subtitleText.text = "";
+            BullyingGame.UI.KeyHint.Under(subtitleText, false);
             lineRoutine = null;
             Finished = true;
         }

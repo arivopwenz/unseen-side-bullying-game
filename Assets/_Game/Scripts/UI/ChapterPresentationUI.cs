@@ -29,7 +29,11 @@ namespace BullyingGame.UI
             storyPresentation = Object.FindAnyObjectByType<BullyingGame.Events.SchoolStoryPresentation>();
             if (endPanel != null) endPanel.SetActive(false);
             if (sequence != null) { sequence.OnChapterStarted += Started; sequence.OnChapterCompleted += Completed; }
-            if (skipButton != null) skipButton.onClick.AddListener(Skip);
+            if (skipButton != null)
+            {
+                KeyHint.Dress(skipButton, 72, false);
+                skipButton.onClick.AddListener(Skip);
+            }
             if (nextButton != null) nextButton.onClick.AddListener(Next);
         }
         private void Update()

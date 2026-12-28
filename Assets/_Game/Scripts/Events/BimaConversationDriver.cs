@@ -140,11 +140,12 @@ namespace BullyingGame.Events
                     {
                         if (hint)
                         {
-                            if (ready && hint.TryGetComponent<Text>(out var label)) label.text = StoryInput.NextHint;
+                            if (hint.TryGetComponent<Text>(out var label)) { label.text = ""; KeyHint.Under(label, true); }
                             hint.gameObject.SetActive(ready);
                         }
                         if (lineText != null)
-                            lineText.text = $"<b>{line.speaker}:</b> {page}" + (ready && !hint ? "\n" + StoryInput.NextHint : "");
+                            lineText.text = $"<b>{line.speaker}:</b> {page}";
+                        if (!hint) KeyHint.Under(lineText, ready);
                     }, autoAdvance ? null : () => StoryInput.TalkPressed);
                 }
             }
@@ -296,7 +297,6 @@ namespace BullyingGame.Events
             hintRT.anchorMin = new Vector2(0.5f, 0.5f); hintRT.anchorMax = new Vector2(0.5f, 0.5f);
             hintRT.anchoredPosition = new Vector2(0f, -45f); hintRT.sizeDelta = new Vector2(1060f, 30f);
             var hintTxt = hintGO.AddComponent<Text>();
-            hintTxt.text = StoryInput.NextHint;
             hintTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             hintTxt.fontSize = 18; hintTxt.color = new Color(0.8f, 0.8f, 0.8f, 1f);
             hintTxt.alignment = TextAnchor.MiddleCenter;

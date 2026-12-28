@@ -3,7 +3,6 @@ using BullyingGame.Campaign;
 using BullyingGame.Core;
 using BullyingGame.Interaction;
 using BullyingGame.UI;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
@@ -22,7 +21,7 @@ namespace BullyingGame.Cinematics
 
         private Canvas canvas;
         private CanvasGroup pill;
-        private TMP_Text label;
+        private KeyHint hint;
         private Image cover;
         private float nextScan, held, shownAt;
         private bool armed, skipping;
@@ -54,17 +53,11 @@ namespace BullyingGame.Cinematics
             cover = black.gameObject.AddComponent<Image>();
             cover.color = Color.clear;
             cover.raycastTarget = false;
-            var rect = StoryOverlay.Rect(overlay.transform, "Lewati", new Vector2(-187, -64), new Vector2(314, 60));
-            rect.anchorMin = rect.anchorMax = Vector2.one;
+            hint = KeyHint.Skip(overlay.transform, 100);
+            var rect = (RectTransform)hint.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-36, -28);
             pill = rect.gameObject.AddComponent<CanvasGroup>();
-            var tile = rect.gameObject.AddComponent<WordResultTile>();
-            tile.Style = WordResultTile.TileStyle.Dialogue;
-            tile.raycastTarget = false;
-            label = StoryOverlay.Text(rect, "Petunjuk", "", Vector2.zero, rect.sizeDelta, 27);
-            var font = Level03PresentationAssets.Load()?.ObjectiveFont;
-            if (font) label.font = font;
-            label.alignment = TextAlignmentOptions.Center;
-            label.color = new Color32(255, 211, 74, 255);
             canvas.enabled = false;
         }
 
@@ -103,8 +96,7 @@ namespace BullyingGame.Cinematics
             // The key that started this scene must be released before it can skip.
             if (!StoryInput.Talk.IsPressed()) { armed = true; held = 0; }
             else if (armed) held += Time.unscaledDeltaTime;
-            label.text = held > .08f ? $"Lewati   {Mathf.Min(100, Mathf.RoundToInt(held / HoldTime * 100))}%"
-                : $"Tahan [{StoryInput.TalkKey}]   Lewati";
+            hint.Hold(held / HoldTime);
             pill.alpha = held > 0 ? 1 : Mathf.Lerp(1, .45f, Time.unscaledTime - shownAt - 4);
             if (held >= HoldTime) StartCoroutine(Skip(Active));
         }

@@ -3029,6 +3029,15 @@ Transform:
   - {fileID: 1865845511}
   - {fileID: 53037217}
   - {fileID: 2003643586}
+  - {fileID: 529055521}
+  - {fileID: 292158280}
+  - {fileID: 1834954322}
+  - {fileID: 231390838}
+  - {fileID: 190886372}
+  - {fileID: 589031984}
+  - {fileID: 1435941994}
+  - {fileID: 1362813657}
+  - {fileID: 955384884}
   m_Father: {fileID: 2021827672}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &145877289
@@ -5541,6 +5550,99 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &190886371
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 190886372}
+  - component: {fileID: 190886374}
+  - component: {fileID: 190886373}
+  m_Layer: 0
+  m_Name: Bekal 5 - Direbut
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &190886372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190886371}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.0053769723, y: 0.99080765, z: -0.12867434, w: -0.041403316}
+  m_LocalPosition: {x: -31.26, y: 1.45, z: 17.48646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &190886373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190886371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.6
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &190886374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190886371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 42
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1 &195958804
 GameObject:
   m_ObjectHideFlags: 0
@@ -6687,6 +6789,99 @@ Transform:
   - {fileID: 644543355}
   m_Father: {fileID: 893762032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &231390837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 231390838}
+  - component: {fileID: 231390840}
+  - component: {fileID: 231390839}
+  m_Layer: 0
+  m_Name: Bekal 4 - Bima menolak
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &231390838
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231390837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.026198754, y: 0.9424557, z: -0.07608946, w: 0.32450178}
+  m_LocalPosition: {x: -32.46, y: 1.35, z: 16.98646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &231390839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231390837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.4
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &231390840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231390837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 42
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &232336667
 Mesh:
   m_ObjectHideFlags: 0
@@ -9468,6 +9663,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 291282725}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &292158279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 292158280}
+  - component: {fileID: 292158282}
+  - component: {fileID: 292158281}
+  m_Layer: 0
+  m_Name: Bekal 2 - Dihadang
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &292158280
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292158279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.049259603, y: -0.7053889, z: 0.049259603, w: 0.7053889}
+  m_LocalPosition: {x: -30.11, y: 1.38, z: 14.88646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &292158281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292158279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.4
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &292158282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292158279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 46
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1 &306100318
 GameObject:
   m_ObjectHideFlags: 0
@@ -16446,6 +16734,99 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &529055520
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 529055521}
+  - component: {fileID: 529055523}
+  - component: {fileID: 529055522}
+  m_Layer: 0
+  m_Name: Bekal 1 - Memet dan Raka datang
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &529055521
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529055520}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.009449859, y: -0.7032736, z: 0.009349863, w: 0.7107951}
+  m_LocalPosition: {x: -31.76, y: 1.2, z: 14.53646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &529055522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529055520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.5
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &529055523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529055520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 26
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &534984049
 Mesh:
   m_ObjectHideFlags: 0
@@ -17716,6 +18097,99 @@ Transform:
   - {fileID: 713815122}
   m_Father: {fileID: 890028702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &589031983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 589031984}
+  - component: {fileID: 589031986}
+  - component: {fileID: 589031985}
+  m_Layer: 0
+  m_Name: Bekal 6 - Bima dan Aji kaget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &589031984
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589031983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.040750287, y: 0.716197, z: -0.041966427, w: 0.6954424}
+  m_LocalPosition: {x: -32.66, y: 1.2, z: 14.93646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &589031985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589031983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.5
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &589031986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589031983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 50
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1001 &591046524
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26021,6 +26495,129 @@ Transform:
   - {fileID: 365868435}
   m_Father: {fileID: 893762032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &955384883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 955384884}
+  - component: {fileID: 955384887}
+  - component: {fileID: 955384886}
+  - component: {fileID: 955384885}
+  m_Layer: 0
+  m_Name: Bekal 9 - Menghilang di belakang
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &955384884
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955384883}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.01341911, y: 0.5832165, z: -0.009636468, w: 0.81214875}
+  m_LocalPosition: {x: -60.76, y: 1.3, z: 11.736461}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &955384885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955384883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f38bda98361e1de48a4ca2bd86ea3c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineRotationComposer
+  Composition:
+    ScreenPosition: {x: 0, y: 0}
+    DeadZone:
+      Enabled: 0
+      Size: {x: 0.2, y: 0.2}
+    HardLimits:
+      Enabled: 0
+      Size: {x: 0.8, y: 0.8}
+      Offset: {x: 0, y: 0}
+  CenterOnActivate: 1
+  TargetOffset: {x: 0, y: 0.95, z: 0}
+  Damping: {x: 0.3, y: 0.3}
+  Lookahead:
+    Enabled: 0
+    Time: 0
+    Smoothing: 0
+    IgnoreY: 0
+--- !u!114 &955384886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955384883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.7
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &955384887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955384883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 3306296207427952420}
+    CustomLookAtTarget: 1
+  Lens:
+    FieldOfView: 37
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1 &958010111
 GameObject:
   m_ObjectHideFlags: 0
@@ -27633,28 +28230,64 @@ PlayableDirector:
     value: {fileID: 1063095616}
   m_ExposedReferences:
     m_References:
+    - 71d0ea66efce4b3f97c03fe8c6a76e50: {fileID: 190886374}
+    - f2a43853f4c84a6d90eba4546ae433b7: {fileID: 0}
+    - e2e09ce611254653a85f3e2d35a42199: {fileID: 0}
     - dc028b448bbc851449e1cf8e4ef9c8e9: {fileID: 985546310}
+    - 7f8ed2bef48543ccaeb73e47332157d2: {fileID: 0}
     - 29f87f0ecaf94c69b6489a432fee411a: {fileID: 1405775336}
+    - 4cc13e3b3ab7459684ceb8c90e2a53df: {fileID: 0}
+    - 35b71ee68dad4b6eac4d0bdd701b2f61: {fileID: 0}
     - 2fa75f9e2e1879b45b9cd8bb2c67312b: {fileID: 523195112}
     - dbf14dc1caee7bf47bb4b82d6ffc9f90: {fileID: 613067766}
+    - 7443c29e2cb341c9a72af059ad0708d8: {fileID: 0}
+    - fb3de59a96fb4d04abb3f35cd3387a3c: {fileID: 0}
+    - ec1ed160be3c4b9aa07129f6a2e26503: {fileID: 0}
+    - 94d1b4ed398d456cbaf07ee6a01bdb11: {fileID: 955384887}
+    - 3ca9096562b24eb1b7483161d811b4f1: {fileID: 0}
+    - e64883d58b94434bb6724c75d1a9e0ea: {fileID: 529055523}
+    - d56e270c590e4701a557da1c08988f77: {fileID: 292158282}
+    - ca1fba8dd2854db8a8b73ab04c5415d7: {fileID: 0}
+    - 20ab0fe8adcd40cab026ad56aa54bff7: {fileID: 0}
     - d0e05fc9c86f02a41a081db4886b417e: {fileID: 1056442456}
+    - 26558af7d72b46cc9662eb0c32125d3d: {fileID: 0}
+    - 25e7f22b25564198a2a731efea972290: {fileID: 0}
     - bb59c1ebdbf99b3469491b891aff8f34: {fileID: 1405775336}
+    - e60d8b1f154046cb85b27b7f5c0d1358: {fileID: 231390840}
+    - 74eb624bb4cd4b849b0b0b070c3fb165: {fileID: 0}
     - 2380a1d002d3e1447a7692340b2eea08: {fileID: 596826001}
+    - 65c49e885352401287ff00b3af32d50a: {fileID: 0}
     - 89e1ba63cca0d664cbc816f32a1d98c5: {fileID: 0}
     - 8f50c94e03924bf0a15e10fcf714e34e: {fileID: 2003643587}
     - fd81bbf66a7c92a41a11626e4cbae710: {fileID: 2023996}
     - 5647c91b252b03240b1efe0f17575c50: {fileID: 0}
+    - f17adcc17b2444abb473eafaa10422a8: {fileID: 0}
+    - c21603b8c8bc45a9ac0af69391ed9bef: {fileID: 0}
+    - 453fd977322646a3abc0c4434a67367d: {fileID: 0}
     - 21385e773504ced4ea9b853839ee6d71: {fileID: 636650055}
+    - d6988e3c6546494cbfed2ca4f549abc3: {fileID: 0}
     - 8a92ad02eb100b04eb101ce3d6f042d8: {fileID: 1263827341}
     - fd4e10800aa80d147b6a0bfb71dc46c3: {fileID: 1730461829}
     - c83b7004ed1cd3143b1d2cc367ab7079: {fileID: 53037218}
+    - be6048d634e741d8815f03ffc5115e54: {fileID: 0}
     - 188c393166671544382cd95f8474845f: {fileID: 1865845510}
+    - 22d96e31e5e74569b3469d872147685d: {fileID: 1435941996}
+    - c9e5fa36713b40cb8097bfec4aab4b83: {fileID: 1362813660}
+    - a9c17d44acc8412ea1613b358fe01a07: {fileID: 0}
     - 50d55f3d816616d4098973c9dda182e6: {fileID: 636650055}
+    - ee5caf4382f24f2486d7aa151e2dd4ce: {fileID: 589031986}
+    - 6fcb0abf26e04f57b6855494cf4ef403: {fileID: 0}
+    - 76b28fab4ad148018f808891a8ef94f2: {fileID: 0}
+    - 21c2187795004441ba6fb017c3bfd7a7: {fileID: 0}
+    - 60d8313411c24fe9829b78bc62175b46: {fileID: 0}
+    - 2d229585a42541e68059aa164b0d2600: {fileID: 1834954324}
     - e56c7bfb79528cc4782990f4d7836fc6: {fileID: 613067766}
     - 269a60d01610eef4aa837f60585c48f4: {fileID: 1794487886}
     - 8a62c7f326f3c9445a14bd32eb2890ed: {fileID: 1730461829}
     - c64cd6210d322554d84683da57fe5e0c: {fileID: 53037218}
     - b5da2bdd71a353b479e715ec04eb5d55: {fileID: 1405775336}
+    - 713a36dd95144e5687b11bbe6113a0d9: {fileID: 0}
+    - b2ed16dda397463a9dc317e9af85d369: {fileID: 0}
     - 3258e1063907c864bb61f1a719260921: {fileID: 1730461829}
 --- !u!114 &1036656404
 MonoBehaviour:
@@ -27673,6 +28306,207 @@ MonoBehaviour:
   memetLunchBox: {fileID: 1617001009}
   rakaBottle: {fileID: 1624200669}
   transferTime: 28.05
+  acting:
+  - actor: {fileID: 463823403}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 16
+    end: 22.6
+    fade: 0.35
+  - actor: {fileID: 993106227}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 16.2
+    end: 22.7
+    fade: 0.35
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 463823403}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 18.4
+    end: 27.4
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 463823403}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 18.8
+    end: 24.6
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 24.5
+    end: 26.2
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 463823403}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 26.1
+    end: 28.9
+    fade: 0.35
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 8
+    start: 32.7
+    end: 35.4
+    fade: 0.4
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 6
+    start: 32.45
+    end: 35.4
+    fade: 0.4
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 6
+    start: 15.5
+    end: 18.6
+    fade: 0.3
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 5
+    start: 15.5
+    end: 18.8
+    fade: 0.3
+  - actor: {fileID: 463823403}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 23.3
+    end: 28.9
+    fade: 0.35
+  - actor: {fileID: 993106227}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 23.4
+    end: 27.7
+    fade: 0.35
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 13
+    start: 27.35
+    end: 28.75
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 10
+    start: 27.75
+    end: 28.9
+    fade: 0.3
+  - actor: {fileID: 463823403}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 9
+    start: 28.8
+    end: 32.6
+    fade: 0.25
+  - actor: {fileID: 993106227}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 4
+    start: 28.4
+    end: 32.6
+    fade: 0.4
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 463823403}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 28.9
+    end: 31.3
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 463823403}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 29.2
+    end: 31.1
+    fade: 0.35
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 5960615851053300184}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 31.2
+    end: 32.3
+    fade: 0.3
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 8863785789436921182}
+    yaw: 0
+    pitch: 0
+    lean: 0
+    start: 31
+    end: 32.1
+    fade: 0.3
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: 75
+    pitch: 0
+    lean: 0
+    start: 32.95
+    end: 34.3
+    fade: 0.3
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 7
+    start: 35.3
+    end: 39.2
+    fade: 0.1
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: 0
+    pitch: 0
+    lean: 5
+    start: 35.3
+    end: 39.2
+    fade: 0.1
+  - actor: {fileID: 8863785789436921182}
+    lookAt: {fileID: 0}
+    yaw: -105
+    pitch: 0
+    lean: 0
+    start: 35.45
+    end: 37.5
+    fade: 0.35
+  - actor: {fileID: 5960615851053300184}
+    lookAt: {fileID: 0}
+    yaw: -70
+    pitch: 0
+    lean: 0
+    start: 36.3
+    end: 37.2
+    fade: 0.3
 --- !u!43 &1039448314
 Mesh:
   m_ObjectHideFlags: 0
@@ -37555,6 +38389,119 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &1362813656
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1362813657}
+  - component: {fileID: 1362813660}
+  - component: {fileID: 1362813659}
+  - component: {fileID: 1362813658}
+  m_Layer: 0
+  m_Name: Bekal 8 - Kabur
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1362813657
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362813656}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.018129563, y: 0.64544743, z: -0.015327658, w: 0.7634357}
+  m_LocalPosition: {x: -36.91, y: 1.05, z: 14.13646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1362813658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362813656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b617507da6d07e749b7efdb34e1173e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
+  TrackerSettings:
+    BindingMode: 4
+    PositionDamping: {x: 0.25, y: 0.6, z: 0.5}
+    AngularDampingMode: 0
+    RotationDamping: {x: 1, y: 1, z: 1}
+    QuaternionDamping: 1
+  FollowOffset: {x: -4.1, y: 1.15, z: -1.5}
+--- !u!114 &1362813659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362813656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 1
+  FrequencyGain: 1.2
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &1362813660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362813656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 3306296207427952420}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 46
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &1367764562
 Mesh:
   m_ObjectHideFlags: 0
@@ -39678,6 +40625,99 @@ Transform:
   - {fileID: 1849589798}
   m_Father: {fileID: 825847886}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1435941993
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1435941994}
+  - component: {fileID: 1435941996}
+  - component: {fileID: 1435941995}
+  m_Layer: 0
+  m_Name: Bekal 7 - Memet pamer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1435941994
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435941993}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.04239884, y: -0.71921825, z: 0.044060886, w: 0.69208825}
+  m_LocalPosition: {x: -30.26, y: 1.3, z: 14.85646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1435941995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435941993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.5
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &1435941996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435941993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 42
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &1445546047
 Mesh:
   m_ObjectHideFlags: 0
@@ -54001,6 +55041,99 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &1834954321
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1834954322}
+  - component: {fileID: 1834954324}
+  - component: {fileID: 1834954323}
+  m_Layer: 0
+  m_Name: Bekal 3 - Memet minta bekal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1834954322
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834954321}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.028757224, y: 0.9337568, z: -0.07709026, w: -0.34832227}
+  m_LocalPosition: {x: -30.36, y: 1.35, z: 17.08646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 145641505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1834954323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834954321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0.4
+  FrequencyGain: 0.6
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &1834954324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834954321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: -10
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 46
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!43 &1836851670
 Mesh:
   m_ObjectHideFlags: 0

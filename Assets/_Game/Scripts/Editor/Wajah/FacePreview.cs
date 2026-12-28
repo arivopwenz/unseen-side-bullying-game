@@ -13,8 +13,16 @@ namespace BullyingGame.EditorTools
             ("diam", new (string, float)[0]),
             ("kedip", new[] { ("Kedip_L", 1f), ("Kedip_R", 1f) }),
             ("bicara", new[] { ("MulutA", 1f) }),
-            ("senang", new[] { ("MataSenyum", 1f), ("Senyum", 1f), ("MulutA", .7f), ("AlisNaik", .5f) }),
-            ("marah", new[] { ("AlisMarah", 1f), ("Cemberut", 1f), ("Kedip_L", .2f), ("Kedip_R", .2f) })
+            ("senyum", new[] { ("Senyum", 1.6f), ("AlisNaik", .4f) }),
+            ("senang", new[] { ("Senyum", 1.3f), ("MataSenyum", 1f), ("AlisNaik", .7f), ("MulutA", .55f) }),
+            ("marah", new[] { ("AlisMarah", 1.6f), ("Cemberut", 1.3f), ("Kedip_L", .2f), ("Kedip_R", .2f) }),
+            ("sedih", new[] { ("AlisSedih", 1.6f), ("Cemberut", 1.5f), ("Kedip_L", .35f), ("Kedip_R", .35f) }),
+            ("kaget", new[] { ("MataLebar", 1.4f), ("AlisNaik", 1.5f), ("MulutO", .9f) }),
+            ("panik", new[] { ("AlisSedih", 1.7f), ("AlisNaik", .6f), ("MataLebar", 1.3f), ("Cemberut", 1.1f), ("MulutA", .25f), ("MulutE", .6f) }),
+            ("khawatir", new[] { ("AlisSedih", 1.4f), ("AlisNaik", .3f), ("Cemberut", .9f), ("MataLebar", .3f) }),
+            ("mengejek", new[] { ("Senyum", 1.6f), ("AlisMarah", 1.1f), ("Kedip_L", .35f), ("Kedip_R", .35f) }),
+            ("kecewa", new[] { ("AlisSedih", 1.1f), ("Cemberut", 1.6f), ("Kedip_L", .5f), ("Kedip_R", .5f) }),
+            ("lega", new[] { ("Senyum", 1.4f), ("AlisSedih", .9f), ("Kedip_L", .15f), ("Kedip_R", .15f) })
         };
 
         public static void Shoot(string character, string file, int size = 300, Texture2D skinTexture = null)
