@@ -176,6 +176,7 @@ namespace BullyingGame.Core
             if (mr.GetComponentInParent<BullyingGame.Interaction.SwingDoor>() != null) return true;
             if (mr.GetComponentInParent<BullyingGame.Interaction.IInteractable>() != null) return true;
             if (mr.GetComponentInParent<Canvas>() != null) return true;
+            if (mr.GetComponentInParent<CarriedProp>() != null) return true;
 
             string n = mr.name.ToLowerInvariant();
             if (n.Contains("ground") || n.Contains("terrain") || n.Contains("floor") || n.Contains("lantai") || n.Contains("sky") || n.Contains("dinding") || n.Contains("wall"))

@@ -50,7 +50,6 @@ namespace BullyingGame.LevelOne
         Transform dynamicMinimapAnchor;
         LevelOneSaveData dayTwoProgress;
         Action closePuzzle, cancelModal;
-        ScrollRect journalScroll;
         [Header("Keep the project's existing quest HUD")]
         [SerializeField] private bool useExistingHUD;
         [SerializeField] private Sprite questObjectiveBackground;
@@ -746,7 +745,6 @@ namespace BullyingGame.LevelOne
             }
             HideCardArtwork();
             cancelModal = null;
-            journalScroll = null;
             controlHelp = null;
             puzzleHelp = null;
             if (modal == null) return;
@@ -770,12 +768,6 @@ namespace BullyingGame.LevelOne
         {
             if (pauseCanvas != null && pauseCanvas.TryCloseTutorial()) return;
             cancelModal?.Invoke();
-        }
-
-        public void ScrollJournal(float delta)
-        {
-            if (journalScroll != null && Mathf.Abs(delta) > .001f)
-                journalScroll.verticalNormalizedPosition = Mathf.Clamp01(journalScroll.verticalNormalizedPosition + delta);
         }
 
         public void ShowLines(string[] lines, Action finished)
@@ -1759,29 +1751,15 @@ namespace BullyingGame.LevelOne
             }
             Select(firstFreeTile != null ? firstFreeTile : check);
         }
-        public void ShowJournal(string body, Action close)
-        {
-            var panel = Modal("JURNAL • TUJUAN, PETUNJUK & PEMBELAJARAN");
-            var viewport = StoryOverlay.Rect(panel, "Viewport", new Vector2(0, 5), new Vector2(1100, 590));
-            viewport.gameObject.AddComponent<Image>().color = Color.clear; viewport.gameObject.AddComponent<RectMask2D>();
-            var scroll = journalScroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped;
-            var text = Text(viewport, "Entries", string.IsNullOrEmpty(body) ? "Catatan akan muncul saat Aji memahami kejadian." : body, Vector2.zero, new Vector2(1060, 590), 26);
-            var rect = text.rectTransform; rect.anchorMin = new Vector2(0, 1); rect.anchorMax = new Vector2(1, 1); rect.pivot = new Vector2(.5f, 1); rect.anchoredPosition = Vector2.zero; rect.sizeDelta = new Vector2(-30, 590);
-            text.ForceMeshUpdate(); rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(590, text.preferredHeight + 30));
-            scroll.viewport = viewport; scroll.content = rect;
-            cancelModal = close;
-            var back = StoryOverlay.Button(panel, "Kembali", new Vector2(400, -345), new Vector2(260, 65), close);
-            Select(back);
-        }
         TMP_Text controlHelp, puzzleHelp;
         string controlsText, submitPrompt;
         static string FormatControl(string input, string action) =>
             string.IsNullOrEmpty(input) ? action : $"[{input}] {action}";
 
         public void SetControlPrompts(string move, string look, string sprint, string jump,
-            string interact, string journal, string pause, string submit)
+            string interact, string pause, string submit)
         {
-            controlsText = string.Join("\n", new[] { move, look, sprint, jump, interact, journal, pause }
+            controlsText = string.Join("\n", new[] { move, look, sprint, jump, interact, pause }
                 .Where(label => !string.IsNullOrEmpty(label)));
             submitPrompt = submit;
             if (controlHelp != null) controlHelp.text = controlsText;

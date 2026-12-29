@@ -29,6 +29,15 @@ namespace BullyingGame.LevelOne
         [SerializeField] private PlayableDirector libraryEncounter;
         [SerializeField] private Animator timelineMemet;
         [SerializeField] private Transform libraryMemetMover;
+        [Tooltip("Kamera depan Aji saat kaget mendengar Memet.")]
+        [SerializeField] private CinemachineCamera ajiStartleCamera;
+        [SerializeField] private AnimationClip ajiStartleClip;
+        [Tooltip("Jalur lari Memet dari balik rak, relatif ke induk mover. Titik akhirnya Library Memet End Local.")]
+        [SerializeField] private Vector3[] memetRushPath =
+        {
+            new(31.77f, .01f, -52.55f), new(31.79f, .01f, -51.95f), new(31.70f, .01f, -51.45f), new(31.35f, .01f, -51.12f),
+            new(30.95f, .01f, -50.88f), new(30.37f, .01f, -50.60f), new(29.60f, .01f, -50.54f)
+        };
         [SerializeField] private Vector3 libraryMemetEndLocal = new Vector3(28.6900005f, .00819456577f, -50.4900017f);
         [SerializeField] private CinemachineCamera libraryQuizCamera;
         private PrioritySettings libraryQuizPreviousPriority;
@@ -883,23 +892,170 @@ namespace BullyingGame.LevelOne
             var view = director.LibraryView;
             view.HideModal();
             view.SetGameplayVisible(false);
-            bool playArrival = !libraryEncounterSeen && libraryEncounter != null &&
-                libraryEncounter.playableAsset != null && libraryEncounter.isActiveAndEnabled && timelineMemet != null;
-            yield return PrepareMemetEncounter(playArrival);
-
-            if (playArrival)
+            if (!libraryEncounterSeen && timelineMemet != null && libraryMemetMover != null && libraryQuizCamera != null)
+                StartCoroutine(MemetRushesIn());      // The first line opens right away, over the rush.
+            else
             {
-                while (libraryEncounter.state == PlayState.Playing &&
-                       libraryEncounter.time < libraryEncounter.duration - .001)
-                    yield return null;
-                Vector3 localPosition = libraryMemet.localPosition;
-                Quaternion localRotation = libraryMemet.localRotation;
-                Quaternion moverRotation = libraryMemetMover != null ? libraryMemetMover.localRotation : Quaternion.identity;
-                libraryEncounter.Stop();
-                if (libraryMemetMover != null)
-                    libraryMemetMover.SetLocalPositionAndRotation(libraryMemetEndLocal, moverRotation);
-                libraryMemet.SetLocalPositionAndRotation(localPosition, localRotation);
+                yield return PrepareMemetEncounter();
+                RememberMemetSpot();
+                BeginLibraryQuizShot();
             }
+            view.ShowLines(new[] { "Memet: Tunggu, Ji. Radit belum selesai ngerjain rangkumanku." }, () =>
+                director.LibraryView.ShowQuestIntro(null,
+                    "Bantu Radit mendapat kacamatanya. Jawab dengan tenang tanpa mengejek Memet.",
+                    () => LibraryQuestion(0, 3, libraryChoiceSeconds), chooseResponse: true));
+        }
+
+        const float ReactionSeconds = .95f, RushStartsAt = .7f, RushSpeed = 3.9f;
+        bool memetArriving;
+
+        // "Tunggu, Ji!" makes Aji jump, then the shot cuts to Memet running out from behind the shelf.
+        IEnumerator MemetRushesIn()
+        {
+            memetArriving = true;
+            var aji = director.Player.transform;
+            var ajiFace = aji.GetComponentInChildren<BullyingGame.NPC.FaceController>();
+            var memetFace = timelineMemet.GetComponentInChildren<BullyingGame.NPC.FaceController>(true);
+            var previousOverride = CinemachineCore.GetBlendOverride;
+            CinemachineBlendDefinition CutToShot(ICinemachineCamera from, ICinemachineCamera to,
+                CinemachineBlendDefinition fallback, Object owner) =>
+                ReferenceEquals(to, libraryQuizCamera) || (ajiStartleCamera != null && ReferenceEquals(to, ajiStartleCamera))
+                    ? new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f)
+                    : previousOverride != null ? previousOverride(from, to, fallback, owner) : fallback;
+            CinemachineCore.GetBlendOverrideDelegate scopedOverride = CutToShot;
+            CinemachineCore.GetBlendOverride = scopedOverride;
+            var startlePriority = ajiStartleCamera != null ? ajiStartleCamera.Priority : default;
+            try
+            {
+                if (ajiStartleCamera != null)
+                {
+                    ajiStartleCamera.PreviousStateIsValid = false;
+                    ajiStartleCamera.Priority = 1100;
+                }
+                BeginLibraryQuizShot();
+                if (ajiFace) ajiFace.SetMood(BullyingGame.NPC.FaceMood.Kaget);
+                StartCoroutine(StartleAji(aji));
+                float reaction = ajiStartleCamera != null ? ReactionSeconds : 0f;
+                float rush = ajiStartleCamera != null ? RushStartsAt : 0f;
+                for (float t = 0f; t < rush; t += Time.deltaTime) yield return null;
+
+                if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
+                libraryMemet = timelineMemet.transform;
+                libraryMemet.SetLocalPositionAndRotation(memetModelLocalPosition, memetModelLocalRotation);
+                libraryMemetMover.localPosition = memetRushPath[0];
+                timelineMemet.gameObject.SetActive(true);
+                timelineMemet.SetBool("Grounded", true);
+                if (memetFace) memetFace.SetMood(BullyingGame.NPC.FaceMood.Marah);
+
+                var parent = libraryMemetMover.parent;
+                Vector3 World(int i)
+                {
+                    Vector3 local = i < memetRushPath.Length ? memetRushPath[i] : libraryMemetEndLocal;
+                    return parent != null ? parent.TransformPoint(local) : local;
+                }
+                int count = memetRushPath.Length + 1;
+                float remaining = 0f;
+                for (int i = 1; i < count; i++) remaining += Vector3.Distance(World(i - 1), World(i));
+                libraryMemetMover.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(World(1) - World(0), Vector3.up));
+                int next = 1;
+                float elapsed = rush;
+                while (next < count)
+                {
+                    // Full run, then he digs in his heels over the last metre.
+                    float speed = Mathf.Clamp(Mathf.Sqrt(14f * remaining), .7f, RushSpeed);
+                    float move = Mathf.Min(speed * Time.deltaTime, remaining);
+                    remaining -= move;
+                    Vector3 position = libraryMemetMover.position;
+                    while (next < count)
+                    {
+                        float gap = Vector3.Distance(position, World(next));
+                        if (gap > move) { position = Vector3.MoveTowards(position, World(next), move); break; }
+                        position = World(next++);
+                        move -= gap;
+                    }
+                    Vector3 heading = Vector3.ProjectOnPlane(position - libraryMemetMover.position, Vector3.up);
+                    libraryMemetMover.position = position;
+                    if (heading.sqrMagnitude > .000001f)
+                        libraryMemetMover.rotation = Quaternion.RotateTowards(libraryMemetMover.rotation,
+                            Quaternion.LookRotation(heading), 420f * Time.deltaTime);
+                    timelineMemet.SetFloat(Speed, speed);
+                    elapsed += Time.deltaTime;
+                    if (ajiStartleCamera != null && elapsed >= reaction) ajiStartleCamera.Priority = startlePriority;
+                    yield return null;
+                }
+
+                var facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(aji.position - libraryMemetMover.position, Vector3.up));
+                for (float speed = .7f; speed > 0f || Quaternion.Angle(libraryMemetMover.rotation, facing) > .1f;)
+                {
+                    speed = Mathf.MoveTowards(speed, 0f, 5f * Time.deltaTime);
+                    timelineMemet.SetFloat(Speed, speed);
+                    libraryMemetMover.rotation = Quaternion.RotateTowards(libraryMemetMover.rotation, facing, 200f * Time.deltaTime);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                if (ajiStartleCamera != null) ajiStartleCamera.Priority = startlePriority;
+                if (CinemachineCore.GetBlendOverride == scopedOverride)
+                    CinemachineCore.GetBlendOverride = previousOverride;
+                if (ajiFace) ajiFace.ClearMood();
+                if (memetFace) memetFace.ClearMood();
+                memetArriving = false;
+            }
+            RememberMemetSpot();
+        }
+
+        IEnumerator StartleAji(Transform aji)
+        {
+            const float hopSeconds = .24f, hopHeight = .11f, hopBack = .2f;
+            const float clipStart = 1.35f, clipSpeed = 1.7f, clipSeconds = 1.7f;
+            var controller = aji.GetComponent<CharacterController>();
+            var animator = aji.GetComponentInChildren<Animator>();
+            // The camera cut hides him being put on the mark; he hops back onto it.
+            Vector3 mark = libraryEncounterPoint ? libraryEncounterPoint.position : aji.position;
+            mark.y = aji.position.y;
+            bool collides = controller && controller.enabled;
+            if (collides) controller.enabled = false;
+            aji.SetPositionAndRotation(mark + Vector3.right * hopBack, Quaternion.LookRotation(Vector3.right));
+            if (collides) controller.enabled = true;
+
+            var model = animator && animator.transform != aji ? animator.transform : null;
+            Vector3 modelPosition = model ? model.localPosition : Vector3.zero;
+            var graph = default(PlayableGraph);
+            var output = default(UnityEngine.Animations.AnimationPlayableOutput);
+            if (ajiStartleClip != null && animator)
+            {
+                graph = PlayableGraph.Create("Aji - kaget");
+                output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "Aji", animator);
+                var clip = UnityEngine.Animations.AnimationClipPlayable.Create(graph, ajiStartleClip);
+                clip.SetTime(clipStart);
+                clip.SetSpeed(clipSpeed);
+                output.SetSourcePlayable(clip);
+                output.SetWeight(0f);
+                graph.Play();
+            }
+            try
+            {
+                for (float t = 0f; t < clipSeconds; t += Time.deltaTime)
+                {
+                    float hop = Mathf.Clamp01(t / hopSeconds);
+                    if (controller && controller.enabled)
+                        controller.Move(Vector3.ProjectOnPlane(mark + Vector3.right * (hopBack * (1f - hop)) - aji.position, Vector3.up));
+                    if (model) model.localPosition = modelPosition + Vector3.up * (hopHeight * 4f * hop * (1f - hop));
+                    if (graph.IsValid())
+                        output.SetWeight(Mathf.SmoothStep(0f, 1f, t / .1f) * Mathf.SmoothStep(0f, 1f, (clipSeconds - t) / .45f));
+                    yield return null;
+                }
+            }
+            finally
+            {
+                if (model) model.localPosition = modelPosition;
+                if (graph.IsValid()) graph.Destroy();
+            }
+        }
+
+        void RememberMemetSpot()
+        {
             if (!libraryEncounterSeen && libraryMemet != null)
             {
                 libraryMemetEndPosition = libraryMemet.position;
@@ -907,30 +1063,15 @@ namespace BullyingGame.LevelOne
                 libraryEncounterSeen = true;
             }
             director.Save();
-            BeginLibraryQuizShot();
-            view.ShowLines(new[] { "Memet: Tunggu, Ji. Radit belum selesai ngerjain rangkumanku." }, () =>
-                director.LibraryView.ShowQuestIntro(null,
-                    "Bantu Radit mendapat kacamatanya. Jawab dengan tenang tanpa mengejek Memet.",
-                    () => LibraryQuestion(0, 3, libraryChoiceSeconds), chooseResponse: true));
         }
 
-        IEnumerator PrepareMemetEncounter(bool playArrival)
+        IEnumerator PrepareMemetEncounter()
         {
             if (libraryQuizCamera != null) yield return TurnToLibraryCamera();
             else if (libraryMemet != null) BeginShot(libraryMemet);
 
             if (libraryEncounterSeen && libraryMemet != null)
                 PlaceMemetAtEncounterEnd();
-            else if (playArrival)
-            {
-                if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
-                timelineMemet.gameObject.SetActive(true);
-                libraryMemet = timelineMemet.transform;
-                libraryEncounter.extrapolationMode = DirectorWrapMode.Hold;
-                libraryEncounter.time = 0;
-                libraryEncounter.Play();
-                yield return null;
-            }
             else if (libraryMemet != null)
             {
                 var stand = libraryEncounterPoint != null ? libraryEncounterPoint.position :
@@ -1060,6 +1201,7 @@ namespace BullyingGame.LevelOne
         {
             director.LibraryView.HideModal();
             director.LibraryView.SetGameplayVisible(false);
+            while (memetArriving) yield return null;
 
             if (libraryMemet != null)
             {

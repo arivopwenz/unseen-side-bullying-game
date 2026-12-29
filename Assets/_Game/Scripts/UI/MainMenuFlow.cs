@@ -49,7 +49,7 @@ namespace BullyingGame.UI
             }
             if (statusText != null) statusText.text = SaveManager.Instance.LastError ?? (SaveManager.Instance.CurrentData.campaignCompleted
                 ? "Cerita selesai. Dukungan dan pemantauan sekolah berlanjut."
-                : "Aji • 5 chapter • 15 misi\nWASD bergerak • Mouse kamera • E interaksi • Tab jurnal • M peta • Esc jeda");
+                : "Aji • 5 chapter • 15 misi\nWASD bergerak • Mouse kamera • E interaksi • M peta • Esc jeda");
             if (newGameButton != null)
                 EventSystem.current?.SetSelectedGameObject(newGameButton.gameObject);
         }

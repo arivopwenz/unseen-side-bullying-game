@@ -39,6 +39,7 @@ namespace BullyingGame.Prologue
         private bool ready;
 
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? gameObject.name : displayName;
+        internal Sprite ListPortrait => dialogueCanvas != null ? dialogueCanvas.PortraitOf(DisplayName) : null;
         public string GetPromptText() => "Bicara dengan " + DisplayName;
         public bool CanInteract() => isActiveAndEnabled && flow != null && flow.CanTalk(this);
         public void Interact(GameObject interactor)

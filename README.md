@@ -5,7 +5,7 @@ Implementasi terbaru mengikuti [PRD 1.1, 19 Oktober 2026](document/PRD_The_Unsee
 
 Jalankan dari scene `Assets/_Game/Scenes/00_Bootstrap/00_Bootstrap.unity` pada Unity 6000.6.3f1. Build Windows tersedia secara lokal di `Builds/WindowsPRD11/TheUnseenSide.exe`; distribusikan seluruh folder build, bukan hanya berkas EXE. Folder build dan log tidak disimpan di Git.
 
-Kontrol: WASD berjalan, Shift lari ringan, mouse mengatur kamera, E berinteraksi, J jurnal, M peta, Esc jeda/tutup panel. Enter atau tombol Lanjut membaca dialog; tombol arah dan Enter memilih respons/menu. Menu Pengaturan menyediakan volume, ukuran teks, sensitivitas kamera, pembalikan vertikal, dan teks langsung lengkap.
+Kontrol: WASD berjalan, Shift lari ringan, mouse mengatur kamera, E berinteraksi, M peta, Esc jeda/tutup panel. Enter atau tombol Lanjut membaca dialog; tombol arah dan Enter memilih respons/menu. Menu Pengaturan menyediakan volume, ukuran teks, sensitivitas kamera, pembalikan vertikal, dan teks langsung lengkap.
 
 Checkpoint tersimpan setelah tujuan yang selesai dan pada akhir chapter. **Lanjutkan** memuat checkpoint terakhir; keluar di tengah percakapan mengulang percakapan tersebut. **Mulai baru** meminta konfirmasi. Jawaban refleksi pertama tetap tercatat walau pemain mencoba memperbaikinya; jawaban salah tidak mengunci ending.
 

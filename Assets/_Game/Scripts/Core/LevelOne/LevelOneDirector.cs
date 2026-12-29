@@ -33,10 +33,7 @@ namespace BullyingGame.LevelOne
         public bool UsesExistingFlow => useExistingFlow;
         public event Action ProgressChanged;
         [Header("Rebindable UI actions")]
-        [SerializeField] private InputAction journalAction = new InputAction("Journal", InputActionType.Button, "<Keyboard>/tab");
-        readonly InputAction gamepadJournal = new InputAction("Gamepad Journal", InputActionType.Button, "<Gamepad>/select");
         readonly InputAction gamepadCancel = new InputAction("Gamepad Cancel", InputActionType.Button, "<Gamepad>/buttonEast");
-        readonly InputAction gamepadScroll = new InputAction("Gamepad Journal Scroll", InputActionType.Value, "<Gamepad>/rightStick/y");
         [SerializeField] private InputAction cardOne = new InputAction("CardOne", InputActionType.Button, "<Keyboard>/1");
         [SerializeField] private InputAction cardTwo = new InputAction("CardTwo", InputActionType.Button, "<Keyboard>/2");
         [SerializeField] private InputAction cardThree = new InputAction("CardThree", InputActionType.Button, "<Keyboard>/3");
@@ -59,7 +56,6 @@ namespace BullyingGame.LevelOne
         public string InteractPrompt { get; private set; }
         internal bool HoldingInteract => input.Movement.Interact.IsPressed();
         public string PausePrompt { get; private set; }
-        public string JournalPrompt { get; private set; }
 
         void RefreshPrompts()
         {
@@ -67,7 +63,6 @@ namespace BullyingGame.LevelOne
             var device = promptDevice.Device;
             InteractPrompt = InputPromptResolver.Label(input.Movement.Interact, device);
             PausePrompt = InputPromptResolver.Label(input.Movement.Pause, device);
-            JournalPrompt = InputPromptResolver.Label(device is Gamepad ? gamepadJournal : journalAction, device);
             var ui = EventSystem.current?.GetComponent<InputSystemUIInputModule>();
             var submit = InputPromptResolver.Label(ui?.submit?.action, device);
             view.SetControlPrompts(
@@ -76,7 +71,6 @@ namespace BullyingGame.LevelOne
                 FormatPrompt(input.Movement.Sprint, "Lari"),
                 FormatPrompt(input.Movement.Jump, "Lompat"),
                 device is Gamepad ? $"[{InteractPrompt}] Objek   [{StoryInput.TalkKey}] Bicara" : FormatPrompt(input.Movement.Interact, "Interaksi"),
-                string.IsNullOrEmpty(JournalPrompt) ? "" : $"[{JournalPrompt}] Jurnal",
                 string.IsNullOrEmpty(PausePrompt) ? "" : $"[{PausePrompt}] Jeda",
                 submit);
             string FormatPrompt(InputAction action, string caption)
@@ -99,8 +93,8 @@ namespace BullyingGame.LevelOne
             input = new GameInputActions();
             input.Movement.Interact.Enable();
             input.Movement.Pause.Enable();
-            journalAction.Enable(); cardOne.Enable(); cardTwo.Enable(); cardThree.Enable();
-            gamepadJournal.Enable(); gamepadCancel.Enable(); gamepadScroll.Enable();
+            cardOne.Enable(); cardTwo.Enable(); cardThree.Enable();
+            gamepadCancel.Enable();
             promptDevice = new ActiveInputDeviceTracker();
             promptDevice.Changed += RefreshPrompts;
         }
@@ -261,11 +255,9 @@ namespace BullyingGame.LevelOne
                 if (StoryInput.TalkPressed) { view.AdvanceDialogue(); return; }
                 if ((!view.HasDialoguePages && gamepadCancel.WasPressedThisFrame()) || input.Movement.Pause.WasPressedThisFrame())
                     view.CancelModal();
-                if (IsModal) view.ScrollJournal(gamepadScroll.ReadValue<float>() * Time.unscaledDeltaTime);
                 return;
             }
-            if (journalAction.WasPressedThisFrame() || gamepadJournal.WasPressedThisFrame()) ShowJournal();
-            else if (input.Movement.Pause.WasPressedThisFrame()) ShowPause();
+            if (input.Movement.Pause.WasPressedThisFrame()) ShowPause();
             if (IsModal || dismissedFrame == Time.frameCount) return;
             Nearest = points.Where(p => p != null && p.CanInteract() && IsReachable(p)).OrderBy(p => (p.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
             var available = points.Where(p => p != null && IsRelevant(p) && IsReachable(p)).Select(ActionFor).Distinct().Take(3).ToArray();
@@ -490,7 +482,7 @@ namespace BullyingGame.LevelOne
             {
                 AddJournal(content.Reflection); Save();
                 if (IsDayTwo) { CloseModal(); return; }
-                view.ShowLines(new[] { "LEVEL 1 SELESAI — LANGKAH PERTAMA", content.Reflection, "Pelajaran tersimpan di jurnal. TAB untuk membacanya lagi. Level 2 belum diubah oleh implementasi ini." }, CloseModal);
+                view.ShowLines(new[] { "LEVEL 1 SELESAI — LANGKAH PERTAMA", content.Reflection, "Lanjutkan ke level berikutnya." }, CloseModal);
             }
             else CloseModal();
         }
@@ -775,13 +767,6 @@ namespace BullyingGame.LevelOne
             IsDayTwo && Step.id == "report" ? "Temui Bu Ratna bersama Bima." :
             Step.objective + (Searching && !IsDayTwo ? " (" + HeldCount + "/2)" : "");
         public bool HintActive => Searching && Time.unscaledTime - lastProgress > 90;
-        public string JournalText => IsDayTwo
-            ? string.Join("\n\n", Progress.journal) + "\n\nTujuan saat ini: " + Objective
-            : string.Join("\n\n", Progress.journal) + "\n\nBarang: " + (Progress.returned ? "2/2 sudah dikembalikan kepada Bima." : HeldCount + "/2 — " + (Progress.bottleTaken ? "BOTOL-BIMA " : "") + (Progress.lunchTaken ? "BEKAL-BIMA" : "")) + "\n\nTujuan saat ini: " + Objective;
-        public void ShowJournal()
-        {
-            SetModal(GameState.Paused); view.ShowJournal(JournalText, CloseModal);
-        }
         void ShowPauseOverQuestKata()
         {
             view.SetQuestKataPaused(true);
@@ -897,9 +882,7 @@ namespace BullyingGame.LevelOne
         void OnApplicationPause(bool pause) { if (pause && Ready) Save(); }
         void OnDestroy()
         {
-            gamepadJournal.Dispose();
             gamepadCancel.Dispose();
-            gamepadScroll.Dispose();
         }
         void OnDisable()
         {
@@ -916,8 +899,8 @@ namespace BullyingGame.LevelOne
                 input.Dispose();
                 input = null;
             }
-            journalAction.Disable(); cardOne.Disable(); cardTwo.Disable(); cardThree.Disable();
-            gamepadJournal.Disable(); gamepadCancel.Disable(); gamepadScroll.Disable();
+            cardOne.Disable(); cardTwo.Disable(); cardThree.Disable();
+            gamepadCancel.Disable();
         }
     }
 }

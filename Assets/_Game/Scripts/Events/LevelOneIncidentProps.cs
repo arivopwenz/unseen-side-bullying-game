@@ -16,7 +16,7 @@ namespace BullyingGame.LevelOne
         [SerializeField] private double transferTime = 27.85;
         [SerializeField, Min(.01f)] private float transferDuration = .35f;
 
-        private enum Stage { Desk, Reaching, Carrying, Timeline, AfterIncident }
+        private enum Stage { Desk, Reaching, Carrying, Timeline, AfterIncident, Returned }
         private Stage stage;
         private Arm bimaRight, bimaLeft, memetRight, shotBimaRight, shotBimaLeft, shotMemet, shotRaka;
         private PlayableDirector timeline;
@@ -24,6 +24,7 @@ namespace BullyingGame.LevelOne
         private Transform lunchHome, bottleHome;
         private Quaternion lunchRotation, bottleRotation;
         private Vector3 lunchDesk, bottleDesk, lunchCenter, bottleCenter;
+        private float lunchHalfHeight, bottleHalfHeight;
         private float reach;
         private static readonly int Speed = Animator.StringToHash("Speed");
         private Transform spine, head;
@@ -32,6 +33,9 @@ namespace BullyingGame.LevelOne
 
         private void Awake()
         {
+            // Must happen before DistanceRenderCuller collects the props in Start.
+            lunchBox.gameObject.AddComponent<Core.CarriedProp>();
+            bottle.gameObject.AddComponent<Core.CarriedProp>();
             bimaRight = new Arm(bima, true);
             bimaLeft = new Arm(bima, false);
             if (bima != null && bima.isHuman)
@@ -48,12 +52,21 @@ namespace BullyingGame.LevelOne
             bottleRotation = bottle.rotation;
             lunchCenter = MeshCenterOffset(lunchBox);
             bottleCenter = MeshCenterOffset(bottle);
+            lunchHalfHeight = HalfHeight(lunchBox);
+            bottleHalfHeight = HalfHeight(bottle);
         }
 
         private static Vector3 MeshCenterOffset(Transform prop)
         {
             var renderer = prop.GetComponentInChildren<Renderer>();
             return renderer != null ? prop.InverseTransformPoint(renderer.bounds.center) : Vector3.zero;
+        }
+
+        // Both props stand upright on the desk when this is measured.
+        private static float HalfHeight(Transform prop)
+        {
+            var renderer = prop.GetComponentInChildren<Renderer>(true);
+            return renderer != null ? renderer.bounds.extents.y : .1f;
         }
 
         public IEnumerator PickUp()
@@ -183,11 +196,15 @@ namespace BullyingGame.LevelOne
             if (renderer != null) lunchBox.position += Vector3.up * (surface.y - renderer.bounds.min.y);
         }
 
+        /// <summary>Bima has both items back, so this component now poses both of his arms.</summary>
+        internal bool BimaHoldsReturnedItems => stage == Stage.Returned;
+
         public void ReturnLunch()
         {
+            playerLunchHand = null;
             lunchBox.gameObject.SetActive(true);
-            lunchBox.SetParent(bimaLunchGrip, false);
-            lunchBox.localPosition = Vector3.zero;
+            lunchBox.SetParent(bimaLeft.Valid ? bimaLeft.Hand : bimaLunchGrip, true);
+            stage = Stage.Returned;
         }
 
         private void RestoreGameplayProps()
@@ -253,6 +270,38 @@ namespace BullyingGame.LevelOne
                     memetRight.Pose(memetRight.HoldPosition);
                     PositionAtHand(lunchBox, lunchCenter, lunchRotation, memetRight, memetRight, 0f);
                     break;
+                case Stage.Returned:
+                    // Same hands as the end of the handover cutscene: bottle right, lunch left.
+                    RestOnPalm(bimaLeft, lunchBox, lunchCenter, lunchHalfHeight, 0f);
+                    if (bimaRight.Valid && bottle.IsChildOf(bimaRight.Hand))
+                        RestOnPalm(bimaRight, bottle, bottleCenter, bottleHalfHeight, 25f);
+                    break;
+            }
+        }
+
+        // Matches the final pose of BimaHandoffClip, so nothing jumps when the cutscene ends.
+        private static void RestOnPalm(Arm arm, Transform prop, Vector3 center, float halfHeight, float turn)
+        {
+            if (!arm.Valid) return;
+            var forward = arm.Forward;
+            var middle = arm.Shoulder + forward * .38f - Vector3.up * .17f;
+            arm.Pose(middle - forward * .13f - Vector3.up * (halfHeight + .018f));
+            arm.Hand.rotation = Quaternion.LookRotation(Vector3.up, forward);
+            // The idle clip curls the fingers up, straight through whatever rests on the palm.
+            foreach (Transform finger in arm.Hand)
+                if (finger != prop && finger.name.Contains("Hand") && !finger.name.Contains("Thumb"))
+                    StraightenFinger(finger, forward - Vector3.up * .12f);
+            prop.rotation = Quaternion.LookRotation(-forward, Vector3.up) * Quaternion.Euler(-90f, turn, 0f);
+            prop.position = middle - prop.TransformVector(center);
+        }
+
+        private static void StraightenFinger(Transform joint, Vector3 direction)
+        {
+            while (joint.childCount > 0)
+            {
+                var next = joint.GetChild(0);
+                joint.rotation = Quaternion.FromToRotation(next.position - joint.position, direction) * joint.rotation;
+                joint = next;
             }
         }
 
@@ -328,6 +377,8 @@ namespace BullyingGame.LevelOne
             private readonly float side;
             public readonly Transform Hand;
             public bool Valid => Hand != null && upper != null && lower != null;
+            public Vector3 Shoulder => upper.position;
+            public Vector3 Forward => actor.forward;
             public Vector3 HoldPosition => !Valid ? Vector3.zero :
                 upper.position + actor.forward * .21f - Vector3.up * .24f + actor.right * (side * .07f);
             public Vector3 CarryPosition => upper.position + actor.forward * .23f - Vector3.up * .08f + actor.right * (side * .045f);

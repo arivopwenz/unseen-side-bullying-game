@@ -13,7 +13,7 @@ namespace BullyingGame.EditorTools
     /// Berkas .wajah (dibuat Tools/WajahKarakter/export.py) menjadi salinan mesh karakter yang bisa berkedip dan berekspresi.
     /// FBX, rig, dan animasi aslinya tidak diubah.
     /// </summary>
-    [ScriptedImporter(9, "wajah")]
+    [ScriptedImporter(10, "wajah")]
     public sealed class FaceImporter : ScriptedImporter
     {
         private const string Root = "Assets/_Game/Art/Characters/";
@@ -45,6 +45,15 @@ namespace BullyingGame.EditorTools
         // Mesh rapi pengganti isi FBX: normal wajah Bima di FBX mentah menimbulkan bercak di dagu dan hidung.
         private static readonly Dictionary<string, string> Clean = new() { ["BimaBaru"] = Root + "Model/new-bima/Bima.asset" };
 
+        // Mesh jadi dengan UV baru: bentuk, rig, dan ekspresinya sama, tetapi potongan teksturnya berjarak sehingga warnanya tidak bocor
+        // menjadi bercak. Pasangan teksturnya <nama>_halus.png di folder yang sama; keduanya harus diganti bersama.
+        private static readonly Dictionary<string, string> Smooth = new()
+        {
+            ["Aji"] = Root + "Wajah/Halus/Aji.asset",
+            ["Raka"] = Root + "Wajah/Halus/Raka.asset",
+            ["Memet"] = Root + "Wajah/Halus/Memet.asset"
+        };
+
         // Mesh tanpa rangka yang dibekukan dalam sebuah pose: wajah dari model sumber dipindahkan ke kepala pada pose itu.
         private static readonly Dictionary<string, string> Posed = new()
         {
@@ -59,7 +68,7 @@ namespace BullyingGame.EditorTools
             string source = Source(path);
             if (source == null) return Array.Empty<string>();
             string name = Path.GetFileNameWithoutExtension(path);
-            return Clean.TryGetValue(name, out var clean) || Posed.TryGetValue(name, out clean)
+            return Clean.TryGetValue(name, out var clean) || Posed.TryGetValue(name, out clean) || Smooth.TryGetValue(name, out clean)
                 ? new[] { source, Path.ChangeExtension(path, ".png"), clean }
                 : new[] { source, Path.ChangeExtension(path, ".png") };
         }
@@ -82,6 +91,17 @@ namespace BullyingGame.EditorTools
             }
             if (!original) { ctx.LogImportError("Mesh tidak ditemukan di " + source); return; }
 
+            string smoothPath = Smooth.GetValueOrDefault(Path.GetFileNameWithoutExtension(ctx.assetPath));
+            if (smoothPath != null) ctx.DependsOnArtifact(smoothPath);
+            var smooth = smoothPath != null ? AssetDatabase.LoadAssetAtPath<Mesh>(smoothPath) : null;
+            if (smooth)
+            {
+                var copy = Instantiate(smooth);
+                copy.name = "Wajah_" + Path.GetFileNameWithoutExtension(ctx.assetPath);
+                Finish(ctx, copy, renderer, atlas);
+                return;
+            }
+
             var mesh = Build(original, ctx.assetPath, out float matched);
             if (matched < .999f) ctx.LogImportWarning($"{ctx.assetPath}: hanya {matched:P1} titik wajah cocok dengan {source}");
             if (Posed.TryGetValue(Path.GetFileNameWithoutExtension(ctx.assetPath), out var posePath))
@@ -92,7 +112,11 @@ namespace BullyingGame.EditorTools
                 mesh = Repose(mesh, original, pose, out float miss);
                 if (miss > .002f) ctx.LogImportWarning($"{ctx.assetPath}: kepala pada pose meleset {miss:P2} dari tinggi badan");
             }
-            mesh = Slim(mesh);
+            Finish(ctx, Slim(mesh), renderer, atlas);
+        }
+
+        private static void Finish(AssetImportContext ctx, Mesh mesh, Renderer renderer, string atlas)
+        {
             ctx.AddObjectToAsset("mesh", mesh);
             ctx.SetMainObject(mesh);
 

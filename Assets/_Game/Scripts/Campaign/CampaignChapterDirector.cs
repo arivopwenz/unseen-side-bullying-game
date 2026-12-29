@@ -40,9 +40,7 @@ namespace BullyingGame.Campaign
         CampaignChallenges challenges;
         GameInputActions input;
         ActiveInputDeviceTracker device;
-        readonly InputAction journal = new InputAction("Journal", InputActionType.Button);
         readonly InputAction back = new InputAction("Back", InputActionType.Button);
-        readonly InputAction scroll = new InputAction("Scroll Journal", InputActionType.Value, "<Gamepad>/rightStick/y");
         bool[] controlStates;
         bool modal, loading, unreadable, prepared;
         bool saveFailed;
@@ -50,7 +48,7 @@ namespace BullyingGame.Campaign
         Transform markedPoint;
         string chapterHeading;
         int dismissedFrame;
-        string interactLabel, pauseLabel, journalLabel, dodgeLabel;
+        string interactLabel, pauseLabel, dodgeLabel;
 
         public CampaignChapterData Content => content;
         public CampaignProgress Data => data;
@@ -69,8 +67,6 @@ namespace BullyingGame.Campaign
             challenges = GetComponent<CampaignChallenges>();
             BootstrapLauncher.EnsurePersistentSystems();
             if (QuestManager.Instance == null) new GameObject("QuestManager").AddComponent<QuestManager>();
-            journal.AddBinding("<Keyboard>/tab");
-            journal.AddBinding("<Gamepad>/select");
             back.AddBinding("<Keyboard>/escape");
             back.AddBinding("<Gamepad>/buttonEast");
         }
@@ -79,7 +75,7 @@ namespace BullyingGame.Campaign
             input = new GameInputActions();
             input.Movement.Interact.Enable();
             input.Movement.Pause.Enable();
-            journal.Enable(); back.Enable(); scroll.Enable();
+            back.Enable();
             device = new ActiveInputDeviceTracker();
             device.Changed += RefreshPrompts;
         }
@@ -155,14 +151,12 @@ namespace BullyingGame.Campaign
                 }
                 if (StoryInput.TalkPressed) { view.AdvanceDialogue(); return; }
                 if ((!view.HasDialoguePages && back.WasPressedThisFrame()) || (!cutscene && input.Movement.Pause.WasPressedThisFrame())) view.CancelModal();
-                view.ScrollJournal(scroll.ReadValue<float>() * Time.unscaledDeltaTime);
                 return;
             }
             if (dismissedFrame == Time.frameCount) return;
             if (cachedGameOverUI == null) cachedGameOverUI = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
             if (cachedGameOverUI != null && cachedGameOverUI.IsShowing) return;
             if (input.Movement.Pause.WasPressedThisFrame()) { Pause(); return; }
-            if (journal.WasPressedThisFrame()) { Journal(); return; }
             if (Complete)
             {
                 ChapterResult();
@@ -655,12 +649,6 @@ namespace BullyingGame.Campaign
                 () => ConfirmChapterRestart(Pause),
                 () => LeaveFor("01_MainMenu"));
         }
-        void Journal()
-        {
-            SetModal(GameState.Paused);
-            string current = Step == null ? content.reflection : "Tujuan sekarang\n" + Step.objective;
-            view.ShowJournal(current + "\n\n" + string.Join("\n\n", data.journal.Reverse()), CloseModal);
-        }
         void PauseWordPuzzle()
         {
             var states = GameStateManager.Instance;
@@ -721,13 +709,12 @@ namespace BullyingGame.Campaign
             string Label(InputAction action) => InputPromptResolver.Label(action, device.Device);
             interactLabel = Label(input.Movement.Interact);
             pauseLabel = Label(input.Movement.Pause);
-            journalLabel = Label(journal);
             dodgeLabel = evade != null ? Label(evade.Dodge) : "";
             var ui = EventSystem.current?.GetComponent<InputSystemUIInputModule>();
             view.SetControlPrompts("[" + Label(input.Movement.Move) + "] Gerak",
                 "[" + Label(input.Movement.Look) + "] Kamera", "[" + Label(input.Movement.Sprint) + "] Lari",
                 "[" + Label(input.Movement.Jump) + "] Lompat", device.Device is Gamepad ? $"[{interactLabel}] Objek   [{StoryInput.TalkKey}] Bicara" : "[" + interactLabel + "] Interaksi",
-                "[" + journalLabel + "] Jurnal", "[" + pauseLabel + "] Jeda", Label(ui?.submit?.action));
+                "[" + pauseLabel + "] Jeda", Label(ui?.submit?.action));
         }
         void Teleport(Vector3 destination)
         {
@@ -740,8 +727,8 @@ namespace BullyingGame.Campaign
         {
             device?.Dispose(); device = null;
             input?.Movement.Disable(); input?.Dispose(); input = null;
-            journal.Disable(); back.Disable(); scroll.Disable();
+            back.Disable();
         }
-        void OnDestroy() { journal.Dispose(); back.Dispose(); scroll.Dispose(); }
+        void OnDestroy() => back.Dispose();
     }
 }

@@ -156,7 +156,6 @@ namespace BullyingGame.EditorTools
             Check(d.Complete, "all five quests complete");
             var records = QuestManager.Instance.CaptureProgress();
             Check(records.Length == 5 && records.All(q => q.state == QuestState.Completed), "five real QuestManager records completed");
-            Check(d.JournalText.Contains("Candaan") && d.JournalText.Contains("barang pribadi") && d.JournalText.Contains("Dukungan korban"), "three required learning ideas retained in journal");
             Check(LevelOneCheckpoint.Load(13).step == 13, "ending checkpoint persisted");
             Log("SUCCESS: full campaign, puzzle retry and true save/resume verified.");
             SessionState.SetInt(Stage, 4); EditorApplication.isPlaying = false;
