@@ -20,6 +20,8 @@ namespace BullyingGame.Core
         private void Awake() => EnsurePersistentSystems();
         private IEnumerator Start()
         {
+            var logo = FindAnyObjectByType<BootLogo>();
+            if (logo) yield return logo.Play();
             var loadingScreen = BullyingGame.UI.LoadingScreenController.EnsureInstance();
             if (loadingScreen != null)
             {
