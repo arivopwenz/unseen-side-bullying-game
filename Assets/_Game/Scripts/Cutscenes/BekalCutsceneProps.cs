@@ -83,17 +83,25 @@ namespace BullyingGame.LevelOne
         static void Carry(Renderer original, Renderer stolen, float t, bool bottle)
         {
             var from = new Grip(original);
-            var to = new Grip(stolen);
+            var to = new Grip(stolen, bottle);
             if (!from.Valid || !to.Valid) return;
             var contact = (from.Shoulder + to.Shoulder) * .5f - Vector3.up * (bottle ? .08f : .145f);
             float reach = Ease(t, -.45f, -.04f);
             float pull = Ease(t, .03f, .51f);
             var offer = Vector3.Lerp(from.Rest, contact, reach);
             var take = Vector3.Lerp(contact, to.Rest, pull);
-            var grasp = from.Hold(offer, 1 - Ease(t, .04f, .55f), bottle, true);
+            // Both hands share one bottle for a moment: Bima keeps the lower half, Raka takes the upper.
+            var low = bottle ? Vector3.down * (.08f * reach) : Vector3.zero;
+            var grasp = from.Hold(offer + low, 1 - Ease(t, .04f, .55f), bottle, true) - low;
             // Keep the pickup continuous even when Bima reaches his arm's limit.
             if (t <= .51f) take = Vector3.Lerp(grasp, to.Rest, pull);
-            to.Hold(take, Ease(t, -.52f, -.035f), bottle, false);
+            float arrive = Ease(t, -.52f, -.035f);
+            if (bottle)
+            {
+                var held = to.HoldBottle(take, arrive, Ease(t, -.16f, .02f));
+                if (t >= 0) take = held;
+            }
+            else to.Hold(take, arrive, false, false);
             var item = t < 0 ? original : stolen;
             var center = t < 0 ? grasp : take;
             var facing = pull >= 1 ? -to.Forward : Vector3.Slerp(from.Forward, -to.Forward, pull);
@@ -104,14 +112,22 @@ namespace BullyingGame.LevelOne
         // Both copies live below a grip on the corresponding Mixamo hand.
         readonly struct Grip
         {
+            // The bottle's body, measured from its mesh: its axis sits a little behind the bounds
+            // centre, and the strap on its side lies between the body and the palm.
+            const float PalmReach = .105f, PalmGap = .088f, AxisBack = .013f, GripHeight = .002f, BodyRadius = .069f;
+
             readonly Transform hand, lower, upper, root;
+            readonly bool holdsBottle;
             public bool Valid => upper && root;
             public Vector3 Shoulder => upper.position;
             public Vector3 Forward => root.forward;
-            public Vector3 Rest => Shoulder + Forward * .31f - Vector3.up * .18f;
+            public Vector3 Rest => holdsBottle
+                ? Shoulder + Forward * .33f - Vector3.up * .2f - root.right * .05f
+                : Shoulder + Forward * .31f - Vector3.up * .18f;
 
-            public Grip(Renderer item)
+            public Grip(Renderer item, bool takesBottle = false)
             {
+                holdsBottle = takesBottle;
                 hand = item.transform.parent.parent;
                 lower = hand.parent;
                 upper = lower.parent;
@@ -140,6 +156,52 @@ namespace BullyingGame.LevelOne
                 lower.localRotation = Quaternion.Slerp(l, lower.localRotation, weight);
                 upper.localRotation = Quaternion.Slerp(u, upper.localRotation, weight);
                 return gripPoint;
+            }
+
+            // Raka's right hand: palm on the side of the bottle, fingers around the front, thumb around the back.
+            public Vector3 HoldBottle(Vector3 center, float weight, float close)
+            {
+                if (weight <= 0) return center;
+                var u = upper.localRotation;
+                var l = lower.localRotation;
+                var h = hand.localRotation;
+                var palm = -root.right;
+                var offset = Forward * (PalmReach + AxisBack) + palm * PalmGap - Vector3.up * GripHeight;
+                // Come in from the side with an open hand, then close on the bottle.
+                LevelOneBottleGrab.ReachArm(upper, lower, hand, root.right, center - offset - palm * (.05f * (1 - close)));
+                hand.rotation = Quaternion.LookRotation(palm, Forward);
+                Wrap("Index", BodyRadius - .006f, 1, close);
+                Wrap("Middle", BodyRadius, 1, close);
+                Wrap("Ring", BodyRadius, 1, close);
+                Wrap("Thumb", BodyRadius, -1, close);
+                var gripPoint = hand.position + offset;
+                hand.localRotation = Quaternion.Slerp(h, hand.localRotation, weight);
+                lower.localRotation = Quaternion.Slerp(l, lower.localRotation, weight);
+                upper.localRotation = Quaternion.Slerp(u, upper.localRotation, weight);
+                return gripPoint;
+            }
+
+            // Lays each finger segment on a circle around the bottle, so nothing sinks in or hovers.
+            void Wrap(string finger, float radius, float turn, float weight)
+            {
+                var joint = hand.Find("mixamorig:RightHand" + finger + "1");
+                var axis = hand.position + hand.up * PalmReach + hand.forward * PalmGap;
+                for (int i = 0; i < 3 && joint && joint.childCount > 0; i++)
+                {
+                    var next = joint.GetChild(0);
+                    float length = Vector3.Distance(joint.position, next.position);
+                    var inward = Vector3.ProjectOnPlane(axis - joint.position, hand.right);
+                    float distance = inward.magnitude;
+                    if (length < .001f || distance < .001f) return;
+                    float cos = distance * distance > radius * radius + length * length
+                        ? Mathf.Sqrt(1 - radius * radius / (distance * distance))
+                        : (distance * distance + length * length - radius * radius) / (2 * distance * length);
+                    float angle = Mathf.Acos(Mathf.Clamp(cos, -1, 1)) * Mathf.Rad2Deg;
+                    var direction = Quaternion.AngleAxis(-angle * turn, hand.right) * inward;
+                    var bend = Quaternion.FromToRotation(next.position - joint.position, direction);
+                    joint.rotation = Quaternion.Slerp(Quaternion.identity, bend, weight) * joint.rotation;
+                    joint = next;
+                }
             }
 
             // LittleScholar uses one shared finger chain per hand. Align each segment

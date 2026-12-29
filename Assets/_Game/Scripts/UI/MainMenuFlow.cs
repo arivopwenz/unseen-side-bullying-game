@@ -115,6 +115,28 @@ namespace BullyingGame.UI
         }
         public void ShowHelp() => StorySettings.Help();
         private void OnDisable() => PlayerPrefs.Save();
-        public void Quit() => Application.Quit();
+        public void Quit()
+        {
+            if (loading) return;
+            StoryOverlay.Show("Keluar dari game?", "Kamu yakin ingin keluar? Progres yang sudah tersimpan tetap aman.", new[]{"Batal", "Keluar"}, index =>
+            {
+                StoryOverlay.Current?.Dismiss();
+                if (index == 1) CloseGame();
+            }, () =>
+            {
+                if (quitButton != null && quitButton.isActiveAndEnabled)
+                    EventSystem.current?.SetSelectedGameObject(quitButton.gameObject);
+            });
+        }
+        private static void CloseGame()
+        {
+            PlayerPrefs.Save();
+#if UNITY_EDITOR
+            // Application.Quit does nothing in the editor, so stop Play Mode instead.
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
     }
 }
