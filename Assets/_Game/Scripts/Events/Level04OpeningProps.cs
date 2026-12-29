@@ -85,10 +85,20 @@ namespace BullyingGame.Events
             var right = actor.right;
             var pose = Quaternion.LookRotation(actor.forward - up * (papers ? 1.4f : .72f), up);
             var target = shoulder + actor.forward * (.12f + .22f * lift) - up * (.43f - .28f * lift) + right * (.07f * lift);
-            var rotation = pose * Quaternion.Euler(0, 0, 14) * Quaternion.LookRotation(Vector3.back, Vector3.right);
+            bool cradle = !papers && arm.Mitten;
+            var rotation = pose * Quaternion.Euler(0, 0, cradle ? 25 : 14) * Quaternion.LookRotation(Vector3.back, Vector3.right);
             arm.Reach(target, rotation, shoulder - up * .35f - right * .24f);
-            arm.CurlFingers(-1, papers ? 22 : 48, true);
-            prop.SetPositionAndRotation(hand.position + pose * new Vector3(papers ? .13f : .102f, .085f, -.055f), pose);
+            if (cradle)
+            {
+                // The palm and thumb carry the back while the fingers close round the far edge.
+                arm.CurlMitten(10, 70, 50);
+                prop.SetPositionAndRotation(hand.position + hand.rotation * new Vector3(.02f, .135f, .066f), pose);
+            }
+            else
+            {
+                arm.CurlFingers(-1, papers ? 22 : 48, true);
+                prop.SetPositionAndRotation(hand.position + pose * new Vector3(papers ? .13f : .102f, .085f, -.055f), pose);
+            }
             if (!papers && arm.Thumb.Ready)
                 arm.Thumb.Reach(prop.position + pose * new Vector3(-.047f, -.051f, -.014f));
             if (head) head.rotation = Quaternion.AngleAxis(18 * lift * glance, right) * head.rotation;

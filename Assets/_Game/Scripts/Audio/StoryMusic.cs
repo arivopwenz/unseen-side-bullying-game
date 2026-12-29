@@ -11,7 +11,7 @@ namespace BullyingGame.Audio
     [RequireComponent(typeof(AudioSource))]
     internal sealed class StoryMusic : MonoBehaviour
     {
-        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope, School, Sunlight, Fight }
+        internal enum Theme { None, Calm, Recess, Mischief, Trouble, Threat, Home, Hope, School, Sunlight, Fight, Joy }
         [Header("Cutscenes")]
         [SerializeField] private AudioClip recess, mischief, trouble, threat, home, hope;
         [Header("Gameplay")]
@@ -71,7 +71,7 @@ namespace BullyingGame.Audio
             "Level02_bagian2" or "level03_Hp_Aji" => Theme.Threat,
             "level03_Hp" => Theme.Trouble,
             "Level03 MemetHouse" or "Level04" or "Level04_PanggilanBK" or "Level04_RuangBK" => Theme.Home,
-            "Level05" => Theme.Hope,
+            Campaign.EpilogueScene.SceneName => Theme.Joy,
             _ => Theme.None
         };
 
@@ -127,9 +127,10 @@ namespace BullyingGame.Audio
             "Pratinjau Ingatan" => time < 32 ? Theme.Threat : Theme.Home,
             "Level03_02_RakaBercerita" => time < 17.66 ? Theme.Threat : Theme.Home,
             "CS_L04-Q06" or "CS_L04-Q07" or "TL04_Memet_Masuk_BK" => Theme.Home,
-            "CS_L05-Q01" or "CS_L05-Q07" or "Level03_02_Penutup" or "Opening05" => Theme.Hope,
+            // One bright song carries the whole epilogue and the farewell page.
+            Campaign.EpilogueScene.SceneName => Theme.Joy,
+            "Level03_02_Penutup" => Theme.Hope,
             "Opening03" or "Opening04" or "TL_Level03_Opening" or "TL_Level04_Opening" => Theme.Home,
-            "TL_Level05_Opening" => Theme.Hope,
             "Opening01" or "Opening02" or "TL_ChapterOpening" or "TL_Level01_Opening" or
                 "TL_Level02_Opening" or "TL_Level01_Notebook" or "Intro Kelas - Tugas Perpustakaan" or "coba" => Theme.Calm,
             _ => Theme.None
@@ -147,6 +148,7 @@ namespace BullyingGame.Audio
             Theme.Fight => (fight ? fight : threat, .32f),
             Theme.School => (school ? school : calm, .15f),
             Theme.Sunlight => (sunlight ? sunlight : calm, .15f),
+            Theme.Joy => (sunlight ? sunlight : calm, .3f),
             _ => (null, 0f)
         };
 
@@ -159,7 +161,8 @@ namespace BullyingGame.Audio
             if (director && director.isActiveAndEnabled && director.playableAsset)
             {
                 string timeline = director.playableAsset.name;
-                bool held = timeline.StartsWith("CS_L0", System.StringComparison.Ordinal);
+                bool held = timeline.StartsWith("CS_L0", System.StringComparison.Ordinal) ||
+                    timeline == Campaign.EpilogueScene.SceneName;
                 if (held || (director.state == PlayState.Playing && director.time < director.duration - .001))
                 {
                     var cue = Cue(director.gameObject.scene.name, timeline, director.time);

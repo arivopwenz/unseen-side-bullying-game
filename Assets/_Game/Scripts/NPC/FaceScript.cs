@@ -157,30 +157,36 @@ namespace BullyingGame.NPC
                 ["Pak Damar"] = new[] { (0f, Netral), (53.2f, Khawatir), (74.8f, Tegas), (80.2f, Netral), (85.7f, Tegas), (93f, Netral), (203.1f, Tegas), (206f, Senyum) },
                 ["Sikka"] = new[] { (143.2f, Khawatir), (156.5f, Netral), (160.2f, Sedih), (176.4f, Takut), (182f, Khawatir), (189f, Netral), (193.4f, Lega), (200f, Senyum) }
             },
-            ["CS_L05-Q01"] = new()
+            ["Epilog"] = new()
             {
-                ["Vivi"] = new[] { (0f, Senyum), (3.3f, Senang), (4.4f, Senyum) },
-                ["Aji"] = new[] { (0f, Netral), (7.1f, Kaget), (8f, Senyum), (42.1f, Tegas), (46f, Senyum) },
-                ["Bu Ratna"] = new[] { (0f, Senyum), (10.4f, Tegas), (14.8f, Senyum) },
-                ["Sahrul"] = new[] { (14.7f, Senyum) },
-                ["Nando"] = new[] { (20f, Senyum) },
-                ["Laura"] = new[] { (23.7f, Senyum) },
-                ["Fatimah"] = new[] { (26.6f, Senyum) },
-                ["Radit"] = new[] { (30.5f, Senyum) },
-                ["Sikka"] = new[] { (0f, Netral), (34.1f, Senyum), (39.1f, Lega) },
-                ["Bima"] = new[] { (39f, Senyum) },
-                ["Memet"] = new[] { (0f, Lega) },
-                ["Raka"] = new[] { (0f, Senyum) }
-            },
-            ["CS_L05-Q07"] = new()
-            {
-                ["Aji"] = new[] { (0f, Netral), (5.3f, Lega), (8.6f, Netral), (13f, Senyum), (18f, Netral), (22.7f, Senyum), (26.8f, Lega) },
-                ["Bima"] = new[] { (13f, Senyum) },
-                ["Sikka"] = new[] { (13f, Lega) },
-                ["Radit"] = new[] { (13f, Senyum) },
-                ["Memet"] = new[] { (0f, Lega), (18f, Senyum) },
-                ["Raka"] = new[] { (0f, Senyum) }
+                ["Aji"] = new[] { (0f, Senyum), (7.6f, Senyum), (11.5f, Senang), (13.4f, Netral), (15.5f, Senyum), (18.8f, Senang), (21.8f, Senyum), (28f, Netral), (37f, Senyum), (42.4f, Senang), (47f, Senyum), (50.6f, Senang), (55.8f, Senyum), (59.6f, Senang), (66.3f, Kaget), (67.5f, Khawatir), (76f, Lega), (78f, Senyum), (86f, Senang), (95.2f, Khawatir), (99.3f, Kaget), (99.9f, Senang), (106f, Senyum), (113.5f, Senang), (116.5f, Senyum), (123.2f, Senang), (126f, Senyum), (132.2f, Senang), (133.8f, Senyum), (139.2f, Lega), (141f, Senyum) },
+                ["Bima"] = new[] { (0f, Senyum), (7.6f, Senang), (12f, Senyum), (13.4f, Netral), (18.7f, Senang), (21.8f, Senyum), (28f, Netral), (37f, Senyum), (42.6f, Senang), (47f, Senyum), (50.6f, Netral), (53f, Kaget), (55f, Senang), (55.8f, Senyum), (61f, Senang), (65.9f, Kaget), (67.4f, Sedih), (71.6f, Kaget), (73.5f, Lega), (76f, Senyum), (77.8f, Sedih), (80f, Lega), (81.6f, Senyum), (84.8f, Senang), (86f, Khawatir), (92.6f, Lega), (94.4f, Tegas), (96.2f, Khawatir), (99.3f, Kaget), (100.6f, Senang), (106f, Senyum), (113.2f, Senang), (115.8f, Kaget), (117.4f, Lega), (118.6f, Senang), (121.8f, Senyum), (123.2f, Senang), (126f, Senyum), (130.4f, Senang), (133.8f, Senyum), (136f, Senang), (139.4f, Senyum) },
+                ["Radit"] = new[] { (0f, Senyum), (13.4f, Khawatir), (16f, Netral), (18.9f, Senyum), (28f, Netral), (37f, Senyum), (42.8f, Senang), (47f, Senyum), (66.3f, Kaget), (67.5f, Khawatir), (76.2f, Lega), (86f, Senyum), (95.2f, Khawatir), (99.3f, Kaget), (99.9f, Senang), (106f, Senyum), (108f, Senang), (111f, Kaget), (112.6f, Senang), (116.5f, Senyum), (123.2f, Senang), (126f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Memet"] = new[] { (13f, Khawatir), (14f, Senyum), (16.2f, Khawatir), (18.7f, Kaget), (19.6f, Lega), (21.5f, Senyum), (24.5f, Senang), (28f, Netral), (32.9f, Senyum), (35f, Khawatir), (37.2f, Lega), (39.4f, Senyum), (42.2f, Kaget), (43.1f, Lega), (44.6f, Senyum), (47f, Senyum), (50.4f, Senang), (55.8f, Senyum), (59.2f, Senang), (66.3f, Kaget), (67.2f, Khawatir), (72f, Khawatir), (73.6f, Senyum), (76.6f, Senyum), (77.8f, Sedih), (81.5f, Lega), (82.7f, Senyum), (86f, Senang), (95.2f, Khawatir), (99.3f, Kaget), (99.9f, Senang), (106f, Senyum), (108.6f, Kaget), (110.8f, Senang), (115.2f, Senyum), (120.4f, Kaget), (121.4f, Senang), (126f, Lega), (130.4f, Senang), (133.8f, Senang), (138.6f, Lega), (141f, Senang), (145f, Lega) },
+                ["Raka"] = new[] { (13f, Khawatir), (18.9f, Lega), (21.8f, Senyum), (28f, Netral), (37f, Senyum), (43.3f, Senang), (47f, Senyum), (55.8f, Tegas), (66.3f, Kaget), (67.5f, Khawatir), (76.2f, Lega), (86f, Senyum), (95.2f, Khawatir), (99.3f, Kaget), (99.9f, Senang), (106f, Senyum), (112.2f, Senang), (117f, Senyum), (123.2f, Senang), (126f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Fatimah"] = new[] { (13f, Senyum), (23f, Senang), (28f, Senyum), (41.7f, Senang), (47f, Senyum), (59f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (95.2f, Khawatir), (99.4f, Senang), (106f, Senyum), (113.6f, Senang), (126f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Sikka"] = new[] { (13f, Senyum), (23.6f, Senang), (28f, Senyum), (42.9f, Senang), (47f, Senyum), (60f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (95.2f, Khawatir), (99.4f, Senang), (106f, Senyum), (122f, Senang), (126f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Vivi"] = new[] { (0f, Senyum), (42.9f, Senang), (47f, Senyum), (59f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (99.4f, Senang), (106f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Laura"] = new[] { (0f, Senyum), (42.8f, Senang), (47f, Senyum), (59.5f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (99.4f, Senang), (106f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Nando"] = new[] { (28f, Senyum), (43f, Senang), (47f, Senyum), (55.8f, Tegas), (66.3f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (99.4f, Senang), (106f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Sahrul"] = new[] { (28f, Senyum), (43.2f, Senang), (47f, Senyum), (55.8f, Tegas), (66.3f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (99.4f, Senang), (106f, Senyum), (132.2f, Senang), (133.8f, Senyum) },
+                ["Bu Ratna"] = new[] { (28f, Senyum), (33f, Senang), (37f, Senyum), (42f, Senang), (47f, Senyum), (59.4f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Lega), (86f, Senyum), (99.4f, Senang), (126f, Senyum), (131.4f, Senang) },
+                ["Pak Damar"] = new[] { (47f, Senyum), (59.6f, Senang), (66.4f, Kaget), (67.5f, Khawatir), (76.2f, Senyum), (99.4f, Senang), (126f, Senyum), (132.2f, Senang) }
             }
+        };
+
+        private static bool InRakaMeeting => SceneManager.GetSceneByName(Events.Level03PartTwoDirector.SceneName).isLoaded;
+
+        // Level 3 bagian 2: semua berkumpul dan Raka minta maaf.
+        private static readonly (string line, (string who, FaceMood mood)[] cast)[] RakaMeeting =
+        {
+            ("Kalian beneran datang semua", new[] { ("Raka", FaceMood.Khawatir), ("Aji", FaceMood.Senyum), ("Bima", FaceMood.Khawatir), ("Radit", FaceMood.Khawatir), ("Fatimah", FaceMood.Netral) }),
+            ("Bim, Dit, maafin aku", new[] { ("Raka", FaceMood.Sedih), ("Aji", FaceMood.Netral), ("Bima", FaceMood.Sedih), ("Radit", FaceMood.Khawatir), ("Fatimah", FaceMood.Khawatir) }),
+            ("Waktu itu aku sedih banget", new[] { ("Bima", FaceMood.Sedih), ("Raka", FaceMood.Sedih), ("Radit", FaceMood.Khawatir) }),
+            ("Aku masih butuh waktu", new[] { ("Radit", FaceMood.Khawatir), ("Raka", FaceMood.Sedih), ("Bima", FaceMood.Netral) }),
+            ("Yang penting sekarang kita ceritakan", new[] { ("Fatimah", FaceMood.Senyum), ("Raka", FaceMood.Lega), ("Radit", FaceMood.Lega) }),
+            ("termasuk kesalahanku sendiri", new[] { ("Raka", FaceMood.Tegas), ("Aji", FaceMood.Senyum), ("Bima", FaceMood.Lega), ("Radit", FaceMood.Lega) }),
+            ("Nggak ada yang harus cerita sendirian", new[] { ("Aji", FaceMood.Senyum), ("Raka", FaceMood.Lega), ("Bima", FaceMood.Senyum), ("Radit", FaceMood.Lega), ("Fatimah", FaceMood.Senyum) })
         };
 
         // Potongan kalimat -> ekspresi semua tokoh di adegan itu.
@@ -237,8 +243,9 @@ namespace BullyingGame.NPC
         internal static void OnLine(string text)
         {
             Clear();
-            if (!InLevelOne) return;
-            foreach (var entry in Lines)
+            var table = InLevelOne ? Lines : InRakaMeeting ? RakaMeeting : null;
+            if (table == null) return;
+            foreach (var entry in table)
             {
                 if (text.IndexOf(entry.line, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 cast = entry.cast;

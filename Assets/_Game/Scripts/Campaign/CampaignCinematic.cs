@@ -6,8 +6,6 @@ using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using BullyingGame.LevelOne;
 using BullyingGame.UI.Transitions;
-using UnityEngine.Timeline;
-using UnseenSide.Cutscenes;
 
 namespace BullyingGame.Campaign
 {
@@ -50,30 +48,13 @@ namespace BullyingGame.Campaign
                     if (graphics != null) graphics.ApplyGraphicsMode();
                 timeline.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
                 timeline.extrapolationMode = DirectorWrapMode.Hold;
-                if (timeline.playableAsset.name is "CS_L05-Q01" or "CS_L05-Q07")
-                    Cinematics.TimelineCast.PrepareStandalone(timeline);
                 timeline.time = 0;
-                var subtitles = (timeline.playableAsset as TimelineAsset)?.GetOutputTracks()
-                    .OfType<PrologueDialogueTrack>().FirstOrDefault();
                 timeline.Play();
-                if (subtitles != null)
-                {
-                    timeline.Pause();
-                    timeline.Evaluate();
-                }
                 yield return null;
                 yield return wipe.Reveal();
-                if (subtitles != null)
-                {
-                    timeline.Resume();
-                    yield return view.PlayEpilogue(timeline, subtitles);
-                }
-                else
-                {
-                    bool done = false;
-                    view.ShowCinematicLines(lines, () => done = true);
-                    while (!done) yield return null;
-                }
+                bool done = false;
+                view.ShowCinematicLines(lines, () => done = true);
+                while (!done) yield return null;
                 yield return wipe.Close();
                 yield return null;
                 timeline.Stop();

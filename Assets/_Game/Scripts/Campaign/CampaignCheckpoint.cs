@@ -194,6 +194,16 @@ namespace BullyingGame.Campaign
             return Write(data);
         }
 
+        internal static bool CompleteStory(string reflection)
+        {
+            var data = Load();
+            if (LastError != null) return false;
+            data.activeChapter = data.unlockedChapter = 5;
+            data.complete = true;
+            AddJournal(data, reflection);
+            return Write(data);
+        }
+
         internal static bool AcceptChapterThree()
         {
             var data = Load();

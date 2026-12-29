@@ -2458,6 +2458,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.04
+  walkCycle: 1.2
+  runSpeed: 3.8
+  runCycle: 0.667
+  topSpeed: 6.8
 --- !u!95 &29756790 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 3406707243876776321, guid: cb0557244aad44440859fe3e8eb4d50a, type: 3}
@@ -6187,6 +6192,7 @@ MonoBehaviour:
     root: {fileID: 1809145786}
     animator: {fileID: 1809145785}
     eyeHeight: 1.24
+  frameBystanders: 0
 --- !u!114 &100252783
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7533,7 +7539,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 117180071}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.025511483, y: -0.04302119, z: 0.001098911, w: 0.9987478}
+  m_LocalRotation: {x: -0.15023808, y: -0.042527698, z: -0.0064687594, w: 0.9877136}
   m_LocalPosition: {x: 54.87, y: 2.7070405, z: -7.489414}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -10879,8 +10885,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 165231165}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.025511486, y: -0.04302119, z: 0.0010989114, w: 0.9987478}
-  m_LocalPosition: {x: 54.716278, y: 1.6366848, z: -5.706616}
+  m_LocalRotation: {x: -0.1502381, y: -0.042527694, z: -0.006468759, w: 0.9877135}
+  m_LocalPosition: {x: 54.63808, y: 1.0921859, z: -4.8012004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -61165,6 +61171,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.04
+  walkCycle: 1.2
+  runSpeed: 3.8
+  runCycle: 0.667
+  topSpeed: 6.8
 --- !u!95 &1249315304 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6017585232562100025, guid: afd2f9f95aa932b4e9aca69e895b0c67, type: 3}
@@ -67897,6 +67908,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.04
+  walkCycle: 1.2
+  runSpeed: 3.8
+  runCycle: 0.667
+  topSpeed: 6.8
 --- !u!1 &1405775335
 GameObject:
   m_ObjectHideFlags: 0
@@ -97295,6 +97311,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 676646553}
+    - target: {fileID: 2109795151846493586, guid: ce243c7f4c6e438408ea167b690f727d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.0500001
+      objectReference: {fileID: 0}
     - target: {fileID: 2138903799407038392, guid: ce243c7f4c6e438408ea167b690f727d, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -104180,23 +104200,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 490e5ace2a72d68428b4985db69d99b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.SchoolFieldGuide
-  player: {fileID: 1291150313}
-  sequence: {fileID: 2052575594}
-  targets:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!114 &2052575598
 MonoBehaviour:
   m_ObjectHideFlags: 0

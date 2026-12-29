@@ -715,7 +715,6 @@ namespace BullyingGame.LevelOne
         RectTransform Modal(string name)
         {
             HideModal(); hud.gameObject.SetActive(false);
-            if (epilogue) return EpiloguePanel(name);
             modal = Panel(canvas, "Modal", Vector2.zero, new Vector2(4000, 3000));
             modal.GetComponent<Image>().color = new Color(.01f, .02f, .04f, .82f);
             var panel = Panel(modal, name, Vector2.zero, new Vector2(1220, 850));
@@ -735,7 +734,6 @@ namespace BullyingGame.LevelOne
             puzzleVisible = false;
             advanceDialogue = null;
             BullyingGame.NPC.FaceController.Silence();
-            if (epilogue) epilogue.EndTalk();
             HasDialoguePages = false;
             if (readingRoutine != null) StopCoroutine(readingRoutine);
             readingRoutine = null;
@@ -901,7 +899,6 @@ namespace BullyingGame.LevelOne
                 {
                     if (line.voiceClip != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(line.voiceClip);
                     onLineDisplayed?.Invoke(line);
-                    if (epilogue) epilogue.Speak(name);
                 }
             }
 
@@ -955,17 +952,8 @@ namespace BullyingGame.LevelOne
             actionPanel.gameObject.SetActive(false);
             trackerPanel.gameObject.SetActive(false);
             questMessage.text = currentObjective;
-            if (epilogue)
-            {
-                int separator = interaction.IndexOf("] ", StringComparison.Ordinal);
-                SetStoryScreenPrompt(separator > 0 ? interaction.Substring(1, separator - 1) : "",
-                    separator > 0 ? interaction.Substring(separator + 2) : interaction);
-            }
-            else
-            {
-                prompt.text = interaction;
-                promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(interaction));
-            }
+            prompt.text = interaction;
+            promptBackdrop.gameObject.SetActive(!string.IsNullOrEmpty(interaction));
             saveText.text = saveWarning;
         }
 
@@ -984,15 +972,13 @@ namespace BullyingGame.LevelOne
             var panel = Modal(heading);
             cancelModal = back;
             var task = Text(panel, "Task", body, new Vector2(0, 160), new Vector2(1090, 280), 28);
-            if (epilogue) StyleEpilogueText(task);
             float height = Mathf.Min(74, 290f / Mathf.Max(1, options.Length));
             for (int i = 0; i < options.Length; i++)
             {
                 int index = i;
-                float y = epilogue ? -45 - i * (height + 23) : -35 - i * (height + 9);
+                float y = -35 - i * (height + 9);
                 var button = StoryOverlay.Button(panel, options[i], new Vector2(0, y),
                     new Vector2(1080, height), () => picked(index));
-                if (epilogue) StyleEpilogueButton(button);
                 if (i == 0) Select(button);
             }
         }
@@ -1781,12 +1767,10 @@ namespace BullyingGame.LevelOne
             var scroll = journalScroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped;
             var text = Text(viewport, "Entries", string.IsNullOrEmpty(body) ? "Catatan akan muncul saat Aji memahami kejadian." : body, Vector2.zero, new Vector2(1060, 590), 26);
             var rect = text.rectTransform; rect.anchorMin = new Vector2(0, 1); rect.anchorMax = new Vector2(1, 1); rect.pivot = new Vector2(.5f, 1); rect.anchoredPosition = Vector2.zero; rect.sizeDelta = new Vector2(-30, 590);
-            if (epilogue) { text.font = dialogueFont; text.color = new Color32(14, 38, 78, 255); }
             text.ForceMeshUpdate(); rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(590, text.preferredHeight + 30));
             scroll.viewport = viewport; scroll.content = rect;
             cancelModal = close;
             var back = StoryOverlay.Button(panel, "Kembali", new Vector2(400, -345), new Vector2(260, 65), close);
-            if (epilogue) StyleEpilogueButton(back);
             Select(back);
         }
         TMP_Text controlHelp, puzzleHelp;

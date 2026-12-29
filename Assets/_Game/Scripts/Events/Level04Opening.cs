@@ -266,11 +266,17 @@ namespace BullyingGame.Events
 
         private void TrackWalk(float time)
         {
-            var focus = cast.Aji.position - Vector3.forward * 1.28f + Vector3.up * 1.03f;
+            // First from the porch over the open yard, then close in front of them as they arrive.
             if (time < 3.35f)
-                Frame(focus + new Vector3(-2.2f, 3.8f - time * .54f, 6.9f - time * .5f), focus, 46);
+            {
+                var yard = cast.Centre + Vector3.up * .95f;
+                Frame(new Vector3(47.75f, 3.1f - time * .3f, -2.9f + time * .25f), yard, 44);
+            }
             else
-                Frame(focus + new Vector3(-2.38f, .65f, 3.5f), focus, 49);
+            {
+                var focus = Vector3.Lerp(cast.Aji.position, cast.Centre, .6f) + Vector3.up * 1f;
+                Frame(focus + new Vector3(-.75f, .7f, 4.3f), focus, 49);
+            }
         }
 
         private void ConversationShot()
@@ -309,7 +315,7 @@ namespace BullyingGame.Events
             props.Pose();
             if (!inserting || !shot.enabled) return;
             var phone = props.Phone;
-            Frame(phone.position - phone.forward * Mathf.Lerp(.52f,.225f,insert) + phone.right * .025f,
+            Frame(phone.position - phone.forward * Mathf.Lerp(.37f,.225f,insert) + phone.right * Mathf.Lerp(.05f,.025f,insert),
                 phone.position, 43);
         }
 

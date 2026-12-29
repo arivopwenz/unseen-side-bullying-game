@@ -13,8 +13,12 @@ namespace BullyingGame.Events
         [SerializeField] private Transform ajiGrip, bimaGrip;
         [SerializeField] private CanvasGroup timer;
         [SerializeField] private Image timerFill;
+        [Header("Botol di genggaman: tegak, di depan telapak, setinggi pangkal jari")]
+        [SerializeField] private Vector3 carriedEuler = new Vector3(-90f, 0f, 0f);
+        [SerializeField] private float gripReach = .95f, gripDepth = .075f;
         private Arm ajiRight, ajiLeft, bimaRight;
-        private Transform spine;
+        private Transform spine, head;
+        private float stoop, stoopTarget, scan;
         private Transform rim;
         private Vector3 bottleCenter;
         private Quaternion bottleRotation;
@@ -83,7 +87,11 @@ namespace BullyingGame.Events
             ajiRight = new Arm(ajiAnimator, false);
             ajiLeft = new Arm(ajiAnimator, true);
             bimaRight = new Arm(bimaAnimator, false);
-            if (ajiAnimator.isHuman) spine = ajiAnimator.GetBoneTransform(HumanBodyBones.Spine);
+            if (ajiAnimator.isHuman)
+            {
+                spine = ajiAnimator.GetBoneTransform(HumanBodyBones.Spine);
+                head = ajiAnimator.GetBoneTransform(HumanBodyBones.Head);
+            }
             if (bottle.TryGetComponent(out MeshFilter mesh) && mesh.sharedMesh != null)
                 bottleCenter = mesh.sharedMesh.bounds.center;
             bottleRotation = bottle.rotation;
@@ -105,6 +113,37 @@ namespace BullyingGame.Events
 
         internal void GiveBottle(Action done) => StartCoroutine(PassBottle(done));
 
+        /// <summary>Bend over something on the ground. Eased in LateUpdate, 0 stands up again.</summary>
+        internal void Stoop(float amount) => stoopTarget = amount;
+
+        private void ShowTimer(string label)
+        {
+            var text = timer.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (text != null) text.text = label;
+            timerFill.fillAmount = 0f;
+            timer.gameObject.SetActive(true);
+        }
+
+        /// <summary>Bend down and look from side to side among the roots.</summary>
+        internal IEnumerator Inspect(Transform spot)
+        {
+            Face(aji, spot.position);
+            stoopTarget = .62f;
+            ShowTimer("Mencari di antara akar pohon…");
+            const float duration = 2.1f;
+            for (float time = 0f; time < duration; time += Time.deltaTime)
+            {
+                timerFill.fillAmount = time / duration;
+                scan = Mathf.Sin(time / duration * Mathf.PI * 2f) * 34f * Mathf.SmoothStep(0f, 1f, time / .3f);
+                yield return null;
+            }
+            timerFill.fillAmount = 1f;
+            stoopTarget = 0f;
+            scan = 0f;
+            yield return new WaitForSeconds(.3f);
+            timer.gameObject.SetActive(false);
+        }
+
         private IEnumerator SearchBin(Transform spot, Transform opening, bool found, Action done)
         {
             rim = opening;
@@ -119,8 +158,7 @@ namespace BullyingGame.Events
                 if (motor != null && motor.enabled) motor.Move(Vector3.ClampMagnitude(step, Time.unscaledDeltaTime * 5f));
                 yield return null;
             }
-            timerFill.fillAmount = 0f;
-            timer.gameObject.SetActive(true);
+            ShowTimer("Memeriksa tempat sampah…");
             const float duration = 2.85f;
             double started = Time.realtimeSinceStartupAsDouble;
             while ((elapsed = (float)(Time.realtimeSinceStartupAsDouble - started)) < duration)
@@ -178,6 +216,15 @@ namespace BullyingGame.Events
             bottle.gameObject.SetActive(true);
         }
 
+        // Turn the palm to the side of the bottle and close the fingers around it, as in Chapter 1.
+        private void HoldBottle(Arm arm, Transform actor, float weight)
+        {
+            LevelOneBottleGrab.PoseCarryWrist(arm.Hand, actor.forward, -actor.right, weight);
+            bottle.rotation = actor.rotation * Quaternion.Euler(carriedEuler);
+            Vector3 center = arm.Hand.position + arm.Hand.up * (arm.PalmLength * gripReach) + arm.Hand.forward * gripDepth;
+            bottle.position = center - bottle.TransformVector(bottleCenter);
+        }
+
         private void PositionBottle(Transform grip, Transform actor)
         {
             bottle.rotation = actor.rotation * bottleRotation;
@@ -190,6 +237,15 @@ namespace BullyingGame.Events
             {
                 PoseHiding();
                 return;
+            }
+            stoop = Mathf.MoveTowards(stoop, stoopTarget, Time.deltaTime * 2.4f);
+            if (stoop > 0f && spine != null)
+            {
+                float bend = Mathf.SmoothStep(0f, 1f, stoop);
+                spine.rotation = Quaternion.AngleAxis(58f * bend, aji.right) * spine.rotation;
+                // The head keeps looking at the ground ahead instead of the belt.
+                if (head != null)
+                    head.rotation = Quaternion.AngleAxis(scan * bend, Vector3.up) * Quaternion.AngleAxis(-18f * bend, aji.right) * head.rotation;
             }
             if (rim != null && searchWeight > 0f)
             {
@@ -205,13 +261,13 @@ namespace BullyingGame.Events
                 var hold = ajiRight.Shoulder + aji.forward * (.32f + .10f * revealWeight) + aji.right * .15f -
                     Vector3.up * (.24f - .12f * revealWeight);
                 ajiRight.Reach(aji, Vector3.Lerp(hold, reachTarget, handoffWeight), carrying ? .92f : handoffWeight);
-                if (carrying) PositionBottle(ajiGrip, aji);
+                if (carrying) HoldBottle(ajiRight, aji, 1f);
             }
             if (returned || handoffWeight > 0f)
             {
                 var hold = bimaRight.Shoulder + bima.forward * .22f + bima.right * .12f - Vector3.up * .36f;
                 bimaRight.Reach(bima, Vector3.Lerp(hold, reachTarget, handoffWeight), returned ? .83f : handoffWeight);
-                if (returned) PositionBottle(bimaGrip, bima);
+                if (returned) HoldBottle(bimaRight, bima, 1f);
             }
         }
 
@@ -224,6 +280,8 @@ namespace BullyingGame.Events
         private sealed class Arm
         {
             private readonly Transform upper, lower, hand;
+            public Transform Hand => hand;
+            public float PalmLength => hand.childCount > 0 ? Vector3.Distance(hand.position, hand.GetChild(0).position) : .1f;
             public Vector3 Shoulder => upper != null ? upper.position : Vector3.zero;
 
             public Arm(Animator animator, bool left)

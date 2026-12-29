@@ -90,9 +90,10 @@ namespace BullyingGame.LevelOne
             yield return Settle(ajiGrip);
         }
 
-        internal IEnumerator HandOver()
+        /// <param name="distance">Jarak berdiri; makeRoom membuat Aji mundur bila terlalu dekat.</param>
+        internal IEnumerator HandOver(float distance = .85f, bool makeRoom = false)
         {
-            yield return Approach(radit.position, .85f);
+            yield return Approach(radit.position, distance, makeRoom);
             Vector3 facing = Vector3.ProjectOnPlane(aji.position - radit.position, Vector3.up);
             if (facing.sqrMagnitude > .001f)
             {
@@ -144,13 +145,13 @@ namespace BullyingGame.LevelOne
             fittingWeight = 0f;
         }
 
-        private IEnumerator Approach(Vector3 point, float distance)
+        private IEnumerator Approach(Vector3 point, float distance, bool makeRoom = false)
         {
             Vector3 delta = Vector3.ProjectOnPlane(point - aji.position, Vector3.up);
             if (delta.sqrMagnitude < .001f) yield break;
             var initialFacing = aji.rotation;
             var facing = Quaternion.LookRotation(delta);
-            float step = Mathf.Clamp(delta.magnitude - distance, 0f, 1.25f);
+            float step = Mathf.Clamp(delta.magnitude - distance, makeRoom ? -.5f : 0f, 1.25f);
             float lastFraction = 0f;
             for (float time = 0f; time < .32f; time += Time.deltaTime)
             {

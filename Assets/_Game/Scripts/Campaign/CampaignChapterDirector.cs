@@ -44,14 +44,13 @@ namespace BullyingGame.Campaign
         readonly InputAction back = new InputAction("Back", InputActionType.Button);
         readonly InputAction scroll = new InputAction("Scroll Journal", InputActionType.Value, "<Gamepad>/rightStick/y");
         bool[] controlStates;
-        bool modal, loading, unreadable, prepared, freeEpilogue;
+        bool modal, loading, unreadable, prepared;
         bool saveFailed;
         GameOverUIController cachedGameOverUI;
         Transform markedPoint;
         string chapterHeading;
         int dismissedFrame;
         string interactLabel, pauseLabel, journalLabel, dodgeLabel;
-        EpiloguePerformance epilogue;
 
         public CampaignChapterData Content => content;
         public CampaignProgress Data => data;
@@ -66,8 +65,7 @@ namespace BullyingGame.Campaign
         void Awake()
         {
             view = GetComponent<LevelOneView>();
-            epilogue = GetComponent<EpiloguePerformance>();
-            if (content != null && (content.chapter == 2 || content.chapter == 5)) view.UseTutorialDialogue();
+            if (content != null && content.chapter == 2) view.UseTutorialDialogue();
             challenges = GetComponent<CampaignChallenges>();
             BootstrapLauncher.EnsurePersistentSystems();
             if (QuestManager.Instance == null) new GameObject("QuestManager").AddComponent<QuestManager>();
@@ -101,12 +99,6 @@ namespace BullyingGame.Campaign
                     progress.actionPresented = progress.hasPosition = false;
                 }
             }
-            // An interrupted final screen can leave a terminal index without a completed story.
-            if (content.chapter == 5 && !data.complete && progress.step >= content.steps.Length)
-            {
-                CampaignCheckpoint.BeginChapter(data, 5);
-                progress = CampaignCheckpoint.Chapter(data, 5);
-            }
             progress.step = Mathf.Clamp(progress.step, 0, content.steps.Length);
             var quests = content.steps.Select(step => step.quest).ToArray();
             QuestManager.Instance.RestoreProgress(null, quests);
@@ -129,8 +121,7 @@ namespace BullyingGame.Campaign
                     previousRadit.gameObject.SetActive(false);
                 }
             }
-            view.EnableQuestDirection(player.transform, 1.5f, includeMap: classroomRadit != null || epilogue);
-            if (epilogue) view.ConfigureEpilogue(epilogue);
+            view.EnableQuestDirection(player.transform, 1.5f, includeMap: classroomRadit != null);
             data.activeChapter = content.chapter;
             data.unlockedChapter = Mathf.Max(data.unlockedChapter, content.chapter);
             var spawn = content.spawn;
@@ -143,7 +134,6 @@ namespace BullyingGame.Campaign
             }
             Teleport(spawn);
             Ready = true;
-            freeEpilogue = content.chapter == 5 && data.complete && Complete;
             ActivateStep();
             RefreshPrompts();
             GameStateManager.Instance.SetState(GameState.Playing);
@@ -175,11 +165,7 @@ namespace BullyingGame.Campaign
             if (journal.WasPressedThisFrame()) { Journal(); return; }
             if (Complete)
             {
-                if (!freeEpilogue) ChapterResult();
-                else
-                {
-                    GreetFriend(true);
-                }
+                ChapterResult();
                 return;
             }
             string objective = evade != null && evade.Running ? evade.Instruction(dodgeLabel) : Step.objective;
@@ -195,10 +181,8 @@ namespace BullyingGame.Campaign
                 GroundMarker.SetTarget(Target.position);
                 Minimap.SetMissionTarget(Target.position);
             }
-            if (!near && Step.id == "L05-Q07" && GreetFriend(false)) return;
             bool escort = Step.kind == CampaignTaskKind.LibraryEscort;
-            bool talk = Step.kind is CampaignTaskKind.Talk or CampaignTaskKind.Choice ||
-                (Step.kind == CampaignTaskKind.Cinematic && Step.id != "L05-Q07");
+            bool talk = Step.kind is CampaignTaskKind.Talk or CampaignTaskKind.Choice or CampaignTaskKind.Cinematic;
             string key = talk ? StoryInput.TalkKey : interactLabel;
             view.RefreshCampaign(chapterHeading, objective,
                 near && !escort && !(evade != null && evade.Running) ? "[" + key + "] " + Step.title : "",
@@ -206,33 +190,6 @@ namespace BullyingGame.Campaign
                 false, player.transform, Target);
             if (near && (escort || (talk ? StoryInput.TalkPressed : input.Movement.Interact.WasPressedThisFrame())) && !(evade != null && evade.Running)) Use();
         }
-        bool GreetFriend(bool freeWalk)
-        {
-            var friend = epilogue ? epilogue.NearestFriend() : null;
-            if (!friend && !freeWalk) return false;
-            view.RefreshCampaign(content.title, freeWalk ? "Jelajahi sekolah. Buka jeda untuk kembali ke menu utama." : Step.objective,
-                friend ? $"[{StoryInput.TalkKey}] Sapa {friend.name}" : "", "", false, player.transform, Target);
-            if (friend && StoryInput.TalkPressed)
-            {
-                SetModal(GameState.Dialogue);
-                view.ShowLines(new[] { EpilogueLine(friend.name) }, CloseModal);
-            }
-            return true;
-        }
-
-        static string EpilogueLine(string actor)
-        {
-            switch (actor)
-            {
-                case "Bima": return "Bima: Aku lebih tenang sekarang. Kalau ada masalah, aku tahu siapa yang bisa dimintai bantuan.";
-                case "Radit": return "Radit: Aku mau baca di perpustakaan. Sekarang aku nggak khawatir kacamataku diambil.";
-                case "Sikka": return "Sikka: Aku mau lanjut desain dengan caraku sendiri. Makasih sudah menghargai pilihanku.";
-                case "Memet": return "Memet: Aku masih menjalani pendampingan. Aku harus membuktikan perubahan lewat tindakan.";
-                case "Raka": return "Raka: Aku berhenti ikut mengejek. Kalau ada yang kesulitan, aku akan cari bantuan.";
-                default: return actor + ": Kita jaga suasana kelas yang nyaman bersama-sama, ya.";
-            }
-        }
-
         public bool CanUse()
         {
             if (Step == null || modal || loading || GameStateManager.Instance.CurrentState != GameState.Playing) return false;
@@ -505,7 +462,7 @@ namespace BullyingGame.Campaign
             var actor = cast != null ? cast.Find(Step.actor ?? "") : null;
             if (classroomRadit != null && Step.actor == "Radit") actor = classroomRadit;
             if (Step.kind == CampaignTaskKind.LibraryEscort) StartCoroutine(EscortRadit());
-            if (actor != null && !epilogue && Step.kind != CampaignTaskKind.Evade)
+            if (actor != null && Step.kind != CampaignTaskKind.Evade)
             {
                 PlaceActor(actor, Target);
                 if (Step.kind == CampaignTaskKind.DialogueEncounter) actor.gameObject.SetActive(false);
@@ -550,10 +507,6 @@ namespace BullyingGame.Campaign
                 var offset = Quaternion.Euler(0, i * 45, 0) * Vector3.right * 1.3f;
                 if (!NavMesh.SamplePosition(target.position + offset, out var hit, .8f, NavMesh.AllAreas) ||
                     NavMesh.Raycast(target.position, hit.position, out _, NavMesh.AllAreas)) continue;
-                // Several epilogue conversations share the same classroom doorway.
-                if (content.chapter == 5 && actor.parent != null && actor.parent.Cast<Transform>().Any(other =>
-                    other != actor && other.gameObject.activeInHierarchy &&
-                    (other.position - hit.position).sqrMagnitude < .85f * .85f)) continue;
                 stand = hit.position;
                 break;
             }
@@ -738,19 +691,17 @@ namespace BullyingGame.Campaign
             prepared = true;
             SetModal(GameState.Result);
             CampaignCheckpoint.AddJournal(data, content.reflection);
-            bool end = content.chapter == 5;
             int next = Mathf.Min(5, content.chapter + 1);
-            string destination = end ? "01_MainMenu" : content.nextScene;
+            string destination = content.nextScene;
             bool saveFailed = false;
             bool SaveResult()
             {
                 data.activeChapter = next;
                 data.unlockedChapter = Mathf.Max(data.unlockedChapter, next);
-                data.complete = end;
                 saveFailed = !Save();
                 return !saveFailed;
             }
-            ChapterClosingTransition.Play(end ? "UNSEEN SIDE — TAMAT" : content.title + " selesai", () =>
+            ChapterClosingTransition.Play(content.title + " selesai", () =>
             {
                 if (!ChapterSceneFlow.CanLoad(destination) || !SaveResult()) return false;
                 loading = ChapterSceneFlow.Load(destination);
@@ -762,7 +713,7 @@ namespace BullyingGame.Campaign
                 if (saveFailed) SaveError(ChapterResult);
                 else view.ShowNotice("Perpindahan tertunda", "Chapter berikutnya belum bisa dibuka.",
                     new[] { "Coba lagi" }, _ => ChapterResult());
-            }, content.reflection, SaveResult, last: end);
+            }, content.reflection, SaveResult);
         }
         void RefreshPrompts()
         {

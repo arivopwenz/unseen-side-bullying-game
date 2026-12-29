@@ -152,7 +152,7 @@ namespace BullyingGame.EditorTools
                 throw new InvalidOperationException("Open and save Level01 in Edit Mode first.");
             var source = JsonUtility.FromJson<Source>(File.ReadAllText(DataFolder + "CampaignContent.json"));
             if (hub.GetRootGameObjects().Any(go => go.GetComponent<ChapterOneCampaignBridge>() != null)
-                && Enumerable.Range(2, 4).All(i => AssetDatabase.LoadAssetAtPath<CampaignChapterData>(DataFolder + "Chapter" + i + ".asset") != null))
+                && Enumerable.Range(2, 3).All(i => AssetDatabase.LoadAssetAtPath<CampaignChapterData>(DataFolder + "Chapter" + i + ".asset") != null))
                 throw new InvalidOperationException("Kampanye sudah terpasang. Gunakan menu Rapikan gameplay untuk memperbarui scene.");
             Directory.CreateDirectory("Logs/BeforeFinalCampaign");
             var root = hub.GetRootGameObjects().Single(g => g.name == "questLevel01");
@@ -262,19 +262,6 @@ namespace BullyingGame.EditorTools
                             words = string.IsNullOrEmpty(step.wordId) ? null : words[step.wordId]
                         };
                     }).ToArray();
-                    if (chapter.chapter == 5)
-                    {
-                        foreach (var name in new[] { "Bima", "Radit", "Nando", "Sahrul", "Memet", "Raka" })
-                        {
-                            if (actors.ContainsKey(name)) continue;
-                            var actor = UnityEngine.Object.Instantiate(templates[name], cast);
-                            actor.name = name;
-                            Strip(actor);
-                            actor.SetActive(true);
-                            actor.transform.position = Ground(new Vector3(20 + actors.Count % 4 * 2, 0, -20 - actors.Count / 4 * 2));
-                            actors.Add(name, actor);
-                        }
-                    }
                     EditorUtility.SetDirty(content);
                     Link(owner, "content", content); Link(owner, "player", player); Link(owner, "world", state);
                     References(owner, "points", markers.Cast<UnityEngine.Object>().ToArray());
@@ -547,14 +534,6 @@ namespace BullyingGame.EditorTools
                     props.Add((prop.name, prop, "", "", "L03-Q04", null,
                         Child(parent, "Studio " + i, new Vector3(37, .85f + i * .1f, -24)).transform));
                 }
-            }
-            if (chapter == 5)
-            {
-                var poster = Prop("Poster kelas aman", new Vector3(28, 1, 25), new Vector3(.6f, .45f, .03f), PrimitiveType.Cube);
-                props.Add(("poster", poster, "", "L05-Q02-materials", "L05-Q02-station-a", carryGrip,
-                    Child(parent, "Papan karya aman", new Vector3(45, 1.6f, 5)).transform));
-                var art = Prop("Karya Sikka", new Vector3(37, 1.1f, -24), new Vector3(.5f, .7f, .05f), PrimitiveType.Cube);
-                props.Add(("sikka-art", art, "L05-Q05", "", "", null, null));
             }
             Edit(world, serialized =>
             {

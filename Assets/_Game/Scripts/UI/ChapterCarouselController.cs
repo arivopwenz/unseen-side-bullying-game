@@ -331,24 +331,20 @@ namespace BullyingGame.UI
 
             var data = CampaignCheckpoint.Load();
             string resume = ChapterSceneFlow.ResumeScene(data, entry.sceneName);
-            bool explore = entry.sceneName == "Level05" && data.complete &&
-                Array.Exists(data.chapters, p => p.chapter == 5 && p.step > 0 && string.IsNullOrEmpty(p.stepId));
-            if (resume == null && !explore)
+            if (resume == null)
             {
                 Launch(entry, null);
                 return;
             }
 
             var focus = EventSystem.current?.currentSelectedGameObject;
-            StoryOverlay.Show(entry.chapterTitle, explore
-                ? "Kamu sudah menamatkan cerita. Mau mengulang misi atau menjelajahi sekolah?"
-                : "Masih ada misi yang belum selesai. Kalau mulai ulang, progres bagian ini akan diganti. Bagian lain tetap terbuka.",
-                explore ? new[] { "Mulai ulang", "Jelajahi sekolah", "Batal" }
-                        : new[] { "Lanjutkan", "Mulai ulang", "Batal" }, choice =>
+            StoryOverlay.Show(entry.chapterTitle,
+                "Masih ada misi yang belum selesai. Kalau mulai ulang, progres bagian ini akan diganti. Bagian lain tetap terbuka.",
+                new[] { "Lanjutkan", "Mulai ulang", "Batal" }, choice =>
                 {
                     StoryOverlay.Current?.Dismiss();
                     if (choice == 2) return;
-                    Launch(entry, explore ? (choice == 1 ? entry.sceneName : null) : (choice == 0 ? resume : null));
+                    Launch(entry, choice == 0 ? resume : null);
                 }, () => EventSystem.current?.SetSelectedGameObject(focus));
         }
 

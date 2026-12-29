@@ -76,12 +76,11 @@ namespace BullyingGame.Events
             }
             if (SceneManager.GetActiveScene() != gameObject.scene) yield break;
             if (gameObject.scene.name == EndingSceneName)
-                ChapterClosingTransition.PlaySummary(4, choice => CampaignCheckpoint.AcceptChapterFour() && choice switch
-                {
-                    ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
-                    ChapterChoice.Replay => ChapterSceneFlow.StartChapter(Level04SchoolDirector.SceneName),
-                    _ => ChapterSceneFlow.Load("Level05")
-                });
+            {
+                // The apology flows straight into the epilogue, without a chapter result in between.
+                if (!CampaignCheckpoint.AcceptChapterFour()) Debug.LogWarning(CampaignCheckpoint.LastError);
+                if (!ChapterSceneFlow.Load(EpilogueScene.SceneName)) ReturnToMenu();
+            }
             else if (!ChapterSceneFlow.Load(Level04BKDirector.SceneName)) ReturnToMenu();
         }
 

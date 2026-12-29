@@ -2324,6 +2324,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7647680101151501421, guid: cb0557244aad44440859fe3e8eb4d50a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8281260207133948225, guid: cb0557244aad44440859fe3e8eb4d50a, type: 3}
       propertyPath: m_Name
       value: Radit
@@ -2426,6 +2430,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.04
+  walkCycle: 1.2
+  runSpeed: 2.9
+  runCycle: 0.70000005
+  topSpeed: 6.8
 --- !u!95 &29756790 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 3406707243876776321, guid: cb0557244aad44440859fe3e8eb4d50a, type: 3}
@@ -5849,6 +5858,8 @@ MonoBehaviour:
   presentation: {fileID: 100252782}
   bottleSearch: {fileID: 100252781}
   cutsceneTransition: {fileID: 599901742}
+  raditCalmIdle: {fileID: -203655887218126122, guid: de663662531dd0d4e88d48edf1ea0dfe, type: 3}
+  gatherAngles: {x: 188, y: 222, z: 256, w: 290}
 --- !u!4 &100252780
 Transform:
   m_ObjectHideFlags: 0
@@ -5885,6 +5896,9 @@ MonoBehaviour:
   bimaGrip: {fileID: 569590799}
   timer: {fileID: 1674747507}
   timerFill: {fileID: 121739293}
+  carriedEuler: {x: -90, y: 0, z: 0}
+  gripReach: 0.95
+  gripDepth: 0.075
 --- !u!114 &100252782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5923,6 +5937,7 @@ MonoBehaviour:
     root: {fileID: 1609981257}
     animator: {fileID: 1609981267}
     eyeHeight: 1.24
+  frameBystanders: 1
 --- !u!1 &100475792
 GameObject:
   m_ObjectHideFlags: 0
@@ -19369,7 +19384,7 @@ Transform:
   m_GameObject: {fileID: 309450376}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -69.26643, y: 0.33000046, z: 33.014275}
+  m_LocalPosition: {x: -69.95, y: 0.35, z: 33.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -32830,7 +32845,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Interaction.Level03PartTwoPoint
   director: {fileID: 100252779}
   role: 6
-  prompt: Radit mengajak Fatimah
+  prompt: Bicara dengan Fatimah
   treeIndex: 0
 --- !u!135 &552501243
 SphereCollider:
@@ -39630,7 +39645,7 @@ Transform:
   m_GameObject: {fileID: 708044668}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -64.05001, y: 0.00010042252, z: 29.513115}
+  m_LocalPosition: {x: -69.95, y: 0.35, z: 30.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -61401,6 +61416,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.04
+  walkCycle: 1.2
+  runSpeed: 3.97
+  runCycle: 0.5666667
+  topSpeed: 6.8
 --- !u!95 &1249315304 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6017585232562100025, guid: afd2f9f95aa932b4e9aca69e895b0c67, type: 3}
@@ -68185,6 +68205,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bf8cc5e7bb06f444a601d5df96a886a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.NPC.Level03SchoolFollower
+  walkSpeed: 1.2
+  walkCycle: 1.2
+  runSpeed: 3.28
+  runCycle: 0.70000005
+  topSpeed: 6.8
 --- !u!1 &1405775335
 GameObject:
   m_ObjectHideFlags: 0
@@ -68774,7 +68799,7 @@ Transform:
   m_GameObject: {fileID: 1413540123}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -69.26643, y: 0.33000046, z: 33.014275}
+  m_LocalPosition: {x: -69.62, y: 0.4, z: 32.85}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -75414,7 +75439,7 @@ Transform:
   m_GameObject: {fileID: 1549852623}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -58.84517, y: 0.33000046, z: 32.404774}
+  m_LocalPosition: {x: -59.25, y: 0.35, z: 33.05}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -101475,15 +101500,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -69.59597
+      value: -69.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.46000046
+      value: 0.41
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 33.262905
+      value: 32.85
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_LocalRotation.w
@@ -101513,9 +101538,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 98564ee5c47ac624ca0b4ee4c3c633dd, type: 2}
     - target: {fileID: 919132149155446097, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_Name
-      value: Kacamata cadangan Radit
+      value: Kacamata Radit
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3d33a736a24af3a49b07f419859a9790, type: 3}
       propertyPath: m_IsActive

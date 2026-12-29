@@ -194,33 +194,33 @@ namespace BullyingGame.Prologue
             string.IsNullOrEmpty(name) || name != name.ToUpperInvariant() ? name :
                 System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.ToLowerInvariant());
 
+        // Exactly one name plate: the family photo, else the character artwork (its name is already drawn in),
+        // else a plain plate for speakers without any picture.
         private void RenderPortrait(string name, Sprite sprite)
         {
-            if (fallbackName)
+            Texture2D familyPhoto = familyBanner == null ? null : name switch
             {
-                fallbackName.text = name;
-                fallbackName.transform.parent.gameObject.SetActive(!sprite && !string.IsNullOrWhiteSpace(name));
-            }
+                "Ayah" => fatherPortrait,
+                "Ibu" => motherPortrait,
+                _ => null
+            };
             if (familyBanner != null)
             {
-                Texture2D familyPhoto = name switch
-                {
-                    "Ayah" => fatherPortrait,
-                    "Ibu" => motherPortrait,
-                    _ => null
-                };
                 familyBanner.gameObject.SetActive(familyPhoto != null);
                 if (familyPhoto != null)
                 {
                     familyBanner.texture = familyPhoto;
                     familyMaterial.SetFloat("_PortraitAspect", familyPhoto.width / (float)familyPhoto.height);
                     familyName.text = name;
-                    imageKarakter.enabled = false;
-                    return;
                 }
             }
-            imageKarakter.sprite = sprite;
-            imageKarakter.enabled = sprite != null;
+            if (fallbackName)
+            {
+                fallbackName.text = name;
+                fallbackName.transform.parent.gameObject.SetActive(!familyPhoto && !sprite && !string.IsNullOrWhiteSpace(name));
+            }
+            if (!familyPhoto) imageKarakter.sprite = sprite;
+            imageKarakter.enabled = !familyPhoto && sprite;
         }
 
         private Sprite FindPortrait(PrologueDialogueActor actor, string speaker)

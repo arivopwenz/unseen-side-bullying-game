@@ -119,6 +119,8 @@ namespace BullyingGame.Camera
 
         [SerializeField] private CinemachineCamera dialogueCamera;
         [SerializeField] private Actor[] actors;
+        [Tooltip("Teman ketiga yang ikut bicara mendapat gambar sendiri. Hanya dipakai di Level 3 bagian 2.")]
+        [SerializeField] private bool frameBystanders;
         private static readonly int Talking = Animator.StringToHash("Base Layer.Talking");
         private static readonly int Locomotion = Animator.StringToHash("Base Layer.Locomotion");
         private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
@@ -128,6 +130,10 @@ namespace BullyingGame.Camera
         private float shoulderSide;
         private bool compactRoom;
         private bool fixedShoulder;
+        private bool framingBystander, cutNext;
+        /// <summary>Everyone stands in a circle around the visitor: Aji also gets a shot of his own.</summary>
+        internal bool Gathered { get; set; }
+        private float bystanderSide;
 
         internal void ConfigureHome(CinemachineCamera camera, Animator player, Animator mother, Animator father)
         {
@@ -150,6 +156,7 @@ namespace BullyingGame.Camera
             visitor = Array.Find(actors, actor => actor.root == other);
             if (aji == null || visitor == null) return;
             active = true;
+            framingBystander = cutNext = false;
             fixedShoulder = lockToPlayerShoulder;
             speaker = visitor;
             shoulderSide = 0f;
@@ -165,6 +172,11 @@ namespace BullyingGame.Camera
             speaker?.StopTalking();
             speaker = next;
             if (!compactRoom) speaker?.StartTalking();
+            bool bystander = frameBystanders && active && !compactRoom && !fixedShoulder && speaker != null && speaker != visitor && (Gathered || speaker != aji);
+            // Someone else in the group is talking: cut to a shot of their own, and cut back afterwards.
+            if (bystander || framingBystander) cutNext = true;
+            framingBystander = bystander;
+            if (bystander) bystanderSide = 0f;
         }
 
         internal void End()
@@ -172,6 +184,7 @@ namespace BullyingGame.Camera
             speaker?.StopTalking();
             active = false;
             speaker = null;
+            Gathered = false;
             velocity = Vector3.zero;
             if (dialogueCamera != null) dialogueCamera.gameObject.SetActive(false);
         }
@@ -180,6 +193,7 @@ namespace BullyingGame.Camera
         {
             speaker?.StopTalking();
             speaker = null;
+            framingBystander = false;
         }
 
         private void OnDisable()
@@ -198,6 +212,13 @@ namespace BullyingGame.Camera
 
         private void UpdateShot(bool snap)
         {
+            snap |= cutNext;
+            cutNext = false;
+            if (framingBystander)
+            {
+                FrameBystander(snap);
+                return;
+            }
             Vector3 toward = Vector3.ProjectOnPlane(visitor.root.position - aji.root.position, Vector3.up).normalized;
             if (toward.sqrMagnitude < .01f) toward = aji.root.forward;
             float dt = Time.unscaledDeltaTime;
@@ -272,6 +293,29 @@ namespace BullyingGame.Camera
             ApplyShot(desired, look, snap, dt);
         }
 
+        private void FrameBystander(bool snap)
+        {
+            float dt = Time.unscaledDeltaTime;
+            Vector3 listening = Vector3.ProjectOnPlane(speaker.root.position - visitor.root.position, Vector3.up);
+            if (listening.sqrMagnitude > .01f)
+                visitor.root.rotation = Quaternion.RotateTowards(visitor.root.rotation, Quaternion.LookRotation(listening), 260f * dt);
+
+            Vector3 head = Eye(speaker);
+            Vector3 Spot(float side) => head + Quaternion.Euler(0f, side, 0f) * speaker.root.forward * 1.45f + Vector3.up * .08f;
+            if (bystanderSide == 0f)
+            {
+                // Nearly straight on, so whoever stands next to the speaker does not fill the frame.
+                bystanderSide = 14f;
+                foreach (float side in new[] { 14f, -14f, 24f, -24f, 40f, -40f })
+                {
+                    if (!HasClearView(Spot(side), head, speaker.root)) continue;
+                    bystanderSide = side;
+                    break;
+                }
+            }
+            ApplyShot(Spot(bystanderSide), head - Vector3.up * .2f, snap, dt);
+        }
+
         private void ApplyShot(Vector3 desired, Vector3 look, bool snap, float dt)
         {
             var shot = dialogueCamera.transform;
@@ -293,12 +337,45 @@ namespace BullyingGame.Camera
             return angle + (HasClearView(position, headGuest) ? 100f : 0f) + (HasClearView(position, headAji) ? 50f : 0f);
         }
 
-        private bool HasClearView(Vector3 position, Vector3 focus)
+        private bool HasClearView(Vector3 position, Vector3 focus, Transform only = null)
         {
             Vector3 ray = focus - position;
             foreach (var hit in Physics.SphereCastAll(position, .13f, ray.normalized, ray.magnitude, ~0, QueryTriggerInteraction.Ignore))
-                if (!hit.transform.IsChildOf(aji.root) && !hit.transform.IsChildOf(visitor.root)) return false;
+                if (only != null ? !hit.transform.IsChildOf(only)
+                    : !hit.transform.IsChildOf(aji.root) && !hit.transform.IsChildOf(visitor.root)) return false;
             return true;
+        }
+
+        /// <summary>Low side view of someone bending over a spot on the ground, below the leaves of a tree.</summary>
+        internal void WatchGround(Transform actor, Vector3 spot)
+        {
+            Vector3 toward = Vector3.ProjectOnPlane(spot - actor.position, Vector3.up).normalized;
+            Vector3 focus = spot - toward * .3f + Vector3.up * .62f;
+            Vector3 position = focus;
+            // Stay on the player's side of the actor, so the camera does not sweep through his head on the way.
+            var view = UnityEngine.Camera.main;
+            float near = view != null && Vector3.Dot(view.transform.position - actor.position, Vector3.Cross(Vector3.up, toward)) < 0f ? -1f : 1f;
+            foreach (float option in new[] { 95f, 75f, 115f, -95f, -75f, -115f })
+            {
+                float angle = option * near;
+                Vector3 candidate = focus + Quaternion.Euler(0f, angle, 0f) * toward * 2.9f + Vector3.up * .55f;
+                bool clear = true;
+                foreach (var hit in Physics.SphereCastAll(focus, .16f, (candidate - focus).normalized, 3f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!hit.transform.IsChildOf(actor) && hit.distance > .35f) clear = false;
+                // Friends trail behind him and carry no collider, so keep them out of the line of sight by distance.
+                foreach (var friend in actors)
+                {
+                    if (friend.root == null || friend.root == actor) continue;
+                    Vector3 line = Vector3.ProjectOnPlane(candidate - focus, Vector3.up);
+                    Vector3 away = Vector3.ProjectOnPlane(friend.root.position - focus, Vector3.up);
+                    float along = Mathf.Clamp01(Vector3.Dot(away, line) / line.sqrMagnitude);
+                    if ((away - line * along).magnitude < .8f * along + .25f) clear = false;
+                }
+                if (position == focus || clear) position = candidate;
+                if (clear) break;
+            }
+            dialogueCamera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(focus - position));
+            dialogueCamera.gameObject.SetActive(true);
         }
 
         internal void BeginSearch(Transform spot, Transform opening, bool showActor = false)

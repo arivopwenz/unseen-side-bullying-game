@@ -45,7 +45,7 @@ namespace BullyingGame.Campaign
                 ChapterSceneFlow.LevelThreeOpening or "Level03" or "Level03 Trial1" => (3, false),
                 Events.Level03PartTwoDirector.SceneName => (3, true),
                 "Level04" or "Level04_PanggilanBK" => (4, false),
-                "Level05" => (5, false),
+                EpilogueScene.SceneName => (5, false),
                 _ => (0, false)
             };
             if (chapter == 0) return;

@@ -48,7 +48,7 @@ namespace BullyingGame.EditorTools
         // Mesh tanpa rangka yang dibekukan dalam sebuah pose: wajah dari model sumber dipindahkan ke kepala pada pose itu.
         private static readonly Dictionary<string, string> Posed = new()
         {
-            ["PakJaya"] = "Assets/_Game/Scenes/Levels/Level_05/Pak Jaya - Berdiri.asset"
+            ["PakJaya"] = "Assets/_Game/Art/Characters/Pak Jaya/Pak Jaya - Berdiri.asset"
         };
 
         private static string Source(string path) =>

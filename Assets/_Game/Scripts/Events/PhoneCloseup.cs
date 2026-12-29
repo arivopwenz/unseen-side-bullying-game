@@ -280,6 +280,13 @@ namespace BullyingGame.Events
                         if (bone != null) fingerRest[i][joint] = bone.localRotation;
                     }
                 }
+
+                // A single chain curls from the bind pose, so the grip does not depend on the clip playing now.
+                if (Mitten)
+                    foreach (var part in animator.avatar.humanDescription.skeleton)
+                        for (int joint = 0; joint < 3; joint++)
+                            if (fingers[0][joint] != null && fingers[0][joint].name == part.name)
+                                fingerRest[0][joint] = part.rotation;
             }
 
             public void Reach(Vector3 target, Quaternion handRotation, Vector3 pole)
@@ -298,6 +305,20 @@ namespace BullyingGame.Events
                 Vector3 reach = shoulder + direction * distance;
                 forearm.rotation = Quaternion.FromToRotation(wrist.position - forearm.position, reach - forearm.position) * forearm.rotation;
                 wrist.rotation = handRotation;
+            }
+
+            // Aji's hand has one bone chain that moves all fingers, and no thumb bones.
+            public bool Mitten => fingers[0][0] != null && fingers[3][0] == null && !Thumb.Ready;
+
+            public void CurlMitten(float knuckle, float middle, float tip)
+            {
+                for (int joint = 0; joint < 3; joint++)
+                {
+                    var bone = fingers[0][joint];
+                    if (bone == null) return;
+                    bone.localRotation = fingerRest[0][joint];
+                    bone.rotation = Quaternion.AngleAxis(joint == 0 ? knuckle : joint == 1 ? middle : tip, wrist.right) * bone.rotation;
+                }
             }
 
             public void CurlFingers(float side, float amount, bool anatomical)

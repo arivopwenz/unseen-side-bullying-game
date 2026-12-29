@@ -40,15 +40,23 @@ namespace BullyingGame.Events
         [SerializeField] private Level03DialoguePresentation presentation;
         [SerializeField] private Level03BottleSearch bottleSearch;
         [SerializeField] private CircularPuzzleTransitionController cutsceneTransition;
+        [Tooltip("Pose diam Radit setelah kacamatanya kembali.")]
+        [SerializeField] private AnimationClip raditCalmIdle;
+        [Tooltip("Arah berdiri di sekeliling Raka saat berkumpul: Aji, Bima, Radit, Fatimah (derajat, 180 = selatan).")]
+        [SerializeField] private Vector4 gatherAngles = new Vector4(188f, 222f, 256f, 290f);
 
         private enum Stage { MeetRaka, InviteBima, FindBottle, ReturnBottle, InviteRadit, SearchTrees, TakeGlasses, ReturnGlasses, InviteFatimah, ReturnToRaka, Finished }
         private Stage stage;
         private bool modal;
         private int treesChecked, binsChecked;
         private Transform conversationPartner;
+        private LibraryGlassesGrip glassesGrip;
 
         private void Start()
         {
+            // Radit wears his glasses again only after Aji finds and returns them.
+            glassesGrip = gameObject.AddComponent<LibraryGlassesGrip>();
+            glassesGrip.Bind(aji.transform, raditFollower.transform, glassesVisual.transform, null, Vector3.zero);
             glassesVisual.SetActive(false);
             view.UseTutorialDialogue();
             view.EnableStoryQuestHud(aji.transform);
@@ -150,38 +158,33 @@ namespace BullyingGame.Events
                             Dialogue(new[]
                             {
                                 "Radit: Itu lebih masuk akal buatku. Aku mau coba bicara kalau ada yang menemani.",
-                                "Radit: Bisa tolong cari kacamata cadanganku dulu? Sarungnya tadi kebuka. Aku baru sadar isinya kosong setelah lewat deretan pohon di taman belakang kantin.",
-                                "Bima: Kita bisa mulai dari pohon yang paling dekat, Ji. Mungkin jatuh di antara akar."
+                                "Radit: Tapi bisa tolong cari kacamataku dulu? Tadi jatuh waktu aku lewat pohon-pohon di taman ini. Tanpa kacamata, semuanya kelihatan buram.",
+                                "Bima: Kita mulai dari pohon yang paling dekat, Ji. Mungkin jatuh di antara akarnya."
                             },
-                                () => ShowAction("Periksa satu per satu pohon di taman", Stage.SearchTrees))));
+                                () => ShowAction("Cari kacamata Radit di bawah tiga pohon taman", Stage.SearchTrees))));
                     break;
                 case Stage.SearchTrees:
-                    CheckTree();
+                    StartCoroutine(CheckTree(point));
                     break;
                 case Stage.TakeGlasses:
-                    SetStage(Stage.ReturnGlasses);
+                    StartCoroutine(TakeGlasses(point));
                     break;
                 case Stage.ReturnGlasses:
                     conversationPartner = raditFollower.transform;
                     Dialogue(new[]
                     {
-                        "Aji: Ini kacamata cadanganmu, Dit. Tadi kelihatan dari akar pohon terakhir pas aku lihat lebih dekat.",
-                        "Radit: Iya, itu dia. Kupikir sudah terinjak orang. Makasih sudah nyari sampai ke ujung taman.",
-                        "Radit: Aku ikut kalian. Biar aku yang ngajak Fatimah. Aku juga pengin bilang langsung kenapa aku keluar dari grup."
-                    }, () =>
-                    {
-                        raditFollower.Follow(aji.transform, new Vector3(1.35f, 0f, -1.7f));
-                        SetStage(Stage.InviteFatimah);
-                    });
+                        "Aji: Ini kacamatamu, Dit. Jatuhnya di dekat akar pohon terakhir.",
+                        "Radit: Iya, itu punyaku! Kupikir sudah terinjak orang. Makasih sudah nyari sampai ke ujung taman."
+                    }, () => StartCoroutine(ReturnGlasses()));
                     break;
                 case Stage.InviteFatimah:
                     conversationPartner = fatimahFollower.transform;
-                    Persuade(persuadeFatimah, "Radit", () => Dialogue(new[]
+                    Persuade(persuadeFatimah, "Aji", () => Dialogue(new[]
                     {
-                        "Fatimah: Aku ikut. Semalam aku bilang ke Aji aku mau bantu, dan aku masih mau menepatinya.",
-                        "Radit: Semalam pas kamu tanya kabarku, aku cuma baca. Aku takut kamu mau bahas fotonya lagi.",
-                        "Fatimah: Nggak apa-apa, Dit. Aku cuma pengin kamu tahu ada yang mau dengerin.",
-                        "Radit: Kalau aku kesulitan cerita ke Bu Ratna, boleh bantu mulai dulu?",
+                        "Fatimah: Aku ikut, Ji. Semalam aku bilang mau bantu, dan aku masih mau menepatinya.",
+                        "Aji: Makasih, Fat. Radit juga ikut. Semalam dia cuma baca pesanmu karena belum siap cerita.",
+                        "Fatimah: Nggak apa-apa. Aku cuma pengin Radit tahu ada yang mau dengerin.",
+                        "Aji: Kalau nanti Bima atau Radit kesulitan cerita ke Bu Ratna, boleh bantu mulai dulu?",
                         "Fatimah: Boleh. Kita samperin Raka dulu, lalu kita masuk bareng-bareng."
                     }, () =>
                     {
@@ -191,13 +194,7 @@ namespace BullyingGame.Events
                     break;
                 case Stage.ReturnToRaka:
                     conversationPartner = rakaActor;
-                    PlayCutscene(chapterClosing, () => Dialogue(new[]
-                    {
-                        "Raka: Kalian datang semua. Tadi aku sempat mau pergi dari sini. Aku mikir, nanti kalau ditanya Bu Ratna, ketahuan juga aku pernah ikut.",
-                        "Aji: Kamu masih bisa cerita dari bagian yang kamu ingat. Kami datang untuk membicarakan apa yang terjadi dan minta bantuan.",
-                        "Raka: Iya. Aku bakal bilang yang aku lakukan juga. Aku sudah cukup sering diam waktu lihat orang lain kena.",
-                        "Aji: Yuk. Bu Ratna bisa dengar dari kita, satu per satu."
-                    }, Finish));
+                    PlayCutscene(chapterClosing, () => StartCoroutine(GatherAtRaka()));
                     break;
             }
         }
@@ -252,22 +249,141 @@ namespace BullyingGame.Events
             });
         }
 
-        private void CheckTree()
+        // Aji steps up to the trunk himself, so the search always happens at the tree and not beside it.
+        private IEnumerator WalkTo(Vector3 spot, float distance)
         {
+            var body = aji.GetComponent<CharacterController>();
+            var animator = aji.GetComponent<PlayerMovement>().MovementAnimator;
+            int speed = Animator.StringToHash("Speed");
+            const float pace = 1.6f;                     // ground speed of his walk clip
+            float step = body.stepOffset;
+            body.stepOffset = Mathf.Max(step, .5f);      // the flower bed has a .44 m kerb
+            for (float time = 0f; time < 3f; time += Time.deltaTime)
+            {
+                Vector3 way = Vector3.ProjectOnPlane(spot - aji.transform.position, Vector3.up);
+                if (way.magnitude <= distance) break;
+                aji.transform.rotation = Quaternion.RotateTowards(aji.transform.rotation, Quaternion.LookRotation(way), 420f * Time.deltaTime);
+                body.Move(Vector3.ClampMagnitude(way, pace * Time.deltaTime) + Vector3.down * (3f * Time.deltaTime));
+                if (animator) animator.SetFloat(speed, 1f, .08f, Time.deltaTime);
+                yield return null;
+            }
+            for (float time = 0f; time < .18f && animator; time += Time.deltaTime)
+            {
+                animator.SetFloat(speed, 0f, .05f, Time.deltaTime);
+                yield return null;
+            }
+            if (animator) animator.SetFloat(speed, 0f);
+            body.stepOffset = step;
+        }
+
+        private IEnumerator TakeGlasses(Point point)
+        {
+            SetModal(GameState.Cinematic);
+            Transform prop = glassesVisual.transform;
+            presentation.WatchGround(aji.transform, prop.position);
+            yield return WalkTo(prop.position, .6f);
+            bottleSearch.Stoop(1f);
+            yield return new WaitForSeconds(.4f);
+            yield return glassesGrip.PickUp();
+            bottleSearch.Stoop(0f);
+            yield return new WaitForSeconds(.7f);
+            presentation.End();
+            SetStage(Stage.ReturnGlasses);
+            view.ShowCompanionGuidance("Aji", "Ketemu! Aku kembalikan ke Radit.");
+        }
+
+        private IEnumerator ReturnGlasses()
+        {
+            SetModal(GameState.Cinematic);
+            presentation.Begin(raditFollower.transform);
+            presentation.HoldShot();
+            yield return glassesGrip.HandOver(1.15f, makeRoom: true);
+            yield return new WaitForSeconds(.35f);
+            presentation.End();
+            LiftRaditsHead();
+            Dialogue(new[]
+            {
+                "Radit: Nah, sekarang kelihatan jelas lagi. Aku ikut kalian.",
+                "Radit: Kita ajak Fatimah juga, ya. Semalam dia sempat nanya kabarku."
+            }, () =>
+            {
+                raditFollower.Follow(aji.transform, new Vector3(1.35f, 0f, -1.7f));
+                SetStage(Stage.InviteFatimah);
+            });
+        }
+
+        // He looked down only while he could not see. The cut to the next dialogue hides the change of idle.
+        private void LiftRaditsHead()
+        {
+            var animator = raditFollower.GetComponentInChildren<Animator>();
+            if (raditCalmIdle == null || animator == null || animator.runtimeAnimatorController == null) return;
+            var calm = new AnimatorOverrideController(animator.runtimeAnimatorController);
+            calm["Idle"] = raditCalmIdle;
+            animator.runtimeAnimatorController = calm;
+        }
+
+        // Everyone stands around Raka, so he answers the friends he hurt and not only Aji.
+        private IEnumerator GatherAtRaka()
+        {
+            SetModal(GameState.Cinematic);
+            yield return cutsceneTransition.Close();
+            Vector3 center = rakaActor.position;
+            Vector3 Around(float angle, float radius) => center + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+            var body = aji.GetComponent<CharacterController>();
+            body.enabled = false;
+            aji.transform.position = Around(gatherAngles.x, 1.55f) + Vector3.up * .05f;
+            aji.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(center - aji.transform.position, Vector3.up));
+            body.enabled = true;
+            bimaFollower.StandAt(Around(gatherAngles.y, 1.8f), center);
+            raditFollower.StandAt(Around(gatherAngles.z, 1.8f), center);
+            fatimahFollower.StandAt(Around(gatherAngles.w, 1.8f), center);
+            Physics.SyncTransforms();
+            Dialogue(new[]
+            {
+                "Raka: Kalian beneran datang semua… Jujur, tadi aku sempat mau pergi. Aku takut kalian nggak mau ketemu aku.",
+                "Raka: Bim, Dit, maafin aku. Aku ikut ketawa waktu kalian diejek, padahal aku tahu itu salah.",
+                "Bima: Waktu itu aku sedih banget, Rak. Tapi makasih sudah mau ngaku.",
+                "Radit: Aku masih butuh waktu. Tapi aku lega kamu nggak diam lagi.",
+                "Fatimah: Yang penting sekarang kita ceritakan yang sebenarnya, bareng-bareng.",
+                "Raka: Iya. Aku bakal cerita semuanya ke Bu Ratna, termasuk kesalahanku sendiri.",
+                "Aji: Yuk, kita temui Bu Ratna. Nggak ada yang harus cerita sendirian."
+            }, Finish);
+            presentation.Gathered = true;
+            yield return null;
+            yield return cutsceneTransition.Reveal();
+        }
+
+        private IEnumerator CheckTree(Point point)
+        {
+            SetModal(GameState.Cinematic);
+            presentation.WatchGround(aji.transform, point.transform.position);
+            yield return WalkTo(point.transform.position, .55f);
+            yield return bottleSearch.Inspect(point.transform);
+            presentation.End();
             treesChecked++;
             if (treesChecked == trees.Length)
             {
                 SetStage(Stage.TakeGlasses);
-                view.ShowCompanionGuidance("Aji", "Itu kacamata Radit, di dekat akar.");
-                return;
+                view.ShowCompanionGuidance("Aji", "Itu kacamata Radit, di dekat akar!");
+                yield break;
             }
-            RefreshHud();
+            SetStage(Stage.SearchTrees);
             view.ShowCompanionGuidance("Aji", treesChecked == 1 ? "Di sini belum ada. Coba pohon berikutnya." : "Masih kosong. Periksa pohon terakhir.");
+        }
+
+        // These heads are large: anyone closer than this has their hair in the other's face. The camera cut hides the step.
+        private void KeepTalkingDistance()
+        {
+            const float distance = 1.2f;
+            Vector3 away = Vector3.ProjectOnPlane(aji.transform.position - conversationPartner.position, Vector3.up);
+            if (away.magnitude >= distance || away.sqrMagnitude < .0001f) return;
+            aji.GetComponent<CharacterController>().Move(away.normalized * (distance - away.magnitude));
         }
 
         private void Dialogue(string[] lines, Action finished)
         {
             SetModal(GameState.Dialogue);
+            KeepTalkingDistance();
             presentation.Begin(conversationPartner);
             var pages = Array.ConvertAll(lines, line =>
             {
@@ -347,7 +463,7 @@ namespace BullyingGame.Events
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.None);
             stage = next;
             modal = false;
-            glassesVisual.SetActive(stage == Stage.TakeGlasses);
+            glassesVisual.SetActive(stage >= Stage.TakeGlasses);
             GameStateManager.Instance?.SetState(GameState.Playing);
             aji.SetCursorLock(true);
             RefreshHud();
@@ -371,10 +487,10 @@ namespace BullyingGame.Events
                 Stage.FindBottle => ($"Cari botol Bima • {BinLocation(binsChecked)} ({binsChecked + 1}/{trashBins.Length})", trashBins[binsChecked].transform),
                 Stage.ReturnBottle => ("Kembalikan botol ke Bima", bima.transform),
                 Stage.InviteRadit => ("Bicara dengan Radit", radit.transform),
-                Stage.SearchTrees => ($"Periksa pohon di taman ({treesChecked}/{trees.Length})", trees[treesChecked].transform),
-                Stage.TakeGlasses => ("Ambil kacamata di dekat akar", glassesPoint.transform),
+                Stage.SearchTrees => ($"Cari kacamata Radit • Pohon {treesChecked + 1} ({treesChecked + 1}/{trees.Length})", trees[treesChecked].transform),
+                Stage.TakeGlasses => ("Ambil kacamata Radit di dekat akar", glassesPoint.transform),
                 Stage.ReturnGlasses => ("Kembalikan kacamata ke Radit", radit.transform),
-                Stage.InviteFatimah => ("Temani Radit mengajak Fatimah", fatimah.transform),
+                Stage.InviteFatimah => ("Ajak Fatimah ikut", fatimah.transform),
                 Stage.ReturnToRaka => ("Kembali ke Raka bersama teman-teman", raka.transform),
                 _ => (string.Empty, null)
             };

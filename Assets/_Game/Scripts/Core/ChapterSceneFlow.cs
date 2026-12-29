@@ -54,6 +54,7 @@ namespace BullyingGame.Core
             "Level02" => LevelOne.LibraryStoryScenes.TrialScene,
             "Level03" => LevelThreeOpening,
             "Level04" => Events.Level04SchoolDirector.SceneName,
+            "Level05" => EpilogueScene.SceneName,
             _ => sceneName
         };
 
@@ -78,10 +79,6 @@ namespace BullyingGame.Core
                 case 4 when selected == Events.Level04SchoolDirector.SceneName:
                     if (Has(CampaignCheckpoint.ChapterFourConversation)) return Events.Level04RoomCutscene.EndingSceneName;
                     return Has(CampaignCheckpoint.ChapterFourOffice) ? Events.Level04RoomCutscene.SceneName : null;
-                case 5 when selected == "Level05":
-                    var epilogue = System.Array.Find(data.chapters, p => p.chapter == 5);
-                    return !data.complete && epilogue != null && !string.IsNullOrEmpty(epilogue.stepId)
-                        && !Has(epilogue.stepId) ? selected : null;
                 default:
                     return null;
             }
@@ -99,7 +96,7 @@ namespace BullyingGame.Core
             {
                 LevelThreeOpening => 3,
                 Events.Level04SchoolDirector.SceneName => 4,
-                "Level05" => 5,
+                EpilogueScene.SceneName => 5,
                 _ => 0
             };
             if (chapter != 0 && (!CanLoad(scene) || !CampaignCheckpoint.BeginChapter(chapter))) return false;

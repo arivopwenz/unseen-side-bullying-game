@@ -58,7 +58,7 @@ namespace BullyingGame.EditorTools
                 var original = EditorSceneManager.GetSceneManagerSetup();
                 try
                 {
-                    for (int n = 2; n <= 5; n++)
+                    for (int n = 2; n <= 4; n++)
                     {
                         var hub = EditorSceneManager.OpenScene($"Assets/_Game/Scenes/Levels/Level_{n:00}/Level{n:00}.unity");
                         var d = UnityEngine.Object.FindFirstObjectByType<CampaignChapterDirector>();
