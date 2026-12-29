@@ -72,7 +72,6 @@ namespace BullyingGame.EditorTools
                     Check(player.transform.Find("RiggedVisual").gameObject.activeInHierarchy,"Aji visual active chapter "+chapter);
                     if(chapter==1)
                     {
-                        var guide=UnityEngine.Object.FindAnyObjectByType<SchoolFieldGuide>();guide.OpenJournal("Bima");Check(StoryOverlay.Current!=null&&GameStateManager.Instance.CurrentState==GameState.Paused,"Journal opens and pauses");StoryOverlay.Current.Dismiss();Check(GameStateManager.Instance.CurrentState==GameState.Playing,"Journal returns control");
                         var teacher=GameObject.Find("PRDCast/PakArif").GetComponent<MissionDialogueNPC>();teacher.Interact(player);Check(DialogueManager.Instance.IsDialogueActive,"Teacher help available before observations");await FinishDialogue();Check(Sequence.ActiveQuest.questId=="M01","Early assistance does not complete mission");
                         StorySettings.Show();Check(StoryOverlay.Current!=null,"Settings available");StoryOverlay.Current.Dismiss();
                         var save=SaveManager.Instance;

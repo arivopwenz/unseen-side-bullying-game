@@ -87,6 +87,7 @@ namespace BullyingGame.Prologue
         private void Start()
         {
             hud.Initialize(this, territories, player.transform);
+            if (introductionScene) hud.InitializeFriends(requiredClassmates);
             devices = new ActiveInputDeviceTracker();
             devices.Changed += RefreshBindings;
             RefreshBindings();
@@ -159,7 +160,9 @@ namespace BullyingGame.Prologue
             IInteractable target = nearby != null ? nearby : doors?.FindNearbyDoor();
             bool talk = StoryInput.IsConversation(target);
             string key = talk ? $"[{StoryInput.TalkKey}]  " : interactLabel;
-            hud.SetPrompt(target != null ? key + target.GetPromptText() : "");
+            // Classmates already show a floating key in the introduction; doors only have this text.
+            bool showPrompt = target != null && !(introductionScene && talk);
+            hud.SetPrompt(showPrompt ? key + target.GetPromptText() : "");
             if (talk ? StoryInput.TalkPressed : interact) target?.Interact(player.gameObject);
         }
 
@@ -188,6 +191,7 @@ namespace BullyingGame.Prologue
             conversation = actor;
             LockMovement(true);
             hud.SetPrompt("");
+            hud.ShowFriends(false);
             hud.SetTutorial(false, false, false, true);
         }
 
@@ -196,12 +200,14 @@ namespace BullyingGame.Prologue
             PrologueDialogueActor actor = conversation;
             conversation = null;
             LockMovement(false);
+            hud.ShowFriends(true);
             if (stage == Stage.SpeakToBima)
                 SetStage(Stage.FollowBima);
             else if (stage == Stage.Teacher)
                 StartCutscene(PrologueCinematics.Sequence.MasukKelas);
             else if (stage == Stage.Classmates && introduced.Add(actor))
             {
+                hud.RevealFriend(actor.ListPortrait);
                 if (introduced.Count >= requiredClassmates) StartCutscene(PrologueCinematics.Sequence.TanyaSikka);
                 else SetStage(Stage.Classmates);
             }

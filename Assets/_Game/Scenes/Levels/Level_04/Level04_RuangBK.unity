@@ -34166,24 +34166,6 @@ MonoBehaviour:
   gameOverUI: {fileID: 3482518748377654667}
   recessOpening: {fileID: 0}
   classroomExit: {fileID: 0}
-  journalAction:
-    m_Name: Journal
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: 4e0290d5-02bf-43e3-9295-0825c9e37cd2
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: e53386c9-ecbc-4b1d-a5da-afeb83c660dd
-      m_Path: <Keyboard>/tab
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Journal
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
   cardOne:
     m_Name: CardOne
     m_Type: 1
@@ -100302,7 +100284,6 @@ GameObject:
   - component: {fileID: 2052575596}
   - component: {fileID: 2052575599}
   - component: {fileID: 2052575598}
-  - component: {fileID: 2052575597}
   m_Layer: 0
   m_Name: StoryChapterSequence
   m_TagString: Untagged
@@ -100425,18 +100406,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.Core.ChapterActorLayout
   poses: []
---- !u!114 &2052575597
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2052575590}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 490e5ace2a72d68428b4985db69d99b7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.UI.SchoolFieldGuide
 --- !u!114 &2052575598
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -10,11 +10,15 @@ namespace BullyingGame.Prologue
     public sealed class PrologueHud : MonoBehaviour
     {
         [SerializeField] private Canvas canvas;
+        [Tooltip("Slot teman yang belum dikenal.")]
+        [SerializeField] private Sprite emptyFriend;
 
         private static readonly Color Gold = new Color32(255, 212, 91, 255);
         private static readonly Color PanelColor = new Color32(22, 30, 32, 246);
         private readonly List<Object> runtimeAssets = new List<Object>();
         private PrologueFlow flow;
+        private FriendRoster friends;
+        private RectTransform friendArea;
         private PrologueFlow.Territory[] territories;
         private Transform player, target;
         private Text lesson, prompt, badge;
@@ -65,6 +69,9 @@ namespace BullyingGame.Prologue
             prompt = AddText(root, "", new Vector2(.5f, 0), new Vector2(0, 88), new Vector2(630, 56), 27);
             badge = AddText(root, "", top, new Vector2(0, -118), new Vector2(520, 62), 25);
             badge.color = Gold;
+            // Built before the map so the enlarged map covers the friend list.
+            friendArea = AddRect(root, "Area Teman", Vector2.zero, Vector2.zero, Vector2.zero);
+            friendArea.anchorMax = Vector2.one;
             BuildMap(root, circle);
         }
 
@@ -301,6 +308,10 @@ namespace BullyingGame.Prologue
         }
 
         internal void SetPrompt(string text) => prompt.text = text;
+
+        internal void InitializeFriends(int count) => friends = FriendRoster.Create(friendArea, emptyFriend, count);
+        internal void ShowFriends(bool visible) { if (friends) friends.SetVisible(visible); }
+        internal void RevealFriend(Sprite portrait) { if (friends) friends.Reveal(portrait); }
 
         internal void ShowBadge(string room, int count, int total)
         {

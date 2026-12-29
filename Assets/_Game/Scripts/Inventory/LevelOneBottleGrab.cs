@@ -24,8 +24,13 @@ namespace BullyingGame.LevelOne
         float reachWeight;
         Vector3 reach;
         bool handingOver;
+        LevelOneIncidentProps incidentProps;
 
-        void Awake() => bottleRotation = bottle.rotation;
+        void Awake()
+        {
+            bottleRotation = bottle.rotation;
+            incidentProps = GetComponent<LevelOneIncidentProps>();
+        }
 
         public void PickUp(Action finished) => StartCoroutine(Grab(false, finished));
         public void HandOver(Action finished) => StartCoroutine(Grab(true, finished));
@@ -101,6 +106,9 @@ namespace BullyingGame.LevelOne
                 var grip = received ? bimaGrip : ajiGrip;
                 if (bottle.parent != grip) Attach(grip);
             }
+
+            // With both items back, the bottle and lunch box are posed together elsewhere.
+            if (!busy && bottle.parent == bimaGrip && incidentProps != null && incidentProps.BimaHoldsReturnedItems) return;
 
             bool carry = bottle.parent == ajiGrip;
             if (carry || busy)
