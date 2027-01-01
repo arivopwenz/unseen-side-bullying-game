@@ -21,17 +21,16 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Entry_Slate_Trim
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: 113572600a7f91848a18c06e62d0dd65, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -66,8 +65,16 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Masker:
+        m_Texture: {fileID: 2800000, guid: e5dd166191463d140bc2e6fd427e884f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
         m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Normal:
+        m_Texture: {fileID: 2800000, guid: 0ca8da173de5a2e4099b23cd90716b74, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
@@ -80,6 +87,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
         m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Warna:
+        m_Texture: {fileID: 2800000, guid: 033bb5cbfeab77b4894949d1a13abad0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -99,6 +110,8 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _BawahPutih: 0
+    - _Belang: 0.2
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -114,11 +127,21 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _Halus: 1
+    - _KuatNormal: 1
+    - _Kusam: 0.35
     - _Metallic: 0
+    - _Nat: 0
     - _OcclusionStrength: 1
+    - _PakaiRona: 0
+    - _PakaiUV: 0
+    - _Pantulan: 0.24
     - _Parallax: 0.005
+    - _Pita: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _Relief: 0
+    - _SatuSisi: 0
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0.1
@@ -127,13 +150,17 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Ubin: 2
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.25, g: 0.35, b: 0.39, a: 1}
+    - _BaseColor: {r: 0.43529412, g: 0.56078434, b: 0.73333335, a: 1}
     - _Color: {r: 0.24999997, g: 0.34999996, b: 0.38999996, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _TinggiPita: {r: 0.22, g: 1.49, b: 1.62, a: 0}
+    - _WarnaBawah: {r: 0.54999995, g: 0.6399999, b: 0.77, a: 1}
+    - _WarnaLis: {r: 0.92, g: 0.91, b: 0.89, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

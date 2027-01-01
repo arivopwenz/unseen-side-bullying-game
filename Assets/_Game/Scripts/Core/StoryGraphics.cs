@@ -57,7 +57,12 @@ namespace BullyingGame.Core
             bool high = mode == Mode.Maksimal;
             runtime.renderScale = high ? source.renderScale : Mathf.Min(source.renderScale, low ? .7f : .85f);
             runtime.msaaSampleCount = high ? source.msaaSampleCount : low ? 1 : Mathf.Min(source.msaaSampleCount, 2);
-            runtime.shadowDistance = high ? source.shadowDistance : low ? 0f : Mathf.Min(source.shadowDistance, 35f);
+            // Bayangan harus mencapai gedung di seberang lapangan; kalau tidak, selasarnya tampak terang rata.
+            // Mode Ringan ikut memakainya: sekitar 3-4 ms di GPU bawaan laptop, masih muat di 30 fps.
+            runtime.shadowDistance = high ? source.shadowDistance : Mathf.Min(source.shadowDistance, 70f);
+            runtime.shadowCascadeCount = high ? source.shadowCascadeCount : Mathf.Min(source.shadowCascadeCount, 2);
+            runtime.mainLightShadowmapResolution = high ? source.mainLightShadowmapResolution :
+                Mathf.Min(source.mainLightShadowmapResolution, 2048);
             runtime.maxAdditionalLightsCount = high ? source.maxAdditionalLightsCount :
                 Mathf.Min(source.maxAdditionalLightsCount, low ? 2 : 4);
             QualitySettings.vSyncCount = 0;

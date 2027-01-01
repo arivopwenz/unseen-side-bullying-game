@@ -123,6 +123,9 @@ namespace BullyingGame.Core
             {
                 if (mr == null || !mr.enabled) continue;
                 if (ShouldSkipRenderer(mr)) continue;
+                // Jendela, tiang, dan dinding bagian dari gedung: kalau disembunyikan, dari seberang lapangan gedungnya tampak bolong.
+                if (mr.name.StartsWith("Windows")) continue;
+                if (mr.sharedMaterial != null && mr.sharedMaterial.shader.name == "UnseenSide/Bangunan Sekolah") continue;
 
                 Bounds b = mr.bounds;
                 float diag = b.size.magnitude;

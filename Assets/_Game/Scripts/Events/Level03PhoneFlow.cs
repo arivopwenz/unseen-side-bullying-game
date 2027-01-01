@@ -276,7 +276,7 @@ namespace BullyingGame.Events
                 1 => "Kok belum ada yang balas? Coba satu lagi, deh.",
                 _ => "Nah, yang ini pasti bikin mereka ketawa."
             };
-            yield return Level03PresentationAssets.Monologue(view, "Memet", thought, 3.8f);
+            yield return Level03PresentationAssets.Monologue(view, "Memet", thought, 3.8f, $"Level03Phone/{Mathf.Min(roundIndex, 2) + 1:00}-Memet");
             phase = Phase.Sent;
 
             if (!last)
@@ -324,9 +324,9 @@ namespace BullyingGame.Events
             sentStatus.text = "Draf dihapus";
             closeup.RevealFace();
             yield return new WaitForSecondsRealtime(.8f);
-            yield return Level03PresentationAssets.Monologue(view, "Memet", "Kok… malah pada keluar?", 2.3f);
+            yield return Level03PresentationAssets.Monologue(view, "Memet", "Kok… malah pada keluar?", 2.3f, "Level03Phone/04-Memet");
             closeup.LowerPhone();
-            yield return Level03PresentationAssets.Monologue(view, "Memet", "Padahal aku cuma pengin mereka ketawa…", 3f);
+            yield return Level03PresentationAssets.Monologue(view, "Memet", "Padahal aku cuma pengin mereka ketawa…", 3f, "Level03Phone/05-Memet");
             yield return new WaitForSecondsRealtime(.75f);
         }
 

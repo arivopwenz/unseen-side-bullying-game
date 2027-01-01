@@ -110,8 +110,11 @@ namespace BullyingGame.UI
             return transition.AddComponent<CircularPuzzleTransitionController>();
         }
 
-        internal static IEnumerator Monologue(LevelOneView view, string speaker, string line, float seconds)
+        internal static IEnumerator Monologue(LevelOneView view, string speaker, string line, float seconds,
+            string recording = null)
         {
+            var voice = recording == null ? null : Events.Level03Voice.Attach(view.gameObject);
+            if (voice) seconds = Mathf.Max(seconds, voice.Play(recording) + .25f);
             view.ShowSubtitle(speaker, line, seconds);
             yield return new WaitForSeconds(seconds);
             view.HideGuidanceToast();

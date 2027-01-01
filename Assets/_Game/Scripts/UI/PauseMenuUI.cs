@@ -96,7 +96,9 @@ namespace BullyingGame.UI
             cutscenePaused = states.CurrentState == GameState.Cinematic && Cinematics.CutsceneControls.Active != null;
             bool phoneChat = states.CurrentState == GameState.Cinematic &&
                 FindAnyObjectByType<BullyingGame.Events.Level03AjiAftermath>() != null;
-            if (authoredView != null && !cutscenePaused && !phoneChat && !libraryMovie && !classroomQte && states.CurrentState != GameState.Playing &&
+            bool breakdown = states.CurrentState == GameState.Cinematic &&
+                FindAnyObjectByType<BullyingGame.Events.Level04BKDirector>() is { BreakingDown: true };
+            if (authoredView != null && !cutscenePaused && !phoneChat && !breakdown && !libraryMovie && !classroomQte && states.CurrentState != GameState.Playing &&
                 states.CurrentState != GameState.Quest &&
                 !(controlTutorial != null && states.CurrentState == GameState.Cinematic &&
                     CutsceneManager.Instance != null && CutsceneManager.Instance.CurrentDirector != null)) return;

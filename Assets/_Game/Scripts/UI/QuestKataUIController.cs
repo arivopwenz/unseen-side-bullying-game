@@ -386,8 +386,9 @@ namespace BullyingGame.UI
         public bool OpenUntimedPuzzle(WordCardData data, Action onSucceeded)
             => Open(data, onSucceeded, null, null, untimed: true);
 
-        internal bool OpenGuidedResponse(WordCardData data, Action onSucceeded)
-            => Open(data, onSucceeded, null, null, untimed: true, guidedResponse: true, showBackdrop: true);
+        // No timer or hearts. The owner shows the remaining attempts in its own way.
+        internal bool OpenGuidedResponse(WordCardData data, Action onSucceeded, Action<QuestFailureReason> onOverwhelmed)
+            => Open(data, onSucceeded, onOverwhelmed, null, untimed: true, guidedResponse: true, showBackdrop: true);
 
         public bool OpenCaption(WordCardData data, Action<string, int> onEdited, Action onReviewed,
             Action<QuestFailureReason> onFailed)
@@ -1104,7 +1105,7 @@ namespace BullyingGame.UI
                 return;
             }
 
-            if (!_untimed) _remainingAttempts = Mathf.Max(0, _remainingAttempts - 1);
+            if (!_untimed || _guidedResponse) _remainingAttempts = Mathf.Max(0, _remainingAttempts - 1);
             RenderAttempts(_remainingAttempts);
             IncorrectSubmitted?.Invoke(_remainingAttempts);
             if (wrongSfx != null) BullyingGame.Audio.AudioManager.Instance?.PlaySFX(wrongSfx, 0.55f);

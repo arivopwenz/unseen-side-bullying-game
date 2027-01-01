@@ -1,0 +1,22 @@
+# Casting produksi The Unseen Side (20 Des 2026)
+- Aji = Aji - Voice Design (DEJzbCgfIkABYnzI0wWN)
+- Memet = Vardan - Fun Kids Show Character (library)
+- Raka = Raka - Voice Design (zgdZIaPej2aVLJsakaK0) — dibuat & tersimpan 20 Des malam
+- Bima = Allenn soft boy (library) — Voice Design Bima DIBLOKIR safety guidelines, tidak diulang
+- Radit = Radit - Voice Design (AUCQMD8keKFDxxaCemRa)
+- Ayah = Ayah Aji - kandidat 1 (4kNWdj4Gjd5xloWTLyjm)
+- Bu Ratna = Bu Ratna - kandidat 3 (F6M6PuKyAqqYOtocFUOb)
+- Pak Beni = Pak Beni - Voice Design (SdsfvZd0OmlNv0GuzcXg)
+- Pendukung (library, dipilih saat produksi): Bu Guru, Sikka, Vivi, Fatimah, Laura, Pak Guru, Kakak SMA, Anak Sebelah
+- Dihapus atas ACC Loky: Ayah kandidat 2-3, Bu Ratna kandidat 1-2. Slot 9/10, saldo 29.494 setelah design.
+- Bu Guru = Irma - Calm Indonesian Teacher (library)
+- Sikka = Syahla - Soft, Sweet, Warm, Feminine (library)
+- Vivi = Elodie - Bubbly & Upbeat Social Media (library)
+- Fatimah = Laras - Soft, Gentle & Feminine (library)
+- Laura = Caca - Conversational Indonesian (library)
+- Pak Guru = Belly Rachdianto - Teacher (library)
+- Kakak SMA = HanBaba - Laidback, Sarcastic (library)
+- Anak Sebelah = Aldo - Youth, Friendly, Natural (library)
+- Bima = Allenn - Soft, Calm, Friendly, ASMR (library, nama persis)
+- Batch 01-02 selesai 26 klip, 1.018 kredit, saldo 28.476. Setting Eleven v4 s50 sim75 MP3 44.1kHz.
+- Bapak Memet (klip 14 Satu Bangku) = Bowo - Intimidating and Hoarse (library)

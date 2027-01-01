@@ -11,7 +11,7 @@ using UnityEngine.Rendering.Universal;
 public sealed class AreaSekolahGraphicsController : MonoBehaviour
 {
     private static readonly Color FullColorSunColor = new Color(1f, 0.96f, 0.88f, 1f);
-    private static readonly Color FullColorFogColor = new Color(0.76f, 0.86f, 0.96f, 1f);
+    private static readonly Color FullColorFogColor = new Color(0.95f, 0.93f, 0.89f, 1f);
     private static readonly Color FullColorAmbientSky = new Color(0.68f, 0.78f, 0.92f, 1f);
     private static readonly Color FullColorAmbientEquator = new Color(0.58f, 0.6f, 0.64f, 1f);
     private static readonly Color FullColorAmbientGround = new Color(0.42f, 0.4f, 0.37f, 1f);
@@ -193,7 +193,9 @@ public sealed class AreaSekolahGraphicsController : MonoBehaviour
             if (fullColorSkybox != null)
                 RenderSettings.skybox = fullColorSkybox;
 
-            RenderSettings.fog = true;
+            // Fog bawaan warnanya rata dan membuat gedung jauh jadi siluet biru; AtmosferKota memakai nilai di bawah ini.
+            RenderSettings.fog = false;
+            BullyingGame.Atmosfer.AtmosferKota.Aktif = true;
             RenderSettings.fogColor = FullColorFogColor;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 95f;
@@ -211,6 +213,7 @@ public sealed class AreaSekolahGraphicsController : MonoBehaviour
                 RenderSettings.skybox = lightweightSkybox;
 
             RenderSettings.fog = false;
+            BullyingGame.Atmosfer.AtmosferKota.Aktif = false;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = LightweightAmbientSky;
             RenderSettings.ambientEquatorColor = LightweightAmbientEquator;

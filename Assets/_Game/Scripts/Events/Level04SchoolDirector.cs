@@ -45,16 +45,31 @@ namespace BullyingGame.Events
             view.UseTutorialDialogue();
             view.EnableStoryQuestHud(aji.transform);
             SetState(GameState.Cinematic);
+            if (Campaign.CampaignCheckpoint.ReportedInChapterFour())
+            {
+                // Aji already reported. Stage Memet's part while the loading screen still covers it.
+                StageMemet();
+                Audio.StoryMusic.SetTheme(Audio.StoryMusic.Theme.Home);
+                yield return null;
+                yield return WaitForLoading();
+                yield return MeetMemet();
+                yield break;
+            }
             opening = gameObject.AddComponent<Level04Opening>();
             opening.Prepare(view, reportingGroup, walk.Raka, gameplayCamera);
             yield return null;
-            while (Campaign.ChapterClosingTransition.IsOpening ||
-                   (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading))
-                yield return null;
+            yield return WaitForLoading();
             currentPlayer.SetCursorLock(false);
             yield return opening.Play(Level04Opening.Part.Corridor, corridorOpening);
             SetState(GameState.Quest);
             Level04PhoneQuest.Evidence(() => StartCoroutine(EnterOffice()));
+        }
+
+        private static IEnumerator WaitForLoading()
+        {
+            while (Campaign.ChapterClosingTransition.IsOpening ||
+                   (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading))
+                yield return null;
         }
 
         private IEnumerator EnterOffice()
@@ -120,13 +135,24 @@ namespace BullyingGame.Events
         private IEnumerator SwitchPerspective()
         {
             SetState(GameState.Cinematic);
+            Campaign.CampaignCheckpoint.MarkRoomEntry(Campaign.CampaignCheckpoint.ChapterFourReported);
             yield return transition.Close();
             yield return new WaitForSecondsRealtime(TransitionHoldSeconds);
             // A skipped greeting must not strand slower pupils in the doorway.
             opening.Finish();
             Destroy(opening);
+            StageMemet();
+            yield return null;
+            yield return transition.Reveal();
+            yield return MeetMemet();
+        }
+
+        private void StageMemet()
+        {
             for (int i = 0; i < reportingGroup.Length; i++)
             {
+                // An active agent would pull the pupil back to where it was placed in the scene.
+                if (reportingGroup[i].TryGetComponent<UnityEngine.AI.NavMeshAgent>(out var agent)) agent.enabled = false;
                 var controller = reportingGroup[i].GetComponent<CharacterController>();
                 if (controller != null) controller.enabled = false;
                 reportingGroup[i].SetPositionAndRotation(positionsAtBK[i].position, positionsAtBK[i].rotation);
@@ -141,15 +167,17 @@ namespace BullyingGame.Events
             if (gameplayCamera.LookAt == ajiCameraTarget) gameplayCamera.LookAt = memetCameraTarget;
             gameplayCamera.PreviousStateIsValid = false;
             view.SetStoryQuestActor(memet.transform);
-            yield return null;
-            yield return transition.Reveal();
+        }
+
+        private IEnumerator MeetMemet()
+        {
             yield return walk.ApproachMemet();
             Talk(walk.Raka, new[]
             {
-                "Raka: Met, Bu Ratna memanggilmu. Katanya kita ditunggu di dekat ruang BK.",
-                "Memet: Aku? Kamu habis dari sana, Rak?",
-                "Memet: Ada Pak Damar juga? Habis aku, Rak.",
-                "Raka: Ayo. Aku antar sampai pintunya."
+                "Raka: Met, Bu Ratna nyari kamu. Kita ditunggu di dekat ruang BK.",
+                "Memet: Aku? Kamu habis ketemu Bu Ratna, Rak?",
+                "Raka: Iya. Ayo, aku antar sampai pintunya.",
+                "Memet: Ya udah. Tapi jangan tinggalin aku, ya."
             }, () =>
             {
                 SetState(GameState.Playing);

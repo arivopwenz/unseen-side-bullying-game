@@ -64,14 +64,15 @@ namespace BullyingGame.Events
                 double phoneCue = gameObject.scene.name == EndingSceneName ? RepairCue() : double.PositiveInfinity;
                 director.Play();
                 // Hold the last pose during the transition. Pausing is not a scene change.
-                while (director && director.playableGraph.IsValid() && director.time < director.duration - .001)
+                while (true)
                 {
-                    if (director.time >= phoneCue)
-                    {
-                        yield return RepairGroupChat(phoneCue);
-                        phoneCue = double.PositiveInfinity;
-                    }
-                    yield return null;
+                    while (director && director.playableGraph.IsValid() && director.time < director.duration - .001 &&
+                           director.time < phoneCue)
+                        yield return null;
+                    // A slow frame after skipping can pass the cue and the end at once. The repair still has to happen.
+                    if (!director || double.IsInfinity(phoneCue)) break;
+                    yield return RepairGroupChat(phoneCue);
+                    phoneCue = double.PositiveInfinity;
                 }
             }
             if (SceneManager.GetActiveScene() != gameObject.scene) yield break;
@@ -113,7 +114,9 @@ namespace BullyingGame.Events
             Cursor.visible = visible;
             StoryMusic.SetTheme(StoryMusic.Theme.None);
             GameStateManager.Instance?.SetState(GameState.Cinematic);
-            if (director && director.playableGraph.IsValid()) director.Resume();
+            if (!director) yield break;
+            if (director.playableGraph.IsValid()) director.Resume();
+            else director.Play();
         }
 
         private static void ReturnToMenu() => ChapterSceneFlow.Load("01_MainMenu");

@@ -51,9 +51,11 @@ namespace BullyingGame.Events
         private int treesChecked, binsChecked;
         private Transform conversationPartner;
         private LibraryGlassesGrip glassesGrip;
+        private Level03Voice voice;
 
         private void Start()
         {
+            voice = Level03Voice.Attach(gameObject);
             // Radit wears his glasses again only after Aji finds and returns them.
             glassesGrip = gameObject.AddComponent<LibraryGlassesGrip>();
             glassesGrip.Bind(aji.transform, raditFollower.transform, glassesVisual.transform, null, Vector3.zero);
@@ -104,7 +106,7 @@ namespace BullyingGame.Events
                         "Raka: Sore itu kami mau pulang. Dua anak SMA berdiri di tengah gang.",
                         "Aji: Terus kalian gimana?",
                         "Raka: Kami geser ke kiri, mereka ikut ke kiri. Ke kanan juga begitu. Terus mereka mulai ngejek kami…"
-                    }, () => PlayCutscene(rakaBackstory, AskRaka));
+                    }, () => PlayCutscene(rakaBackstory, AskRaka), 1);
                     break;
                 case Stage.InviteBima:
                     conversationPartner = bimaFollower.transform;
@@ -117,13 +119,13 @@ namespace BullyingGame.Events
                         "Bima: Kalau Memet tahu aku ikut lapor, gimana kalau dia nyari aku pas pulang? Aku sudah capek pura-pura semuanya biasa aja.",
                         "Aji: Kita bisa atur cara menemui Bu Ratna. Kamu tetap boleh menentukan bagian mana yang siap kamu ceritakan."
                     },
-                        () => Persuade(persuadeBima, "Aji", () =>
+                        () => Persuade(persuadeBima, "Aji", 23, () =>
                             Dialogue(new[]
                             {
                                 "Bima: Kalau kita masuk bareng, aku mau coba. Tapi, Ji… boleh bantu aku cari botolku dulu?",
                                 "Aji: Tadi kamu taruh di mana?",
                                 "Bima: Di bangku ini. Pas aku mau minum, Memet ngambil botolku. Aku panggil, dia malah lari."
-                            }, () => StartCoroutine(ShowBottleIncident()))));
+                            }, () => StartCoroutine(ShowBottleIncident()), 24)), 17);
                     break;
                 case Stage.FindBottle:
                     SearchBin(point);
@@ -144,7 +146,7 @@ namespace BullyingGame.Events
                             bimaFollower.Follow(aji.transform, new Vector3(-1.35f, 0f, -1.7f));
                             SetStage(Stage.InviteRadit);
                         });
-                    });
+                    }, 31);
                     break;
                 case Stage.InviteRadit:
                     conversationPartner = raditFollower.transform;
@@ -154,14 +156,14 @@ namespace BullyingGame.Events
                         "Radit: Setelah aku keluar, aku malah makin takut. Aku nggak tahu siapa yang masih simpan fotoku. Rasanya mereka bisa ngeluarin itu kapan aja.",
                         "Radit: Aku mau itu berhenti. Tapi aku juga nggak mau fotoku ditunjukin ke orang-orang lagi, bahkan kalau maksudnya mau membela aku."
                     },
-                        () => Persuade(persuadeRadit, "Aji", () =>
+                        () => Persuade(persuadeRadit, "Aji", 38, () =>
                             Dialogue(new[]
                             {
                                 "Radit: Itu lebih masuk akal buatku. Aku mau coba bicara kalau ada yang menemani.",
                                 "Radit: Tapi bisa tolong cari kacamataku dulu? Tadi jatuh waktu aku lewat pohon-pohon di taman ini. Tanpa kacamata, semuanya kelihatan buram.",
                                 "Bima: Kita mulai dari pohon yang paling dekat, Ji. Mungkin jatuh di antara akarnya."
                             },
-                                () => ShowAction("Cari kacamata Radit di bawah tiga pohon taman", Stage.SearchTrees))));
+                                () => ShowAction("Cari kacamata Radit di bawah tiga pohon taman", Stage.SearchTrees), 39)), 35);
                     break;
                 case Stage.SearchTrees:
                     StartCoroutine(CheckTree(point));
@@ -175,11 +177,11 @@ namespace BullyingGame.Events
                     {
                         "Aji: Ini kacamatamu, Dit. Jatuhnya di dekat akar pohon terakhir.",
                         "Radit: Iya, itu punyaku! Kupikir sudah terinjak orang. Makasih sudah nyari sampai ke ujung taman."
-                    }, () => StartCoroutine(ReturnGlasses()));
+                    }, () => StartCoroutine(ReturnGlasses()), 42);
                     break;
                 case Stage.InviteFatimah:
                     conversationPartner = fatimahFollower.transform;
-                    Persuade(persuadeFatimah, "Aji", () => Dialogue(new[]
+                    Persuade(persuadeFatimah, "Aji", 46, () => Dialogue(new[]
                     {
                         "Fatimah: Aku ikut, Ji. Semalam aku bilang mau bantu, dan aku masih mau menepatinya.",
                         "Aji: Makasih, Fat. Radit juga ikut. Semalam dia cuma baca pesanmu karena belum siap cerita.",
@@ -190,7 +192,7 @@ namespace BullyingGame.Events
                     {
                         fatimahFollower.Follow(aji.transform, new Vector3(0f, 0f, -3f));
                         SetStage(Stage.ReturnToRaka);
-                    }));
+                    }, 47));
                     break;
                 case Stage.ReturnToRaka:
                     conversationPartner = rakaActor;
@@ -208,7 +210,7 @@ namespace BullyingGame.Events
             "Aji: Kali ini kita temani Bima, yuk. Kita tanya dulu dia mau cerita apa.",
             "Raka: Bisa bantu ajak Bima, Radit, dan Fatimah? Aku takut mereka nggak percaya kalau aku yang nyamperin sendiri.",
             "Aji: Aku temui mereka. Kita tanya apa yang mereka siap ceritakan, lalu kumpul lagi di depan perpus."
-        }, () => SetStage(Stage.InviteBima));
+        }, () => SetStage(Stage.InviteBima), 10);
 
         private IEnumerator ShowBottleIncident()
         {
@@ -229,7 +231,7 @@ namespace BullyingGame.Events
                 "Aji: Kamu sempat lihat dia lari ke mana?",
                 "Bima: Ke arah perpus. Terus aku lihat dia nyeberang lapangan ke belakang kantin. Di tiap tempat itu ada tong biru.",
                 "Aji: Aku mulai dari perpus, terus cek lapangan sama belakang kantin. Tunggu di bangku ini, ya."
-            }, () => ShowAction("Cari botol yang disembunyikan Memet di salah satu dari tiga tong biru", Stage.FindBottle));
+            }, () => ShowAction("Cari botol yang disembunyikan Memet di salah satu dari tiga tong biru", Stage.FindBottle), 27);
             yield return cutsceneTransition.Reveal();
         }
 
@@ -309,7 +311,7 @@ namespace BullyingGame.Events
             {
                 raditFollower.Follow(aji.transform, new Vector3(1.35f, 0f, -1.7f));
                 SetStage(Stage.InviteFatimah);
-            });
+            }, 44);
         }
 
         // He looked down only while he could not see. The cut to the next dialogue hides the change of idle.
@@ -347,7 +349,7 @@ namespace BullyingGame.Events
                 "Fatimah: Yang penting sekarang kita ceritakan yang sebenarnya, bareng-bareng.",
                 "Raka: Iya. Aku bakal cerita semuanya ke Bu Ratna, termasuk kesalahanku sendiri.",
                 "Aji: Yuk, kita temui Bu Ratna. Nggak ada yang harus cerita sendirian."
-            }, Finish);
+            }, Finish, 52);
             presentation.Gathered = true;
             yield return null;
             yield return cutsceneTransition.Reveal();
@@ -380,7 +382,8 @@ namespace BullyingGame.Events
             aji.GetComponent<CharacterController>().Move(away.normalized * (distance - away.magnitude));
         }
 
-        private void Dialogue(string[] lines, Action finished)
+        // Recordings are numbered in story order: Resources/Voice/Level03PartTwo/NN-Speaker.
+        private void Dialogue(string[] lines, Action finished, int firstRecording = 0)
         {
             SetModal(GameState.Dialogue);
             KeepTalkingDistance();
@@ -390,20 +393,26 @@ namespace BullyingGame.Events
                 int separator = line.IndexOf(':');
                 return new DialogueLine { speakerName = line.Substring(0, separator), text = line.Substring(separator + 1).Trim() };
             });
-            view.ShowDialogueLines(pages, line => presentation.Speak(line.speakerName), () =>
+            int recording = firstRecording;
+            view.ShowDialogueLines(pages, line =>
             {
+                presentation.Speak(line.speakerName);
+                if (firstRecording > 0) voice.Play($"Level03PartTwo/{recording++:00}-{line.speakerName}");
+            }, () =>
+            {
+                voice.Stop();
                 presentation.End();
                 finished();
             });
         }
 
-        private void Persuade(WordCardData data, string speaker, Action completed)
+        private void Persuade(WordCardData data, string speaker, int recording, Action completed)
         {
             SetModal(GameState.Quest);
             view.ShowWordQuestIntro(data.Title, () =>
             {
                 bool opened = questKata.OpenPuzzle(data, () =>
-                    Dialogue(new[] { speaker + ": " + string.Join(" ", Array.ConvertAll(data.Answer, data.TextFor)) }, completed),
+                    Dialogue(new[] { speaker + ": " + string.Join(" ", Array.ConvertAll(data.Answer, data.TextFor)) }, completed, recording),
                     _ =>
                     {
                         SetStage(stage);

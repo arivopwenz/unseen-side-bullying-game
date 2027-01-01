@@ -73,9 +73,9 @@ namespace BullyingGame.Events
             draft.gameObject.SetActive(false);
             closeup.RevealFace();
             effects.SetPressure(new Color(.45f, .024f, .066f), .35f);
-            yield return Level03PresentationAssets.Monologue(view, "Aji", "Bima… Radit…", 1.9f);
-            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku juga marah. Tapi kalau aku balas sekarang, apa malah makin parah?", 4.4f);
-            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku harus gimana…", 2.1f);
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Bima… Radit…", 1.9f, "Level03Phone/09-Aji");
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku juga marah. Tapi kalau aku balas sekarang, apa malah makin parah?", 4.4f, "Level03Phone/10-Aji");
+            yield return Level03PresentationAssets.Monologue(view, "Aji", "Aku harus gimana…", 2.1f, "Level03Phone/11-Aji");
             yield return new WaitForSeconds(1.2f);
             closeup.ReturnToPhone();
             memetMessage.SetActive(true);

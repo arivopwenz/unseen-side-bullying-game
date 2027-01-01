@@ -170,7 +170,7 @@ namespace BullyingGame.Events
                 1 => "Radit paling nggak suka kalau ada yang ngatain kacamatanya.",
                 _ => "Lho… itu aku waktu jatuh. Kok dia masih nyimpen fotonya?"
             };
-            yield return Level03PresentationAssets.Monologue(view, "Aji", thought, 4.2f);
+            yield return Level03PresentationAssets.Monologue(view, "Aji", thought, 4.2f, $"Level03Phone/{Mathf.Min(photo, 2) + 6:00}-Aji");
             previous.gameObject.SetActive(true);
             next.gameObject.SetActive(true);
             previous.interactable = photo > 0;

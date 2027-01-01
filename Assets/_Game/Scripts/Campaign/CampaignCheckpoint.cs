@@ -125,6 +125,7 @@ namespace BullyingGame.Campaign
         const string ChapterTwoReport = "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.";
 
         internal const string ChapterThreePartOne = "L03/part1";
+        internal const string ChapterFourReported = "L04/reported";
         internal const string ChapterFourOffice = "L04/office";
         internal const string ChapterFourConversation = "L04/conversation";
 
@@ -165,6 +166,12 @@ namespace BullyingGame.Campaign
             if (Write(data)) return true;
             Debug.LogWarning(LastError);
             return false;
+        }
+
+        internal static bool ReportedInChapterFour()
+        {
+            var data = Load();
+            return LastError == null && data.activeChapter == 4 && data.completedStepIds.Contains(ChapterFourReported);
         }
 
         internal static void MarkRoomEntry(string marker)

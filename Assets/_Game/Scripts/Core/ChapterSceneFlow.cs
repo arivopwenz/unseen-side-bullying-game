@@ -78,7 +78,9 @@ namespace BullyingGame.Core
                     return Has(CampaignCheckpoint.ChapterThreePartOne) ? Events.Level03PartTwoDirector.SceneName : null;
                 case 4 when selected == Events.Level04SchoolDirector.SceneName:
                     if (Has(CampaignCheckpoint.ChapterFourConversation)) return Events.Level04RoomCutscene.EndingSceneName;
-                    return Has(CampaignCheckpoint.ChapterFourOffice) ? Events.Level04RoomCutscene.SceneName : null;
+                    if (Has(CampaignCheckpoint.ChapterFourOffice)) return Events.Level04RoomCutscene.SceneName;
+                    // The school scene reads the same marker and starts from Memet's walk.
+                    return Has(CampaignCheckpoint.ChapterFourReported) ? selected : null;
                 default:
                     return null;
             }

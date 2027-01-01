@@ -23,26 +23,39 @@ namespace BullyingGame.Events
 
         private static readonly int Outburst = Animator.StringToHash("Base Layer.Outburst");
         private static readonly int Crying = Animator.StringToHash("Base Layer.Crying");
-        private int round, readyFrame;
-        private bool ready, framingBreakdown;
+        private int round, readyFrame, pauses;
+        private bool ready, framingBreakdown, skipArmed, skipBreakdown;
+        private float skipHeld;
+        private KeyHint skipHint;
+        internal bool BreakingDown { get; private set; }
         private string outburstKey;
         private Vector3 breakdownDirection;
 
         private void Start()
         {
+            cards.IncorrectSubmitted += RaisePressure;
             view.UseTutorialDialogue();
             view.EnsureStoryWordCard(Level03PresentationAssets.Load()?.WordCard);
             Talk(aji, new[]
             {
-                Line("Memet", "Terus, Ji? Apa yang kamu ketahui tentang diriku? Yang Raka ceritain itu versi dia."),
-                Line("Aji", "Raka cerita sedikit. Aku bisa aja salah paham. Kalau kamu mau cerita versi kamu, aku mau dengar. Kita juga bisa minta Bu Ratna kasih waktu buat kamu cerita berdua."),
+                Line("Memet", "Dengar apa lagi? Aku udah bilang, kamu lempar bukuku dan mau mukul aku."),
+                Line("Aji", "Soal buku, kamu benar, Met. Aku lempar karena kesal. Itu salahku. Maaf, ya."),
+                Line("Aji", "Tapi aku nggak mau mukul kamu. Waktu itu kamu megangin aku, jadi aku dorong supaya bisa lepas."),
+                Line("Bu Ratna", "Fatimah lihat kejadiannya dan sudah cerita ke Ibu. Ceritanya sama seperti Aji."),
+                Line("Pak Damar", "Melempar buku tetap tidak boleh, Aji. Tapi kamu berani mengaku. Sekarang giliranmu, Memet."),
                 Line("Memet", "Kamu udah bawa semua orang ke sini. Sekarang baru bilang mau denger?")
             }, AskRound);
+        }
+
+        private void OnDestroy()
+        {
+            if (cards) cards.IncorrectSubmitted -= RaisePressure;
         }
 
         private void LateUpdate()
         {
             if (framingBreakdown) FrameBreakdown();
+            if (BreakingDown) ReadSkip();
             // The hint follows the device when the player switches while it is on screen.
             if (ready && outburstKey != StoryInput.TalkKey) ShowOutburstPrompt();
             if (!StoryInput.TalkPressed) return;
@@ -65,15 +78,46 @@ namespace BullyingGame.Events
         private void PresentRound()
         {
             SetState(GameState.Quest);
-            pressure.SetPressure(round / (float)rounds.Length, $"Respons Memet {round + 1}/{rounds.Length}");
+            pressure.SetPressure(RoundPressure, RoundLabel);
             view.ShowWordQuestIntro("Isi tiga kotak dari kiri ke kanan, lalu pilih Ucapkan.", OpenRound);
         }
 
         private void OpenRound()
         {
             var data = rounds[round];
-            if (!cards.OpenGuidedResponse(data, CompleteRound))
+            if (!cards.OpenGuidedResponse(data, CompleteRound, _ => StartCoroutine(TakeBreak())))
                 view.ShowCard("Quest Kata", "Lanjutkan percakapan.", CompleteRound);
+        }
+
+        private float RoundPressure => round / (float)rounds.Length;
+        private string RoundLabel => $"Respons Memet {round + 1}/{rounds.Length}";
+
+        // Every wrong answer pushes the meter closer to full. The last one fills it.
+        private void RaisePressure(int attemptsLeft)
+        {
+            int attempts = Mathf.Max(1, rounds[round].MaxAttempts);
+            pressure.SetPressure(Mathf.Lerp(1f, RoundPressure, attemptsLeft / (float)attempts), RoundLabel);
+        }
+
+        // Telling the truth is never punished with a game over. Bu Ratna calms Memet and the question returns.
+        private System.Collections.IEnumerator TakeBreak()
+        {
+            SetState(GameState.Cinematic);
+            yield return new WaitUntil(() => pressure.IsFull);
+            yield return new WaitForSecondsRealtime(.5f);
+            pressure.SetPressure(RoundPressure, "");
+            Talk(aji, pauses++ % 2 == 0
+                ? new[]
+                {
+                    Line("Bu Ratna", "Kita berhenti sebentar, ya. Memet, tarik napas dulu."),
+                    Line("Memet", "Aku bingung mau jawab apa, Bu."),
+                    Line("Bu Ratna", "Nggak apa-apa, pelan-pelan saja. Ceritakan yang benar-benar terjadi.")
+                }
+                : new[]
+                {
+                    Line("Aji", "Nggak usah buru-buru, Met. Aku tungguin."),
+                    Line("Bu Ratna", "Kamu boleh coba lagi kalau sudah siap, Memet.")
+                }, AskRound);
         }
 
         private void CompleteRound()
@@ -160,30 +204,74 @@ namespace BullyingGame.Events
             ready = false;
             pressure.SetPressure(1f, "");
             memetAnimator.CrossFadeInFixedTime(Outburst, .12f);
-            view.ShowSubtitle("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 3.5f);
+            view.ShowSubtitle("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 4.5f);
+            BreakingDown = true;
             StartCoroutine(BreakDown());
+        }
+
+        private void ReadSkip()
+        {
+            if (!skipHint) BuildSkipHint();
+            bool paused = DialogueReading.IsPaused;
+            if (skipHint.gameObject.activeSelf == paused) skipHint.gameObject.SetActive(!paused);
+            if (paused) return;
+            // The press that started the outburst must be released before it can skip.
+            if (!StoryInput.Talk.IsPressed()) { skipArmed = true; skipHeld = 0f; }
+            else if (skipArmed) skipHeld += Time.unscaledDeltaTime;
+            skipHint.Hold(skipHeld / .8f);
+            if (skipHeld >= .8f) skipBreakdown = true;
+        }
+
+        private void BuildSkipHint()
+        {
+            var overlay = new GameObject("Lewati tangisan", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+            overlay.transform.SetParent(transform, false);
+            var canvas = overlay.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 470;
+            var scaler = overlay.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
+            skipHint = KeyHint.Skip(overlay.transform, 100);
+            var rect = (RectTransform)skipHint.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-36, -28);
+        }
+
+        // Stops while the game is paused and ends early when the player skips.
+        private System.Collections.IEnumerator Beat(float seconds)
+        {
+            while (seconds > 0f && !skipBreakdown)
+            {
+                yield return null;
+                if (!DialogueReading.IsPaused) seconds -= Time.unscaledDeltaTime;
+            }
+        }
+
+        private System.Collections.IEnumerator Say(string speaker, string text, float seconds)
+        {
+            if (skipBreakdown) yield break;
+            view.ShowSubtitle(speaker, text, seconds);
+            yield return Beat(seconds);
         }
 
         private System.Collections.IEnumerator BreakDown()
         {
-            yield return new WaitForSecondsRealtime(3.5f);
-            view.HideGuidanceToast();
+            yield return Beat(3.5f);
             pressure.SetPressure(.24f, "");
             memetAnimator.CrossFadeInFixedTime(Crying, .24f);
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
-            yield return new WaitForSecondsRealtime(1.7f);
+            yield return Beat(1.7f);
             pressure.SetPressure(0f, "");
-            view.ShowSubtitle("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
-            yield return new WaitForSecondsRealtime(5.6f);
-            view.ShowSubtitle("Memet", "Aku yang kirim fotonya, Ji. Aku lihat Bima keluar. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
-            yield return new WaitForSecondsRealtime(6f);
-            view.ShowSubtitle("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
-            yield return new WaitForSecondsRealtime(6f);
-            view.ShowSubtitle("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
-            yield return new WaitForSecondsRealtime(7f);
-            view.ShowSubtitle("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
-            yield return new WaitForSecondsRealtime(8f);
+            yield return Say("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
+            yield return Say("Memet", "Aku lihat Bima keluar dari grup, Ji. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
+            yield return Say("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
+            yield return Say("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
+            yield return Say("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
             view.HideGuidanceToast();
+            BreakingDown = false;
+            if (skipHint) skipHint.gameObject.SetActive(false);
             PlayEnding();
         }
 

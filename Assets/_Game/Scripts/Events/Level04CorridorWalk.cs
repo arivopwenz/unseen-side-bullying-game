@@ -17,8 +17,13 @@ namespace BullyingGame.Events
         private float farthestWalked, bestRemaining, routeDistance;
         private float nextProgressCheck;
         private AudioSource voice;
-        private bool atDoor;
-        private const int DoorLine = 11;
+        private bool atDoor, talking;
+        private const int InnerVoiceLine = 8, DoorLine = 11;
+        // Length of lines 8 to 10. At the player's own pace, this is when they must start to end near the door.
+        private const float InnerVoiceSeconds = 24f;
+        private float walkSeconds;
+        private bool NearOffice => atDoor || (farthestWalked > 3f &&
+            (routeDistance - farthestWalked) * walkSeconds < InnerVoiceSeconds * farthestWalked);
 
         private void Awake()
         {
@@ -87,12 +92,14 @@ namespace BullyingGame.Events
             view.ShowStoryObjective(guiding ? "Ikuti Raka ke ruang BK" : "Pergi ke pintu ruang BK",
                 guiding ? Raka : officeDoor);
             atDoor = false;
+            talking = true;
             var conversation = StartCoroutine(WalkConversation());
             while (!atDoor)
             {
                 bool playing = GameStateManager.Instance?.CurrentState == GameState.Playing;
                 if (playing)
                 {
+                    walkSeconds += Time.deltaTime;
                     atDoor = Vector3.Distance(memet.position, officeDoor.position) < 1.8f;
                     if (Time.time >= nextProgressCheck)
                     {
@@ -116,6 +123,7 @@ namespace BullyingGame.Events
             }
             // Memet can sprint past Raka. Let Raka finish his route during the door prompt.
             if (guiding) raka.speed = Mathf.Max(originalSpeed, 4f);
+            if (talking) view.ShowStoryObjective("Berhenti sebentar di depan pintu ruang BK", officeDoor);
             yield return conversation;
             yield return Line(DoorLine, "Memet", "Kalau aku masuk, mereka bakal tanya soal foto itu. Rak... tungguin aku, ya.", 3.6f);
             view.HideGuidanceToast();
@@ -162,16 +170,17 @@ namespace BullyingGame.Events
             yield return Line(5, "Memet", "Aku ingat kamu duduk di pinggir taman. Kamu pura-pura sibuk ngiket tali sandal supaya aku nggak lihat kamu nangis.", 6.2f);
             yield return Line(6, "Raka", "Kamu duduk di sebelahku sampai aku siap cerita. Hari ini aku juga pengin kamu dengar dulu, Met.", 5.3f);
             yield return Line(7, "Memet", "Dengar apa? Kalau cuma soal piket, kenapa kamu dari tadi jalan duluan?", 4.4f);
-            yield return new WaitUntil(() => atDoor || farthestWalked >= routeDistance * .45f);
+            yield return new WaitUntil(() => NearOffice || farthestWalked >= routeDistance * .45f);
             yield return Line(8, "Memet", "Dia belum sekali pun lihat mataku. Waktu kami kecil, aku selalu tahu kalau dia lagi nyimpen sesuatu.", 5.7f);
             yield return Line(9, "Memet", "Apa mereka lihat foto yang kukirim? Semalam bunyi notifikasinya bikin aku pengin lihat lagi. Sekarang aku malah takut HP-ku bunyi.", 6.3f);
             yield return Line(10, "Memet", "Aku pengin tanya apa dia masih ada di pihakku. Tapi tadi aku lihat dia sendiri susah ngomong.", 5.2f);
+            talking = false;
         }
 
         private IEnumerator Line(int number, string speaker, string text, float duration)
         {
-            // Finish the current sentence on early arrival, then go straight to Memet's door line.
-            if (atDoor && number != DoorLine) yield break;
+            // A hurried player misses the rest of the small talk, never what Memet is thinking.
+            if (number < InnerVoiceLine && NearOffice) yield break;
             voice.Stop();
             voice.clip = Resources.Load<AudioClip>($"Voice/Level04Corridor/{number:00}-{speaker}");
             if (voice.clip != null)

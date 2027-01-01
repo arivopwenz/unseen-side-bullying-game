@@ -138,7 +138,7 @@ namespace BullyingGame.Events
         private void PlayParentVoice(string speaker, int number)
         {
             parentVoice.Stop();
-            if (speaker != "Ayah" && speaker != "Ibu") return;
+            if (speaker == null) return;
             parentVoice.clip = Resources.Load<AudioClip>($"Voice/MemetHome/{number:00}-{speaker}");
             if (parentVoice.clip) parentVoice.Play();
         }
@@ -390,7 +390,7 @@ namespace BullyingGame.Events
                  (brain && (brain.ActiveVirtualCamera != shot || brain.IsBlending))));
             yield return wipe.Reveal();
             yield return Level03PresentationAssets.Monologue(view, "Memet",
-                "Tadi semua lihat aku. Hmm… aku masih punya foto-foto itu.", 3.4f);
+                "Tadi semua lihat aku. Hmm… aku masih punya foto-foto itu.", 3.4f, "MemetHome/12-Memet");
             if (ChapterSceneFlow.Load(PhoneScene))
             {
                 stage = Stage.Complete;
@@ -492,13 +492,15 @@ namespace BullyingGame.Events
                 return new DialogueLine { speakerName = line[..split], text = line[(split + 1)..] };
             });
             // Clips 01–05 belong to the opening. Each conversation can start independently.
+            // Memet's own lines follow the parents' lines.
             int nextVoice = marker == fatherPoint ? 6 : 7;
+            int nextMemetVoice = marker == fatherPoint ? 9 : 11;
             view.ShowDialogueLines(dialogue, line =>
             {
                 if (fatherPhoneRoutine != null) CloseFatherPhoneInsert();
                 if (line.speakerName == "Ayah" || line.speakerName == "Ibu")
                     PlayParentVoice(line.speakerName, nextVoice++);
-                else parentVoice.Stop();
+                else PlayParentVoice(line.speakerName, nextMemetVoice++);
                 familyCamera?.Speak(line.speakerName);
                 AnimateSpeaker(line);
             }, () =>
