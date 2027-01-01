@@ -228,6 +228,8 @@ namespace BullyingGame.Events
             closeup.TapSend();
             yield return new WaitForSeconds(.3f);
             GameStateManager.Instance?.SetState(GameState.Result);
+            // Saved before the summary, so closing the game there keeps the progress. The button retries a failed save.
+            CampaignCheckpoint.AcceptChapterThreePartOne();
             ChapterClosingTransition.PlaySummary(3, choice => CampaignCheckpoint.AcceptChapterThreePartOne() && choice switch
             {
                 ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),

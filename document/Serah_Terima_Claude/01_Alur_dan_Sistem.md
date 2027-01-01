@@ -45,7 +45,7 @@ Menekan **Lanjutkan** atau memilih chapter yang belum selesai membuka scene ini 
 | 1 | belum lapor, ada progres | Level01 di langkah terakhir |
 | 2 | sudah di perpustakaan | Level02_bagian1 di progres terakhir |
 | 2 | sudah sampai duel | Level02_bagian2, duel dari awal |
-| 3 | bagian 1 selesai (`L03/part1`) | level03_Bagian02 dari awal |
+| 3 | bagian 1 selesai (`L03/part1`) | level03_Bagian02, di tahap terakhir (`L03/part2/...`) |
 | 3 | selain itu | Cutscene Pulang sekolah |
 | 4 | `L04/conversation` | Cutscene Level04_RuangBK Ending |
 | 4 | `L04/office` | Cutscene Level04_RuangBK |
@@ -53,9 +53,9 @@ Menekan **Lanjutkan** atau memilih chapter yang belum selesai membuka scene ini 
 | 4 | selain itu | Level04_PanggilanBK dari awal |
 | 5 | | Epilog dari awal |
 
-Mengulang chapter lama tidak mengunci lagi chapter yang sudah terbuka (`BeginChapter`, `CampaignCheckpoint.cs:133`).
+Mengulang chapter lama tetap mempertahankan akses ke semua chapter yang sudah terbuka. Saat pemain berpindah lewat menu, `suspendedChapterMask` menandai bagian yang ditinggalkan. Memilih **Lanjutkan** mengaktifkan kembali bagian itu beserta checkpoint-nya. **Mulai ulang** mereset bagian yang dipilih. Jika bagian berikutnya masih punya checkpoint, tombol lanjut di ringkasan akan membukanya.
 
-Waktu penyimpanan di akhir chapter tidak sama. Level 2 menyimpan sebelum layar ringkasan. Level 1 menyimpan setelah tombol ringkasan ditekan, tetapi langkah misinya sudah aman, jadi ringkasan muncul lagi saat dilanjutkan. **Level 3 bagian 1 dan 2 baru menyimpan setelah pemain menekan tombol di ringkasan** (`Level03AjiAftermath.cs:231`, `Level03PartTwoDirector.cs:522`), jadi menutup game di layar itu menghilangkan progresnya.
+Level 1, Level 2 dan kedua bagian Level 3 menyimpan penyelesaian sebelum menampilkan ringkasan. Save lama Level 1 yang masih berada di langkah 7/7 dapat dibuka lewat **Lanjutkan** untuk memulihkan ringkasan dan membuka Level 2. Jika penyimpanan gagal, tombol ringkasan mencoba lagi.
 
 ## Status game dan jeda
 

@@ -40,7 +40,7 @@ namespace BullyingGame.EditorTools
             Ubah(pr + "Entry_Cream_Plaster.mat", "Plester", 3f, C("FFF1D6"), 1.1f);
             Ubah(pr + "Entry_Ivory_Stone.mat", "Beton", 2f, C("F4ECDD"));
             Ubah(pr + "Entry_Slate_Trim.mat", "Beton", 2f, C("6F8FBB"));
-            Ubah(pr + "Entry_Stone_Floor.mat", "Beton", 2f, C("CFC7B8"), .8f, 1.3f).SetFloat("_Nat", .6f);
+            MaterialLantai();
             Ubah(m + "Penyangga.mat", "Beton", 2f, C("FFFAF0")); Ubah(m + "beton-bawah-tiang.mat", "Beton", 2f, C("86ABDB")); Ubah(m + "beton-taman.mat", "Beton", 2f, C("E9E2D5"));
             Ubah(m + "Gapura/Lis_Beton_Putih.mat", "Beton", 2f, C("F4ECDD")); Ubah(m + "Kanstin_Putih.mat", "Beton", 2f, C("F1ECE2")); Ubah(m + "Kanstin_Hitam.mat", "Beton", 2f, C("3A3D44"));
             Ubah(m + "Plafon.mat", "Plester", 3f, C("FFFEFA"), .4f).SetFloat("_Nat", 1.2f);
@@ -49,6 +49,20 @@ namespace BullyingGame.EditorTools
             var g1 = Ubah(Akar + "Material/Genteng_Sekolah.mat", "TanahLiat", 1.2f, Color.white, 1f, 1.1f); g1.SetFloat("_PakaiUV", 1); g1.SetFloat("_PakaiRona", 1); g1.SetFloat("_Kusam", 0); g1.SetFloat("_Belang", .7f);
             var l = Ubah(Akar + "Material/Lis_Sekolah.mat", "Beton", 2f, Color.white, .8f, 1.2f); l.SetFloat("_PakaiRona", 1); l.SetFloat("_SatuSisi", 1); l.SetFloat("_Kusam", .2f);
             AssetDatabase.SaveAssets();
+        }
+
+        internal static Material MaterialLantai()
+        {
+            // The original slabs remain visible at risers and in the narrow tile joints.
+            var grout = Ubah("Assets/_Game/Materials/Lantai.mat", "Beton", 2f, C("B4AA99"), .45f, .8f);
+            var entry = Ubah("Assets/_Game/Art/Prototype/Entry_Stone_Floor.mat", "Beton", 2f, C("B4AA99"), .45f, .8f);
+            var tile = Ubah(Akar + "Material/Teraso_Sekolah.mat", "Teraso", 2.56f, Color.white, .78f, 1.12f);
+            tile.SetFloat("_PakaiUV", 1);
+            tile.SetFloat("_PakaiRona", 1);
+            tile.SetFloat("_Kusam", 0);
+            tile.SetFloat("_Belang", .35f);
+            foreach (var m in new[] { grout, entry, tile }) AssetDatabase.SaveAssetIfDirty(m);
+            return tile;
         }
 
         private static Material Ubah(string jalur, string set, float ubin, Color warna, float normal = 1f, float halus = 1f)
@@ -149,7 +163,7 @@ namespace BullyingGame.EditorTools
         }
 
         /// <summary>CopySerialized tidak memperbarui salinan di GPU; menulis ulang buffernya memaksa Unity mengirim data baru.</summary>
-        private static void MuatUlang(Mesh m)
+        internal static void MuatUlang(Mesh m)
         {
             var arsip = Mesh.AcquireReadOnlyMeshData(m); var data = arsip[0].GetVertexData<byte>();
             var salinan = data.ToArray(); arsip.Dispose(); m.SetVertexBufferData(salinan, 0, 0, salinan.Length); m.UploadMeshData(false);

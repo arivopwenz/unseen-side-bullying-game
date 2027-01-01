@@ -181,7 +181,10 @@ namespace BullyingGame.UI
                 timeline.Evaluate();
                 return;
             }
-            ChapterSceneFlow.Load(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            // Restart means from the top, not from the stage that was saved along the way.
+            if (scene == Events.Level03PartTwoDirector.SceneName) Campaign.CampaignCheckpoint.ClearChapterThreePartTwo();
+            ChapterSceneFlow.Load(scene);
         }
         public void ShowSettings()
         {

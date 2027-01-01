@@ -69,7 +69,7 @@ namespace BullyingGame.Prologue
                 yield return Play(tanyaSikka);
             yield return Play(istirahat);
             yield return Play(pulangBersama);
-            if (ChapterSceneFlow.PlayLevelOneFromBeginning())
+            if (ChapterSceneFlow.ContinueOrStart(ChapterSceneFlow.LevelOneSceneName))
             {
                 var save = Save.SaveManager.Instance;
                 if (save != null)

@@ -27,6 +27,10 @@ namespace BullyingGame.Campaign
         public int schemaVersion = 1;
         public string campaignId = "UNSEEN_SIDE";
         public int activeChapter = 1, unlockedChapter = 1;
+        // Only unfinished chapters left via the menu are resumable alongside the active one.
+        public int suspendedChapterMask;
+        public string[] reportPhotoNames = Array.Empty<string>();
+        public string[] officePhotoNames = Array.Empty<string>();
         public bool complete;
         // The next chapter was unlocked, but its playable opening has not been entered yet.
         public bool libraryOpeningPending;
@@ -125,16 +129,66 @@ namespace BullyingGame.Campaign
         const string ChapterTwoReport = "Radit • Aji melapor kepada Bu Ratna tentang kacamata Radit dan paksaan mengerjakan tugas.";
 
         internal const string ChapterThreePartOne = "L03/part1";
+        internal const string ChapterThreePartTwoPrefix = "L03/part2/";
         internal const string ChapterFourReported = "L04/reported";
         internal const string ChapterFourOffice = "L04/office";
         internal const string ChapterFourConversation = "L04/conversation";
 
-        // The active story can move back on replay. Unlocks must never move back with it.
-        internal static void BeginChapter(CampaignProgress data, int chapter)
+        internal static bool CanResume(CampaignProgress data, int chapter) =>
+            chapter >= 1 && chapter <= data.unlockedChapter &&
+            (data.activeChapter == chapter || (data.suspendedChapterMask & (1 << chapter)) != 0);
+
+        // An unlocked chapter is not necessarily in progress. In particular, keep old
+        // evidence only when there is a BK checkpoint to return to.
+        static bool HasCheckpoint(CampaignProgress data) => data.activeChapter switch
         {
+            1 => !data.completedStepIds.Contains("L01/report") && LevelOneCheckpoint.CanResumeDayTwo(),
+            2 => !data.libraryOpeningPending && !data.completedStepIds.Contains("L02/report"),
+            3 => data.completedStepIds.Contains(ChapterThreePartOne),
+            4 => data.completedStepIds.Contains(ChapterFourReported) ||
+                 data.completedStepIds.Contains(ChapterFourOffice) ||
+                 data.completedStepIds.Contains(ChapterFourConversation),
+            _ => false
+        };
+
+        static void SelectChapter(CampaignProgress data, int chapter, bool keepPrevious = true)
+        {
+            if (keepPrevious && data.activeChapter != chapter && HasCheckpoint(data))
+                data.suspendedChapterMask |= 1 << data.activeChapter;
+            data.suspendedChapterMask &= ~(1 << chapter);
             data.activeChapter = chapter;
             data.unlockedChapter = Mathf.Max(chapter, data.unlockedChapter);
-            data.libraryOpeningPending = false;
+        }
+
+        internal static bool ResumeChapter(int chapter)
+        {
+            var data = Load();
+            if (LastError != null || !CanResume(data, chapter)) return false;
+            if (data.activeChapter == chapter) return true;
+            SelectChapter(data, chapter);
+            return Write(data);
+        }
+
+        // Finishing a chapter must not suspend it or overwrite an unfinished replay of the next one.
+        static void Advance(CampaignProgress data, int next)
+        {
+            bool resume = CanResume(data, next);
+            SelectChapter(data, next, keepPrevious: false);
+            if (resume) return;
+            ResetChapter(data, next);
+            if (next == 2) data.libraryOpeningPending = true;
+        }
+
+        internal static void BeginChapter(CampaignProgress data, int chapter)
+        {
+            SelectChapter(data, chapter);
+            ResetChapter(data, chapter);
+        }
+
+        static void ResetChapter(CampaignProgress data, int chapter)
+        {
+            if (chapter == 2) data.libraryOpeningPending = false;
+            if (chapter == 4) data.officePhotoNames = data.reportPhotoNames;
             data.chapters = data.chapters.Where(p => p.chapter != chapter).ToArray();
             string prefix = $"L{chapter:00}";
             data.completedStepIds = data.completedStepIds.Where(id => id == null ||
@@ -187,17 +241,50 @@ namespace BullyingGame.Campaign
             var data = Load();
             if (LastError != null) return false;
             if (data.activeChapter > 3) return true;
-            data.activeChapter = 3;
-            data.unlockedChapter = Mathf.Max(3, data.unlockedChapter);
+            SelectChapter(data, 3);
+            if (Events.Level03PhoneExchange.ReportPosts is { Length: 3 } posts)
+                data.reportPhotoNames = posts.Select(post => post.Photo ? post.Photo.name : "").ToArray();
             data.completedStepIds = data.completedStepIds.Union(new[] { ChapterThreePartOne }).ToArray();
             return Write(data);
+        }
+
+        // Chapter 3 part 2 keeps its stage by name, so adding a stage later does not shift old saves.
+        internal static CampaignChapterProgress ChapterThreePartTwo()
+        {
+            var data = Load();
+            if (LastError != null || data.activeChapter != 3) return null;
+            return data.chapters.FirstOrDefault(p => p.chapter == 3 &&
+                p.stepId != null && p.stepId.StartsWith(ChapterThreePartTwoPrefix, StringComparison.Ordinal));
+        }
+
+        internal static void SaveChapterThreePartTwo(string stage, int placesChecked, Vector3 position)
+        {
+            var data = Load();
+            // Opening the scene directly from the editor must not write into another chapter's progress.
+            if (LastError != null || data.activeChapter != 3 || !data.completedStepIds.Contains(ChapterThreePartOne)) return;
+            var progress = Chapter(data, 3);
+            string id = ChapterThreePartTwoPrefix + stage;
+            if (progress.stepId == id && progress.step == placesChecked) return;
+            progress.stepId = id;
+            progress.step = placesChecked;
+            progress.position = position;
+            progress.hasPosition = true;
+            if (!Write(data)) Debug.LogWarning(LastError);
+        }
+
+        internal static void ClearChapterThreePartTwo()
+        {
+            var data = Load();
+            if (LastError != null || data.activeChapter != 3 || data.chapters.All(p => p.chapter != 3)) return;
+            data.chapters = data.chapters.Where(p => p.chapter != 3).ToArray();
+            if (!Write(data)) Debug.LogWarning(LastError);
         }
 
         internal static bool AcceptChapterFour()
         {
             var data = Load();
             if (LastError != null) return false;
-            BeginChapter(data, 5);
+            Advance(data, 5);
             return Write(data);
         }
 
@@ -215,7 +302,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            BeginChapter(data, 4);
+            Advance(data, 4);
             return Write(data);
         }
 
@@ -223,7 +310,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            BeginChapter(data, 3);
+            Advance(data, 3);
             data.completedStepIds = data.completedStepIds.Union(new[] { "L02/report" }).ToArray();
             AddJournal(data, ChapterTwoReport);
             return Write(data);
@@ -233,8 +320,7 @@ namespace BullyingGame.Campaign
         {
             var data = Load();
             if (LastError != null) return false;
-            BeginChapter(data, 2);
-            data.libraryOpeningPending = true;
+            Advance(data, 2);
             if (!data.completedStepIds.Contains("L01/report"))
                 data.completedStepIds = data.completedStepIds.Concat(new[] { "L01/report" }).ToArray();
             AddJournal(data, "Bima • Observasi Aji: barang diambil di kantin. Botol dan bekal sudah dikembalikan.");

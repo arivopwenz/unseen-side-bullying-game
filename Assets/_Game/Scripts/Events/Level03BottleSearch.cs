@@ -113,6 +113,18 @@ namespace BullyingGame.Events
 
         internal void GiveBottle(Action done) => StartCoroutine(PassBottle(done));
 
+        /// <summary>Put the bottle back where it was when the game was saved: with Aji, or already with Bima.</summary>
+        internal void Restore(bool withBima)
+        {
+            if (withBima)
+            {
+                Transfer();
+                return;
+            }
+            carrying = true;
+            Attach(ajiGrip);
+        }
+
         /// <summary>Bend over something on the ground. Eased in LateUpdate, 0 stands up again.</summary>
         internal void Stoop(float amount) => stoopTarget = amount;
 

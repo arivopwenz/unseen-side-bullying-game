@@ -58,25 +58,36 @@ namespace BullyingGame.Core
             _ => sceneName
         };
 
-        // A chapter card is a fresh start unless the player explicitly chooses a live checkpoint.
+        private static int ChapterNumber(string scene) => scene switch
+        {
+            LevelOneSceneName => 1,
+            LibraryStoryScenes.OpeningScene or LibraryStoryScenes.TrialScene => 2,
+            LevelThreeOpening => 3,
+            Events.Level04SchoolDirector.SceneName => 4,
+            EpilogueScene.SceneName => 5,
+            _ => 0
+        };
+
         internal static string ResumeScene(CampaignProgress data, string selected)
         {
             if (selected == PrologueSceneName)
                 return string.IsNullOrEmpty(data.prologuePart) ? null : data.prologuePart;
 
             bool Has(string id) => System.Array.IndexOf(data.completedStepIds, id) >= 0;
-            switch (data.activeChapter)
+            int chapter = ChapterNumber(selected);
+            if (!CampaignCheckpoint.CanResume(data, chapter)) return null;
+            switch (chapter)
             {
-                case 1 when selected == LevelOneSceneName:
+                case 1:
                     return !Has("L01/report") && LevelOneCheckpoint.CanResumeDayTwo() ? LevelOneSceneName : null;
-                case 2 when selected == LibraryStoryScenes.OpeningScene || selected == LibraryStoryScenes.TrialScene:
+                case 2:
                     if (data.libraryOpeningPending || Has("L02/report")) return null;
                     var library = LevelOneCheckpoint.LoadLibraryTrial(int.MaxValue);
                     if (library.libraryChapterComplete) return "Level02_bagian2";
                     return library.libraryOpeningSeen || library.hasLibraryCheckpoint ? LibraryStoryScenes.TrialScene : null;
-                case 3 when selected == LevelThreeOpening:
+                case 3:
                     return Has(CampaignCheckpoint.ChapterThreePartOne) ? Events.Level03PartTwoDirector.SceneName : null;
-                case 4 when selected == Events.Level04SchoolDirector.SceneName:
+                case 4:
                     if (Has(CampaignCheckpoint.ChapterFourConversation)) return Events.Level04RoomCutscene.EndingSceneName;
                     if (Has(CampaignCheckpoint.ChapterFourOffice)) return Events.Level04RoomCutscene.SceneName;
                     // The school scene reads the same marker and starts from Memet's walk.
@@ -94,30 +105,43 @@ namespace BullyingGame.Core
             if (scene == LibraryStoryScenes.OpeningScene || scene == LibraryStoryScenes.TrialScene)
                 return LibraryStoryScenes.PlayFromBeginning();
 
-            int chapter = scene switch
-            {
-                LevelThreeOpening => 3,
-                Events.Level04SchoolDirector.SceneName => 4,
-                EpilogueScene.SceneName => 5,
-                _ => 0
-            };
+            int chapter = ChapterNumber(scene);
             if (chapter != 0 && (!CanLoad(scene) || !CampaignCheckpoint.BeginChapter(chapter))) return false;
             if (chapter == 3 || chapter == 4) Events.Level03PhoneExchange.Clear();
             return Load(scene);
         }
 
-        // Prologue cutscenes share one scene, so their checkpoint names the sequence instead.
-        internal static bool Resume(string checkpoint) =>
-            System.Enum.TryParse(checkpoint, out Prologue.PrologueCinematics.Sequence sequence) &&
-            sequence != Prologue.PrologueCinematics.Sequence.None
-                ? Prologue.PrologueCinematics.Load(sequence)
-                : Load(checkpoint);
+        internal static bool Resume(string selected, string checkpoint)
+        {
+            if (LoadingScreenController.Instance && LoadingScreenController.Instance.IsLoading) return false;
+            // Prologue cutscenes share one scene, so their checkpoint names the sequence instead.
+            if (selected == PrologueSceneName)
+                return System.Enum.TryParse(checkpoint, out Prologue.PrologueCinematics.Sequence sequence) &&
+                    sequence != Prologue.PrologueCinematics.Sequence.None
+                        ? Prologue.PrologueCinematics.Load(sequence)
+                        : Load(checkpoint);
+            return CanLoad(checkpoint) && CampaignCheckpoint.ResumeChapter(ChapterNumber(selected)) && Load(checkpoint);
+        }
+
+        internal static bool ContinueOrStart(string first, CampaignProgress data = null)
+        {
+            data ??= CampaignCheckpoint.Load();
+            if (CampaignCheckpoint.LastError != null) return false;
+            var checkpoint = ResumeScene(data, first);
+            if (checkpoint != null) return Resume(first, checkpoint);
+            // The previous summary has already initialized the next chapter.
+            if (data.activeChapter == ChapterNumber(first) && data.activeChapter is 3 or 4)
+            {
+                Events.Level03PhoneExchange.Clear();
+                return Load(first);
+            }
+            return StartChapter(first);
+        }
 
         internal static bool ContinueChapter(CampaignProgress data)
         {
             string first = Resolve($"Level{data.activeChapter:00}");
-            string checkpoint = ResumeScene(data, first);
-            return checkpoint != null ? Load(checkpoint) : StartChapter(first);
+            return ContinueOrStart(first, data);
         }
 
         public static bool CanLoad(string sceneName) => !string.IsNullOrWhiteSpace(sceneName) &&

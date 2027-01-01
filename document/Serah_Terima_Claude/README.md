@@ -19,8 +19,8 @@ Untuk siapa pun (termasuk sesi Claude lain) yang melanjutkan perbaikan game ini.
 
 1. **Level 4 hanya punya gagal lunak, dan itu disengaja.** Tiga ejekan lolos atau tiga jawaban salah di ruang BK membuat Bu Ratna memberi jeda, lalu putaran diulang. Jangan pasang layar gagal tanpa bertanya ke pemilik proyek.
 2. **Nomor 1 sampai 8 di [06](06_Masalah_dan_Rencana.md) sudah dikerjakan pada 1 Januari 2027** dan belum di-commit: titik simpan, quest tarik foto, tangisan, dialog, dan gagal lunak Level 4.
-3. **Epilog belum punya suara dialog.** Ada 23 kalimat, tetapi trek suaranya hanya berisi efek.
-4. **Level 3 bagian 2 tidak punya titik simpan**, dan progresnya hilang kalau game ditutup di layar ringkasan.
+3. **Suara Epilog sudah lengkap.** Ke-23 rekaman terpasang di Timeline.
+4. **Level 3 bagian 2 punya titik simpan per tahap** sejak 1 Januari 2027 (`L03/part2/...`).
 5. **Banyak kode dan komponen lama masih tersimpan.** Cek daftar "tidak dipakai" di [01](01_Alur_dan_Sistem.md#yang-tidak-dipakai) sebelum mengubah sesuatu.
 
 ## Aturan kerja di proyek ini

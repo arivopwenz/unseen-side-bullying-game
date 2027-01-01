@@ -48,12 +48,10 @@ Nomor 1 sampai 8 sudah dikerjakan, yang lain belum. Nomor baris di dokumen ini b
 **Pasti.** `Epilog.playable` hanya punya trek pantulan bola dan suasana. Cutscene lain semuanya bersuara. Perlu 23 rekaman. Per 1 Januari 2027, 15 rekaman (Memet, Bima, Sikka) sudah ada di `Audio/Voice/16-epilog` tapi belum dipasang ke Timeline. Sisanya nomor 1, 5, 14, 15, 20, 21, 22, dan 23 (Aji, Radit, Bu Ratna), yang suaranya hanya ada di akun ElevenLabs lama. Daftar kalimatnya ada di `document/Backup-Voice/README.md` bagian 4.
 
 ### 11. Level 3 bagian 2 tanpa titik simpan
-**Pasti.** Tujuh tahap, tiga kartu, dan dua pencarian harus diulang kalau pemain keluar.
+**Selesai 1 Januari 2027.** Tiap tahap disimpan saat dimulai (`SetStage`), termasuk jumlah tong dan pohon yang sudah diperiksa. `Restore` di `Level03PartTwoDirector.cs` memulihkan posisi Aji, botol, kacamata, dan teman yang ikut. Tombol Ulangi di menu jeda tetap mulai dari awal.
 
 ### 12. Progres hilang di layar ringkasan Level 3
-**Pasti dari kode.** Penyimpanan baru terjadi setelah tombol ditekan (`Level03AjiAftermath.cs:231`, `Level03PartTwoDirector.cs:522`).
-
-**Saran:** simpan sebelum `PlaySummary`, seperti `ClassroomDuel.cs:1055`.
+**Selesai 1 Januari 2027.** Bagian 1 dan 2 menyimpan sebelum `PlaySummary`.
 
 ### 13. Pencarian Level 3 selalu sama
 **Pasti.** Botol dan kacamata selalu di tempat terakhir, dan urutannya dipaksa. Pemain tidak benar-benar mencari. Dialog Aji menyebut "belakang kantin" dan "pohon terakhir", jadi mengacak letak berarti mengubah dialog dan suaranya.

@@ -352,7 +352,7 @@ namespace BullyingGame.UI
         {
             _isLoadingScene = true;
             UIAudio.Confirm();
-            bool started = checkpoint != null ? ChapterSceneFlow.Resume(checkpoint) : ChapterSceneFlow.StartChapter(entry.sceneName);
+            bool started = checkpoint != null ? ChapterSceneFlow.Resume(entry.sceneName, checkpoint) : ChapterSceneFlow.StartChapter(entry.sceneName);
             if (started)
             {
                 onChapterConfirmed?.Invoke(entry);

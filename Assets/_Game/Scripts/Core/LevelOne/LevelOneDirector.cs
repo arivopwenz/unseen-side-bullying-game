@@ -109,8 +109,9 @@ namespace BullyingGame.LevelOne
             Progress = fresh ? LevelOneCheckpoint.NewProgress() : library
                 ? LevelOneCheckpoint.LoadLibraryTrial(content.Steps.Length)
                 : LevelOneCheckpoint.Load(content.Steps.Length);
-            // A terminal save is history, never a new playable objective.
-            if (Progress.step >= content.Steps.Length)
+            // A legacy save may have reached the report just before the summary was interrupted.
+            // Keep the terminal step so ChapterOneCampaignBridge can finish the handoff.
+            if (Progress.step >= content.Steps.Length && gameObject.scene.name != ChapterSceneFlow.LevelOneSceneName)
                 Progress = LevelOneCheckpoint.NewProgress();
             if (fresh && !Campaign.CampaignCheckpoint.BeginChapter(1))
                 Debug.LogWarning(Campaign.CampaignCheckpoint.LastError, this);

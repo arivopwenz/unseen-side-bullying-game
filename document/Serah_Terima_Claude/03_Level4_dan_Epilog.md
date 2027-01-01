@@ -54,7 +54,7 @@ flowchart TD
 
 Urutan pilihan **tidak diacak**. Setelah benar muncul halaman "Bukti siap" dan tombol "Tutup HP".
 
-Foto dan tulisannya berasal dari pilihan pemain di Level 3. Kalau Level 4 dibuka langsung, dipakai cadangan `Resources/Level04GroupHistory.asset` (`Events/Level04GroupHistory.cs:13`).
+Saat bagian pertama Level 3 selesai, `reportPhotoNames` menyimpan nama tiga foto pilihan pemain. Saat Level 4 dimulai, `officePhotoNames` menyimpan pilihan untuk sesi BK tersebut. Melanjutkan checkpoint BK mempertahankan bukti yang sudah ditunjukkan meski pemain mengulang Level 3. Memulai ulang Level 4 memakai pilihan terbaru. `Resources/Level04GroupHistory.asset` memuat sembilan pilihan, teks yang sesuai, dan foto cadangan untuk save lama tanpa data foto.
 
 ### A3–A5. Masuk dan menyapa
 - Timeline `Masuk Bersama` (minimal 3 klip), lalu Aji berjalan bebas dengan objektif "Masuk ke kantor guru dan temui Bu Ratna".

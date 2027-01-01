@@ -10,6 +10,7 @@ using BullyingGame.Player;
 using BullyingGame.UI;
 using BullyingGame.UI.Transitions;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Playables;
 using Point = BullyingGame.Interaction.Level03PartTwoPoint;
 
@@ -46,6 +47,8 @@ namespace BullyingGame.Events
         [SerializeField] private Vector4 gatherAngles = new Vector4(188f, 222f, 256f, 290f);
 
         private enum Stage { MeetRaka, InviteBima, FindBottle, ReturnBottle, InviteRadit, SearchTrees, TakeGlasses, ReturnGlasses, InviteFatimah, ReturnToRaka, Finished }
+        private static readonly Vector3 BimaPlace = new Vector3(-1.35f, 0f, -1.7f),
+            RaditPlace = new Vector3(1.35f, 0f, -1.7f), FatimahPlace = new Vector3(0f, 0f, -3f);
         private Stage stage;
         private bool modal;
         private int treesChecked, binsChecked;
@@ -62,8 +65,50 @@ namespace BullyingGame.Events
             glassesVisual.SetActive(false);
             view.UseTutorialDialogue();
             view.EnableStoryQuestHud(aji.transform);
+            if (Restore()) return;
             SetStage(Stage.MeetRaka);
             if (recessBell != null) AudioSource.PlayClipAtPoint(recessBell, aji.transform.position, .6f);
+        }
+
+        // Rebuild what the finished stages left behind: where Aji stands, who follows him, and who holds what.
+        private bool Restore()
+        {
+            var saved = Campaign.CampaignCheckpoint.ChapterThreePartTwo();
+            if (saved == null || !Enum.TryParse(saved.stepId.Substring(Campaign.CampaignCheckpoint.ChapterThreePartTwoPrefix.Length),
+                    out Stage reached) || reached <= Stage.MeetRaka || reached >= Stage.Finished) return false;
+
+            binsChecked = reached > Stage.FindBottle ? trashBins.Length
+                : reached == Stage.FindBottle ? Mathf.Clamp(saved.step, 0, trashBins.Length - 1) : 0;
+            treesChecked = reached > Stage.SearchTrees ? trees.Length
+                : reached == Stage.SearchTrees ? Mathf.Clamp(saved.step, 0, trees.Length - 1) : 0;
+
+            if (saved.hasPosition && NavMesh.SamplePosition(saved.position, out var spot, 2f, NavMesh.AllAreas))
+            {
+                var body = aji.GetComponent<CharacterController>();
+                body.enabled = false;
+                aji.transform.position = spot.position + Vector3.up * .05f;
+                body.enabled = true;
+                Physics.SyncTransforms();
+            }
+
+            if (reached >= Stage.ReturnBottle) bottleSearch.Restore(withBima: reached > Stage.ReturnBottle);
+            if (reached == Stage.ReturnGlasses) glassesGrip.RestoreCarry();
+            else if (reached > Stage.ReturnGlasses)
+            {
+                glassesGrip.RestoreReceived();
+                LiftRaditsHead();
+            }
+            if (reached >= Stage.InviteRadit) Rejoin(bimaFollower, BimaPlace);
+            if (reached >= Stage.InviteFatimah) Rejoin(raditFollower, RaditPlace);
+            if (reached >= Stage.ReturnToRaka) Rejoin(fatimahFollower, FatimahPlace);
+            SetStage(reached);
+            return true;
+        }
+
+        private void Rejoin(Level03SchoolFollower friend, Vector3 place)
+        {
+            friend.StandAt(aji.transform.position + aji.transform.rotation * place, aji.transform.position);
+            friend.Follow(aji.transform, place);
         }
 
         private void LateUpdate()
@@ -143,7 +188,7 @@ namespace BullyingGame.Events
                         SetModal(GameState.Cinematic);
                         bottleSearch.GiveBottle(() =>
                         {
-                            bimaFollower.Follow(aji.transform, new Vector3(-1.35f, 0f, -1.7f));
+                            bimaFollower.Follow(aji.transform, BimaPlace);
                             SetStage(Stage.InviteRadit);
                         });
                     }, 31);
@@ -190,7 +235,7 @@ namespace BullyingGame.Events
                         "Fatimah: Boleh. Kita samperin Raka dulu, lalu kita masuk bareng-bareng."
                     }, () =>
                     {
-                        fatimahFollower.Follow(aji.transform, new Vector3(0f, 0f, -3f));
+                        fatimahFollower.Follow(aji.transform, FatimahPlace);
                         SetStage(Stage.ReturnToRaka);
                     }, 47));
                     break;
@@ -309,7 +354,7 @@ namespace BullyingGame.Events
                 "Radit: Kita ajak Fatimah juga, ya. Semalam dia sempat nanya kabarku."
             }, () =>
             {
-                raditFollower.Follow(aji.transform, new Vector3(1.35f, 0f, -1.7f));
+                raditFollower.Follow(aji.transform, RaditPlace);
                 SetStage(Stage.InviteFatimah);
             }, 44);
         }
@@ -476,6 +521,10 @@ namespace BullyingGame.Events
             GameStateManager.Instance?.SetState(GameState.Playing);
             aji.SetCursorLock(true);
             RefreshHud();
+            if (stage > Stage.MeetRaka)
+                Campaign.CampaignCheckpoint.SaveChapterThreePartTwo(stage.ToString(),
+                    stage == Stage.FindBottle ? binsChecked : stage == Stage.SearchTrees ? treesChecked : 0,
+                    aji.transform.position);
         }
 
         private void SetModal(GameState state)
@@ -519,13 +568,20 @@ namespace BullyingGame.Events
             stage = Stage.Finished;
             SetModal(GameState.Result);
             aji.SetCursorLock(false);
-            Campaign.ChapterClosingTransition.PlaySummary(3, choice => Campaign.CampaignCheckpoint.AcceptChapterThree() && choice switch
+            // Saved before the summary, so closing the game there keeps the progress. The button retries a failed save.
+            bool saved = Campaign.CampaignCheckpoint.AcceptChapterThree();
+            Campaign.ChapterClosingTransition.PlaySummary(3, choice =>
             {
-                ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
-                // Replay this half only. Chapter 4 stays unlocked.
-                ChapterChoice.Replay => Campaign.CampaignCheckpoint.BeginChapter(3) &&
-                    Campaign.CampaignCheckpoint.AcceptChapterThreePartOne() && ChapterSceneFlow.Load(SceneName),
-                _ => ChapterSceneFlow.Load(Level04SchoolDirector.SceneName)
+                if (!saved && !Campaign.CampaignCheckpoint.AcceptChapterThree()) return false;
+                saved = true;
+                return choice switch
+                {
+                    ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
+                    // Replay this half only. Chapter 4 stays unlocked.
+                    ChapterChoice.Replay => Campaign.CampaignCheckpoint.BeginChapter(3) &&
+                        Campaign.CampaignCheckpoint.AcceptChapterThreePartOne() && ChapterSceneFlow.Load(SceneName),
+                    _ => ChapterSceneFlow.ContinueOrStart(Level04SchoolDirector.SceneName)
+                };
             }, part: 2);
         }
     }

@@ -120,4 +120,4 @@ Pemain: Aji. `Events/Level03PartTwoDirector.cs`, tahap di baris 48.
 
 **Menang:** semua berkumpul. **Kalah:** tidak ada layar gagal. Kartu gagal mengulang tahap itu, jadi dialog sebelum kartu diputar lagi (baris 414–419).
 
-**Tidak ada titik simpan di dalam bagian 2.** Keluar di tengah berarti mengulang dari bertemu Raka.
+**Tiap tahap bagian 2 punya titik simpan.** Lanjutkan membuka tahap terakhir. Ulangi di menu jeda mulai dari bertemu Raka.

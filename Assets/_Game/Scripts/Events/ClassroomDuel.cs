@@ -1064,7 +1064,7 @@ namespace BullyingGame.Events
                 {
                     ChapterChoice.Menu => ChapterSceneFlow.Load("01_MainMenu"),
                     ChapterChoice.Replay => LibraryStoryScenes.PlayFromBeginning(),
-                    _ => ChapterSceneFlow.Load(endingScene)
+                    _ => ChapterSceneFlow.ContinueOrStart(endingScene)
                 };
             });
         }
