@@ -25,6 +25,7 @@ namespace BullyingGame.Events
         private static readonly int Standing = Animator.StringToHash("Base Layer.Locomotion");
         private static readonly int Crying = Animator.StringToHash("Base Layer.Crying");
         private Level04ShadowFight shadows;
+        private Level03Voice voice;
         private int round, pauses;
         private bool shadowsBeaten, cardsExplained;
         private bool framingBreakdown, skipArmed, skipBreakdown;
@@ -37,6 +38,7 @@ namespace BullyingGame.Events
         {
             cards.IncorrectSubmitted += RaisePressure;
             shadows = gameObject.AddComponent<Level04ShadowFight>();
+            voice = Level03Voice.Attach(gameObject);
             view.UseTutorialDialogue();
             view.EnsureStoryWordCard(Level03PresentationAssets.Load()?.WordCard);
             Talk(aji, new[]
@@ -245,7 +247,6 @@ namespace BullyingGame.Events
             pressure.SetPressure(1f, "");
             memetAnimator.speed = 1f;
             memetAnimator.CrossFadeInFixedTime(Outburst, .12f);
-            view.ShowSubtitle("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 4.5f);
             BreakingDown = true;
             StartCoroutine(BreakDown());
         }
@@ -260,7 +261,9 @@ namespace BullyingGame.Events
             if (!StoryInput.Talk.IsPressed()) { skipArmed = true; skipHeld = 0f; }
             else if (skipArmed) skipHeld += Time.unscaledDeltaTime;
             skipHint.Hold(skipHeld / .8f);
-            if (skipHeld >= .8f) skipBreakdown = true;
+            if (skipHeld < .8f) return;
+            skipBreakdown = true;
+            voice.Stop();
         }
 
         private void BuildSkipHint()
@@ -290,26 +293,31 @@ namespace BullyingGame.Events
             }
         }
 
-        private System.Collections.IEnumerator Say(string speaker, string text, float seconds)
+        // The recording in Resources/Voice/Level04Breakdown decides how long a line stays. Seconds is for a line without one.
+        private System.Collections.IEnumerator Say(int number, string speaker, string text, float seconds)
         {
             if (skipBreakdown) yield break;
+            float recorded = voice.Play($"Level04Breakdown/{number:00}-{speaker.Replace(" ", "")}");
+            if (recorded > 0f) seconds = recorded + .25f;
             view.ShowSubtitle(speaker, text, seconds);
             yield return Beat(seconds);
         }
 
         private System.Collections.IEnumerator BreakDown()
         {
-            yield return Beat(3.5f);
+            yield return Say(1, "Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 4.5f);
             pressure.SetPressure(.24f, "");
             memetAnimator.CrossFadeInFixedTime(Crying, .24f);
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Home);
             yield return Beat(1.7f);
             pressure.SetPressure(0f, "");
-            yield return Say("Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
-            yield return Say("Memet", "Aku lihat Bima keluar dari grup, Ji. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
-            yield return Say("Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
-            yield return Say("Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
-            yield return Say("Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
+            yield return Say(2, "Memet", "Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain.", 5.6f);
+            // The clip is shorter than his two lines and does not loop.
+            if (!skipBreakdown) memetAnimator.CrossFadeInFixedTime(Crying, .24f, 0, 0f);
+            yield return Say(3, "Memet", "Aku lihat Bima keluar dari grup, Ji. Waktu itu aku bisa berhenti, tapi aku malah lanjut.", 6f);
+            yield return Say(4, "Aji", "Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini?", 6f);
+            yield return Say(5, "Pak Damar", "Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian.", 7f);
+            yield return Say(6, "Bu Ratna", "Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu.", 8f);
             view.HideGuidanceToast();
             BreakingDown = false;
             if (skipHint) skipHint.gameObject.SetActive(false);

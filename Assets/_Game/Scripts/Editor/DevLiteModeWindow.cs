@@ -272,6 +272,14 @@ namespace BullyingGame.EditorTools
                 if (softQual != null) softQual.intValue = 1; // Low
                 so.ApplyModifiedProperties();
                 EditorUtility.SetDirty(pcUrp);
+                // The other graphics modes must avoid the same crash.
+                foreach (string path in new[] { "Assets/Settings/Sedang_RPAsset.asset", "Assets/Settings/Rendah_RPAsset.asset" })
+                {
+                    var other = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+                    if (other == null) continue;
+                    other.gpuResidentDrawerMode = UnityEngine.Rendering.GPUResidentDrawerMode.Disabled;
+                    EditorUtility.SetDirty(other);
+                }
                 AssetDatabase.SaveAssets();
                 Debug.Log("[DevLiteMode] PC_RPAsset dioptimalkan untuk stabilitas AMD D3D11 (GPU Resident Drawer OFF, MSAA 2x, Shadow 1024 / 35m).");
             }

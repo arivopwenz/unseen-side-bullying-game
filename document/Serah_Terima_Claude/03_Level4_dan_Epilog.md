@@ -25,7 +25,7 @@ flowchart TD
   A6 --> A7[Ganti pemain ke Memet] --> A8[Jalan bersama Raka ±110 m] --> A9[Ketuk pintu BK]
   A9 -->|simpan L04/office| B[Cutscene Ruang BK 70 dtk]
   B --> C1[/3 putaran: tangkis ejekan, lalu kartu kata. Gagal lunak/]
-  C1 --> C2[/Ketuk E berkali-kali: dorong ejekan/] --> C3[Tangisan ±38 dtk]
+  C1 --> C2[/Ketuk E berkali-kali: dorong ejekan/] --> C3[Tangisan ±53 dtk]
   C3 -->|simpan L04/conversation| D1[Satu Bangku, 0–140 dtk]
   D1 --> D2[/Quest HP: Tarik foto + tulis pesan/]
   D2 -->|salah: petunjuk| D2
@@ -183,7 +183,7 @@ Pemilik proyek memilih **gagal lunak**, supaya orang yang berani bercerita tidak
 | Siapkan bukti | Membuka curhat atau nomor HP 2 kali: Radit menegur, pilihan dikosongkan | `CheckEvidence`, `Level04PhoneQuest.cs:69` |
 | Sampaikan laporan | Salah 3 kali: Bu Ratna meminta Aji menarik napas, pilihan dikosongkan | `Submit`, 156 |
 | Kartu BK (**sudah dipasang**) | Jawaban salah menaikkan meter tekanan. Penuh: Bu Ratna memberi jeda, putaran itu diulang | event `IncorrectSubmitted` di `QuestKataUIController.cs:1110`, `Level04PressureView.SetPressure` |
-| Kartu BK, versi tegas | Ganti `OpenGuidedResponse` dengan `OpenPuzzle(data, sukses, gagal, showBackdrop: true)` | `Level04BKDirector.cs:109`. Waktu 75 detik dan 3 hati sudah ada di datanya. Callback gagal harus dibuat |
+| Kartu BK, versi tegas | Ganti `OpenGuidedResponse` dengan `OpenPuzzle(data, sukses, gagal, showBackdrop: true)` | `Level04BKDirector.cs:111`. Waktu 75 detik dan 3 hati sudah ada di datanya. Callback gagal harus dibuat |
 | Pesan ke grup | "dan jangan bilang guru." memunculkan reaksi Pak Damar, bukan hanya petunjuk | `Submit`, 156 |
 
 Kalau memakai layar gagal, contoh siap tiru ada di `Level03PhoneFlow.cs:232`: prefab `PhoneFailure` dibuat, lalu `TryShow` mengulang putaran yang sama.

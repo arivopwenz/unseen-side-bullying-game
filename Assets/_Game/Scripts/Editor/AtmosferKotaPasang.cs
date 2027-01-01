@@ -11,7 +11,7 @@ namespace BullyingGame.EditorTools
         [MenuItem("Unseen Side/Atmosfer/Pasang di renderer")]
         public static void Pasang()
         {
-            foreach (var path in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
+            foreach (var path in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Rendah_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
             {
                 var r = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(path); if (r.rendererFeatures.Exists(f => f is AtmosferKota)) continue;
                 var f = ScriptableObject.CreateInstance<AtmosferKota>(); f.name = "AtmosferKota"; AssetDatabase.AddObjectToAsset(f, r);

@@ -202,7 +202,7 @@ namespace BullyingGame.UI
 
         private void Bind()
         {
-            graphics.Bind((int)Core.StoryGraphics.Current, (int)Core.StoryGraphics.Mode.Maksimal, 1,
+            graphics.Bind((int)Core.StoryGraphics.Current, (int)Core.StoryGraphics.Mode.Tinggi, 1,
                 i => ((Core.StoryGraphics.Mode)i).ToString(),
                 i => Core.StoryGraphics.Select((Core.StoryGraphics.Mode)i));
 

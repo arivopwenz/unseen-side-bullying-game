@@ -4,42 +4,47 @@ using UnityEngine.Rendering.Universal;
 
 namespace BullyingGame.Core
 {
+    /// <summary>
+    /// Applies the player's graphics choice. Each mode is the URP asset of the Quality Level with the same name
+    /// (Project Settings > Quality), so a build keeps the shader variants every mode needs.
+    /// To tune a mode, edit its asset in Assets/Settings.
+    /// </summary>
     internal static class StoryGraphics
     {
-        internal enum Mode { Ringan, Normal, Maksimal }
+        internal enum Mode { Rendah, Sedang, Tinggi }
         private const string Key = "Story.Graphics";
-        internal static Mode Current => (Mode)Mathf.Clamp(PlayerPrefs.GetInt(Key, 0), 0, (int)Mode.Maksimal);
+        internal static Mode Current => (Mode)Mathf.Clamp(PlayerPrefs.GetInt(Key, 0), 0, (int)Mode.Tinggi);
 
-        private static UniversalRenderPipelineAsset source, runtime;
+        private static readonly UniversalRenderPipelineAsset[] presets = new UniversalRenderPipelineAsset[3];
+        private static UniversalRenderPipelineAsset runtime;
+#if UNITY_EDITOR
         private static RenderPipelineAsset previousOverride;
         private static int previousVSync, previousFps;
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
         {
-            // Keep the project's URP asset intact, including when testing individual levels.
+#if UNITY_EDITOR
             previousOverride = QualitySettings.renderPipeline;
-            source = (previousOverride != null ? previousOverride : GraphicsSettings.defaultRenderPipeline)
-                as UniversalRenderPipelineAsset;
-            if (source == null) return;
-
             previousVSync = QualitySettings.vSyncCount;
             previousFps = Application.targetFrameRate;
-            runtime = Object.Instantiate(source);
-            runtime.hideFlags = HideFlags.DontSave;
-            Apply(Current);
-            QualitySettings.renderPipeline = runtime;
-#if UNITY_EDITOR
             UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += Restore;
 #endif
+            // Read all three before the copy is in use: it takes the place of the active Quality Level's own asset.
+            for (int i = 0; i < presets.Length; i++)
+            {
+                int level = System.Array.IndexOf(QualitySettings.names, ((Mode)i).ToString());
+                presets[i] = level < 0 ? null : QualitySettings.GetRenderPipelineAssetAt(level) as UniversalRenderPipelineAsset;
+            }
+            Apply(Current);
         }
 
         internal static void Select(Mode mode)
         {
             PlayerPrefs.SetInt(Key, (int)mode);
             PlayerPrefs.Save();
-            if (runtime == null) return;
 #if UNITY_EDITOR
             // F8 applies temporary overrides on top of the player's chosen preset.
             var lite = DevLiteModeRuntime.Instance;
@@ -53,20 +58,30 @@ namespace BullyingGame.Core
 
         private static void Apply(Mode mode)
         {
-            bool low = mode == Mode.Ringan;
-            bool high = mode == Mode.Maksimal;
-            runtime.renderScale = high ? source.renderScale : Mathf.Min(source.renderScale, low ? .7f : .85f);
-            runtime.msaaSampleCount = high ? source.msaaSampleCount : low ? 1 : Mathf.Min(source.msaaSampleCount, 2);
-            // Bayangan harus mencapai gedung di seberang lapangan; kalau tidak, selasarnya tampak terang rata.
-            // Mode Ringan ikut memakainya: sekitar 3-4 ms di GPU bawaan laptop, masih muat di 30 fps.
-            runtime.shadowDistance = high ? source.shadowDistance : Mathf.Min(source.shadowDistance, 70f);
-            runtime.shadowCascadeCount = high ? source.shadowCascadeCount : Mathf.Min(source.shadowCascadeCount, 2);
-            runtime.mainLightShadowmapResolution = high ? source.mainLightShadowmapResolution :
-                Mathf.Min(source.mainLightShadowmapResolution, 2048);
-            runtime.maxAdditionalLightsCount = high ? source.maxAdditionalLightsCount :
-                Mathf.Min(source.maxAdditionalLightsCount, low ? 2 : 4);
+            var preset = presets[(int)mode];
+            if (preset == null)
+            {
+                Debug.LogError($"Quality Level '{mode}' atau aset URP-nya tidak ada di Project Settings > Quality.");
+                return;
+            }
+
+            if (runtime == null)
+            {
+                // Render with a copy, so nothing at runtime can change the project's URP assets.
+                runtime = Object.Instantiate(preset);
+                runtime.hideFlags = HideFlags.DontSave;
+                QualitySettings.renderPipeline = runtime;
+            }
+            else
+            {
+                // Overwriting the copy takes a frame. Switching to another asset rebuilds the whole pipeline,
+                // which froze the game for 1.7 seconds.
+                JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset), runtime);
+                runtime.rendererDataList[0].SetDirty();
+            }
+            // Every mode aims for 60. A 30 fps cap on the lightest mode made it the choppiest one.
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = low ? 30 : 60;
+            Application.targetFrameRate = 60;
         }
 
 #if UNITY_EDITOR
@@ -80,9 +95,10 @@ namespace BullyingGame.Core
             UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= Restore;
             if (DevLiteModeRuntime.Instance != null) DevLiteModeRuntime.Instance.RestoreAll();
-            if (QualitySettings.renderPipeline == runtime) QualitySettings.renderPipeline = previousOverride;
             QualitySettings.vSyncCount = previousVSync;
             Application.targetFrameRate = previousFps;
+            if (runtime == null) return;
+            if (QualitySettings.renderPipeline == runtime) QualitySettings.renderPipeline = previousOverride;
             Object.DestroyImmediate(runtime);
             runtime = null;
         }

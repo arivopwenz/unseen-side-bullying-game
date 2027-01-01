@@ -46,7 +46,20 @@ Cek dengan `git status`. Semua ini disengaja, jangan di-reset.
 | Gedung dan ruko kota | `Art/Environment/GedungKota/`, `Scripts/Editor/GedungKota*.cs` |
 | Atmosfer dan kabut | `Art/Atmosfer/`, `Scripts/Atmosfer/`, `Scripts/Editor/AtmosferKotaPasang.cs` |
 | Prefab dan scene | `Prefabs/Environment/AreaSekolah.prefab`, `Outer_Environment.prefab`, hampir semua scene |
-| Kualitas gambar | `Assets/Settings/*`, `Core/StoryGraphics.cs` (Ringan/Normal), `Core/DistanceRenderCuller.cs` |
+| Kualitas gambar | `Assets/Settings/*`, `Core/StoryGraphics.cs` (Rendah/Sedang/Tinggi), `Core/DistanceRenderCuller.cs` |
+
+**Kualitas grafis.** Tiap pilihan di menu Pengaturan adalah Quality Level dengan nama yang sama, dan setelannya ada di aset URP-nya. Ubah asetnya, bukan kodenya. Jangan hapus atau ganti nama Quality Level itu, karena `StoryGraphics` mencarinya lewat nama.
+
+| | Rendah | Sedang | Tinggi |
+|---|---|---|---|
+| Aset di `Assets/Settings` | `Rendah_RPAsset` | `Sedang_RPAsset` | `PC_RPAsset` |
+| Skala render | 0,7 | 0,85 | 1 |
+| MSAA | mati | 2x | 4x |
+| SSAO | mati (`Rendah_Renderer`) | nyala | nyala |
+| Bayangan | 2048, 2 lapis, 70 m, halus rendah | 2048, 2 lapis, 70 m, halus sedang | 4096, 4 lapis, 90 m, halus tinggi |
+| Waktu render Level 1, 1080p, AMD Radeon bawaan Ryzen 5 5500U | 17 ms | 31 ms | 46 ms |
+
+Semua tingkat dibatasi 60 fps. Bawaannya Rendah. Angka waktu diukur di editor, 1 Januari 2027. Perubahan di `PC_Renderer` perlu disalin juga ke `Rendah_Renderer`.
 
 Bangunan sekolah dibuat ulang lewat menu **Unseen Side > Bangunan Sekolah**: `1 Buat material`, lalu `2 Terapkan ke prefab AreaSekolah`. Objek hasil skrip berawalan `DS_`. Sembilan scene memakai salinan sekolah yang terlepas dari prefab, jadi harus diterapkan sendiri dengan `TerapkanScene(path, bangunUlang)` di `BangunanSekolahAuthoring.cs`: 01_MainMenu, Epilog, CS_L02_AncamanKoridor, Chapter02_Istirahat 2, Level04_RuangBK, CS_L04_BKMemet, CS_L04_IntakeBK, Cutscene Level04_RuangBK, dan Cutscene Level04_RuangBK Ending.
 

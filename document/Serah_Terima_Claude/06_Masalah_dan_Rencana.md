@@ -38,14 +38,14 @@ Nomor 1 sampai 8 sudah dikerjakan, yang lain belum. Nomor baris di dokumen ini b
 
 - Posisi pintu dan kamera ditulis sebagai angka tetap: `Level04Opening.cs:52, 259, 273` dan `Level04Procession.cs:37–40, 148`. Kalau bangunan digeser, adegan rusak tanpa galat.
 - Titik quest tarik foto bergantung pada teks `hapus fotonya` (`Level04RoomCutscene.cs:94`).
-- Kartu yang datanya rusak dianggap benar (`Level04BKDirector.cs:109–110`).
+- Kartu yang datanya rusak dianggap benar (`Level04BKDirector.cs:111–112`).
 - `MarkRoomEntry` tidak menyimpan apa pun kalau chapter aktif bukan 4 (`CampaignCheckpoint.cs:173`). Ini bisa terjadi saat menguji scene langsung dari editor.
 - Pilihan di dua quest HP tidak diacak, jadi mudah dihafal saat mengulang.
 
 ## Prioritas 2 · Di luar Level 4
 
 ### 10. Epilog tanpa suara dialog
-**Pasti.** `Epilog.playable` hanya punya trek pantulan bola dan suasana. Cutscene lain semuanya bersuara. Perlu 23 rekaman. Tanyakan dulu ke pemilik proyek sebelum memakai kredit suara.
+**Pasti.** `Epilog.playable` hanya punya trek pantulan bola dan suasana. Cutscene lain semuanya bersuara. Perlu 23 rekaman. Per 1 Januari 2027, 15 rekaman (Memet, Bima, Sikka) sudah ada di `Audio/Voice/16-epilog` tapi belum dipasang ke Timeline. Sisanya nomor 1, 5, 14, 15, 20, 21, 22, dan 23 (Aji, Radit, Bu Ratna), yang suaranya hanya ada di akun ElevenLabs lama. Daftar kalimatnya ada di `document/Backup-Voice/README.md` bagian 4.
 
 ### 11. Level 3 bagian 2 tanpa titik simpan
 **Pasti.** Tujuh tahap, tiga kartu, dan dua pencarian harus diulang kalau pemain keluar.

@@ -127,8 +127,9 @@ Semua Timeline berdialog sudah punya trek `Voice Over`, **kecuali Epilog**. Suar
 | `Level03Phone` | Suara batin di dua HP |
 | `Level03PartTwo` | Dialog Level 3 bagian 2 |
 | `Level04Corridor` (11) | Jalan ke ruang BK |
+| `Level04Breakdown` (6) | Tangisan Memet. Lama tiap kalimat mengikuti panjang rekamannya |
 
-Nama berkas berpola `NN-Pembicara`. Kalau urutan dialog berubah, nomor suaranya harus ikut disesuaikan. Dialog Level 4 di kantor guru, tanya jawab BK, dan adegan tangisan tidak bersuara.
+Nama berkas berpola `NN-Pembicara`. Kalau urutan dialog berubah, nomor suaranya harus ikut disesuaikan. Dialog Level 4 di kantor guru dan tanya jawab BK tidak bersuara.
 
 ## Yang tidak dipakai
 
