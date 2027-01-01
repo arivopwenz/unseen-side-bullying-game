@@ -75,8 +75,8 @@ SIAPA = {
     ('Events/Level03PhoneFlow.cs', 275): 'Memet (batin)', ('Events/Level03PhoneFlow.cs', 276): 'Memet (batin)',
     ('Events/Level03PhoneFlow.cs', 277): 'Memet (batin)', ('Events/Level03PhoneFlow.cs', 319): 'Memet (chat)',
     ('Events/ClassroomDuel.cs', 929): 'Raka', ('Events/Level03PhoneFlow.cs', 323): 'Memet (draf, dihapus)', ('Events/MemetHomePrototype.cs', 393): 'Memet (batin)',
-    ('Events/Level04BKDirector.cs', 71): 'Aji', ('Events/Level04BKDirector.cs', 72): 'Aji',
-    ('Events/Level04BKDirector.cs', 73): 'Aji', ('Events/ClassroomDuel.cs', 817): 'Aji (pilihan)',
+    ('Events/Level04BKDirector.cs', 69): 'Aji', ('Events/Level04BKDirector.cs', 70): 'Aji',
+    ('Events/Level04BKDirector.cs', 71): 'Aji', ('Events/ClassroomDuel.cs', 817): 'Aji (pilihan)',
 }
 for n in (276, 282, 289, 295, 301):
     SIAPA['Events/LevelOneDayTwoFlow.Library.cs', n] = 'Memet (curiga)'
@@ -233,6 +233,7 @@ SUSUNAN = [
         kode('Berjalan ke ruang BK', 'Events/Level04CorridorWalk.cs'),
         timeline('Ruang BK', C4 + 'Ruang BK.playable'),
         kode('Tanya jawab dan ledakan emosi Memet', 'Events/Level04BKDirector.cs'),
+        kode('Tangkis ejekan dan dorong ejekan', 'Events/Level04ShadowFight.cs'),
         kartu('BK putaran 1', 'Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_1.asset'),
         kartu('BK putaran 2', 'Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_2.asset'),
         kartu('BK putaran 3', 'Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_3.asset'),

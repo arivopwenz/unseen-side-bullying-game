@@ -8,12 +8,12 @@ Level 4 berjudul "Quest Panggilan BK": Aji dan teman-teman melapor, lalu pemain 
 |---|---|---|---|
 | A | `Level04_PanggilanBK` | Aji, lalu Memet | Siapkan bukti, lapor ke Bu Ratna, jalan ke ruang BK |
 | B | `Cutscene Level04_RuangBK` | | Pertemuan, 70 detik |
-| C | `Level04_RuangBK` | Memet | 3 kartu jawaban, ledakan emosi |
+| C | `Level04_RuangBK` | Memet | 3 putaran tangkis ejekan dan kartu kata, ledakan emosi |
 | D | `Cutscene Level04_RuangBK Ending` | Memet | Permintaan maaf 210 detik, dengan quest tarik foto di tengah |
 
 **Menang:** Bagian D selesai diputar. Game menyimpan Chapter 4 dan langsung membuka Epilog, tanpa ringkasan.
 
-**Kalah: hanya gagal lunak** di kartu BK. Salah 3 kali dalam satu putaran membuat Bu Ratna memberi jeda, lalu putaran itu diulang. Tidak ada waktu atau layar gagal. Di quest HP, jawaban salah hanya memunculkan petunjuk.
+**Kalah: hanya gagal lunak** di ruang BK. Tiga ejekan lolos atau tiga jawaban salah dalam satu putaran membuat Bu Ratna memberi jeda, lalu putaran itu diulang. Tidak ada waktu atau layar gagal. Di quest HP, jawaban salah hanya memunculkan petunjuk.
 
 ```mermaid
 flowchart TD
@@ -24,8 +24,8 @@ flowchart TD
   A6 -->|salah: petunjuk| A6
   A6 --> A7[Ganti pemain ke Memet] --> A8[Jalan bersama Raka ±110 m] --> A9[Ketuk pintu BK]
   A9 -->|simpan L04/office| B[Cutscene Ruang BK 70 dtk]
-  B --> C1[/3 kartu jawaban, gagal lunak/]
-  C1 --> C2[Tekan E: ungkapkan] --> C3[Tangisan ±38 dtk]
+  B --> C1[/3 putaran: tangkis ejekan, lalu kartu kata. Gagal lunak/]
+  C1 --> C2[/Ketuk E berkali-kali: dorong ejekan/] --> C3[Tangisan ±38 dtk]
   C3 -->|simpan L04/conversation| D1[Satu Bangku, 0–140 dtk]
   D1 --> D2[/Quest HP: Tarik foto + tulis pesan/]
   D2 -->|salah: petunjuk| D2
@@ -98,19 +98,31 @@ Memet terkejut melihat Aji. Ia menuduh Aji melempar bukunya dan mau memukulnya. 
 `Events/Level04BKDirector.cs`
 
 1. Enam baris pembuka. Aji mengaku melempar buku, tetapi tidak mau memukul. Bu Ratna meneruskan kesaksian Fatimah, lalu Pak Damar menegur Aji dan memberi Memet giliran.
-2. Tiga putaran. Aji bertanya, pemain mengisi kartu "KATAKAN SEJUJURNYA", Memet mengucapkan jawabannya.
+2. Tiga putaran. Tiap putaran: Aji bertanya, pemain **menangkis ejekan**, lalu mengisi kartu "KATAKAN SEJUJURNYA", dan Memet mengucapkan jawabannya.
+
+**Tangkis ejekan** (`Events/Level04ShadowFight.cs`). Ejekan lama terbang ke arah Memet. Tekan tombolnya sebelum sampai: `J` `K` `I` `L`, atau `X` `A` `Y` `B` di gamepad, sama seperti duel Level 2.
+
+| Putaran | Ejekan | Tombol per ejekan | Waktu |
+|---|---:|---:|---:|
+| 1 | 3 | 1 | 2,8 detik, ejekan pertama 4,4 |
+| 2 | 3 | 2 | 3,1 detik |
+| 3 | 4 | 3 | 3,5 detik |
+
+Ejekan yang lolos datang lagi dengan tombol yang sama. Isi, tombol, dan waktunya ada di `Waves`.
+
+**Kartu kata.** Pengecohnya alasan yang biasa dipakai, misalnya "Cuma bercanda, kok." Pertanyaan Aji tampil di atas kartu (kolom `hint`).
 
 | Putaran | Pertanyaan Aji | Jawaban yang benar |
 |---|---|---|
-| 1 | Met, kenapa kamu edit foto waktu aku jatuh? | Aku / edit fotomu / buat bercanda. |
-| 2 | …apa yang terjadi di grup? Waktu itu kamu pikir kenapa mereka keluar? | Aku lihat / mereka keluar dari grup. / Kukira mereka cuma salah paham. |
-| 3 | …siapa yang kirim foto itu? Kamu juga takut? | Aku yang / kirim foto itu. / Aku juga takut diketawain. |
+| 1 | Met, siapa yang edit fotoku waktu aku jatuh? | Aku yang / edit fotomu, Ji. / Itu nggak lucu. |
+| 2 | Terus foto itu masuk ke grup. Siapa yang kirim? | Aku yang / kirim fotonya / ke grup kelas. |
+| 3 | Semalam aku takut diketawain lagi, Met. Kalau kamu, takut apa? | Aku juga takut / diketawain, / kayak dulu. |
 
 Data kartu ada di `Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_1..3.asset`. Mode `OpenGuidedResponse` memakai 3 kesempatan di data itu, tetapi mengabaikan 75 detiknya.
 
-3. **Meter tekanan** (`UI/Level04PressureView.cs`) naik ⅓ setiap jawaban benar. Setiap jawaban salah juga menaikkannya (`RaisePressure`). Salah ketiga membuatnya penuh, lalu `TakeBreak` memutar dialog jeda, mengembalikan meter, dan mengulang putaran. Putaran yang sudah benar tidak hilang.
+3. **Meter tekanan** (`UI/Level04PressureView.cs`) naik ⅓ setiap putaran selesai. Ejekan yang lolos dan jawaban salah juga menaikkannya (`RaisePressure`). Tiga kali membuatnya penuh, lalu `TakeBreak` memutar dialog jeda dan mengulang putaran. Hitungan ejekan dan kartu terpisah. Kalau yang gagal kartunya, pemain tidak perlu menangkis lagi (`shadowsBeaten`).
 4. Lima baris penutup (87–91). Pak Damar mendesak, Bu Ratna memberi waktu.
-5. Setelah meter penuh muncul `[E] Ungkapkan yang kamu tahan`. Tidak ada batas waktu.
+5. Setelah meter penuh, pemain menekan `E` (`A` di gamepad) berkali-kali untuk mendorong semua ejekan, sekitar 12 sampai 15 ketukan (`BreakFree`). Tidak ada batas waktu.
 6. Memet meledak lalu menangis. Enam subtitle berjalan sendiri selama 37,8 detik (`BreakDown`, 222). Bisa dijeda, dan dilewati dengan menahan `E` 0,8 detik (`ReadSkip`).
 
 Kalau kartu gagal dibuka karena datanya rusak, putaran itu dianggap selesai (75–76).
@@ -157,7 +169,7 @@ Melewati cutscene sebelum detik 140,7 tetap membawa pemain ke quest ini, lalu cu
 
 | Momen | Jeda |
 |---|---|
-| Quest HP, kartu kata, jalan bebas, cutscene Timeline, tangisan Memet | Bisa. HP disembunyikan selama jeda |
+| Quest HP, tangkis ejekan, kartu kata, jalan bebas, cutscene Timeline, tangisan Memet | Bisa. HP disembunyikan selama jeda |
 | Dialog, sapaan Bu Ratna (4 detik) | Tidak bisa |
 
 **Ulangi** saat quest tarik foto memuat ulang seluruh bagian D, jadi 140 detik pertama terputar lagi.
@@ -171,7 +183,7 @@ Pemilik proyek memilih **gagal lunak**, supaya orang yang berani bercerita tidak
 | Siapkan bukti | Membuka curhat atau nomor HP 2 kali: Radit menegur, pilihan dikosongkan | `CheckEvidence`, `Level04PhoneQuest.cs:69` |
 | Sampaikan laporan | Salah 3 kali: Bu Ratna meminta Aji menarik napas, pilihan dikosongkan | `Submit`, 156 |
 | Kartu BK (**sudah dipasang**) | Jawaban salah menaikkan meter tekanan. Penuh: Bu Ratna memberi jeda, putaran itu diulang | event `IncorrectSubmitted` di `QuestKataUIController.cs:1110`, `Level04PressureView.SetPressure` |
-| Kartu BK, versi tegas | Ganti `OpenGuidedResponse` dengan `OpenPuzzle(data, sukses, gagal, showBackdrop: true)` | `Level04BKDirector.cs:82`. Waktu 75 detik dan 3 hati sudah ada di datanya. Callback gagal harus dibuat |
+| Kartu BK, versi tegas | Ganti `OpenGuidedResponse` dengan `OpenPuzzle(data, sukses, gagal, showBackdrop: true)` | `Level04BKDirector.cs:109`. Waktu 75 detik dan 3 hati sudah ada di datanya. Callback gagal harus dibuat |
 | Pesan ke grup | "dan jangan bilang guru." memunculkan reaksi Pak Damar, bukan hanya petunjuk | `Submit`, 156 |
 
 Kalau memakai layar gagal, contoh siap tiru ada di `Level03PhoneFlow.cs:232`: prefab `PhoneFailure` dibuat, lalu `TryShow` mengulang putaran yang sama.

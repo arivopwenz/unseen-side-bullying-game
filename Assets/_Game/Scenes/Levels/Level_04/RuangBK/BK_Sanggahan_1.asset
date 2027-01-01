@@ -13,30 +13,30 @@ MonoBehaviour:
   m_Name: BK_Sanggahan_1
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-1
-  title: Kenapa Memet mengedit foto?
-  context: Aji bertanya tentang fotonya saat jatuh.
-  hint: Ingat siapa yang mengedit foto Aji dan alasannya.
-  feedback: Memet bilang dia bercanda. Aji tetap merasa sakit hati.
-  response: Aku edit fotomu buat bercanda.
+  title: Siapa yang edit foto Aji?
+  context: Aji bertanya siapa yang mengedit fotonya saat ia jatuh.
+  hint: "Aji: \u201CSiapa yang edit fotoku?\u201D"
+  feedback: Memet mengaku dan tidak memakai alasan bercanda.
+  response: Aku yang edit fotomu, Ji. Itu nggak lucu.
   phrases:
   - id: 0-0
-    text: Aku
+    text: Aku yang
   - id: 0-1
-    text: Raka
+    text: Raka yang
   - id: 0-2
-    text: Aji
+    text: Nggak tahu siapa yang
   - id: 1-0
-    text: edit fotomu
+    text: edit fotomu, Ji.
   - id: 1-1
-    text: hapus fotomu
+    text: nemu fotomu, Ji.
   - id: 1-2
-    text: cetak fotomu
+    text: lihat fotomu, Ji.
   - id: 2-0
-    text: buat bercanda.
+    text: Itu nggak lucu.
   - id: 2-1
-    text: buat tugas.
+    text: Cuma bercanda, kok.
   - id: 2-2
-    text: buat pajangan.
+    text: Gitu aja marah.
   answer:
   - 0-0
   - 1-0
@@ -52,13 +52,13 @@ MonoBehaviour:
     - 0-1
     - 0-2
   - correctId: 1-0
-    label: Melakukan apa?
+    label: Ngapain?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
-    label: Untuk apa?
+    label: Jujurnya?
     optionIds:
     - 2-0
     - 2-1

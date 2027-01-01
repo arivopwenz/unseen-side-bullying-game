@@ -22,18 +22,21 @@ namespace BullyingGame.Events
         [SerializeField] private WordCardData[] rounds;
 
         private static readonly int Outburst = Animator.StringToHash("Base Layer.Outburst");
+        private static readonly int Standing = Animator.StringToHash("Base Layer.Locomotion");
         private static readonly int Crying = Animator.StringToHash("Base Layer.Crying");
-        private int round, readyFrame, pauses;
-        private bool ready, framingBreakdown, skipArmed, skipBreakdown;
+        private Level04ShadowFight shadows;
+        private int round, pauses;
+        private bool shadowsBeaten, cardsExplained;
+        private bool framingBreakdown, skipArmed, skipBreakdown;
         private float skipHeld;
         private KeyHint skipHint;
         internal bool BreakingDown { get; private set; }
-        private string outburstKey;
         private Vector3 breakdownDirection;
 
         private void Start()
         {
             cards.IncorrectSubmitted += RaisePressure;
+            shadows = gameObject.AddComponent<Level04ShadowFight>();
             view.UseTutorialDialogue();
             view.EnsureStoryWordCard(Level03PresentationAssets.Load()?.WordCard);
             Talk(aji, new[]
@@ -56,30 +59,48 @@ namespace BullyingGame.Events
         {
             if (framingBreakdown) FrameBreakdown();
             if (BreakingDown) ReadSkip();
-            // The hint follows the device when the player switches while it is on screen.
-            if (ready && outburstKey != StoryInput.TalkKey) ShowOutburstPrompt();
-            if (!StoryInput.TalkPressed) return;
-            var state = GameStateManager.Instance?.CurrentState;
-            if (ready && state == GameState.Cinematic && Time.frameCount > readyFrame) BeginOutburst();
-            else if (state == GameState.Dialogue) view.AdvanceDialogue();
+            if (StoryInput.TalkPressed && GameStateManager.Instance?.CurrentState == GameState.Dialogue) view.AdvanceDialogue();
         }
 
         private void AskRound()
         {
             string question = round switch
             {
-                0 => "Met, kenapa kamu edit foto waktu aku jatuh?",
-                1 => "Setelah foto itu muncul, apa yang terjadi di grup? Waktu itu kamu pikir kenapa mereka keluar?",
-                _ => "Aku sempat mau balas, tapi takut diketawain lagi. Met, siapa yang kirim foto itu? Kamu juga takut?"
+                0 => "Met, siapa yang edit fotoku waktu aku jatuh?",
+                1 => "Terus foto itu masuk ke grup. Siapa yang kirim?",
+                _ => "Semalam aku takut diketawain lagi, Met. Kalau kamu, takut apa?"
             };
-            Talk(aji, new[] { Line("Aji", question) }, PresentRound, holdShoulder: true);
+            Talk(aji, new[] { Line("Aji", question) }, () =>
+            {
+                // A card that went wrong comes back on its own. The taunts of this round are already beaten.
+                if (shadowsBeaten) PresentRound();
+                else StartCoroutine(FightShadows());
+            }, holdShoulder: true);
+        }
+
+        // Before Memet can answer, the old taunts in his head have to be knocked away.
+        private System.Collections.IEnumerator FightShadows()
+        {
+            SetState(GameState.Quest);
+            HideCursor();
+            pressure.SetPressure(RoundPressure, RoundLabel);
+            FrameMemet();
+            bool won = false;
+            yield return shadows.Defend(round, misses => RaisePressure(Level04ShadowFight.MaxMisses - misses, Level04ShadowFight.MaxMisses),
+                result => won = result);
+            ReleaseFrame();
+            shadowsBeaten = won;
+            if (won) PresentRound();
+            else yield return TakeBreak();
         }
 
         private void PresentRound()
         {
             SetState(GameState.Quest);
             pressure.SetPressure(RoundPressure, RoundLabel);
-            view.ShowWordQuestIntro("Isi tiga kotak dari kiri ke kanan, lalu pilih Ucapkan.", OpenRound);
+            if (cardsExplained) { OpenRound(); return; }
+            cardsExplained = true;
+            view.ShowWordQuestIntro("Sekarang jawab Aji dengan jujur. Isi tiga kotak, lalu pilih Ucapkan.", OpenRound);
         }
 
         private void OpenRound()
@@ -93,9 +114,10 @@ namespace BullyingGame.Events
         private string RoundLabel => $"Respons Memet {round + 1}/{rounds.Length}";
 
         // Every wrong answer pushes the meter closer to full. The last one fills it.
-        private void RaisePressure(int attemptsLeft)
+        private void RaisePressure(int attemptsLeft) => RaisePressure(attemptsLeft, Mathf.Max(1, rounds[round].MaxAttempts));
+
+        private void RaisePressure(int attemptsLeft, int attempts)
         {
-            int attempts = Mathf.Max(1, rounds[round].MaxAttempts);
             pressure.SetPressure(Mathf.Lerp(1f, RoundPressure, attemptsLeft / (float)attempts), RoundLabel);
         }
 
@@ -110,8 +132,8 @@ namespace BullyingGame.Events
                 ? new[]
                 {
                     Line("Bu Ratna", "Kita berhenti sebentar, ya. Memet, tarik napas dulu."),
-                    Line("Memet", "Aku bingung mau jawab apa, Bu."),
-                    Line("Bu Ratna", "Nggak apa-apa, pelan-pelan saja. Ceritakan yang benar-benar terjadi.")
+                    Line("Memet", "Ejekannya masih kedengeran di kepalaku, Bu."),
+                    Line("Bu Ratna", "Di sini nggak ada yang ngetawain kamu. Pelan-pelan saja, ya.")
                 }
                 : new[]
                 {
@@ -123,6 +145,7 @@ namespace BullyingGame.Events
         private void CompleteRound()
         {
             var data = rounds[round++];
+            shadowsBeaten = false;
             pressure.SetPressure(round / (float)rounds.Length, "");
             if (round == rounds.Length)
             {
@@ -143,8 +166,18 @@ namespace BullyingGame.Events
         private void ArmOutburst()
         {
             BullyingGame.Audio.StoryMusic.SetTheme(BullyingGame.Audio.StoryMusic.Theme.Threat);
-            SetState(GameState.Cinematic);
+            SetState(GameState.Quest);
+            HideCursor();
+            FrameMemet();
+            StartCoroutine(WaitForFullPressure());
+        }
+
+        private void FrameMemet()
+        {
             memetAnimator.applyRootMotion = false;
+            // The idle loop stretches its arms halfway through. Stay in the quiet part and breathe slowly instead.
+            memetAnimator.Play(Standing, 0, .7f);
+            memetAnimator.speed = .2f;
             Vector3 toward = Vector3.ProjectOnPlane(aji.position - memet.position, Vector3.up);
             if (toward.sqrMagnitude < .01f) toward = memet.forward;
             toward.Normalize();
@@ -157,7 +190,19 @@ namespace BullyingGame.Events
             framingBreakdown = true;
             FrameBreakdown();
             breakdownCamera.gameObject.SetActive(true);
-            StartCoroutine(WaitForFullPressure());
+        }
+
+        private void ReleaseFrame()
+        {
+            framingBreakdown = false;
+            memetAnimator.speed = 1f;
+            breakdownCamera.gameObject.SetActive(false);
+        }
+
+        private static void HideCursor()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
 
         private bool ShotClear(Vector3 focus, Vector3 offset)
@@ -181,28 +226,24 @@ namespace BullyingGame.Events
                 if (memetAnimator.transform != memet) memetAnimator.transform.rotation = facing;
             }
             Vector3 focus = memet.position + Vector3.up * 1.02f;
-            breakdownCamera.transform.SetPositionAndRotation(focus + breakdownDirection,
+            float time = Time.unscaledTime * 38f;
+            Vector3 shake = breakdownCamera.transform.rotation * new Vector3(Mathf.Sin(time), Mathf.Cos(time * 1.27f), 0f) *
+                (.022f * shadows.Shake);
+            breakdownCamera.transform.SetPositionAndRotation(focus + breakdownDirection + shake,
                 Quaternion.LookRotation(-breakdownDirection, Vector3.up));
         }
 
         private System.Collections.IEnumerator WaitForFullPressure()
         {
             yield return new WaitUntil(() => pressure.IsFull);
-            ShowOutburstPrompt();
-            readyFrame = Time.frameCount;
-            ready = true;
-        }
-
-        private void ShowOutburstPrompt()
-        {
-            outburstKey = StoryInput.TalkKey;
-            pressure.SetPressure(1f, $"[{outburstKey}] Ungkapkan yang kamu tahan");
+            yield return shadows.BreakFree(BeginOutburst);
         }
 
         private void BeginOutburst()
         {
-            ready = false;
+            SetState(GameState.Cinematic);
             pressure.SetPressure(1f, "");
+            memetAnimator.speed = 1f;
             memetAnimator.CrossFadeInFixedTime(Outburst, .12f);
             view.ShowSubtitle("Memet", "Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras!", 4.5f);
             BreakingDown = true;

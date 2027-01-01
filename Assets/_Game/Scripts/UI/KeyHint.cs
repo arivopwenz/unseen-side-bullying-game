@@ -28,6 +28,10 @@ namespace BullyingGame.UI
         internal static KeyHint Push(Transform parent, float size) =>
             Action(parent, "Dorong", size, () => StoryInput.InteractKey, Level03PresentationAssets.Load()?.PushIcon);
 
+        // Pushes the taunts away in the counselling room, with the key that advances a conversation.
+        internal static KeyHint Shout(Transform parent, float size) =>
+            Action(parent, "Ungkapkan", size, () => StoryInput.TalkKey, Level03PresentationAssets.Load()?.PushIcon);
+
         internal static KeyHint Exit(Transform parent, float size) =>
             Action(parent, "Keluar", size, () => StoryInput.InteractKey, Level03PresentationAssets.Load()?.ExitIcon);
 

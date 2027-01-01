@@ -28,9 +28,12 @@ namespace BullyingGame.Events
         internal int Completed { get; private set; }
         internal DodgeResult Result { get; private set; }
 
-        internal void Begin(bool finalPhase)
+        internal void Begin(bool finalPhase) =>
+            Begin(finalPhase ? Triples[tripleIndex++ % Triples.Length] : Pairs[pairIndex++ % Pairs.Length]);
+
+        internal void Begin(string sequence)
         {
-            Sequence = finalPhase ? Triples[tripleIndex++ % Triples.Length] : Pairs[pairIndex++ % Pairs.Length];
+            Sequence = sequence;
             Completed = 0;
             Result = DodgeResult.Waiting;
         }

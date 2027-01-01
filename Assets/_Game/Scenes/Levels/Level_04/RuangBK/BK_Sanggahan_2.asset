@@ -13,30 +13,30 @@ MonoBehaviour:
   m_Name: BK_Sanggahan_2
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-2
-  title: Apa yang Memet lihat?
-  context: Bima dan Radit keluar dari grup setelah foto mereka dikirim. Waktu itu, Memet mengira ini bukan masalah besar.
-  hint: Mulai dari yang terlihat di grup. Lalu pilih dugaan Memet tentang alasan mereka keluar.
-  feedback: Memet belum tahu apa yang dirasakan teman-temannya.
-  response: Aku lihat mereka keluar dari grup. Kukira mereka cuma salah paham.
+  title: Siapa yang kirim ke grup?
+  context: Foto Aji muncul di grup kelas.
+  hint: "Aji: \u201CSiapa yang kirim ke grup?\u201D"
+  feedback: Memet mengaku mengirim foto itu.
+  response: Aku yang kirim fotonya ke grup kelas.
   phrases:
   - id: 0-0
-    text: Aku lihat
+    text: Aku yang
   - id: 0-1
-    text: Aku nggak tahu kalau
+    text: Raka yang
   - id: 0-2
-    text: Kata Raka,
+    text: Orang lain yang
   - id: 1-0
-    text: mereka keluar dari grup.
+    text: kirim fotonya
   - id: 1-1
-    text: mereka kirim stiker.
+    text: simpan fotonya
   - id: 1-2
-    text: mereka ganti nama grup.
+    text: hapus fotonya
   - id: 2-0
-    text: Kukira mereka cuma salah paham.
+    text: ke grup kelas.
   - id: 2-1
-    text: Kukira mereka tertawa.
+    text: nggak sengaja.
   - id: 2-2
-    text: Kukira mereka mengantuk.
+    text: biar seru aja.
   answer:
   - 0-0
   - 1-0
@@ -46,19 +46,19 @@ MonoBehaviour:
   showExampleAfter: 1
   slotGroups:
   - correctId: 0-0
-    label: Yang Memet lihat
+    label: Siapa?
     optionIds:
     - 0-0
     - 0-1
     - 0-2
   - correctId: 1-0
-    label: Apa yang terjadi?
+    label: Ngapain?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
-    label: Kenapa mereka keluar?
+    label: Ke mana?
     optionIds:
     - 2-0
     - 2-1

@@ -28,6 +28,7 @@
 | **4** | Siapkan bukti | **Tidak ada** | **Tidak bisa gagal** | Petunjuk | |
 | **4** | Sampaikan laporan | **Tidak ada** | **Tidak bisa gagal** | Petunjuk | |
 | **4** | Jalan ke ruang BK | **Tidak ada** | **Tidak bisa gagal** | | |
+| **4** | Tangkis ejekan, 3 putaran | 2,8 sampai 3,5 detik per ejekan | 3 ejekan lolos | Lunak | Putaran itu |
 | **4** | 3 kartu jawaban Memet | 3 kesempatan | Salah 3 kali | Lunak | Putaran itu |
 | **4** | Tarik foto dan tulis pesan | **Tidak ada** | **Tidak bisa gagal** | Petunjuk | |
 | Epilog | | | Tidak ada | | |
@@ -36,4 +37,4 @@ Tidak ada akhir cerita yang berbeda. Semua pilihan pemain menuju akhir yang sama
 
 ## Pola kesulitan
 
-Tekanan naik dari Level 1 ke duel Level 2, turun di Level 3 bagian 2, lalu ringan di Level 4. Puncak cerita ada di Level 4, tetapi tantangannya hanya gagal lunak di kartu BK. Pilihan untuk mengubahnya ada di [03](03_Level4_dan_Epilog.md#kalau-ingin-menambah-syarat-kalah-di-level-4).
+Tekanan naik dari Level 1 ke duel Level 2, turun di Level 3 bagian 2, lalu ringan di Level 4. Puncak cerita ada di Level 4, dan tantangannya ada di ruang BK: tangkis ejekan dan kartu kata, dengan gagal lunak. Pilihan untuk mengubahnya ada di [03](03_Level4_dan_Epilog.md#kalau-ingin-menambah-syarat-kalah-di-level-4).

@@ -10,7 +10,8 @@ Nomor 1 sampai 8 sudah dikerjakan, yang lain belum. Nomor baris di dokumen ini b
 ## Prioritas 1 · Level 4
 
 ### 1. Level 4 tidak punya tantangan
-**Selesai sebagian, 1 Januari 2027.** Pemilik proyek memilih gagal lunak untuk tiga kartu jawaban BK: 3 kali salah membuat meter tekanan penuh, Bu Ratna memberi jeda, lalu putaran itu diulang (`Level04BKDirector.cs`, `TakeBreak`). Quest HP (bukti, laporan, tarik foto) tetap tanpa batas.
+**Selesai sebagian, 1 Januari 2027.** Pemilik proyek memilih gagal lunak untuk tiga kartu jawaban BK: 3 kali salah membuat meter tekanan penuh, Bu Ratna memberi jeda, lalu putaran itu diulang (`Level04BKDirector.cs`, `TakeBreak`). Tiap putaran sekarang diawali aksi menangkis ejekan (`Level04ShadowFight.cs`). Quest HP (bukti, laporan, tarik foto) tetap tanpa batas dan masih berupa memilih kata.
+
 ### 2. Tidak ada titik simpan di bagian A
 **Selesai 1 Januari 2027.** Penanda `L04/reported` ditulis di `SwitchPerspective`. Lanjutkan langsung membuka bagian Memet. Nomor putaran kartu di bagian C belum disimpan.
 
@@ -37,7 +38,7 @@ Nomor 1 sampai 8 sudah dikerjakan, yang lain belum. Nomor baris di dokumen ini b
 
 - Posisi pintu dan kamera ditulis sebagai angka tetap: `Level04Opening.cs:52, 259, 273` dan `Level04Procession.cs:37–40, 148`. Kalau bangunan digeser, adegan rusak tanpa galat.
 - Titik quest tarik foto bergantung pada teks `hapus fotonya` (`Level04RoomCutscene.cs:94`).
-- Kartu yang datanya rusak dianggap benar (`Level04BKDirector.cs:75–76`).
+- Kartu yang datanya rusak dianggap benar (`Level04BKDirector.cs:109–110`).
 - `MarkRoomEntry` tidak menyimpan apa pun kalau chapter aktif bukan 4 (`CampaignCheckpoint.cs:173`). Ini bisa terjadi saat menguji scene langsung dari editor.
 - Pilihan di dua quest HP tidak diacak, jadi mudah dihafal saat mengulang.
 

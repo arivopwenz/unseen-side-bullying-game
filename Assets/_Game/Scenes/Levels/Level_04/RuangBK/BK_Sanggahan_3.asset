@@ -14,29 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BullyingGame.LevelOne.WordCardData
   puzzleId: L04-BK-3
   title: Apa yang Memet takutkan?
-  context: Aji ingin tahu siapa yang mengirim foto dan apa yang dia rasakan.
-  hint: Siapa yang mengirim foto? Apa yang dia takutkan?
-  feedback: Memet mengaku mengirim foto dan takut ikut diejek.
-  response: Aku yang kirim foto itu. Aku juga takut diketawain.
+  context: Aji takut diketawain lagi, lalu bertanya apa yang Memet takutkan.
+  hint: "Aji: \u201CKamu takut apa, Met?\u201D"
+  feedback: Memet mengaku takut diejek lagi seperti dulu.
+  response: Aku juga takut diketawain, kayak dulu.
   phrases:
   - id: 0-0
-    text: Aku yang
+    text: Aku juga takut
   - id: 0-1
-    text: Raka yang
+    text: Ngapain takut
   - id: 0-2
-    text: Aji yang
+    text: Aku nggak takut
   - id: 1-0
-    text: kirim foto itu.
+    text: diketawain,
   - id: 1-1
-    text: hapus grup itu.
+    text: dihukum,
   - id: 1-2
-    text: keluar dari grup.
+    text: ketahuan,
   - id: 2-0
-    text: Aku juga takut diketawain.
+    text: kayak dulu.
   - id: 2-1
-    text: Aku senang mereka pergi.
+    text: itu doang.
   - id: 2-2
-    text: Aku nggak peduli.
+    text: biasa aja.
   answer:
   - 0-0
   - 1-0
@@ -46,19 +46,19 @@ MonoBehaviour:
   showExampleAfter: 1
   slotGroups:
   - correctId: 0-0
-    label: Siapa?
+    label: Takut nggak?
     optionIds:
     - 0-0
     - 0-1
     - 0-2
   - correctId: 1-0
-    label: Melakukan apa?
+    label: Takut apa?
     optionIds:
     - 1-0
     - 1-1
     - 1-2
   - correctId: 2-0
-    label: Perasaan Memet
+    label: Kenapa?
     optionIds:
     - 2-0
     - 2-1

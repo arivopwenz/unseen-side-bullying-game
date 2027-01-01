@@ -10,7 +10,7 @@ Dokumen ini dibuat otomatis oleh [alat/buat_naskah.py](alat/buat_naskah.py) dari
 |---|---:|
 | Prolog | 68 |
 | Level 1 | 66 |
-| Level 2 | 120 |
+| Level 2 | 116 |
 | Level 3 | 130 |
 | Level 4 | 140 |
 | Epilog | 24 |
@@ -503,64 +503,64 @@ Berkas `Level_02/Cutscene/Aji vs Memet.playable` · 10 dialog · panjang 30.1 de
 
 | Baris | Pembicara | Teks |
 |---:|---|---|
-| 227 | Aji | Met, tugasmu tanggung jawabmu. Radit juga punya tugas sendiri. |
-| 228 | Memet | Apa-apaan, Ji? Kamu mau cari ribut? |
-| 229 | Aji | Aku cuma mau Radit bisa ngerjain tugasnya sendiri. |
-| 235 | _layar_ | Hindari pukulan Memet. / Tekan kombinasi tombol sebelum waktu habis. / <color=#FFD34A>Ikuti huruf yang muncul di layar. Urutannya selalu berubah.</color> / Saat Fatimah datang, dekati pintu. |
-| 248 | _layar_ | Bersiap untuk menghindar |
-| 302 | _layar_ | [{InputPromptResolver.Label(input.Movement.Pause, devices.Device)}] Lanjut |
-| 355 | _layar_ | Ambil jarak dari Memet. |
-| 355 | _layar_ | Memet mundur. |
-| 386 | _layar_ | Temui Fatimah dekat pintu. |
-| 387 | _layar_ | Bertahan sambil mendekati pintu. |
-| 387 | _layar_ | Jaga jarak dari Memet. |
-| 390 | _layar_ | Gerak untuk jaga jarak |
-| 590 | _layar_ | Dua hindaran bersih! |
-| 590 | _layar_ | Hindaran bersih. |
-| 595 | _layar_ | Kombinasi keliru! |
-| 595 | _layar_ | Waktu habis! |
-| 596 | _layar_ | Aji terkena pukulan. |
-| 631 | Fatimah | Ayo, Ji! Kita cari Bu Ratna. |
-| 633 | Memet | Mau ke mana, Ji? Urusan kita belum selesai! |
-| 662 | _layar_ | Dorong Memet supaya lepas! |
-| 691 | _layar_ | Dorong Memet supaya lepas! |
-| 718 | _layar_ | Aji terdorong mundur dan kehilangan satu nyawa. |
-| 727 | _layar_ | Aji lepas! |
-| 727 | _layar_ | Belum lepas! |
-| 796 | _layar_ | Jarak terbuka. |
-| 816 | _layar_ | Minta bantuan Raka. |
-| 816 | _layar_ | Gerakkan stik • [A] Pilih |
-| 816 | _layar_ | Geser mouse atau tekan arah • [E] Pilih |
-| 817 | Aji (pilihan) | Rak, tolong bantu. Met, kita berhenti dulu. |
-| 817 | Aji (pilihan) | Aku perlu menjauh dulu. |
-| 817 | Aji (pilihan) | Kamu yang mulai, Met. |
-| 837 | _layar_ | Raka siap membantu. |
-| 837 | _layar_ | Jaga ruang untuk mundur. |
-| 892 | _layar_ | Saat Memet mencengkeram Aji, tekan A atau Spasi berulang kali untuk melepaskan diri. |
-| 893 | _layar_ | Tekan kombinasi tombol sebelum waktu habis. |
-| 899 | _layar_ | Aksi gagal |
-| 899 | _layar_ | [{StoryInput.InteractKey}] Coba lagi |
-| 929 | Raka | Udah, Met. Cukup! Biar aku temani kamu di sini. |
-| 929 | Raka | Cukup, Met! Kamu nggak apa-apa? |
-| 931 | Memet | Nggak usah ikut campur, Rak. Aku nggak apa-apa. |
-| 932 | Aji | Aku nggak mau berantem, Met. Aku cuma mau lepas. |
-| 933 | Fatimah | Ji, ayo! Kita harus lapor ke Bu Ratna sekarang. |
-| 934 | Aji | Ayo, Fat. Bu Ratna harus tahu. |
-| 966 | _layar_ | Bergegas keluar kelas bersama Fatimah. |
-| 994 | _layar_ | Dekati Bu Ratna dan laporkan kejadian tadi. |
-| 995 | _layar_ | Bergegas ke ruang guru bersama Fatimah. |
-| 996 | _layar_ | Bergegas keluar kelas bersama Fatimah. |
-| 1005 | _layar_ | Lapor ke Bu Ratna |
-| 1042 | Aji | Bu, tadi Memet mengambil kacamata Radit dan memaksa Radit mengerjakan tugasnya. |
-| 1043 | Aji | Kacamatanya sudah saya kembalikan. Tapi Memet marah, lalu kami bertengkar di kelas. |
-| 1044 | Fatimah | Saya lihat sendiri, Bu. Memet memegangi Aji. Aji mendorong supaya lepas, terus Memet jatuh. |
-| 1045 | Bu Ratna | Terima kasih kalian langsung cerita. Kalian berdua aman? Memet bagaimana? |
-| 1046 | Aji | Kami aman, Bu. Memet ditemani Raka di kelas. Saya khawatir dia mengganggu Radit lagi. |
-| 1050 | Bu Ratna | Ibu akan lihat keadaan Memet dulu, lalu bicara dengan dia dan Radit secara terpisah. Ibu juga akan mendampingi kalian saat pulang. |
-| 1051 | Bu Ratna | Kalau temanmu diancam, jangan membalas. Ajak dia ke tempat aman dan segera panggil guru. |
-| 1082 | Memet | Udah, Ji! Kenapa semua jadi nyalahin aku?! |
-| 1198 | _layar_ | Fatimah menunggu di pintu! |
-| 1205 | Fatimah | AJI! Sini, cepat! Lewat pintu ini! |
+| 230 | Aji | Met, tugasmu tanggung jawabmu. Radit juga punya tugas sendiri. |
+| 231 | Memet | Apa-apaan, Ji? Kamu mau cari ribut? |
+| 232 | Aji | Aku cuma mau Radit bisa ngerjain tugasnya sendiri. |
+| 238 | _layar_ | Hindari pukulan Memet. / Tekan kombinasi tombol sebelum waktu habis. / <color=#FFD34A>Ikuti huruf yang muncul di layar. Urutannya selalu berubah.</color> / Saat Fatimah datang, dekati pintu. |
+| 251 | _layar_ | Bersiap untuk menghindar |
+| 305 | _layar_ | [{InputPromptResolver.Label(input.Movement.Pause, devices.Device)}] Lanjut |
+| 358 | _layar_ | Ambil jarak dari Memet. |
+| 358 | _layar_ | Memet mundur. |
+| 389 | _layar_ | Temui Fatimah dekat pintu. |
+| 390 | _layar_ | Bertahan sambil mendekati pintu. |
+| 390 | _layar_ | Jaga jarak dari Memet. |
+| 393 | _layar_ | Gerak untuk jaga jarak |
+| 593 | _layar_ | Dua hindaran bersih! |
+| 593 | _layar_ | Hindaran bersih. |
+| 598 | _layar_ | Kombinasi keliru! |
+| 598 | _layar_ | Waktu habis! |
+| 599 | _layar_ | Aji terkena pukulan. |
+| 634 | Fatimah | Ayo, Ji! Kita cari Bu Ratna. |
+| 636 | Memet | Mau ke mana, Ji? Urusan kita belum selesai! |
+| 665 | _layar_ | Dorong Memet supaya lepas! |
+| 694 | _layar_ | Dorong Memet supaya lepas! |
+| 721 | _layar_ | Aji terdorong mundur dan kehilangan satu nyawa. |
+| 730 | _layar_ | Aji lepas! |
+| 730 | _layar_ | Belum lepas! |
+| 799 | _layar_ | Jarak terbuka. |
+| 819 | _layar_ | Minta bantuan Raka. |
+| 819 | _layar_ | Gerakkan stik • [A] Pilih |
+| 819 | _layar_ | Geser mouse atau tekan arah • [E] Pilih |
+| 820 | _layar_ | Rak, tolong bantu. Met, kita berhenti dulu. |
+| 820 | _layar_ | Aku perlu menjauh dulu. |
+| 820 | _layar_ | Kamu yang mulai, Met. |
+| 840 | _layar_ | Raka siap membantu. |
+| 840 | _layar_ | Jaga ruang untuk mundur. |
+| 895 | _layar_ | Saat Memet mencengkeram Aji, tekan A atau Spasi berulang kali untuk melepaskan diri. |
+| 896 | _layar_ | Tekan kombinasi tombol sebelum waktu habis. |
+| 902 | _layar_ | Aksi gagal |
+| 902 | _layar_ | [{StoryInput.InteractKey}] Coba lagi |
+| 932 | Raka | Udah, Met. Cukup! Biar aku temani kamu di sini. |
+| 932 | _layar_ | Cukup, Met! Kamu nggak apa-apa? |
+| 934 | Memet | Nggak usah ikut campur, Rak. Aku nggak apa-apa. |
+| 935 | Aji | Aku nggak mau berantem, Met. Aku cuma mau lepas. |
+| 936 | Fatimah | Ji, ayo! Kita harus lapor ke Bu Ratna sekarang. |
+| 937 | Aji | Ayo, Fat. Bu Ratna harus tahu. |
+| 969 | _layar_ | Bergegas keluar kelas bersama Fatimah. |
+| 997 | _layar_ | Dekati Bu Ratna dan laporkan kejadian tadi. |
+| 998 | _layar_ | Bergegas ke ruang guru bersama Fatimah. |
+| 999 | _layar_ | Bergegas keluar kelas bersama Fatimah. |
+| 1008 | _layar_ | Lapor ke Bu Ratna |
+| 1045 | Aji | Bu, tadi Memet mengambil kacamata Radit dan memaksa Radit mengerjakan tugasnya. |
+| 1046 | Aji | Kacamatanya sudah saya kembalikan. Tapi Memet marah, lalu kami bertengkar di kelas. |
+| 1047 | Fatimah | Saya lihat sendiri, Bu. Memet memegangi Aji. Aji mendorong supaya lepas, terus Memet jatuh. |
+| 1048 | Bu Ratna | Terima kasih kalian langsung cerita. Kalian berdua aman? Memet bagaimana? |
+| 1049 | Aji | Kami aman, Bu. Memet ditemani Raka di kelas. Saya khawatir dia mengganggu Radit lagi. |
+| 1053 | Bu Ratna | Ibu akan lihat keadaan Memet dulu, lalu bicara dengan dia dan Radit secara terpisah. Ibu juga akan mendampingi kalian saat pulang. |
+| 1054 | Bu Ratna | Kalau temanmu diancam, jangan membalas. Ajak dia ke tempat aman dan segera panggil guru. |
+| 1085 | Memet | Udah, Ji! Kenapa semua jadi nyalahin aku?! |
+| 1201 | _layar_ | Fatimah menunggu di pintu! |
+| 1208 | Fatimah | AJI! Sini, cepat! Lewat pintu ini! |
 
 ## Level 3
 
@@ -1165,90 +1165,118 @@ Berkas `Level_04/cutscene/Ruang BK.playable` · 18 dialog · panjang 70.1 detik
 
 | Baris | Pembicara | Teks |
 |---:|---|---|
-| 41 | Memet | Dengar apa lagi? Aku udah bilang, kamu lempar bukuku dan mau mukul aku. |
-| 42 | Aji | Soal buku, kamu benar, Met. Aku lempar karena kesal. Itu salahku. Maaf, ya. |
-| 43 | Aji | Tapi aku nggak mau mukul kamu. Waktu itu kamu megangin aku, jadi aku dorong supaya bisa lepas. |
-| 44 | Bu Ratna | Fatimah lihat kejadiannya dan sudah cerita ke Ibu. Ceritanya sama seperti Aji. |
-| 45 | Pak Damar | Melempar buku tetap tidak boleh, Aji. Tapi kamu berani mengaku. Sekarang giliranmu, Memet. |
-| 46 | Memet | Kamu udah bawa semua orang ke sini. Sekarang baru bilang mau denger? |
-| 71 | Aji | Met, kenapa kamu edit foto waktu aku jatuh? |
-| 72 | Aji | Setelah foto itu muncul, apa yang terjadi di grup? Waktu itu kamu pikir kenapa mereka keluar? |
-| 73 | Aji | Aku sempat mau balas, tapi takut diketawain lagi. Met, siapa yang kirim foto itu? Kamu juga takut? |
-| 82 | _layar_ | Isi tiga kotak dari kiri ke kanan, lalu pilih Ucapkan. |
-| 89 | _layar_ | Quest Kata |
-| 89 | _layar_ | Lanjutkan percakapan. |
-| 93 | _layar_ | Respons Memet {round + 1}/{rounds.Length} |
-| 112 | Bu Ratna | Kita berhenti sebentar, ya. Memet, tarik napas dulu. |
-| 113 | Memet | Aku bingung mau jawab apa, Bu. |
-| 114 | Bu Ratna | Nggak apa-apa, pelan-pelan saja. Ceritakan yang benar-benar terjadi. |
-| 118 | Aji | Nggak usah buru-buru, Met. Aku tungguin. |
-| 119 | Bu Ratna | Kamu boleh coba lagi kalau sudah siap, Memet. |
-| 132 | Aji | Aku dengar kamu takut bakal ditertawakan juga. Aku tahu rasanya nunggu HP bunyi dan mikir, siapa lagi yang sudah lihat? Itu yang aku rasain sejak semalam. |
-| 133 | Aji | Aku mau dengar kamu, Met. Dan aku tetap minta satu hal. Tolong bantu kami hentikan fotonya beredar. |
-| 134 | Pak Damar | Kamu sudah mengaku, Memet. Sekarang jelaskan ke saya. Kenapa kamu tega menyebarkan foto temanmu? |
-| 135 | Bu Ratna | Sebentar, Pak. Memet, kamu boleh ambil waktu. Kami tetap di sini. |
-| 199 | _layar_ | [{outburstKey}] Ungkapkan yang kamu tahan |
-| 207 | Memet | Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras! |
-| 267 | Memet | Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain. |
-| 268 | Memet | Aku lihat Bima keluar dari grup, Ji. Waktu itu aku bisa berhenti, tapi aku malah lanjut. |
-| 269 | Aji | Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini? |
-| 270 | Pak Damar | Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian. |
-| 271 | Bu Ratna | Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu. |
-| 281 | _layar_ | Perpindahan tertunda |
-| 281 | _layar_ | Penutup ruang BK belum bisa dibuka. |
-| 282 | _layar_ | Coba lagi |
-| 282 | _layar_ | Menu utama |
+| 44 | Memet | Dengar apa lagi? Aku udah bilang, kamu lempar bukuku dan mau mukul aku. |
+| 45 | Aji | Soal buku, kamu benar, Met. Aku lempar karena kesal. Itu salahku. Maaf, ya. |
+| 46 | Aji | Tapi aku nggak mau mukul kamu. Waktu itu kamu megangin aku, jadi aku dorong supaya bisa lepas. |
+| 47 | Bu Ratna | Fatimah lihat kejadiannya dan sudah cerita ke Ibu. Ceritanya sama seperti Aji. |
+| 48 | Pak Damar | Melempar buku tetap tidak boleh, Aji. Tapi kamu berani mengaku. Sekarang giliranmu, Memet. |
+| 49 | Memet | Kamu udah bawa semua orang ke sini. Sekarang baru bilang mau denger? |
+| 69 | Aji | Met, siapa yang edit fotoku waktu aku jatuh? |
+| 70 | Aji | Terus foto itu masuk ke grup. Siapa yang kirim? |
+| 71 | Aji | Semalam aku takut diketawain lagi, Met. Kalau kamu, takut apa? |
+| 103 | _layar_ | Sekarang jawab Aji dengan jujur. Isi tiga kotak, lalu pilih Ucapkan. |
+| 110 | _layar_ | Quest Kata |
+| 110 | _layar_ | Lanjutkan percakapan. |
+| 114 | _layar_ | Respons Memet {round + 1}/{rounds.Length} |
+| 134 | Bu Ratna | Kita berhenti sebentar, ya. Memet, tarik napas dulu. |
+| 135 | Memet | Ejekannya masih kedengeran di kepalaku, Bu. |
+| 136 | Bu Ratna | Di sini nggak ada yang ngetawain kamu. Pelan-pelan saja, ya. |
+| 140 | Aji | Nggak usah buru-buru, Met. Aku tungguin. |
+| 141 | Bu Ratna | Kamu boleh coba lagi kalau sudah siap, Memet. |
+| 155 | Aji | Aku dengar kamu takut bakal ditertawakan juga. Aku tahu rasanya nunggu HP bunyi dan mikir, siapa lagi yang sudah lihat? Itu yang aku rasain sejak semalam. |
+| 156 | Aji | Aku mau dengar kamu, Met. Dan aku tetap minta satu hal. Tolong bantu kami hentikan fotonya beredar. |
+| 157 | Pak Damar | Kamu sudah mengaku, Memet. Sekarang jelaskan ke saya. Kenapa kamu tega menyebarkan foto temanmu? |
+| 158 | Bu Ratna | Sebentar, Pak. Memet, kamu boleh ambil waktu. Kami tetap di sini. |
+| 248 | Memet | Kalian enak bisa bilang berhenti! Dulu aku minta mereka berhenti, mereka malah ketawa lebih keras! |
+| 308 | Memet | Waktu mereka mulai ketawa di grup… aku lega. Kali ini bukan aku yang mereka ketawain. |
+| 309 | Memet | Aku lihat Bima keluar dari grup, Ji. Waktu itu aku bisa berhenti, tapi aku malah lanjut. |
+| 310 | Aji | Makasih udah bilang jujur, Met. Aku masih kepikiran fotonya. Bu, boleh bantu kami supaya kirimannya berhenti di sini? |
+| 311 | Pak Damar | Itu yang saya tunggu, Memet. Perbuatanmu tetap salah, dan kamu harus ikut membereskannya. Tapi kamu tidak sendirian. |
+| 312 | Bu Ratna | Iya. Ibu bantu hentikan penyebarannya. Memet, kalau kamu siap nanti, kamu boleh cerita ke Ibu atau Pak Damar secara pribadi. Sekarang kita ambil waktu dulu. |
+| 322 | _layar_ | Perpindahan tertunda |
+| 322 | _layar_ | Penutup ruang BK belum bisa dibuka. |
+| 323 | _layar_ | Coba lagi |
+| 323 | _layar_ | Menu utama |
+
+### Dari kode: Tangkis ejekan dan dorong ejekan
+
+`Scripts/Events/Level04ShadowFight.cs`
+
+| Baris | Pembicara | Teks |
+|---:|---|---|
+| 27 | _layar_ | Gitu aja nangis! |
+| 27 | _layar_ | Dasar penakut! |
+| 28 | _layar_ | Tukang ngadu! |
+| 28 | _layar_ | Nggak ada yang mau temenan! |
+| 28 | _layar_ | Sana, pulang! |
+| 29 | _layar_ | Nggak ada yang mau dengar! |
+| 29 | _layar_ | Ketawain aja dia! |
+| 29 | _layar_ | Salah kamu sendiri! |
+| 29 | _layar_ | Diam kamu! |
+| 106 | _layar_ | Tangkis ejekan |
+| 140 | _layar_ | Ejekan lama muncul lagi di kepala Memet. / Tangkis sebelum sampai! |
+| 140 | _layar_ | Ejekannya datang lagi! |
+| 206 | _layar_ | Dorong semua ejekan itu! |
+| 211 | _layar_ | Tukang ngadu! |
+| 211 | _layar_ | Ketawain aja dia! |
+| 211 | _layar_ | Nggak ada yang mau dengar! |
+| 289 | _layar_ | Tombol keliru! |
+| 291 | _layar_ | Tekan tombol ini. |
+| 291 | _layar_ | Tekan berurutan. |
+| 292 | _layar_ | Ejekannya mental. |
+| 292 | _layar_ | Coba lagi, pelan-pelan. |
+| 309 | _layar_ | Tangkis ejekan |
 
 ### Kartu kata: BK putaran 1
 
 `Assets/_Game/Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_1.asset` · 75 detik · 3 kesempatan
 
-- Judul: Kenapa Memet mengedit foto?
-- Konteks: Aji bertanya tentang fotonya saat jatuh.
-- Petunjuk: Ingat siapa yang mengedit foto Aji dan alasannya.
-- Umpan balik: Memet bilang dia bercanda. Aji tetap merasa sakit hati.
-- Kalimat jadi: **Aku edit fotomu buat bercanda.**
-- Kolom `response`: Aku edit fotomu buat bercanda.
+- Judul: Siapa yang edit foto Aji?
+- Konteks: Aji bertanya siapa yang mengedit fotonya saat ia jatuh.
+- Petunjuk: Aji: “Siapa yang edit fotoku?”
+- Umpan balik: Memet mengaku dan tidak memakai alasan bercanda.
+- Kalimat jadi: **Aku yang edit fotomu, Ji. Itu nggak lucu.**
+- Kolom `response`: Aku yang edit fotomu, Ji. Itu nggak lucu.
 
 | Kotak | Benar | Pengecoh |
 |---|---|---|
-| Siapa? | Aku | Raka / Aji |
-| Melakukan apa? | edit fotomu | hapus fotomu / cetak fotomu |
-| Untuk apa? | buat bercanda. | buat tugas. / buat pajangan. |
+| Siapa? | Aku yang | Raka yang / Nggak tahu siapa yang |
+| Ngapain? | edit fotomu, Ji. | nemu fotomu, Ji. / lihat fotomu, Ji. |
+| Jujurnya? | Itu nggak lucu. | Cuma bercanda, kok. / Gitu aja marah. |
 
 ### Kartu kata: BK putaran 2
 
 `Assets/_Game/Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_2.asset` · 75 detik · 3 kesempatan
 
-- Judul: Apa yang Memet lihat?
-- Konteks: Bima dan Radit keluar dari grup setelah foto mereka dikirim. Waktu itu, Memet mengira ini bukan masalah besar.
-- Petunjuk: Mulai dari yang terlihat di grup. Lalu pilih dugaan Memet tentang alasan mereka keluar.
-- Umpan balik: Memet belum tahu apa yang dirasakan teman-temannya.
-- Kalimat jadi: **Aku lihat mereka keluar dari grup. Kukira mereka cuma salah paham.**
-- Kolom `response`: Aku lihat mereka keluar dari grup. Kukira mereka cuma salah paham.
+- Judul: Siapa yang kirim ke grup?
+- Konteks: Foto Aji muncul di grup kelas.
+- Petunjuk: Aji: “Siapa yang kirim ke grup?”
+- Umpan balik: Memet mengaku mengirim foto itu.
+- Kalimat jadi: **Aku yang kirim fotonya ke grup kelas.**
+- Kolom `response`: Aku yang kirim fotonya ke grup kelas.
 
 | Kotak | Benar | Pengecoh |
 |---|---|---|
-| Yang Memet lihat | Aku lihat | Aku nggak tahu kalau / Kata Raka, |
-| Apa yang terjadi? | mereka keluar dari grup. | mereka kirim stiker. / mereka ganti nama grup. |
-| Kenapa mereka keluar? | Kukira mereka cuma salah paham. | Kukira mereka tertawa. / Kukira mereka mengantuk. |
+| Siapa? | Aku yang | Raka yang / Orang lain yang |
+| Ngapain? | kirim fotonya | simpan fotonya / hapus fotonya |
+| Ke mana? | ke grup kelas. | nggak sengaja. / biar seru aja. |
 
 ### Kartu kata: BK putaran 3
 
 `Assets/_Game/Scenes/Levels/Level_04/RuangBK/BK_Sanggahan_3.asset` · 75 detik · 3 kesempatan
 
 - Judul: Apa yang Memet takutkan?
-- Konteks: Aji ingin tahu siapa yang mengirim foto dan apa yang dia rasakan.
-- Petunjuk: Siapa yang mengirim foto? Apa yang dia takutkan?
-- Umpan balik: Memet mengaku mengirim foto dan takut ikut diejek.
-- Kalimat jadi: **Aku yang kirim foto itu. Aku juga takut diketawain.**
-- Kolom `response`: Aku yang kirim foto itu. Aku juga takut diketawain.
+- Konteks: Aji takut diketawain lagi, lalu bertanya apa yang Memet takutkan.
+- Petunjuk: Aji: “Kamu takut apa, Met?”
+- Umpan balik: Memet mengaku takut diejek lagi seperti dulu.
+- Kalimat jadi: **Aku juga takut diketawain, kayak dulu.**
+- Kolom `response`: Aku juga takut diketawain, kayak dulu.
 
 | Kotak | Benar | Pengecoh |
 |---|---|---|
-| Siapa? | Aku yang | Raka yang / Aji yang |
-| Melakukan apa? | kirim foto itu. | hapus grup itu. / keluar dari grup. |
-| Perasaan Memet | Aku juga takut diketawain. | Aku senang mereka pergi. / Aku nggak peduli. |
+| Takut nggak? | Aku juga takut | Ngapain takut / Aku nggak takut |
+| Takut apa? | diketawain, | dihukum, / ketahuan, |
+| Kenapa? | kayak dulu. | itu doang. / biasa aja. |
 
 ### Cutscene: Satu Bangku (penutup Level 4)
 
