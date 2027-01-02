@@ -25,35 +25,41 @@ namespace BullyingGame.LevelOne
         [SerializeField] private PrologueDialoguePanel interludePanel;
         private PlayableGraph classmatesGraph, ajiGraph, raditGraph;
         private bool raditUpdatesPosition;
-        private AnimationClip classmateWalk;
+        private AnimationClip classmateWalk, classmateRun;
+        readonly System.Random variation = new();
+        float Range(float min, float max) => Mathf.Lerp(min, max, (float)variation.NextDouble());
 
         private sealed class LibraryWalker
         {
             internal NavMeshAgent Agent;
             internal Vector3 Destination;
-            internal Animator Animator;
-            internal PlayableGraph Graph;
-            internal AnimationClipPlayable Clip;
+            internal bool PassingWaypoint;
+            internal BullyingGame.NPC.SchoolGait Gait;
+            internal float Cruise;
         }
 
         private readonly List<LibraryWalker> walkers = new List<LibraryWalker>();
         private readonly Queue<Animator> departingClassmates = new Queue<Animator>();
         private bool walkStarted;
         private float nextDeparture, arrivalWait;
-        private const float DepartureInterval = 1.15f;
+        private int clusterLeft;
         private bool ReadyAtLibrary
         {
             get
             {
                 if (departingClassmates.Count > 0) return false;
                 foreach (var walker in walkers)
-                    if (walker.Agent.enabled && walker.Agent.isOnNavMesh &&
-                        (walker.Agent.pathPending || walker.Agent.remainingDistance > .75f)) return false;
+                    if (walker.Agent && walker.Agent.enabled && walker.Agent.isOnNavMesh &&
+                        (walker.PassingWaypoint || walker.Agent.pathPending || walker.Agent.remainingDistance > .75f)) return false;
                 return true;
             }
         }
 
-        internal void SetWalkingAnimation(AnimationClip clip) => classmateWalk = clip;
+        internal void SetWalkingAnimation(AnimationClip walk, AnimationClip run)
+        {
+            classmateWalk = walk;
+            classmateRun = run;
+        }
 
         internal bool WaitForClassmates(float deltaTime)
         {
@@ -67,31 +73,41 @@ namespace BullyingGame.LevelOne
             {
                 if (paused) return;
                 walkStarted = true;
-                foreach (var actor in classmates) QueueClassmate(actor);
+                var shuffled = new List<Animator>(classmates);
+                while (shuffled.Count > 0)
+                {
+                    int index = variation.Next(shuffled.Count);
+                    QueueClassmate(shuffled[index]);
+                    shuffled.RemoveAt(index);
+                }
             }
 
             foreach (var walker in walkers)
             {
                 var agent = walker.Agent;
-                if (!agent.enabled || !agent.isOnNavMesh) continue;
+                if (!agent || !agent.enabled || !agent.isOnNavMesh) { walker.Gait.Stop(); continue; }
                 agent.isStopped = paused;
-                if (!paused && !agent.pathPending && !agent.hasPath &&
-                    (agent.transform.position - walker.Destination).sqrMagnitude > 1f)
-                    agent.SetDestination(walker.Destination);
-
-                float speed = paused ? 0f : agent.velocity.magnitude;
-                if (classmateWalk != null && walker.Animator.isHuman)
+                if (!paused && !agent.pathPending && !agent.isOnOffMeshLink)
                 {
-                    if (paused && walker.Graph.IsValid()) walker.Clip.SetSpeed(0);
-                    else if (!paused) AnimateWalk(walker, speed);
+                    // Aim past the offset before the agent brakes for it.
+                    if (walker.PassingWaypoint && (agent.remainingDistance < 2.7f || !agent.hasPath ||
+                        agent.pathStatus != NavMeshPathStatus.PathComplete))
+                        walker.PassingWaypoint = !agent.SetDestination(walker.Destination);
+                    else if (!agent.hasPath && (agent.transform.position - walker.Destination).sqrMagnitude > 1f)
+                        agent.SetDestination(walker.Destination);
                 }
+
+                if (!paused) walker.Gait.Pace(agent, walker.Cruise, true);
+                walker.Gait.Move(paused ? 0 : agent.velocity.magnitude);
             }
             if (paused) return;
 
             nextDeparture -= Time.deltaTime;
             if (nextDeparture > 0f || departingClassmates.Count == 0) return;
             StartClassmate(departingClassmates.Dequeue(), filter, destination);
-            nextDeparture = DepartureInterval;
+            // Pairs and single students clear the door with different head starts.
+            if (clusterLeft == 0) clusterLeft = variation.Next(1, 4);
+            nextDeparture = --clusterLeft > 0 ? Range(.17f, .49f) : Range(.78f, 1.62f);
         }
 
         private void QueueClassmate(Animator actor)
@@ -106,12 +122,15 @@ namespace BullyingGame.LevelOne
             var go = agent != null ? agent.gameObject : actor.gameObject;
             if (!NavMesh.SamplePosition(go.transform.position, out var start, 1.2f, filter)) return;
             int index = walkers.Count;
-            Vector3 offset = new Vector3(1.15f * (index % 3 - 1), 0f, 1.05f * (index / 3 + 1));
-            if (!NavMesh.SamplePosition(destination + offset, out var end, 1.3f, filter)) return;
-
+            float angle = index * 2.4f + Range(-.32f, .32f);
+            float radius = Mathf.Min(2.65f, .67f * Mathf.Sqrt(index + 1));
+            Vector3 offset = new Vector3(radius * Mathf.Cos(angle), 0f, 1.25f + radius * Mathf.Sin(angle));
             var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(start.position, end.position, filter, path) ||
-                path.status != NavMeshPathStatus.PathComplete) return;
+            bool Reachable(Vector3 point, out NavMeshHit hit) =>
+                NavMesh.SamplePosition(point, out hit, 1.3f, filter) &&
+                NavMesh.CalculatePath(start.position, hit.position, filter, path) &&
+                path.status == NavMeshPathStatus.PathComplete;
+            if (!Reachable(destination + offset, out var end) && !Reachable(destination, out end)) return;
             if (go.TryGetComponent<BullyingGame.NPC.GuideController>(out var guide)) guide.enabled = false;
             if (go.TryGetComponent<BullyingGame.Player.PlayerMovement>(out var movement)) movement.enabled = false;
             if (go.TryGetComponent<LevelOneCompanion>(out var companion)) companion.enabled = false;
@@ -121,10 +140,12 @@ namespace BullyingGame.LevelOne
             agent.areaMask = filter.areaMask;
             agent.radius = .23f;
             agent.height = 1.6f;
-            agent.speed = 2.05f + .1f * (index % 3);
+            agent.speed = Range(1.96f, 3.02f);
+            agent.acceleration = Range(5.8f, 8.5f);
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
             agent.angularSpeed = 420f;
             agent.stoppingDistance = .55f;
-            agent.avoidancePriority = 60 + index;
+            agent.avoidancePriority = variation.Next(44, 80);
             agent.autoTraverseOffMeshLink = true;
             agent.updatePosition = agent.updateRotation = true;
             go.transform.position = start.position + Vector3.up * agent.baseOffset;
@@ -139,35 +160,49 @@ namespace BullyingGame.LevelOne
             actor.applyRootMotion = false;
             actor.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             agent.isStopped = false;
-            agent.SetDestination(end.position);
-            walkers.Add(new LibraryWalker { Agent = agent, Animator = actor, Destination = end.position });
+            bool passing = TrySpread(path.corners, filter, out var waypoint) && agent.SetDestination(waypoint);
+            if (!passing) agent.SetDestination(end.position);
+            walkers.Add(new LibraryWalker {
+                PassingWaypoint = passing,
+                Agent = agent, Destination = end.position, Cruise = agent.speed,
+                Gait = new BullyingGame.NPC.SchoolGait(actor, classmateWalk, classmateRun)
+            });
         }
 
-        private void AnimateWalk(LibraryWalker walker, float speed)
+        // Fan out on the longest open stretch. Keep the original route at doors and links.
+        private bool TrySpread(Vector3[] corners, NavMeshQueryFilter filter, out Vector3 waypoint)
         {
-            if (speed < .12f)
+            waypoint = default;
+            float longest = 10f;
+            int end = 0;
+            for (int i = 1; i < corners.Length; i++)
             {
-                if (walker.Graph.IsValid()) walker.Graph.Destroy();
-                return;
+                float length = Vector3.Distance(corners[i - 1], corners[i]);
+                if (length <= longest) continue;
+                longest = length;
+                end = i;
             }
-            if (!walker.Graph.IsValid())
+            if (end == 0) return false;
+            Vector3 a = corners[end - 1], b = corners[end];
+            Vector3 center = Vector3.Lerp(a, b, Range(.4f, .6f));
+            Vector3 side = Vector3.Cross(Vector3.up, b - a).normalized * Range(.6f, 1.65f);
+            if (variation.Next(2) == 0) side = -side;
+            for (int i = 0; i < 2; i++, side = -side)
             {
-                walker.Graph = PlayableGraph.Create("Classmate walking");
-                var output = AnimationPlayableOutput.Create(walker.Graph, walker.Animator.name, walker.Animator);
-                walker.Clip = AnimationClipPlayable.Create(walker.Graph, classmateWalk);
-                output.SetSourcePlayable(walker.Clip);
-                walker.Graph.Play();
+                if (!NavMesh.SamplePosition(center + side, out var hit, .3f, filter) ||
+                    NavMesh.Raycast(a, hit.position, out _, filter) ||
+                    NavMesh.Raycast(hit.position, b, out _, filter)) continue;
+                waypoint = hit.position;
+                return true;
             }
-            if (walker.Clip.GetTime() >= classmateWalk.length)
-                walker.Clip.SetTime(walker.Clip.GetTime() % classmateWalk.length);
-            walker.Clip.SetSpeed(Mathf.Clamp(speed / 2.1f, .55f, 1.3f));
+            return false;
         }
 
         private void EndWalk()
         {
             foreach (var walker in walkers)
             {
-                if (walker.Graph.IsValid()) walker.Graph.Destroy();
+                walker.Gait.Stop();
                 if (walker.Agent != null) walker.Agent.enabled = false;
             }
             walkers.Clear();
@@ -279,15 +314,18 @@ namespace BullyingGame.LevelOne
             raka.applyRootMotion = false;
             try
             {
-                shot.Animate(memet, classmateWalk);
-                shot.Animate(raka, classmateWalk, .38f);
+                shot.Animate(memet, classmateWalk, walkSpeed: 1.45f);
+                shot.Animate(raka, classmateWalk, .38f, 1.45f);
                 shot.Reveal();
                 for (float t = 0; t < 6.5f; t += Time.deltaTime)
                 {
                     Vector3 center = corridor + forward * (t * 1.45f) + Vector3.up * .09f;
+                    BullyingGame.NPC.SchoolFootPlant.Track(memet, 1.45f);
+                    BullyingGame.NPC.SchoolFootPlant.Track(raka, 1.45f);
                     float turn = Mathf.SmoothStep(0, 1, t - .3f) - Mathf.SmoothStep(0, 1, t - 4.5f);
                     memet.transform.SetPositionAndRotation(center + right * .52f, facing * Quaternion.Euler(0, -18f * turn, 0));
-                    rakaRoot.SetPositionAndRotation(center - right * .52f - forward * .36f, facing * Quaternion.Euler(0, 24f * turn, 0));
+                    rakaRoot.SetPositionAndRotation(center - right * (.58f + .09f * Mathf.Sin(t * 1.4f))
+                        - forward * (.36f + .18f * Mathf.Cos(t * 1.7f)), facing * Quaternion.Euler(0, 24f * turn, 0));
                     var aim = center + Vector3.up * 1.05f;
                     shot.Frame(aim + forward * (3.55f - .11f * t) + right * .42f + Vector3.up * .21f, aim, 43f);
                     if (t < 3.1f) shot.Line(1, "Raka", "Met, bukumu masih di meja Radit, kan?");

@@ -269,6 +269,15 @@ namespace BullyingGame.LevelOne
         Vector3 lastPlayerPos;
         readonly System.Collections.Generic.HashSet<LevelOneSafeZone> activeSafeZones = new System.Collections.Generic.HashSet<LevelOneSafeZone>();
         Animator bimaAnimator;
+        BullyingGame.NPC.SchoolGait escortGait;
+
+        void OnDisable() => escortGait?.Stop();
+
+        void EscortStride(float speed)
+        {
+            if (escortGait != null) escortGait.Move(speed);
+            else if (bimaAnimator) bimaAnimator.SetFloat(Speed, speed, .09f, Time.deltaTime);
+        }
         static readonly int Speed = Animator.StringToHash("Speed");
         string lastStep;
         [SerializeField] private Transform waitingStudent;
@@ -479,10 +488,21 @@ namespace BullyingGame.LevelOne
             if (animator != null && animator.parameters.Any(parameter =>
                     parameter.nameHash == Speed && parameter.type == AnimatorControllerParameterType.Float))
                 bimaAnimator = animator;
-            if (HasLibraryRoute && librarySeating != null && animator != null &&
-                animator.runtimeAnimatorController != null)
-                librarySeating.SetWalkingAnimation(animator.runtimeAnimatorController.animationClips
-                    .FirstOrDefault(clip => clip.name.IndexOf("walk", System.StringComparison.OrdinalIgnoreCase) >= 0));
+            // Use the same single-cycle clips for all student rigs. Radit's override contains
+            // several consecutive steps, so its duration is not a single stride.
+            var playerRig = director.Player.GetComponentsInChildren<Animator>(true)
+                .FirstOrDefault(rig => rig.isHuman && rig.runtimeAnimatorController);
+            if (playerRig && animator && animator.isHuman)
+            {
+                var clips = playerRig.runtimeAnimatorController.animationClips;
+                var walk = clips.FirstOrDefault(c => c.name == "Walking");
+                var run = clips.FirstOrDefault(c => c.name == "Running");
+                if (walk && run)
+                {
+                    escortGait = new BullyingGame.NPC.SchoolGait(animator, walk, run);
+                    if (librarySeating) librarySeating.SetWalkingAnimation(walk, run);
+                }
+            }
         }
 
         public void RestoreBima(LevelOneSaveData progress)
@@ -706,8 +726,9 @@ namespace BullyingGame.LevelOne
                     requestedLibraryWaypoint = libraryWaypoint;
                 }
             }
-            if (bimaAnimator != null)
-                bimaAnimator.SetFloat(Speed, bima.isStopped ? 0f : bima.velocity.magnitude, .15f, Time.deltaTime);
+            if (!libraryStarted)
+                escortGait?.Pace(bima, escortSpeed, (bima.transform.position - director.Player.transform.position).sqrMagnitude < 36f);
+            EscortStride(bima.isStopped || libraryStarted ? 0f : bima.velocity.magnitude);
             if (!libraryStarted)
             {
                 if (libraryDestination == null)
@@ -746,7 +767,7 @@ namespace BullyingGame.LevelOne
         {
             if (paused)
             {
-                if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, 0f, .15f, Time.deltaTime);
+                EscortStride(0f);
                 return;
             }
 
@@ -760,7 +781,7 @@ namespace BullyingGame.LevelOne
                 actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(heading),
                     bima.angularSpeed * Time.deltaTime);
             actor.position = Vector3.MoveTowards(actor.position, end, speed * Time.deltaTime);
-            if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, speed, .15f, Time.deltaTime);
+            EscortStride(speed);
             if ((actor.position - end).sqrMagnitude <= .0001f) bima.CompleteOffMeshLink();
         }
 
@@ -942,56 +963,65 @@ namespace BullyingGame.LevelOne
                 if (timelineMemetAgent != null) timelineMemetAgent.enabled = false;
                 libraryMemet = timelineMemet.transform;
                 libraryMemet.SetLocalPositionAndRotation(memetModelLocalPosition, memetModelLocalRotation);
-                libraryMemetMover.localPosition = memetRushPath[0];
+                var path = memetRushPath ?? System.Array.Empty<Vector3>();
+                libraryMemetMover.localPosition = path.Length > 0 ? path[0] : libraryMemetEndLocal;
                 timelineMemet.gameObject.SetActive(true);
                 timelineMemet.SetBool("Grounded", true);
                 if (memetFace) memetFace.SetMood(BullyingGame.NPC.FaceMood.Marah);
 
+                // Track a single distance along the route. Transform round trips through a
+                // scaled parent can leave a nonzero gap after the last metre is consumed.
                 var parent = libraryMemetMover.parent;
-                Vector3 World(int i)
+                var points = new Vector3[path.Length + 1];
+                float total = 0;
+                for (int i = 0; i < points.Length; i++)
                 {
-                    Vector3 local = i < memetRushPath.Length ? memetRushPath[i] : libraryMemetEndLocal;
-                    return parent != null ? parent.TransformPoint(local) : local;
+                    Vector3 local = i < path.Length ? path[i] : libraryMemetEndLocal;
+                    points[i] = parent ? parent.TransformPoint(local) : local;
+                    if (i > 0) total += Vector3.Distance(points[i - 1], points[i]);
                 }
-                int count = memetRushPath.Length + 1;
-                float remaining = 0f;
-                for (int i = 1; i < count; i++) remaining += Vector3.Distance(World(i - 1), World(i));
-                libraryMemetMover.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(World(1) - World(0), Vector3.up));
                 int next = 1;
-                float elapsed = rush;
-                while (next < count)
+                float elapsed = rush, travelled = 0f, segmentStart = 0f;
+                while (travelled < total && next < points.Length)
                 {
-                    // Full run, then he digs in his heels over the last metre.
-                    float speed = Mathf.Clamp(Mathf.Sqrt(14f * remaining), .7f, RushSpeed);
-                    float move = Mathf.Min(speed * Time.deltaTime, remaining);
-                    remaining -= move;
-                    Vector3 position = libraryMemetMover.position;
-                    while (next < count)
+                    float speed = Mathf.Clamp(Mathf.Sqrt(14f * (total - travelled)), .7f, RushSpeed);
+                    travelled = Mathf.MoveTowards(travelled, total, speed * Time.deltaTime);
+                    var previous = libraryMemetMover.position;
+                    while (next < points.Length)
                     {
-                        float gap = Vector3.Distance(position, World(next));
-                        if (gap > move) { position = Vector3.MoveTowards(position, World(next), move); break; }
-                        position = World(next++);
-                        move -= gap;
+                        float length = Vector3.Distance(points[next - 1], points[next]);
+                        if (length > .0001f && travelled < segmentStart + length)
+                        {
+                            libraryMemetMover.position = Vector3.Lerp(points[next - 1], points[next],
+                                (travelled - segmentStart) / length);
+                            break;
+                        }
+                        segmentStart += length;
+                        libraryMemetMover.position = points[next++];
                     }
-                    Vector3 heading = Vector3.ProjectOnPlane(position - libraryMemetMover.position, Vector3.up);
-                    libraryMemetMover.position = position;
+                    Vector3 heading = Vector3.ProjectOnPlane(libraryMemetMover.position - previous, Vector3.up);
                     if (heading.sqrMagnitude > .000001f)
                         libraryMemetMover.rotation = Quaternion.RotateTowards(libraryMemetMover.rotation,
-                            Quaternion.LookRotation(heading), 420f * Time.deltaTime);
+                            Quaternion.LookRotation(heading), elapsed == rush ? 360f : 420f * Time.deltaTime);
                     timelineMemet.SetFloat(Speed, speed);
+                    BullyingGame.NPC.SchoolFootPlant.Track(timelineMemet, speed);
                     elapsed += Time.deltaTime;
                     if (ajiStartleCamera != null && elapsed >= reaction) ajiStartleCamera.Priority = startlePriority;
                     yield return null;
                 }
-
-                var facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(aji.position - libraryMemetMover.position, Vector3.up));
-                for (float speed = .7f; speed > 0f || Quaternion.Angle(libraryMemetMover.rotation, facing) > .1f;)
+                libraryMemetMover.localPosition = libraryMemetEndLocal;
+                var direction = Vector3.ProjectOnPlane(aji.position - libraryMemetMover.position, Vector3.up);
+                var facing = direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(direction) : libraryMemetMover.rotation;
+                var from = libraryMemetMover.rotation;
+                float turnTime = Mathf.Max(.14f, Quaternion.Angle(from, facing) / 200f);
+                for (float t = 0; t < turnTime; t += Time.deltaTime)
                 {
-                    speed = Mathf.MoveTowards(speed, 0f, 5f * Time.deltaTime);
-                    timelineMemet.SetFloat(Speed, speed);
-                    libraryMemetMover.rotation = Quaternion.RotateTowards(libraryMemetMover.rotation, facing, 200f * Time.deltaTime);
+                    timelineMemet.SetFloat(Speed, Mathf.Max(0, .7f - 5f * t));
+                    libraryMemetMover.rotation = Quaternion.Slerp(from, facing, t / turnTime);
                     yield return null;
                 }
+                timelineMemet.SetFloat(Speed, 0f);
+                libraryMemetMover.rotation = facing;
             }
             finally
             {
@@ -1349,8 +1379,8 @@ namespace BullyingGame.LevelOne
                     OpenNearbyDoor(reportClassroomDoor);
                 }
             }
-            if (bimaAnimator != null)
-                bimaAnimator.SetFloat(Speed, bima.isStopped ? 0f : bima.velocity.magnitude, .15f, Time.deltaTime);
+            escortGait?.Pace(bima, escortSpeed, !libraryClassArrived && (bima.transform.position - playerPosition).sqrMagnitude < 36f);
+            EscortStride(bima.isStopped ? 0f : bima.velocity.magnitude);
         }
 
         NavMeshQueryFilter LibraryNavMesh => new NavMeshQueryFilter
@@ -1588,7 +1618,7 @@ namespace BullyingGame.LevelOne
             if (director.IsModal || target == null)
             {
                 if (bima.isOnNavMesh) bima.isStopped = true;
-                if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, 0);
+                EscortStride(0f);
                 GroundMarker.ClearTarget();
                 Minimap.ClearMissionTarget();
                 if (director.IsModal && !showingChaseIntro) director.LibraryView?.HideGuidanceToast();
@@ -1625,7 +1655,7 @@ namespace BullyingGame.LevelOne
                         bima.speed = Mathf.Max(escortSpeed, 4.2f);
                         bima.isStopped = false;
                         WalkTo(interviewWaitPoint);
-                        if (bimaAnimator != null) bimaAnimator.SetFloat(Speed, bima.velocity.magnitude, .15f, Time.deltaTime);
+                        EscortStride(bima.velocity.magnitude);
                         return;
                     }
                     bima.speed = escortSpeed;
@@ -1671,7 +1701,7 @@ namespace BullyingGame.LevelOne
                 bima.isStopped = true;
                 if (step == "greet") Face(bima.transform, director.Player.transform.position);
             }
-            if (bimaAnimator != null && !pickingUp) bimaAnimator.SetFloat(Speed, bima.velocity.magnitude, .15f, Time.deltaTime);
+            EscortStride(pickingUp || bima.isStopped ? 0f : bima.velocity.magnitude);
         }
 
         internal bool IsWaitingWithBima(Transform student) =>
@@ -1769,10 +1799,8 @@ namespace BullyingGame.LevelOne
                     float t = Mathf.InverseLerp(slowDownDistance, stopDistance, dist);
                     bima.speed = Mathf.Lerp(escortSpeed, escortSpeed * 0.45f, t);
                 }
-                else
-                {
-                    bima.speed = escortSpeed;
-                }
+                else if (escortGait != null) escortGait.Pace(bima, escortSpeed, true);
+                else bima.speed = escortSpeed;
                 WalkTo(canteenTarget.transform.position);
             }
         }

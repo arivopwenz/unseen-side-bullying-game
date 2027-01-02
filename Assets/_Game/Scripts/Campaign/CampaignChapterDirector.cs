@@ -538,6 +538,7 @@ namespace BullyingGame.Campaign
                         if (direction.sqrMagnitude > .001f)
                             classroomRadit.rotation = Quaternion.RotateTowards(classroomRadit.rotation, Quaternion.LookRotation(direction), 480 * Time.deltaTime);
                         classroomRadit.position = Vector3.MoveTowards(classroomRadit.position, corner, 2.5f * Time.deltaTime);
+                        BullyingGame.NPC.SchoolFootPlant.Track(animator, 2.5f);
                     }
                     yield return null;
                 }

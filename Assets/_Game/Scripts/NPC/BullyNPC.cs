@@ -140,6 +140,7 @@ namespace BullyingGame.NPC
             if (Agent != null && IsOnNavMesh && !Agent.isStopped)
             {
                 speed = Agent.velocity.magnitude;
+                SchoolFootPlant.Track(animator, speed);
             }
             animator.SetFloat(speedParameterName, speed);
         }

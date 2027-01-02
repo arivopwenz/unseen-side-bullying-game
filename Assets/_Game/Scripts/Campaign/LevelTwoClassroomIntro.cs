@@ -170,7 +170,9 @@ namespace BullyingGame.Campaign
                     if ((Vector3.ProjectOnPlane(door.DoorwayPosition - radit.position, Vector3.up)).sqrMagnitude < 4f)
                         door.Open();
                 agent.isStopped = Vector3.Distance(player.position, radit.position) > 8f && !agent.isOnOffMeshLink;
-                animator.SetFloat("Speed", agent.velocity.sqrMagnitude > .01f ? 3f : 0);
+                float speed = agent.isStopped ? 0f : agent.velocity.magnitude;
+                animator.SetFloat("Speed", speed, .1f, Time.deltaTime);
+                BullyingGame.NPC.SchoolFootPlant.Track(animator, speed);
                 yield return null;
             }
             agent.ResetPath();

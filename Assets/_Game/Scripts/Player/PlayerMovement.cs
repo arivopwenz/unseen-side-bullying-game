@@ -19,6 +19,7 @@ namespace BullyingGame.Player
         [SerializeField] private float gravity = -20f;
 
         private CharacterController characterController;
+        private SchoolPerimeter perimeter;
         private readonly Collider[] nearbyColliders = new Collider[16];
         private Vector2 moveInput;
         private bool isSprinting;
@@ -106,6 +107,12 @@ namespace BullyingGame.Player
         private void Start()
         {
             FindCamera();
+            foreach (var area in FindObjectsByType<SchoolPerimeter>(FindObjectsSortMode.None))
+            {
+                if (area.gameObject.scene != gameObject.scene) continue;
+                perimeter = area;
+                break;
+            }
         }
 
         private void FindCamera()
@@ -154,6 +161,8 @@ namespace BullyingGame.Player
             Vector3 horizontalStep = movement * (speed * deltaTime);
             bool canMove = characterController != null && characterController.enabled;
             bool overCharacter = canMove && KeepOffCharacters(ref horizontalStep, deltaTime);
+            bool limited = canMove && perimeter && perimeter.isActiveAndEnabled &&
+                perimeter.LimitStep(characterController, ref horizontalStep);
             bool isGrounded = canMove && !overCharacter && characterController.isGrounded;
 
             HandleJump(isGrounded);
@@ -175,7 +184,10 @@ namespace BullyingGame.Player
                 animator.SetBool(groundedBoolName, canMove && !overCharacter && characterController.isGrounded);
             }
 
-            UpdateAnimation(animateActualMovement && canMove ? characterController.velocity : movement * speed);
+            UpdateAnimation((animateActualMovement || limited) && canMove ? characterController.velocity : movement * speed);
+            if (canMove && !overCharacter && characterController.isGrounded)
+                BullyingGame.NPC.SchoolFootPlant.Track(animator,
+                    Vector3.ProjectOnPlane(characterController.velocity, Vector3.up).magnitude);
             RotateTowardsMovement(movement);
         }
 

@@ -343,6 +343,7 @@ namespace BullyingGame.NPC
             }
 
             animator.SetFloat(speedParameterName, speed, animationDampTime, Time.deltaTime);
+            SchoolFootPlant.Track(animator, speed);
         }
 
         private void OnDrawGizmosSelected()

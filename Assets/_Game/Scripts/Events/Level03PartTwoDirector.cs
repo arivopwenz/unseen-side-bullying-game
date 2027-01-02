@@ -312,6 +312,8 @@ namespace BullyingGame.Events
                 aji.transform.rotation = Quaternion.RotateTowards(aji.transform.rotation, Quaternion.LookRotation(way), 420f * Time.deltaTime);
                 body.Move(Vector3.ClampMagnitude(way, pace * Time.deltaTime) + Vector3.down * (3f * Time.deltaTime));
                 if (animator) animator.SetFloat(speed, 1f, .08f, Time.deltaTime);
+                if (body.isGrounded) BullyingGame.NPC.SchoolFootPlant.Track(animator,
+                    Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude);
                 yield return null;
             }
             for (float time = 0f; time < .18f && animator; time += Time.deltaTime)

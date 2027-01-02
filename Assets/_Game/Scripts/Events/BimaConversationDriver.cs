@@ -101,6 +101,7 @@ namespace BullyingGame.Events
         {
             if (!walkingToCanteen || bimaAgent == null || playerTf == null) return;
             if (bimaAnimator != null) bimaAnimator.SetFloat("Speed", bimaAgent.velocity.magnitude); // RAW m/s — Gendut_Guide blend: 0=Idle, 3.5=Running normal, 4.0=Running funny (JANGAN dinormalisasi 0-1, akan selip)
+            BullyingGame.NPC.SchoolFootPlant.Track(bimaAnimator, bimaAgent.velocity.magnitude);
             if (bimaTf != null && bimaAgent.velocity.magnitude > 0.1f)
             {
                 Vector3 vel = bimaAgent.velocity; vel.y = 0f;

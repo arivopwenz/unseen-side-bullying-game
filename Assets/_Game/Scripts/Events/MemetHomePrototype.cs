@@ -473,6 +473,8 @@ namespace BullyingGame.Events
             animator.speed = speed > .28f && !talking && stage != Stage.PlacingBag
                 ? Mathf.Lerp(.55f, 1f, Mathf.InverseLerp(.28f, WalkSpeed, speed)) : 1f;
             animator.SetFloat(LocomotionSpeed, Mathf.Min(speed, WalkSpeed), .11f, dt);
+            if (memet.isGrounded && !talking && stage != Stage.PlacingBag)
+                BullyingGame.NPC.SchoolFootPlant.Track(animator, speed);
         }
 
         private void BeginDialogue(Transform marker, params string[] lines)

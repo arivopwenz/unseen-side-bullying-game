@@ -229,6 +229,7 @@ namespace BullyingGame.Prologue
 
             _animSpeed = Mathf.MoveTowards(_animSpeed, targetSpeed, Time.deltaTime * 10f);
             animator.SetFloat(SpeedHash, _animSpeed);
+            BullyingGame.NPC.SchoolFootPlant.Track(animator, _animSpeed);
             animator.SetBool(GroundedHash, characterController == null || characterController.isGrounded);
         }
     }

@@ -92,8 +92,11 @@ namespace BullyingGame.LevelOne
                 for (float time = 0f; time < approach; time += Time.deltaTime)
                 {
                     float t = Mathf.SmoothStep(0f, 1f, time / approach);
-                    bima.SetFloat(Speed, 1.25f * (1f - t), .08f, Time.deltaTime);
-                    actor.SetPositionAndRotation(Vector3.Lerp(start, stance, t), Quaternion.Slerp(rotation, facing, t));
+                    var next = Vector3.Lerp(start, stance, t);
+                    float speed = Vector3.Distance(next, actor.position) / Mathf.Max(.001f, Time.deltaTime);
+                    bima.SetFloat(Speed, speed, .08f, Time.deltaTime);
+                    BullyingGame.NPC.SchoolFootPlant.Track(bima, speed);
+                    actor.SetPositionAndRotation(next, Quaternion.Slerp(rotation, facing, t));
                     yield return null;
                 }
                 actor.SetPositionAndRotation(stance, facing);
@@ -101,9 +104,11 @@ namespace BullyingGame.LevelOne
                 for (float time = 0f; time < 2.1f; time += Time.deltaTime)
                 {
                     reach = time / 2.1f;
-                    float step = Mathf.InverseLerp(.49f, .79f, reach);
-                    bima.SetFloat(Speed, Mathf.Sin(step * Mathf.PI));
-                    actor.position = Vector3.Lerp(stance, start, Smooth(.49f, .79f, reach));
+                    var next = Vector3.Lerp(stance, start, Smooth(.49f, .79f, reach));
+                    float speed = Vector3.Distance(next, actor.position) / Mathf.Max(.001f, Time.deltaTime);
+                    bima.SetFloat(Speed, speed);
+                    BullyingGame.NPC.SchoolFootPlant.Track(bima, speed);
+                    actor.position = next;
                     actor.rotation = Quaternion.Slerp(facing, rotation, Smooth(.77f, 1f, reach));
                     yield return null;
                 }

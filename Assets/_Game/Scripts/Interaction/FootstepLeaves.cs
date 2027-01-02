@@ -10,7 +10,7 @@ namespace BullyingGame.Interaction
     public sealed class FootstepLeaves : MonoBehaviour
     {
         // FallenLeaves uses five rows of three vertices and a four-vertex stem per leaf.
-        private const int Stride = 19;
+        public const int Stride = 19;
         private const int Midrib = 7;
         private const float SampleInterval = 0.08f;
 
@@ -23,7 +23,7 @@ namespace BullyingGame.Interaction
             public float age, duration, height, yaw, turn;
         }
 
-        private readonly Collider[] hits = new Collider[64];
+        private readonly Collider[] hits = new Collider[128];
         private Dictionary<Transform, Vector3> previous = new Dictionary<Transform, Vector3>();
         private Dictionary<Transform, Vector3> current = new Dictionary<Transform, Vector3>();
         private Mesh mesh;
@@ -45,6 +45,11 @@ namespace BullyingGame.Interaction
             mesh = filter.mesh;
             mesh.MarkDynamic();
             patch = mesh.bounds;
+            // The resting bounds are only a few centimetres high. Keep airborne leaves in view.
+            var flight = patch;
+            flight.Expand(new Vector3(2f, 2f * (lift + .3f), 2f));
+            mesh.bounds = flight;
+            elapsed = (Mathf.Abs(patch.center.x + transform.position.x) % 1f) * SampleInterval;
             rest = mesh.vertices;
             vertices = mesh.vertices;
             restNormals = mesh.normals;
@@ -96,15 +101,15 @@ namespace BullyingGame.Interaction
                 else leaf.yaw = (leaf.yaw + leaf.turn) % 360f;
             }
 
-            mesh.SetVertices(vertices);
+            mesh.SetVertices(vertices, 0, vertices.Length, UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
             mesh.SetNormals(normals);
         }
 
         private void SampleSteps()
         {
             Vector3 extent = patch.extents + Vector3.one * (radius + 0.65f);
-            extent.y = 0.3f;
-            int count = Physics.OverlapBoxNonAlloc(transform.TransformPoint(patch.center + Vector3.up * 0.2f),
+            extent.y = 0.24f;
+            int count = Physics.OverlapBoxNonAlloc(transform.TransformPoint(patch.center + Vector3.up * 0.36f),
                 Vector3.Scale(extent, transform.lossyScale), hits, transform.rotation, ~0, QueryTriggerInteraction.Collide);
             current.Clear();
             for (int i = 0; i < count; i++)
@@ -140,10 +145,12 @@ namespace BullyingGame.Interaction
                 if (away.sqrMagnitude > radius * radius) continue;
 
                 float force = Mathf.Lerp(0.55f, 1f, speed / 5f) * (1f - 0.45f * away.magnitude / radius);
-                Vector3 push = (away.normalized + 0.55f * step.normalized) * force;
+                // A small crosswind separates leaves caught directly under the same stride.
+                Vector3 side = new Vector3(step.z, 0, -step.x).normalized;
+                Vector3 push = (away.normalized + 0.55f * step.normalized + side * (.34f * Mathf.Sin(i * 2.4f))) * force;
                 leaf.start = leaf.end;
                 leaf.end = leaf.origin + Vector3.ClampMagnitude(leaf.start + push - leaf.origin, 0.65f);
-                leaf.height = lift * force * (0.8f + 0.08f * (i % 5));
+                leaf.height = lift * force * (0.88f + 0.13f * (i % 5));
                 leaf.duration = 0.58f + 0.045f * (i % 7) + 0.18f * force;
                 leaf.turn = (i % 2 == 0 ? 1 : -1) * (95f + 27f * (i % 6));
                 leaf.age = 0f;

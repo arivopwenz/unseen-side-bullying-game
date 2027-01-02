@@ -37,7 +37,8 @@ namespace BullyingGame.Prologue
             agent.nextPosition = transform.position;
 
             float speed = Vector3.ProjectOnPlane(transform.position - start, Vector3.up).magnitude / dt;
-            animator.SetFloat(Speed, speed, .15f, dt);
+            animator.SetFloat(Speed, speed, .1f, dt);
+            BullyingGame.NPC.SchoolFootPlant.Track(animator, speed);
         }
     }
 }

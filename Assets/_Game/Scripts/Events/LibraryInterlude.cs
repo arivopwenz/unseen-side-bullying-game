@@ -34,10 +34,15 @@ namespace BullyingGame.LevelOne
             graph = PlayableGraph.Create(rig.name);
         }
 
-        internal void Animate(Animator actor, AnimationClip clip, float offset = 0f)
+        internal void Animate(Animator actor, AnimationClip clip, float offset = 0f, float walkSpeed = 0f)
         {
             var motion = AnimationClipPlayable.Create(graph, clip);
             motion.SetTime(offset);
+            if (walkSpeed > 0)
+            {
+                motion.SetApplyFootIK(true);
+                motion.SetSpeed(walkSpeed / 1.04f);
+            }
             AnimationPlayableOutput.Create(graph, actor.name, actor).SetSourcePlayable(motion);
         }
 

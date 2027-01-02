@@ -39,6 +39,7 @@ namespace BullyingGame.LevelOne
                 if (NavMesh.SamplePosition(goal, out var hit, 3, NavMesh.AllAreas)) agent.SetDestination(hit.position);
             }
             if (hasSpeed) animator.SetFloat("Speed", agent.isStopped ? 0 : agent.velocity.magnitude, .15f, Time.deltaTime);
+            if (!agent.isStopped) BullyingGame.NPC.SchoolFootPlant.Track(animator, agent.velocity.magnitude);
             // Recover on the navigation mesh if the player leaves the companion behind.
             if (active && follow && distance > 25 && NavMesh.SamplePosition(director.Player.transform.position + Vector3.back * 2, out var recovery, 3, NavMesh.AllAreas)) agent.Warp(recovery.position);
         }

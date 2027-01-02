@@ -50,10 +50,12 @@ namespace BullyingGame.LevelOne
             Vector3 end = departing ? start + Vector3.left * 3 : start + (bima.position - start).normalized * .6f;
             var animator = memet.GetComponentInChildren<Animator>();
             bool speed = animator != null && Array.Exists(animator.parameters, p => p.name == "Speed");
+            float pace = Vector3.Distance(start, end) / 1.2f;
             for (float time = 0; time < 1.2f; time += Time.unscaledDeltaTime)
             {
                 memet.position = Vector3.Lerp(start, end, time / 1.2f);
-                if (speed) animator.SetFloat("Speed", 1);
+                if (speed) animator.SetFloat("Speed", pace);
+                BullyingGame.NPC.SchoolFootPlant.Track(animator, pace);
                 yield return null;
             }
             if (speed) animator.SetFloat("Speed", 0);

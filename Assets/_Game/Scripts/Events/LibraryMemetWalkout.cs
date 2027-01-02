@@ -45,6 +45,7 @@ namespace BullyingGame.LevelOne
                 graph = PlayableGraph.Create("Memet - keluar perpustakaan");
                 var output = AnimationPlayableOutput.Create(graph, "Memet", animator);
                 clip = AnimationClipPlayable.Create(graph, walk);
+                clip.SetApplyFootIK(true);
                 if (animator.runtimeAnimatorController != null)
                 {
                     blendIdle = true;
@@ -84,7 +85,8 @@ namespace BullyingGame.LevelOne
                             : walkSpeed;
                         speed = Mathf.MoveTowards(speed, braking * turnFraction, 5f * Time.deltaTime);
                         actor.position = Vector3.MoveTowards(actor.position, corner, speed * Time.deltaTime);
-                        if (clip.IsValid()) clip.SetSpeed(Mathf.Lerp(.35f, 1.12f, speed / walkSpeed));
+                        if (clip.IsValid()) clip.SetSpeed(speed / 1.27f);
+                        BullyingGame.NPC.SchoolFootPlant.Track(animator, speed);
                         if (blendIdle)
                         {
                             float weight = Mathf.Clamp01(speed / .55f);

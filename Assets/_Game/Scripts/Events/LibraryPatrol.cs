@@ -173,6 +173,7 @@ namespace BullyingGame.LevelOne
             var step = pace * Mathf.Clamp01(Vector3.Dot(guard.forward, dir));
             guard.position = Vector3.MoveTowards(guard.position, next, step * dt);
             SetSpeed(step, dt);
+            BullyingGame.NPC.SchoolFootPlant.Track(animator, step);
             return true;
         }
 

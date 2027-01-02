@@ -95,6 +95,7 @@ namespace BullyingGame.NPC
                 }
             }
             if (animateSpeed) animator.SetFloat(Speed, agent.isStopped ? 0f : agent.velocity.magnitude, .13f, Time.deltaTime);
+            if (!agent.isStopped) SchoolFootPlant.Track(animator, agent.velocity.magnitude);
         }
 
         private void FollowInStride(bool active)
@@ -145,6 +146,7 @@ namespace BullyingGame.NPC
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(velocity), 540f * dt);
             shownSpeed = Mathf.Lerp(shownSpeed, actual, 1f - Mathf.Exp(-18f * dt));
             Stride(shownSpeed);
+            SchoolFootPlant.Track(animator, actual);
         }
 
         // Blend tree: 0 idle, 1 walk, 2 run. The blend and the playback rate together make a stride cover the ground travelled.

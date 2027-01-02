@@ -33,6 +33,9 @@ namespace BullyingGame.Core
         [SerializeField, Min(5f)] private float heavyPropShadowCullDistance = 12f;
         [SerializeField, Min(10f)] private float heavyPropRenderCullDistance = 26f;
 
+        [Tooltip("Extend visibility of school props without extending realtime shadows or lights.")]
+        [SerializeField, Range(1f, 3f)] private float viewDistanceMultiplier = 1.8f;
+
         [Header("Light Culling")]
         [SerializeField] private bool cullDistantRealtimeLights = true;
         [SerializeField, Min(10f)] private float lightCullDistance = 26f;
@@ -79,11 +82,22 @@ namespace BullyingGame.Core
 
         private void Start()
         {
+            propRenderCullDistance *= viewDistanceMultiplier;
+            largePropRenderCullDistance *= viewDistanceMultiplier;
+            heavyPropRenderCullDistance *= viewDistanceMultiplier;
             InitializeCulling();
         }
 
+        private bool countsDirty;
+
         private void Update()
         {
+            // Many objects can cross a distance band at once. Count them once per frame.
+            if (countsDirty)
+            {
+                RecountCulled();
+                countsDirty = false;
+            }
             if (targetCamera == null)
             {
                 targetCamera = UnityEngine.Camera.main;
@@ -291,19 +305,19 @@ namespace BullyingGame.Core
         private void OnNormalPropStateChanged(CullingGroupEvent evt)
         {
             ApplyNormalPropDistance(evt.index, evt.currentDistance);
-            RecountCulled();
+            countsDirty = true;
         }
 
         private void OnHeavyPropStateChanged(CullingGroupEvent evt)
         {
             ApplyHeavyPropDistance(evt.index, evt.currentDistance);
-            RecountCulled();
+            countsDirty = true;
         }
 
         private void OnLightStateChanged(CullingGroupEvent evt)
         {
             ApplyLightState(evt.index, evt.currentDistance);
-            RecountCulled();
+            countsDirty = true;
         }
 
         private void ApplyNormalPropDistance(int idx, int distBand)

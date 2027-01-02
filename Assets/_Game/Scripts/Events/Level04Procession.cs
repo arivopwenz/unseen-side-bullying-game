@@ -82,7 +82,7 @@ namespace BullyingGame.Events
                 var facing = Quaternion.LookRotation(look - marks[i]);
                 float turn = Mathf.SmoothStep(0, 1, (seconds - stop + .22f) / .85f);
                 p.Root.SetPositionAndRotation(point, Quaternion.Slerp(Quaternion.LookRotation(heading), facing, turn));
-                p.Stride(Pace);
+                p.Stride(Pace * Mathf.Clamp01(remaining / SlowDown));
                 p.Weight(Mathf.Clamp01(remaining / SlowDown), false);
             }
         }
@@ -177,7 +177,7 @@ namespace BullyingGame.Events
                 var point = Along(Inside[i], p.Left, out _, .45f);
                 point.y = Mathf.MoveTowards(p.Root.position.y, Floor(point + heading * .1f, p.Root.position.y), 1.1f * Time.deltaTime);
                 p.Root.position = point;
-                p.Stride(Pace);
+                p.Stride(p.Speed);
                 p.Weight(Mathf.Clamp01(p.Speed / .8f), false);
                 if (p.Left > .25f)
                     p.Root.rotation = Quaternion.RotateTowards(p.Root.rotation, Quaternion.LookRotation(heading), 300 * Time.deltaTime);
@@ -260,7 +260,7 @@ namespace BullyingGame.Events
                 {
                     var motion = AnimationClipPlayable.Create(graph, clip);
                     motion.SetTime(index * .17f);
-                    if (input == 1) steps = motion;
+                    if (input == 1) { steps = motion; steps.SetApplyFootIK(true); }
                     graph.Connect(motion, 0, mixer, input++);
                 }
                 mixer.SetInputWeight(0, 1);
@@ -270,7 +270,8 @@ namespace BullyingGame.Events
             // Play the walk as fast as the ground passes, otherwise the feet slide.
             internal void Stride(float speed)
             {
-                if (graph.IsValid()) steps.SetSpeed(Mathf.Clamp(speed / gait, .6f, 2f));
+                if (graph.IsValid()) steps.SetSpeed(Mathf.Clamp(speed / gait, 0f, 2f));
+                BullyingGame.NPC.SchoolFootPlant.Track(Animator, speed);
             }
 
             internal void Weight(float walk, bool speaking)

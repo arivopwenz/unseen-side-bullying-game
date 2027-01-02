@@ -221,6 +221,7 @@ namespace BullyingGame.Events
                 rakaAnimator.SetFloat(Speed, 0f);
             else
                 rakaAnimator.SetFloat(Speed, speed, .14f, Time.deltaTime);
+            BullyingGame.NPC.SchoolFootPlant.Track(rakaAnimator, speed);
         }
 
         private void StopRaka()
